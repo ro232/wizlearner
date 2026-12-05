@@ -11,7 +11,8 @@ import { buildGlyph } from './geometry';
 // ───────────────────────── uppercase ─────────────────────────
 
 const UPPER: Record<string, GlyphDef> = {
-  A: { width: 80, strokes: ['M 40 0 L 0 100', 'M 40 0 L 80 100', 'M 14 65 L 66 65'] },
+  // A as the owner teaches it: up from the bottom left to the apex, down to the bottom right, then the bar
+  A: { width: 80, strokes: ['M 0 100 L 40 0', 'M 40 0 L 80 100', 'M 14 65 L 66 65'] },
   B: {
     width: 54,
     strokes: ['M 0 0 L 0 100', 'M 0 0 L 28 0 A 28 24 22 24 -90 90 L 0 48 l 28 48 A 28 74 26 26 -90 90 L 0 100'],
