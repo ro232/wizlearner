@@ -46,7 +46,7 @@ describe('home page', () => {
       expect(code, f).not.toMatch(HEAVY);
     }
     // analytics, the download hook and the share button come with the engine, not in the first load
-    expect(demo).not.toMatch(/from '@\/(lib\/analytics|hooks\/use-download|components\/worksheet\/share-pdf-button)'/);
+    expect(demo).not.toMatch(/from '@\/(lib\/analytics|hooks\/use-download|components\/worksheet\/share-pdf-button|lib\/saved-groups)'/);
     // the PDF code of the share button is itself a dynamic import
     expect(readFileSync('src/lib/share-pdf.ts', 'utf8')).toContain("import('@/lib/pdf/generate-pdf')");
     // the input fields survive typing before hydration; the browser tests wait for data-ready

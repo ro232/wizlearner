@@ -75,6 +75,11 @@ test.describe('home demo', () => {
     await expect(demo(page).locator('[data-demo-more]')).toHaveAttribute('href', '/grupa');
     await expectNoSidewaysScroll(page);
     expect(errors).toEqual([]);
+
+    // „Mai multe opțiuni →” opens /grupa with the same list (the page's draft in this browser, not the address)
+    await demo(page).locator('[data-demo-more]').click();
+    await expect(page).toHaveURL(/\/grupa$/);
+    await expect(page.locator('#names')).toHaveValue('Ana Popescu\nȘtefan\nMaria-Ioana');
   });
 
   test('a name typed before the page’s scripts ran is kept', async ({ page }) => {

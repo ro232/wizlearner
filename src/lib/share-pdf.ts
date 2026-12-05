@@ -2,7 +2,7 @@ import type { Tier, WorksheetConfig } from '@/types';
 import type { PageOps } from '@/lib/glyphs/types';
 
 /**
- * „Trimite pe WhatsApp”: the PDF handed to the phone's share sheet (Web Share API with a file), so a
+ * „Trimite fișa”: the PDF handed to the phone's share sheet (Web Share API with a file), so a
  * parent or a teacher sends it on WhatsApp, by e-mail… without looking for it in the downloads.
  * The PDF is the same one the download button makes (built by the existing PDF code, unchanged;
  * jsPDF is loaded only when the button is pressed). No third-party script, nothing sent anywhere

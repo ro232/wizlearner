@@ -1,8 +1,9 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element -- a static SVG drawn at build time by the PDF engine; width and height are set */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowRight, Download, UserRound, Users } from 'lucide-react';
 import { useTypedBeforeHydration } from '@/hooks/use-typed-before-hydration';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -119,6 +120,21 @@ export function HomeDemo({ children, more }: { children: ReactNode; more?: React
     });
   };
   const started = useCallback(() => setPending(false), []);
+
+  // „Mai multe opțiuni →” of the group: the list goes with it, as /grupa's own draft in this browser
+  // (written by the engine's module, so the first load stays light; typing has loaded it already)
+  const router = useRouter();
+  const toGroupPage = (ev: MouseEvent<HTMLAnchorElement>) => {
+    if (!namesText.trim() || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) {
+      if (namesText.trim()) engine?.handNamesToGroupPage(namesText);
+      return;
+    }
+    if (engine) return engine.handNamesToGroupPage(namesText);
+    ev.preventDefault();
+    void load()
+      .then((e) => e.handNamesToGroupPage(namesText), () => undefined)
+      .finally(() => router.push('/grupa'));
+  };
 
   const caption =
     mode === 'copil'
@@ -280,7 +296,8 @@ export function HomeDemo({ children, more }: { children: ReactNode; more?: React
             Mai multe opțiuni <ArrowRight className="w-4 h-4" aria-hidden />
           </Link>
         ) : (
-          <Link href="/grupa" prefetch={false} className={`${textLink} self-start`} data-demo-more>
+          // the list goes with it, as /grupa's own draft in this browser (never in the address)
+          <Link href="/grupa" prefetch={false} onClick={toGroupPage} className={`${textLink} self-start`} data-demo-more>
             Mai multe opțiuni <ArrowRight className="w-4 h-4" aria-hidden />
           </Link>
         )}

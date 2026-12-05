@@ -23,6 +23,8 @@ import { DEMO_DOWNLOAD_BTN, type DemoMode } from './demo-samples';
 
 // analytics is loaded with the engine too (the home page's first load stays as it was)
 export { track };
+// the demo's list handed to /grupa as its draft (lib/saved-groups, this browser only)
+export { handNamesToGroupPage } from '@/lib/saved-groups';
 
 /**
  * The heavy half of the home page's demo: the sheet engine, the canvas preview and the PDF code.
@@ -121,7 +123,7 @@ export async function downloadGroup(plan: GroupPlan): Promise<void> {
 
 export const groupFile = (plan: GroupPlan): Promise<File> => pagesPdfFile(groupPages(plan.names, plan.keys).pages, groupFilename());
 
-// ── the buttons: download and „Trimite pe WhatsApp” ──────────────────────────────────────────────
+// ── the buttons: download and „Trimite fișa” (the phone's share menu) ────────────────────────────
 
 interface DemoActionsProps {
   mode: DemoMode;
