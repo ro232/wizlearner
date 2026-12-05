@@ -1,13 +1,13 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Check, Lock, Plus } from 'lucide-react';
+import { Lock, Plus, X } from 'lucide-react';
 import { useWorksheetStore } from '@/stores/worksheet-store';
 import { useRoleStore } from '@/stores/role-store';
 import type { WordList } from '@/lib/curriculum/data/cuvinte';
 import { groupOf } from '@/lib/worksheet/letter-groups';
 import {
-  LESSON_COUNT_MAX, LESSON_COUNT_MIN, LESSON_MAX_WORDS, LESSON_SENTENCE_MAX, LESSON_SENTENCE_SMALL, cleanLessonWord, lessonLetter, type LessonSection,
+  LESSON_COUNT_MAX, LESSON_COUNT_MIN, LESSON_MAX_WORDS, LESSON_SENTENCE_MAX, LESSON_SENTENCE_SMALL, cleanLessonWord, hasLessonLetter, lessonLetter, type LessonSection,
 } from '@/lib/worksheet/lesson';
 import { lessonCase, lessonSyllables, lessonWords } from '@/lib/worksheet/lesson-text';
 import { isCursive, isWordAllowed, lessonSentenceFit } from '@/lib/worksheet/layout';
@@ -43,6 +43,7 @@ export function LessonPanel({ pages, onShowPaywall }: { pages?: number; onShowPa
   const parent = useRoleStore((s) => s.role) === 'parinte';
   const [data, setData] = useState<LessonData | null>(null);
   const [own, setOwn] = useState('');
+  const [ownError, setOwnError] = useState('');
   const lesson = config.category === 'letters' ? config.lesson : undefined;
   const item = config.selectedItems[0];
   const key = item ? listKey(item) : '';
@@ -72,7 +73,6 @@ export function LessonPanel({ pages, onShowPaywall }: { pages?: number; onShowPa
   const fit = lessonSentenceFit(config);
   const sentence = lesson.sentence ?? '';
   const suggestions = data && key ? data.sentences[key] ?? [] : [];
-  const unsignable = /[,!?]/.test(sentence);
 
   const parts: [LessonSection, string, string][] = [
     ['letter', group ? 'Grupul de litere' : 'Litera', parent ? 'litera scrisă singură, cu ordinea liniilor' : 'modelul și rânduri de urmărit'],
@@ -84,13 +84,28 @@ export function LessonPanel({ pages, onShowPaywall }: { pages?: number; onShowPa
     if (!words.includes(w) && !isWordAllowed(w, tier)) return onShowPaywall();
     toggleWord(w);
   };
+  // the teacher's own words: one, or several at once separated by commas („mamă, mare, melc”)
   const addOwn = () => {
-    const w = cleanLessonWord(own);
-    if (!w) return;
-    if (!isWordAllowed(w, tier)) return onShowPaywall();
-    if (!words.includes(w)) toggleWord(w);
+    const typed = own.split(/[,;]/).map((x) => x.trim()).filter(Boolean);
+    if (!typed.length) return;
+    const clean = typed.map(cleanLessonWord);
+    if (clean.some((w) => !w)) return setOwnError('Doar litere, spații și cratimă, cel mult 24 de semne pe cuvânt.');
+    const fresh = clean.filter((w, i) => !words.includes(w) && clean.indexOf(w) === i);
+    if (fresh.some((w) => !isWordAllowed(w, tier))) return onShowPaywall();
+    // typed words go first (the sheet traces the first ones); to make room, our suggestions leave from the end
+    const suggested = new Set(list?.words ?? []);
+    let kept = words;
+    while (kept.length + fresh.length > LESSON_MAX_WORDS) {
+      let i = kept.length - 1;
+      while (i >= 0 && !suggested.has(kept[i])) i--;
+      if (i < 0) return setOwnError(`Lecția are cel mult ${LESSON_MAX_WORDS} cuvinte: scoate întâi câteva.`);
+      kept = kept.filter((_, j) => j !== i);
+    }
+    if (fresh.length) setWords([...fresh, ...kept]);
+    setOwnError('');
     setOwn('');
   };
+  const missing = item ? words.filter((w) => !hasLessonLetter(w, item)) : [];
 
   return (
     <div data-lesson-panel className="space-y-4 rounded-xl border border-blue-200 bg-blue-50/40 p-3">
@@ -138,8 +153,7 @@ export function LessonPanel({ pages, onShowPaywall }: { pages?: number; onShowPa
         <p id="lesson-sentence-help" className="mt-1 text-[11px] text-slate-500" aria-live="polite">
           {fit !== null && fit < LESSON_SENTENCE_SMALL
             ? <span data-sentence-long className="font-semibold text-amber-700">Propoziția e lungă: pe rând, literele ies mici. Scurteaz-o pentru litere mari.</span>
-            : `Una singură, de cel mult ${LESSON_SENTENCE_MAX} de semne; se scrie pe un rând.`}
-          {unsignable && <span className="block">Semnele , ! ? nu se trasează; punctul de la sfârșit, da.</span>}
+            : `Una singură, de cel mult ${LESSON_SENTENCE_MAX} de semne; se scrie pe un rând, cu tot cu , ? ! și punct.`}
         </p>
         {suggestions.length > 0 && (
           <div className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Propoziții de pornire">
@@ -159,41 +173,74 @@ export function LessonPanel({ pages, onShowPaywall }: { pages?: number; onShowPa
         )}
       </div>
 
-      {/* the words */}
+      {/* the words: the teacher's (what goes on the sheet), then our suggestions */}
       <div data-lesson-words>
-        <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-700">Cuvinte</span>
-        {!item ? null : !data ? (
-          <p className="text-xs text-slate-500" aria-live="polite">Se încarcă cuvintele…</p>
-        ) : (
+        <label htmlFor="lesson-own-word" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-700">Cuvintele tale</label>
+        {item && (
           <>
             <p className="mb-1.5 text-[11px] text-slate-600">
-              {parent ? 'Apasă un cuvânt ca să-l pui sau să-l scoți.' : `Pe fișă intră primele ${lesson.counts.words}; „Altă variantă” le ia pe următoarele. Apasă ca să pui sau să scoți.`}
+              {parent
+                ? 'Scrie cuvintele pe care le vrei pe fișă sau alege din sugestii.'
+                : `Scrie cuvintele tale (mai multe, cu virgulă între ele): intră primele pe fișă, în locul sugestiilor de la coadă. Cel mult ${LESSON_MAX_WORDS}; pe fișă intră primele ${lesson.counts.words}, „Altă variantă” le ia pe următoarele.`}
             </p>
-            <div className="flex flex-wrap gap-1.5">
-              {[...words, ...others].map((w) => {
-                const has = words.includes(w);
-                const locked = !has && !isWordAllowed(w, tier);
-                return (
-                  <button key={w} type="button" onClick={() => pickWord(w)} aria-pressed={has} disabled={!has && words.length >= LESSON_MAX_WORDS}
-                    aria-label={has ? `Scoate ${w} din lecție` : locked ? `Adaugă ${w} (varianta completă)` : `Adaugă ${w}`}
-                    data-lesson-word={w}
-                    className={`inline-flex min-h-11 items-center gap-1 rounded-full border px-3 text-sm font-semibold disabled:opacity-40 ${has ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-300 bg-white text-slate-800 hover:border-blue-400'}`}>
-                    {has ? <Check className="h-3.5 w-3.5" aria-hidden /> : locked ? <Lock className="h-3.5 w-3.5 text-amber-600" aria-hidden /> : <Plus className="h-3.5 w-3.5" aria-hidden />}
-                    {w}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="mt-2 flex gap-2">
-              <label htmlFor="lesson-own-word" className="sr-only">Alt cuvânt pentru lecție</label>
-              <input id="lesson-own-word" type="text" value={own} onChange={(e) => setOwn(e.target.value)} maxLength={24}
-                onKeyDown={(e) => e.key === 'Enter' && addOwn()} placeholder="alt cuvânt" autoComplete="off"
+            <div className="flex gap-2">
+              <input id="lesson-own-word" data-lesson-own type="text" value={own} maxLength={80}
+                onChange={(e) => { setOwn(e.target.value); setOwnError(''); }}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addOwn(); } }}
+                placeholder={parent ? 'ex. mamă' : 'ex. mamă, melc, mare'} autoComplete="off" aria-describedby="lesson-own-help"
+                aria-invalid={ownError ? true : undefined}
                 className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              <button type="button" onClick={addOwn} aria-label="Adaugă cuvântul în lecție" disabled={words.length >= LESSON_MAX_WORDS}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40">
+              <button type="button" onClick={addOwn} disabled={!own.trim()}
+                className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg bg-blue-600 px-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40">
                 <Plus className="h-4 w-4" aria-hidden />
+                Adaugă
               </button>
             </div>
+            <p id="lesson-own-help" className="mt-1 text-[11px]" aria-live="polite">
+              {ownError ? <span data-own-error className="font-semibold text-amber-700">{ownError}</span>
+                : missing.length > 0 ? <span className="text-slate-500">{`${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ' …' : ''} ${missing.length === 1 ? 'nu are' : 'nu au'} ${groupOf(item) ? 'grupul' : 'litera'} lecției; ${missing.length === 1 ? 'se scrie' : 'se scriu'} oricum.`}</span>
+                : null}
+            </p>
+            {words.length > 0 ? (
+              <div className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Cuvintele de pe fișă">
+                {words.map((w) => (
+                  <button key={w} type="button" onClick={() => pickWord(w)} aria-pressed aria-label={`Scoate ${w} din lecție`} data-lesson-word={w}
+                    className="inline-flex min-h-11 items-center gap-1 rounded-full border border-blue-600 bg-blue-600 px-3 text-sm font-semibold text-white">
+                    {w}
+                    <X className="h-3.5 w-3.5" aria-hidden />
+                  </button>
+                ))}
+                {words.length > 1 && (
+                  <button type="button" data-lesson-clear onClick={() => setWords([])}
+                    className="inline-flex min-h-11 items-center rounded-full px-3 text-xs font-semibold text-slate-600 underline hover:text-slate-900">
+                    Scoate-le pe toate
+                  </button>
+                )}
+              </div>
+            ) : (
+              <p className="mt-1.5 text-[11px] text-slate-500">Niciun cuvânt încă: partea „Cuvinte” nu apare pe fișă.</p>
+            )}
+
+            <span className="mb-1 mt-3 block text-xs font-semibold uppercase tracking-wider text-slate-700">Sugestii</span>
+            {!data ? (
+              <p className="text-xs text-slate-500" aria-live="polite">Se încarcă sugestiile…</p>
+            ) : others.length ? (
+              <div className="flex flex-wrap gap-1.5" aria-label="Sugestii de cuvinte">
+                {others.map((w) => {
+                  const locked = !isWordAllowed(w, tier);
+                  return (
+                    <button key={w} type="button" onClick={() => pickWord(w)} aria-pressed={false} disabled={words.length >= LESSON_MAX_WORDS}
+                      aria-label={locked ? `Adaugă ${w} (varianta completă)` : `Adaugă ${w}`} data-lesson-word={w} data-lesson-suggestion
+                      className="inline-flex min-h-11 items-center gap-1 rounded-full border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 hover:border-blue-400 disabled:opacity-40">
+                      {locked ? <Lock className="h-3.5 w-3.5 text-amber-600" aria-hidden /> : <Plus className="h-3.5 w-3.5" aria-hidden />}
+                      {w}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-[11px] text-slate-500">Toate sugestiile sunt deja pe fișă.</p>
+            )}
           </>
         )}
         <WordOptions lesson />

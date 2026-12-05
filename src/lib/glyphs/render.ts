@@ -79,6 +79,11 @@ export function renderGlyph(glyph: Glyph, style: GlyphStyle): DrawOp[] {
       ops.push({ t: 'path', subpaths, stroke: style.color, strokeWidth: w * 0.6, cap: 'round' });
       continue;
     }
+    // the comma of a sentence: a dash pattern would cut it into a ring and a speck
+    if (stroke.solid && (style.variant === 'dashed' || style.variant === 'dotted')) {
+      ops.push({ t: 'path', subpaths, stroke: style.color, strokeWidth: w, cap: 'round' });
+      continue;
+    }
     switch (style.variant) {
       case 'solid':
         ops.push({ t: 'path', subpaths, stroke: style.color, strokeWidth: w * pen, cap: 'round' });
@@ -118,7 +123,7 @@ export function renderGlyph(glyph: Glyph, style: GlyphStyle): DrawOp[] {
     glyph.strokes.forEach((stroke, i) => {
       if (i >= (style.maxDots ?? Infinity) || isDotStroke(stroke)) return;
       // no ring on the comma of Ș/Ț: a circle on so small a sign would change its shape
-      if (!stroke.pen || stroke.pen >= 1) rings.push({ p: flattenSubpath(stroke.subpaths[0])[0], r: ringR });
+      if ((!stroke.pen || stroke.pen >= 1) && !stroke.solid) rings.push({ p: flattenSubpath(stroke.subpaths[0])[0], r: ringR });
       if (!style.startDots) return;
       const others = lines.filter((_, j) => j !== i).flat(2);
       const p = dotPosition(stroke, outline, numbers.map((d) => d.p), r * 0.8, w, centre, others);
