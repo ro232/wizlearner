@@ -1,6 +1,6 @@
 import type { Glyph, Pt, Seg, Stroke, Subpath } from './types';
 import { flattenSubpath } from './geometry';
-import { normalizeKey, traceLetters } from './data';
+import { normalizeKey, sentenceMarkGlyph, traceLetters } from './data';
 import MODEL from './cursive-model.json';
 
 /**
@@ -32,6 +32,8 @@ const DATA = MODEL as unknown as Record<string, ModelLetter>;
 const OVAL_LETTERS = ['a', 'ă', 'â', 'd', 'g', 'q', 'o'];
 const UPPER_GAP = 3; // capitals are not joined: a little room before the next letter
 const SPACE = 34;
+/** Room before a sign of a sentence, from the end of the word's exit tail (the full stop of layout.ts keeps 12). */
+const CURSIVE_MARK_GAP: Record<string, number> = { '.': 12, ',': 4, '!': 16, '?': 16 };
 
 export function hasCursive(ch: string): boolean {
   return normalizeKey(ch) in DATA;
@@ -64,11 +66,12 @@ function exitStrokeIndex(letter: ModelLetter): number {
   return best;
 }
 
-function strokesToGlyph(key: string, polys: { pts: Pt[]; mark: boolean; main: boolean }[]): Glyph {
+function strokesToGlyph(key: string, polys: { pts: Pt[]; mark: boolean; main: boolean; solid?: boolean }[]): Glyph {
   const strokes: Stroke[] = polys.map((p) => ({
     subpaths: [subpathOf(p.pts)],
     arrowAt: p.mark ? null : p.main ? [0.3, 0.72] : undefined,
     ...(p.mark ? { mark: true } : {}),
+    ...(p.solid ? { solid: true } : {}),
   }));
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const st of strokes)
@@ -140,10 +143,11 @@ function ovalFromTop(main: Pt[]): Pt[] | undefined {
 
 /**
  * A word written as one joined line. Small letters join; capitals stand on their own, as in the
- * book. Letters from other alphabets are written as their base letter (á → a); other signs are skipped.
+ * book. Letters from other alphabets are written as their base letter (á → a); the signs „, ? ! .” are
+ * written after the word, slanted like the letters; other signs are skipped.
  */
 export function cursiveWord(text: string): Glyph | undefined {
-  const out: { pts: Pt[]; mark: boolean; main: boolean }[] = [];
+  const out: { pts: Pt[]; mark: boolean; main: boolean; solid?: boolean }[] = [];
   let cursorX = 0; // right edge of what is written so far (for capitals, spaces and the first letter)
   let prevEnd: { p: Pt; d: Pt } | null = null;
   let prevMaxX = -Infinity;
@@ -159,6 +163,18 @@ export function cursiveWord(text: string): Glyph | undefined {
       const x0 = Math.max(cursorX, prevMaxX) + 6;
       out.push({ pts: [{ x: x0, y: 76 }, { x: x0 + 14, y: 76 }], mark: true, main: false });
       cursorX = x0 + 14 + 4;
+      prevMaxX = cursorX;
+      prevEnd = null;
+      continue;
+    }
+    const sign = sentenceMarkGlyph(raw);
+    if (sign) {
+      // „, ? ! .”: the print sign with the slant of the handwriting, a little after the word
+      const sheared = sign.strokes.map((st) => flattenSubpath(st.subpaths[0]).map((p) => ({ x: p.x + SLANT * (100 - p.y), y: p.y })));
+      const minX = Math.min(...sheared.flat().map((p) => p.x));
+      const dx = (out.length ? cursorX + (CURSIVE_MARK_GAP[raw] ?? 10) : 0) - minX;
+      sign.strokes.forEach((st, i) => out.push({ pts: shift(sheared[i], dx), mark: !!st.mark, main: false, solid: !!st.solid }));
+      cursorX = Math.max(cursorX, ...sheared.flat().map((p) => p.x + dx));
       prevMaxX = cursorX;
       prevEnd = null;
       continue;

@@ -1,7 +1,7 @@
 import type { WorksheetConfig, Tier } from '@/types';
 import { sheetCompetenceLabel } from '@/lib/curriculum/sheet';
-import type { DrawOp, Glyph, PageOps } from '@/lib/glyphs/types';
-import { getGlyph, hintFor, normalizeKey, traceLetters, type Alphabet } from '@/lib/glyphs/data';
+import type { DrawOp, Glyph, PageOps, Pt } from '@/lib/glyphs/types';
+import { getGlyph, hintFor, normalizeKey, sentenceMarkGlyph, traceLetters, type Alphabet } from '@/lib/glyphs/data';
 import { madeWith, BRAND_NAME } from '@/lib/brand';
 import { isProperNoun } from '@/lib/themes';
 import { cursiveGlyph, cursiveWord } from '@/lib/glyphs/cursive';
@@ -124,15 +124,47 @@ export function wordInCase(word: string, mode: WorksheetConfig['letterMode'], ki
   return w.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase());
 }
 
+/** Room between the last letter of a word and the sign after it (glyph units, ink to ink of the centre lines). */
+const MARK_GAP: Record<string, number> = { '.': 22, ',': 14, '!': 20, '?': 18 };
+
+/**
+ * A glyph with a sign of a sentence („, ? ! .”) after it: part of the last letter, as the full stop
+ * is (withFullStop), so it sits close to the word instead of in a letter's own wide slot.
+ */
+function withMark(g: Glyph, mark: Glyph, gap: number): Glyph {
+  const dx = g.bbox.maxX + gap - mark.bbox.minX;
+  const move = (p: Pt): Pt => ({ x: p.x + dx, y: p.y });
+  const strokes = mark.strokes.map((st) => ({
+    ...st,
+    subpaths: st.subpaths.map((sp) => ({ start: move(sp.start), segs: sp.segs.map((sg) => (sg.kind === 'L' ? { kind: 'L' as const, p: move(sg.p) } : { kind: 'C' as const, c1: move(sg.c1), c2: move(sg.c2), p: move(sg.p) })) })),
+  }));
+  const maxX = mark.bbox.maxX + dx;
+  return {
+    ...g,
+    key: `${g.key}${mark.key}`,
+    strokes: [...g.strokes, ...strokes],
+    width: Math.max(g.width, maxX - g.bbox.minX),
+    bbox: { minX: g.bbox.minX, minY: Math.min(g.bbox.minY, mark.bbox.minY), maxX, maxY: Math.max(g.bbox.maxY, mark.bbox.maxY) },
+  };
+}
+
 /**
  * Glyphs for a word; spaces keep their room. A letter we have no drawing for (á, ö, ł …) is
- * traced as its base letter, so no letter of a name goes missing; other signs are skipped.
+ * traced as its base letter, so no letter of a name goes missing. The signs of a sentence
+ * („, ? ! .”) are traced right after the word they follow; other signs are skipped.
  */
 export function glyphsForWord(text: string): Glyph[] {
   const out: Glyph[] = [];
   for (const ch of traceLetters(text)) {
     if (ch === ' ') {
       if (out.length && out[out.length - 1] !== SPACE_GLYPH) out.push(SPACE_GLYPH);
+      continue;
+    }
+    const mark = sentenceMarkGlyph(ch);
+    if (mark) {
+      const prev = out[out.length - 1];
+      if (prev && prev !== SPACE_GLYPH) out[out.length - 1] = withMark(prev, mark, MARK_GAP[ch] ?? 18);
+      else out.push(mark);
       continue;
     }
     const g = getGlyph(ch);
@@ -193,10 +225,15 @@ function withFullStop(g: Glyph, gap: number): Glyph {
   return { ...g, key: `${g.key}.`, strokes: [...g.strokes, dot], width: Math.max(g.width, x - g.bbox.minX), bbox: { ...g.bbox, maxX: x } };
 }
 
-/** Glyphs of a line of text (syllables, a sentence): print letters side by side, or one joined handwriting line; a final „.” is traced too. */
+/**
+ * Glyphs of a line of text (syllables, a sentence): print letters side by side, or one joined
+ * handwriting line, with the signs „, ? !” and the full stops traced too.
+ */
 function lineGlyphs(text: string, cursive: boolean): Glyph[] {
   const stop = /\.\s*$/.test(text);
-  const glyphs = cursive ? [cursiveWord(text)].filter((g): g is Glyph => !!g) : glyphsForWord(text);
+  // the final full stop is added below, as it always was; the signs inside the line come with the words
+  const body = stop ? text.replace(/\.\s*$/, '') : text;
+  const glyphs = cursive ? [cursiveWord(body)].filter((g): g is Glyph => !!g) : glyphsForWord(body);
   if (!stop || !glyphs.length) return glyphs;
   // print letters end on a full-width bar (E, L) or a round (o): a wider gap keeps the dot apart
   return [...glyphs.slice(0, -1), withFullStop(glyphs[glyphs.length - 1], cursive ? 12 : 22)];
