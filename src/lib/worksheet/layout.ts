@@ -276,7 +276,9 @@ function lessonRows(config: WorksheetConfig, tier: Tier): RowItem[] {
   if (words.length) {
     const offset = ((variantOf(config) - 1) * Math.max(1, counts.words)) % words.length;
     part('Cuvinte', counts.words, (k) => {
-      const text = wordInCase(words[(offset + k) % words.length], mode, 'theme');
+      // a word the teacher typed with a capital (Mihai, Moș Crăciun) keeps it; the others are written small
+      const w = words[(offset + k) % words.length];
+      const text = wordInCase(w, mode, /\p{Lu}/u.test(w) ? 'name' : 'theme');
       const glyphs = cursive ? (cursiveWord(text) ? [cursiveWord(text)!] : []) : glyphsForWord(text);
       if (!glyphs.length) return [];
       const row: RowItem = { item: text, glyphs, word: true };

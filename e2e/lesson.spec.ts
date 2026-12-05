@@ -67,6 +67,64 @@ test.describe('lecția literei', () => {
     expect(errors).toEqual([]);
   });
 
+  test('„Cuvintele tale”: own words typed, mixed with the suggestions or instead of them', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/generator?fisa=lectia-literei&clasa=CP');
+    await page.locator('[data-ready]').waitFor();
+    const panel = page.locator('[data-lesson-panel]');
+    const free = await locked(page, 'M');
+    // on the free plan, C (free) and words of free letters only (A–E)
+    if (free) await letter(page, 'C').click();
+    const L = free ? 'c' : 'm';
+    const ownWords = free ? ['cadă', 'acea'] : ['Mihai', 'moș-crăciun'];
+    const input = panel.getByLabel('Cuvintele tale');
+    await expect(input).toBeVisible();
+    const chosen = panel.locator('[data-lesson-word][aria-pressed="true"]');
+    const suggestions = panel.locator('[data-lesson-suggestion]');
+    // the letter's words come in first, as suggestions taken
+    await expect(chosen.first()).toBeVisible();
+    // a typed word goes first (it is traced first); a full lesson makes room by dropping a suggestion from the end
+    const start = await chosen.count();
+    await input.fill(ownWords[0]);
+    await input.press('Enter');
+    await expect(chosen.first()).toHaveAttribute('data-lesson-word', ownWords[0]);
+    await expect(chosen).toHaveCount(Math.min(12, start + 1));
+    // instead of ours: all out; they wait in „Sugestii”
+    await panel.locator('[data-lesson-clear]').click();
+    await expect(chosen).toHaveCount(0);
+    await expect(suggestions.first()).toBeVisible();
+    // several at once, with a comma; Enter adds them
+    await input.fill(ownWords.join(', '));
+    await input.press('Enter');
+    await expect(input).toHaveValue('');
+    for (const w of ownWords) await expect(panel.locator(`[data-lesson-word="${w}"][aria-pressed="true"]`)).toBeVisible();
+    await expect(chosen).toHaveCount(2);
+    // a word with a digit is refused, with a reason
+    await input.fill(`${L}4r`);
+    await panel.getByRole('button', { name: 'Adaugă', exact: true }).click();
+    await expect(panel.locator('[data-own-error]')).toBeVisible();
+    await expect(chosen).toHaveCount(2);
+    await input.fill('');
+    // mixed: a suggestion joins them (on the free plan the words of C have letters of the full version:
+    // the offer opens instead); a chip takes a word off again
+    let n = 2;
+    if (free) {
+      await suggestions.first().click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+    } else {
+      await suggestions.first().click();
+      n = 3;
+    }
+    await expect(chosen).toHaveCount(n);
+    await panel.getByRole('button', { name: `Scoate ${ownWords[0]} din lecție` }).click();
+    await expect(chosen).toHaveCount(n - 1);
+    await expectPdfDownload(page, () => download(page).click());
+    await expectNoSidewaysScroll(page);
+    expect(errors).toEqual([]);
+  });
+
   test('„Altă variantă” traces the next words; back to free letters', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/generator?fisa=lectia-literei&clasa=CP');
