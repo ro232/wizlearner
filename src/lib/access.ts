@@ -18,6 +18,11 @@ import { isFreeR34Item, isR34Item } from '@/lib/worksheet/r34';
  * This is a convenience gate in the browser, not a security boundary: the paid
  * tier itself is only ever set on the server (see supabase/migrations).
  */
+/** On the free plan the group sheets (/grupa, and the home page's demo) can be tried with this many children. */
+export const FREE_GROUP_LIMIT = 3;
+/** How many children of a list (already capped at MAX_CHILDREN) get a sheet on this tier. */
+export const groupSheetCount = (tier: Tier, children: number): number => (tier === 'free' ? Math.min(children, FREE_GROUP_LIMIT) : children);
+
 /** Math sheets of the full plan only (a test checks they match math.ts PAID_MATH_TYPES). */
 const PAID_MATH_ITEMS: readonly string[] = ['calmonth', 'units', 'frac'];
 

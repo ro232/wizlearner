@@ -14,15 +14,6 @@ export interface HomeSheet {
 export const sheetSvg = (s: Pick<HomeSheet, 'clasa' | 'subiect'>) => `/fise-de-lucru/${s.clasa}/${s.subiect}/fisa.svg`;
 export const sheetPage = (s: Pick<HomeSheet, 'clasa' | 'subiect'>) => `/fise-de-lucru/${s.clasa}/${s.subiect}`;
 
-/** The large sheet next to the title. */
-export const HERO_SHEET: HomeSheet = {
-  clasa: 'clasa-pregatitoare',
-  subiect: 'litere-de-tipar',
-  title: 'Litere de tipar',
-  level: 'Clasa pregătitoare',
-  alt: 'Fișă de clasa pregătitoare: literele A, B, C de tipar, de urmărit și de scris pe liniatură',
-};
-
 /** „Fișe folosite des”: four sheets, from grădiniță to clasa I. */
 export const POPULAR_SHEETS: HomeSheet[] = [
   { clasa: 'gradinita', subiect: 'cifre', title: 'Cifre de trasat', level: 'Grădiniță', alt: 'Fișă de grădiniță: cifrele 1, 2, 3 de urmărit' },

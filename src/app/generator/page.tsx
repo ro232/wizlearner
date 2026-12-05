@@ -10,6 +10,8 @@ import { SheetContentBar } from '@/components/worksheet/sheet-content-bar';
 import { QuickStart } from '@/components/worksheet/quick-start';
 import { LockedNotice } from '@/components/worksheet/locked-notice';
 import { DownloadError } from '@/components/worksheet/download-error';
+import { SharePdfButton } from '@/components/worksheet/share-pdf-button';
+import { worksheetPdfFile } from '@/lib/share-pdf';
 import { pagini } from '@/components/worksheet/plural';
 import { track } from '@/lib/analytics';
 import { logDownload } from '@/lib/projects';
@@ -74,6 +76,9 @@ export default function GeneratorPage() {
     () => ({ empty: !hasContent(config, tier), pages: countWorksheetPages(config, tier) }),
     [config, tier],
   );
+
+  // a shared PDF is always the sheet as it is now
+  const shareKey = useMemo(() => `${tier}:${JSON.stringify(config)}`, [config, tier]);
 
   // an evaluation: which pages are the pupils' and which the teacher's (the class set is printed from the first ones)
   const printHint = useMemo(() => {
@@ -297,7 +302,13 @@ export default function GeneratorPage() {
               <WorksheetPreview config={config} tier={tier} />
             </div>
             {/* phones: sending the sheet to the parents, right under it (the action bar has no room left) */}
-            {!empty && <div className="lg:hidden">{homework('w-full h-12 text-sm')}</div>}
+            {!empty && (
+              <div className="lg:hidden flex flex-col gap-2">
+                {homework('w-full h-12 text-sm')}
+                {/* phones and tablets that can share a file: the PDF straight to WhatsApp, e-mail… */}
+                <SharePdfButton makeFile={() => worksheetPdfFile(config, tier)} fileKey={shareKey} className="w-full" />
+              </div>
+            )}
             {/* stays in view even when the column cannot shrink any further (a long notice, a very low window) */}
             <div className="hidden lg:block space-y-1.5 lg:sticky lg:bottom-0 lg:z-10 lg:bg-paper lg:pt-1 lg:pb-2">
               <DownloadError message={error} />

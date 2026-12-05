@@ -9,6 +9,7 @@ import { useToast } from '@/components/ui/toast';
 import { PagesPreview } from '@/components/worksheet/pages-preview';
 import { PaywallModal } from '@/components/worksheet/paywall-modal';
 import { useWorksheetStore } from '@/stores/worksheet-store';
+import { FREE_GROUP_LIMIT } from '@/lib/access';
 import { THEMES, themeById } from '@/lib/themes';
 import { ALPHABETS } from '@/lib/glyphs/data';
 import { buildGroupPages, childSheetConfig, parseNameList, MAX_CHILDREN, MAX_LETTERS } from '@/lib/worksheet/group';
@@ -26,8 +27,6 @@ import type { Difficulty, LetterMode, Script } from '@/types';
 import { SCHOOL_LEVELS, sheetCompetenceLabel, type SchoolLevel } from '@/lib/curriculum/sheet';
 import { HomeworkButton } from '@/components/homework/homework-dialog';
 
-/** On the free plan the group sheets can be tried with a few children. */
-const FREE_GROUP_LIMIT = 3;
 
 const EXAMPLE = 'Ana Popescu\nȘtefan\nMaria-Ioana\nLuca\nIrina';
 

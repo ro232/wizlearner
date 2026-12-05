@@ -11,9 +11,10 @@ import { PagesPreview } from '@/components/worksheet/pages-preview';
 import { PaywallModal } from '@/components/worksheet/paywall-modal';
 import { useWorksheetStore } from '@/stores/worksheet-store';
 import { buildNameBookPages } from '@/lib/worksheet/name-book';
-import { DEFAULT_CONFIG, type LetterMode, type Script, type WorksheetConfig } from '@/types';
+import type { LetterMode, Script, WorksheetConfig } from '@/types';
+import { nameSheetConfig } from '@/lib/name-sheet';
+import { readNamePrefill } from '@/lib/name-prefill';
 import { downloadPagesPdf, generateWorksheetPDF, printWorksheetPDF } from '@/lib/pdf/actions';
-import { lettersOfWord } from '@/lib/glyphs/data';
 import { logDownload, takeProject } from '@/lib/projects';
 import { SaveProjectButton } from '@/components/projects/save-project-button';
 import { sanitizeNameProject } from '@/components/projects/sanitize-project';
@@ -46,32 +47,18 @@ export default function NameSheetPage() {
     setScript(p.script);
     setKind(p.kind);
   }, []);
+  // „Mai multe opțiuni →” from the home page's demo: the name comes in the address fragment
+  // (/nume#nume=Maria, never sent to the server). Taken once, then removed from the address.
+  useEffect(() => {
+    const prefill = readNamePrefill(window.location.hash);
+    if (/nume=/.test(window.location.hash)) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    if (prefill) setName(prefill);
+  }, []);
   const nameRef = useRef<HTMLInputElement>(null);
   useTypedBeforeHydration(nameRef, setName);
   const bookPages = useMemo(() => (kind === 'book' ? buildNameBookPages(name || 'Ana', script) : []), [kind, name, script]);
 
-  const config: WorksheetConfig = useMemo(() => {
-    const clean = name.trim();
-    // Each distinct letter of the name gets its own row first, then the whole name fills the page.
-    const letters = withLetters && clean ? lettersOfWord(clean, mode === 'lowercase' ? 'lowercase' : 'uppercase') : [];
-    return {
-      ...DEFAULT_CONFIG,
-      category: 'letters',
-      alphabet: 'ro',
-      letterMode: mode === 'lowercase' ? 'lowercase' : 'uppercase',
-      script,
-      selectedItems: letters.slice(0, 4),
-      customWords: clean ? [clean] : [],
-      childName: clean,
-      customTitle: clean ? `Numele meu: ${clean}` : 'Numele meu',
-      rowsPerPage: 7,
-      showLetterIcons: false,
-      fillPage: true,
-    };
-  }, [name, mode, withLetters, script]);
-
-  // Paired mode writes the name with a capital first letter ("Ștefan").
-  const sheet = useMemo<WorksheetConfig>(() => (mode === 'paired' ? { ...config, letterMode: 'paired', selectedItems: [] } : config), [config, mode]);
+  const sheet = useMemo<WorksheetConfig>(() => nameSheetConfig({ name, mode, script, withLetters }), [name, mode, script, withLetters]);
   const empty = !name.trim();
 
   const run = (what: 'download' | 'print') => {

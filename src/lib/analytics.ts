@@ -50,6 +50,7 @@
  *   typed     „Caută fișe”: true/false, words were typed (never the words themselves)
  *   free      „Caută fișe”: true/false, the filter „doar gratuite” / the opened sheet is a free one
  *   answers   „Caută fișe”: true/false, the filter „cu răspunsuri”
+ *   mode      the home page's demo: copil | grupa (with `count`, how many sheets; never the names)
  *
  * „Caută fișe” also reuses level (the class filter), subject (the subject filter: romana | matematica |
  * mediu …) and kind (fisa | evaluare).
@@ -58,7 +59,7 @@
  * (current page, referrer, …), so the settings and the teacher's title in it never reach analytics.
  */
 export const ALLOWED_PROPS: ReadonlySet<string> = new Set([
-  'plan', 'tier', 'category', 'book', 'level', 'preset', 'kind', 'format', 'script', 'theme', 'source', 'result', 'status', 'pages', 'count', 'words', 'subject', 'days', 'named', 'results', 'typed', 'free', 'answers',
+  'plan', 'tier', 'category', 'book', 'level', 'preset', 'kind', 'format', 'script', 'theme', 'source', 'result', 'status', 'pages', 'count', 'words', 'subject', 'days', 'named', 'results', 'typed', 'free', 'answers', 'mode',
 ]);
 
 type PostHog = typeof import('posthog-js').default;

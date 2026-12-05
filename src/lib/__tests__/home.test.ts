@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { landingPage } from '@/lib/seo/landing';
-import { HERO_SHEET, POPULAR_SHEETS, sheetPage, sheetSvg } from '@/components/home/home-sheets';
+import { POPULAR_SHEETS, sheetPage, sheetSvg } from '@/components/home/home-sheets';
 import { ALL_TOOLS, CADRU_NAV, NAV_ITEMS, PARINTE_NAV, navHrefs, navItemsFor } from '@/components/layout/nav-items';
 import { CHILD_STAGES } from '@/stores/role-store';
 import { HEAVY_ROUTES, STAGE_TOPICS, linkPrefetch } from '@/lib/role-links';
@@ -12,26 +12,48 @@ describe('home page', () => {
   const home = () => readFileSync('src/app/page.tsx', 'utf8');
 
   it('the sheets it shows are real: each one has its page and its static SVG', () => {
-    const sheets = [HERO_SHEET, ...POPULAR_SHEETS];
     expect(POPULAR_SHEETS).toHaveLength(4);
-    expect(new Set(sheets.map(sheetPage)).size).toBe(sheets.length);
-    for (const s of sheets) {
+    expect(new Set(POPULAR_SHEETS.map(sheetPage)).size).toBe(POPULAR_SHEETS.length);
+    for (const s of POPULAR_SHEETS) {
       expect(landingPage(s.clasa, s.subiect), sheetPage(s)).toBeDefined();
       expect(sheetSvg(s)).toBe(`${sheetPage(s)}/fisa.svg`);
       expect(s.alt.length, sheetPage(s)).toBeGreaterThan(20);
     }
   });
 
-  it('has one h1, the two calls to action and the role cards, and loads no sheet engine', () => {
+  it('has one h1, the demo in the hero, the role cards right under it, and loads no sheet engine', () => {
     const src = home();
     expect(src.match(/<h1[\s>]/g)).toHaveLength(1);
+    // the hero: the headline inside the demo, then the role cards
+    expect(src.indexOf('<HomeDemo')).toBeLessThan(src.indexOf('<h1'));
+    expect(src.indexOf('<Hero />')).toBeLessThan(src.indexOf('<RoleCards />'));
     expect(src).toMatch(/<Link href="\/generator" prefetch=\{false\}[^>]*>Fă o fișă<\/Link>/);
     expect(src).toContain('href="/cauta"');
-    expect(src).toContain('<RoleCards />');
     expect(readFileSync('src/components/home/role-cards.tsx', 'utf8')).toContain('data-role-card={c.role}');
     for (const f of ['src/app/page.tsx', 'src/components/home/home-sheets.ts', 'src/components/home/advent-banner.tsx']) {
       expect(readFileSync(f, 'utf8'), f).not.toMatch(/from '@\/(lib\/(worksheet|glyphs|pdf)|components\/worksheet)\//);
     }
+  });
+
+  it('the demo loads its engine only with a dynamic import, never in the page’s first load', () => {
+    const demo = readFileSync('src/components/home/home-demo.tsx', 'utf8');
+    expect(demo).toContain("import('./demo-engine')");
+    // every static import of the demo (and of what it imports from this repo) stays light
+    const HEAVY = /from '(@\/lib\/(worksheet|glyphs)\/|@\/lib\/pdf\/(generate|actions)|@\/stores\/worksheet-store|@\/lib\/access|@\/lib\/name-sheet|@\/components\/worksheet\/(worksheet-preview|pages-preview)|\.\/demo-engine)/;
+    const files = ['src/components/home/home-demo.tsx', 'src/components/home/demo-samples.ts', 'src/components/worksheet/share-pdf-button.tsx', 'src/lib/share-pdf.ts', 'src/lib/name-prefill.ts', 'src/hooks/use-debounced-value.ts', 'src/lib/debounce.ts'];
+    for (const f of files) {
+      const code = readFileSync(f, 'utf8').replace(/^import type .*$/gm, '');
+      expect(code, f).not.toMatch(HEAVY);
+    }
+    // analytics, the download hook and the share button come with the engine, not in the first load
+    expect(demo).not.toMatch(/from '@\/(lib\/analytics|hooks\/use-download|components\/worksheet\/share-pdf-button|lib\/saved-groups)'/);
+    // the PDF code of the share button is itself a dynamic import
+    expect(readFileSync('src/lib/share-pdf.ts', 'utf8')).toContain("import('@/lib/pdf/generate-pdf')");
+    // the input fields survive typing before hydration; the browser tests wait for data-ready
+    expect(demo.match(/useTypedBeforeHydration\(/g)).toHaveLength(2);
+    expect(demo).toContain('data-ready=');
+    // links to the heavy routes are not fetched ahead of the click
+    expect(demo).toMatch(/<Link href="\/grupa" prefetch=\{false\}/);
   });
 });
 
