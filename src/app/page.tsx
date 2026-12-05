@@ -5,41 +5,39 @@ import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { AdventBanner } from '@/components/home/advent-banner';
 import { RoleCards } from '@/components/home/role-cards';
-import { HERO_SHEET, POPULAR_SHEETS, sheetPage, sheetSvg } from '@/components/home/home-sheets';
+import { HomeDemo } from '@/components/home/home-demo';
+import { POPULAR_SHEETS, sheetPage, sheetSvg } from '@/components/home/home-sheets';
 import { routeMetadata } from '@/lib/seo/metadata';
 
 export const metadata: Metadata = routeMetadata('/');
 
 const wrap = 'max-w-[1120px] mx-auto px-4 sm:px-6';
 const h2 = 'text-[26px] sm:text-[32px] font-bold leading-tight tracking-[-0.02em] text-ink';
-const primaryBtn = 'inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-6 text-base font-semibold text-white transition-colors hover:bg-brand-hover';
-const secondaryBtn = 'inline-flex min-h-12 items-center justify-center rounded-xl border border-line-strong bg-white px-6 text-base font-semibold text-ink transition-colors hover:bg-paper';
 
+/**
+ * The hero shows the product working instead of explaining it: one headline, one line, and the
+ * instant demo next to it (under it on a phone). The demo loads the sheet engine only when used.
+ */
 function Hero() {
   return (
-    <section className={`${wrap} pt-12 pb-14 sm:pt-[88px] sm:pb-[72px] grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-14 items-center`}>
-      <div className="flex flex-col gap-6 min-w-0">
-        <p className="text-sm font-semibold text-brand">Grădiniță, clasa pregătitoare, clasele I și a II-a</p>
-        <h1 className="text-[38px] sm:text-[52px] lg:text-[56px] font-bold leading-[1.05] tracking-[-0.03em] text-ink">
-          Fișe de lucru pe programă, gata de printat.
+    <section className={`${wrap} pt-8 pb-14 sm:pt-14 sm:pb-[72px]`}>
+      <HomeDemo
+        more={
+          <p className="text-[15px] leading-relaxed text-slate-600">
+            Cauți altceva?{' '}
+            <Link href="/generator" prefetch={false} className="font-semibold text-brand hover:text-brand-hover hover:underline">Fă o fișă</Link>{' '}
+            cu litere, cifre sau matematică, sau{' '}
+            <Link href="/cauta" className="font-semibold text-brand hover:text-brand-hover hover:underline">caută printre 600 de fișe</Link>.
+          </p>
+        }
+      >
+        <h1 className="text-[32px] sm:text-[44px] lg:text-[48px] font-bold leading-[1.08] tracking-[-0.03em] text-ink">
+          Fișe de lucru cu numele copilului, gata în câteva secunde
         </h1>
-        <p className="max-w-[520px] text-lg sm:text-[19px] leading-relaxed text-slate-600">
-          Alegi ce exersează copilul, scrii numele lui și descarci PDF-ul. Fără cont, în câteva secunde.
+        <p className="mt-4 max-w-[520px] text-lg leading-relaxed text-slate-600">
+          Scrie numele și vezi fișa pe loc. Pentru grădiniță și <span className="whitespace-nowrap">clasele 0–II</span>, fără cont.
         </p>
-        <div className="flex flex-col min-[420px]:flex-row flex-wrap gap-3">
-          <Link href="/generator" prefetch={false} className={primaryBtn}>Fă o fișă</Link>
-          <Link href="/cauta" className={secondaryBtn}>Caută printre 600 de fișe</Link>
-        </div>
-      </div>
-      <figure className="mx-auto w-full max-w-[280px] sm:max-w-[340px]">
-        <Link href={sheetPage(HERO_SHEET)} className="block rounded-xl border border-line bg-white p-3 transition-colors hover:border-line-strong">
-          <img src={sheetSvg(HERO_SHEET)} alt={HERO_SHEET.alt} width={314} height={444} fetchPriority="high" decoding="async" className="block w-full h-auto" />
-        </Link>
-        <figcaption className="mt-3 flex justify-between gap-3 text-sm">
-          <span className="font-semibold text-ink">{HERO_SHEET.title}</span>
-          <span className="text-slate-600">{HERO_SHEET.level}</span>
-        </figcaption>
-      </figure>
+      </HomeDemo>
     </section>
   );
 }
