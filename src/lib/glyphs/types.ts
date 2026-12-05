@@ -39,6 +39,11 @@ export interface Stroke {
   mark?: boolean;
   /** Pen width of this stroke as a share of the letter's pen (the comma of Ș/Ț is finer than the letter). */
   pen?: number;
+  /**
+   * Too short for a dash or dot pattern (the comma of a sentence): traced copies draw it whole, at
+   * the letter's pen, as the full stop is, and without a start ring.
+   */
+  solid?: boolean;
 }
 
 export interface GlyphDef {
@@ -52,6 +57,8 @@ export interface GlyphDef {
   marks?: number;
   /** Pen width of the marks as a share of the letter's pen (default 1). */
   markPen?: number;
+  /** Every stroke is drawn whole in traced copies (see Stroke.solid). */
+  solid?: boolean;
 }
 
 export interface Glyph {

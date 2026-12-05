@@ -305,6 +305,62 @@ describe('the lesson leaves the page', () => {
   });
 });
 
+describe('the teacher’s own words', () => {
+  const OWN = ['Mihai', 'moș-crăciun', 'mămăligă', 'pom'];
+  const own = (over: Partial<WorksheetConfig> = {}) =>
+    lessonM({ lesson: { counts: { letter: 0, syll: 0, words: 4, sentence: 0 }, words: [...OWN] }, ...over });
+
+  it('cleaned like the words to trace: letters, spaces, hyphens; one form for ş; unique; at most 12', () => {
+    const raw = ['  Mihai ', 'moş-crăciun', 'măr 2', '<b>mama</b>', 'mămăligă', 'Mihai', 'a  b', ...Array.from({ length: 12 }, (_, i) => `m${'a'.repeat(i + 1)}`)];
+    const words = sanitizeLesson({ words: raw }).words!;
+    expect(words.slice(0, 4)).toEqual(['Mihai', 'moș-crăciun', 'mămăligă', 'a b']);
+    expect(words).toHaveLength(12);
+    expect(sanitizeLesson({ words: ['x'.repeat(25)] }).words).toEqual([]);
+  });
+
+  it('on the sheet, in the teacher’s order, mixed with ours; a typed capital stays, a word without the letter too', () => {
+    expect(kinds(own({ letterMode: 'paired', selectedItems: ['Mm'] }))).toEqual(['[Cuvinte] Mihai', 'moș-crăciun', 'mămăligă', 'pom']);
+    expect(kinds(own({ letterMode: 'uppercase' }))).toEqual(['[Cuvinte] MIHAI', 'MOȘ-CRĂCIUN', 'MĂMĂLIGĂ', 'POM']);
+    expect(kinds(own({ letterMode: 'lowercase', selectedItems: ['m'] }))).toEqual(['[Cuvinte] mihai', 'moș-crăciun', 'mămăligă', 'pom']);
+    // handwriting: joined, the hyphen kept
+    const cur = rowItems(own({ script: 'cursive', letterMode: 'paired', selectedItems: ['Mm'] }), 'full');
+    expect(cur.map((r) => r.item)).toEqual(['Mihai', 'moș-crăciun', 'mămăligă', 'pom']);
+    expect(cur.every((r) => r.glyphs.length === 1)).toBe(true);
+    // the PDF pages draw them
+    expect(fp(own())).not.toEqual(fp(lessonM({ lesson: { counts: { letter: 0, syll: 0, words: 4, sentence: 0 }, words: ['măr', 'mamă', 'masă', 'melc'] } })));
+  });
+
+  it('saved and sent as homework as they are', () => {
+    const c = own({ childName: 'Ioana' });
+    expect(configForSaving(c).lesson?.words).toEqual(OWN);
+    expect(sanitizeConfig(JSON.parse(JSON.stringify(configForSaving(c)))).lesson).toEqual(c.lesson);
+    const key = homeworkKeys({ HOMEWORK_LINK_SECRET: 'test-secret-0123456789abcdef' })[0];
+    const now = Date.UTC(2026, 11, 6);
+    const token = createHomeworkToken({ kind: 'sheet', config: configForSaving(c), tier: 'full', expiresAt: now + 86_400_000 } as never, key);
+    const res = verifyHomeworkToken(token, [key], now);
+    if (!res.ok || res.homework.kind !== 'sheet') throw new Error('link');
+    expect(res.homework.config.lesson?.words).toEqual(OWN);
+    expect(homeworkPages(res.homework, '').map((p) => createHash('sha256').update(pageToSvg(p)).digest('hex'))).toEqual(fp({ ...c, childName: '' }));
+  });
+
+  it('store: typed words replace or join ours, cleaned, at most 12', () => {
+    const store = useWorksheetStore;
+    store.getState().resetConfig();
+    store.getState().setLessonMode(true);
+    store.getState().setLessonItem('M', ['măr', 'mamă']);
+    // join ours
+    store.getState().setLessonWords([...store.getState().config.lesson!.words!, 'Mihai', ' moş ', 'm4r']);
+    expect(store.getState().config.lesson?.words).toEqual(['măr', 'mamă', 'Mihai', 'moș']);
+    // replace ours
+    store.getState().setLessonWords([]);
+    store.getState().toggleLessonWord('mămăligă');
+    expect(store.getState().config.lesson?.words).toEqual(['mămăligă']);
+    store.getState().setLessonWords(Array.from({ length: 20 }, (_, i) => `m${'a'.repeat(i + 1)}`));
+    expect(store.getState().config.lesson?.words).toHaveLength(12);
+    store.getState().resetConfig();
+  });
+});
+
 describe('store: the lesson', () => {
   const store = useWorksheetStore;
   beforeEach(() => store.getState().resetConfig());
