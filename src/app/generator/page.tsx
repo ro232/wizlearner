@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Download, Eye, Loader2, Printer, Save } from 'lucide-react';
+import { Download, Eye, Loader2, Package, PackagePlus, Printer, Save } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Button } from '@/components/ui/button';
 import { GeneratorControls } from '@/components/worksheet/generator-controls';
@@ -33,6 +33,10 @@ import { itemConfig, parseItemParam } from '@/lib/catalog/item-link';
 import { HomeworkButton, type HomeworkRequest } from '@/components/homework/homework-dialog';
 import { nameRowIndex } from '@/lib/homework/pages';
 import { evaluationPageSplit, evaluationPrintHint } from '@/lib/worksheet/evaluation';
+import { MAX_PACK_ITEMS, hydratePackStore, usePackStore } from '@/stores/pack-store';
+import { openPack } from '@/stores/pack-ui';
+import { packItemTitle } from '@/lib/pack/title';
+import { fise } from '@/components/worksheet/plural';
 
 /**
  * The sheet a first visit starts with, instead of an empty page: three free letters, at the first
@@ -243,6 +247,48 @@ export default function GeneratorPage() {
     />
   );
 
+  // „Adaugă în pachet”: the sheet as it is now goes into „Pachetul meu” (without the child's name:
+  // the pack prints its own name on every sheet). The PDF of several sheets is made from the pack.
+  const packCount = usePackStore((s) => s.items.length);
+  useEffect(hydratePackStore, []);
+  const addToPack = () => {
+    if (empty) return;
+    const current = useWorksheetStore.getState().config;
+    const title = packItemTitle(current);
+    const res = usePackStore.getState().add({ title, pages, config: configForSaving(sanitizeConfig(current)) });
+    if (res === 'duplicate') return toast('Fișa aceasta e deja în pachet.');
+    if (res === 'full') return toast(`Pachetul are deja ${fise(MAX_PACK_ITEMS)}, cât încape.`, { error: true });
+    const count = usePackStore.getState().items.length;
+    track('pack_add', { items: count, pages, category: current.category });
+    toast(`Adăugată în pachet (${fise(count)}).`);
+  };
+  const packButtons = (className: string) => (
+    <div className={`flex gap-2 ${className}`}>
+      <Button
+        variant="outline"
+        onClick={addToPack}
+        disabled={empty}
+        data-pack-add
+        className="flex-1 h-12 lg:h-10 rounded-xl border border-line-strong bg-white font-semibold text-ink hover:bg-paper gap-2"
+      >
+        <PackagePlus className="w-5 h-5 shrink-0" aria-hidden />
+        Adaugă în pachet
+      </Button>
+      {packCount > 0 && (
+        <Button
+          variant="outline"
+          onClick={openPack}
+          aria-label={`Pachetul meu: ${fise(packCount)}`}
+          className="h-12 lg:h-10 px-3 rounded-xl border border-line-strong bg-white font-semibold text-ink hover:bg-paper gap-2"
+        >
+          <Package className="w-5 h-5 shrink-0" aria-hidden />
+          <span className="hidden sm:inline">Pachetul</span>
+          <span aria-hidden data-pack-count className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-brand text-white text-xs font-bold leading-[22px] text-center">{packCount}</span>
+        </Button>
+      )}
+    </div>
+  );
+
   const spinner = <Loader2 className="w-5 h-5 animate-spin" aria-hidden />;
 
   const actions = (
@@ -304,6 +350,7 @@ export default function GeneratorPage() {
             {/* phones: sending the sheet to the parents, right under it (the action bar has no room left) */}
             {!empty && (
               <div className="lg:hidden flex flex-col gap-2">
+                {packButtons('')}
                 {homework('w-full h-12 text-sm')}
                 {/* phones and tablets that can share a file: the PDF straight to WhatsApp, e-mail… */}
                 <SharePdfButton makeFile={() => worksheetPdfFile(config, tier)} fileKey={shareKey} className="w-full" />
@@ -314,7 +361,10 @@ export default function GeneratorPage() {
               <DownloadError message={error} />
               {hint}
               {actions}
-              {homework('w-full h-10 text-sm')}
+              <div className="flex gap-2">
+                {packButtons('flex-1 min-w-0')}
+                <div className="flex-1 min-w-0">{homework('w-full h-10 text-sm')}</div>
+              </div>
               <p className="text-center text-xs text-slate-600">
                 <kbd className="font-sans font-bold">{mac ? '⌘' : 'Ctrl'}+S</kbd> descarcă · <kbd className="font-sans font-bold">{mac ? '⌘' : 'Ctrl'}+P</kbd> printează · fișa se păstrează în acest browser
               </p>
