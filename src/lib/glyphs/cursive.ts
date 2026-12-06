@@ -20,6 +20,9 @@ import MODEL from './cursive-model.json';
 /** Slope of the oblique lines of the ruling (horizontal shift per unit of height), matching the book. */
 export const SLANT = 0.36;
 
+/** Pen of handwriting (glyph units; print has 10): it has thin loops, a lighter pen keeps them open. */
+export const CURSIVE_STROKE = 6;
+
 export type Entry = 'start' | 'low' | 'high' | 'none';
 
 interface ModelLetter {
