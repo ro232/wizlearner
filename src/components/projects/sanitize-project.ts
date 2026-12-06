@@ -2,6 +2,7 @@ import { DEFAULT_BOOK_CONFIG, type BookConfig } from '@/lib/book/interior';
 import { PAPER_LABELS, TRIM_SIZES, type PaperKey, type TrimKey } from '@/lib/book/spec';
 import { ALPHABETS } from '@/lib/glyphs/data';
 import { themeById } from '@/lib/themes';
+import { LETTER_GROUPS } from '@/lib/worksheet/letter-groups';
 import type { Difficulty, LetterMode, Script } from '@/types';
 
 /**
@@ -87,12 +88,15 @@ export interface GroupProject {
   variantSeed?: number;
 }
 
+/** A letter of the week: a capital of the alphabet, or a letter group of the clasa I plan („ce”). */
+export const isWeekItem = (l: string) => ALPHABETS.ro.includes(l) || (LETTER_GROUPS as readonly string[]).includes(l);
+
 export function sanitizeGroupProject(raw: unknown): GroupProject | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = obj(raw);
   return {
     themeId: typeof r.themeId === 'string' && themeById(r.themeId) ? r.themeId : undefined,
-    letters: Array.isArray(r.letters) ? r.letters.filter((l): l is string => typeof l === 'string' && ALPHABETS.ro.includes(l)).slice(0, 2) : [],
+    letters: Array.isArray(r.letters) ? r.letters.filter((l): l is string => typeof l === 'string' && isWeekItem(l)).slice(0, 2) : [],
     letterMode: oneOf(r.letterMode, ['uppercase', 'paired'] as const, 'uppercase'),
     script: oneOf(r.script, SCRIPTS, 'print'),
     difficulty: oneOf(r.difficulty, DIFFICULTIES, 'beginner'),

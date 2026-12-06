@@ -4,6 +4,7 @@ import { DEFAULT_CONFIG, type Difficulty, type LetterMode, type Script, type Wor
 import { normalizeKey } from '@/lib/glyphs/data';
 import { themeById } from '@/lib/themes';
 import { buildWorksheetPages } from './layout';
+import { groupInMode, groupOf } from './letter-groups';
 
 /** Kindergarten groups and classes rarely pass 30; the cap keeps one PDF printable. */
 export const MAX_CHILDREN = 40;
@@ -111,7 +112,13 @@ export function childSheetConfig(name: string, opts: Omit<GroupOptions, 'names'>
   // One page per child: the name, up to two letters of the week, then as many theme words as fit.
   const cursive = opts.script === 'cursive';
   // Handwriting is practised as capital + small letter (Aa), the small one joined in words.
-  const letters = opts.letters.slice(0, MAX_LETTERS).map((l) => (cursive && l.length === 1 ? `${l.toUpperCase()}${l.toLowerCase()}` : l));
+  // A letter group of the plan („ce”) is written in the sheet's letter mode (CE, Ce, ce).
+  const mode: LetterMode = cursive ? 'paired' : opts.letterMode;
+  const letters = opts.letters.slice(0, MAX_LETTERS).map((l) => {
+    const g = groupOf(l);
+    if (g) return groupInMode(g, mode);
+    return cursive && l.length === 1 ? `${l.toUpperCase()}${l.toLowerCase()}` : l;
+  });
   const room = ROWS_PER_SHEET - 1 - letters.length;
   const words = theme ? theme.words.slice(0, room).map((w) => w.word) : [];
   const wordPictures = theme ? Object.fromEntries(theme.words.map((w) => [w.word, w.emoji])) : {};
@@ -146,8 +153,10 @@ export function buildGroupPages(opts: GroupOptions): { pages: PageOps[]; perChil
     // Built as "full": the group feature itself is what is paid for (checked by the page).
     const difficulty = opts.levels?.[opts.keys?.[i] ?? name] ?? opts.difficulty;
     const sheet = buildWorksheetPages(childSheetConfig(name, { ...opts, difficulty }), 'full');
-    if (opts.withFindPages && opts.letters.length) {
-      const games = { ...childSheetConfig(name, { ...opts, difficulty }), category: 'games' as const, selectedItems: opts.letters.slice(0, MAX_LETTERS).map((l) => `find:${l}`), ...(opts.variantSeed ? { variantSeed: opts.variantSeed } : {}) };
+    // „Găsește litera” is for single letters: a letter group of the week gets no find page.
+    const findLetters = opts.letters.slice(0, MAX_LETTERS).filter((l) => !groupOf(l));
+    if (opts.withFindPages && findLetters.length) {
+      const games = { ...childSheetConfig(name, { ...opts, difficulty }), category: 'games' as const, selectedItems: findLetters.map((l) => `find:${l}`), ...(opts.variantSeed ? { variantSeed: opts.variantSeed } : {}) };
       sheet.push(...buildWorksheetPages(games, 'full'));
     }
     perChild.push(sheet.length);
