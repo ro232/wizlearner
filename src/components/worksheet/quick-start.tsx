@@ -22,13 +22,14 @@ export function QuickStart({ className = '', example = false }: { className?: st
       <p className="flex items-center gap-2 font-bold text-ink">
         <Sparkles className="w-4 h-4 shrink-0 text-pen" aria-hidden /> {example ? 'Am pus o fișă de exemplu. Schimb-o din setări sau pornește de la alta:' : 'Fișa e goală. Pornește de la una gata făcută:'}
       </p>
-      <div className="mt-3 flex flex-wrap gap-2">
+      {/* the example on a phone: the starts in one row that slides sideways, so the sheet is higher up */}
+      <div className={`mt-3 flex gap-2 ${example ? '-mx-4 flex-nowrap overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0' : 'flex-wrap'}`}>
         {PRESETS.map((p) => (
           <button
             key={p.id}
             type="button"
             onClick={() => start(p.id)}
-            className="h-11 px-4 rounded-xl border border-line bg-paper font-bold text-ink hover:bg-pencil/40 focus-visible:outline focus-visible:outline-2"
+            className="shrink-0 h-11 px-4 rounded-xl border border-line bg-paper font-bold text-ink hover:bg-pencil/40 focus-visible:outline focus-visible:outline-2"
           >
             {p.title}
           </button>

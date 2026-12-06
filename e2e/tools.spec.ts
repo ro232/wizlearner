@@ -122,19 +122,58 @@ test.describe('generator', () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 
-  test('on a phone, „Vezi fișa” leads to the sheet that just changed', async ({ page }) => {
-    test.skip(!isPhone(page), 'phones only');
+  test('on a phone, a small copy of the sheet follows the settings and opens large', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 1366) >= 1024, 'phones and tablets only');
+    const errors = watchErrors(page);
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
-    const letter = page.getByRole('button', { name: 'A', exact: true }).first();
-    await letter.scrollIntoViewIfNeeded();
-    await letter.click();
-    const see = page.getByRole('button', { name: /Vezi fișa/ });
-    await expect(see).toBeVisible();
-    await expect(see).toContainText('Fișa s-a schimbat');
-    await see.click();
-    await expect(page.locator('section[aria-label="Previzualizare"] canvas')).toBeInViewport();
-    await expect(see).toHaveCount(0);
+    const thumb = page.getByTestId('preview-thumb');
+    // the big preview is on screen: no copy
+    await page.getByRole('button', { name: 'Litera săptămânii' }).click();
+    await expect(page.locator('section[aria-label="Previzualizare"] canvas')).toBeVisible();
+    await expect(thumb).toBeHidden();
+    // further down, a change shows in the copy
+    const dots = page.getByRole('button', { name: /Literele de trasat: Puncte/ });
+    await dots.scrollIntoViewIfNeeded();
+    await expect(thumb).toBeVisible();
+    await dots.click();
+    await expect(thumb).not.toHaveAttribute('data-updating');
+    // typing (the keyboard is up): out of the way
+    const name = page.getByLabel('Numele copilului');
+    await name.focus();
+    await expect(thumb).toBeHidden();
+    await name.blur();
+    await dots.scrollIntoViewIfNeeded();
+    await expect(thumb).toBeVisible();
+    // a tap: the sheet on the whole screen, ×2, Esc closes and focus comes back
+    await thumb.click();
+    const dialog = page.getByTestId('preview-dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('canvas')).toBeVisible();
+    await dialog.getByTestId('preview-zoom').click();
+    await expect(dialog.getByTestId('preview-zoom')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(thumb).toBeFocused();
+    // the close button works too
+    await thumb.click();
+    await dialog.getByTestId('preview-close').click();
+    await expect(dialog).toBeHidden();
+    await expectNoSidewaysScroll(page);
+    expect(errors).toEqual([]);
+  });
+
+  test('the sheet opens large from the preview', async ({ page }) => {
+    await page.goto('/generator');
+    await page.locator('[data-ready]').waitFor();
+    await page.getByRole('button', { name: 'Litera săptămânii' }).click();
+    await page.getByTestId('preview-enlarge').click();
+    const dialog = page.getByTestId('preview-dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('canvas')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Închide' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByTestId('preview-enlarge')).toBeFocused();
   });
 
   test('a broken value left in the browser does not break the page', async ({ page }) => {

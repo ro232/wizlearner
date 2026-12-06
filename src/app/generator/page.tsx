@@ -1,11 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Download, Eye, Loader2, Package, PackagePlus, Printer, Save } from 'lucide-react';
+import { Download, Loader2, Maximize2, Package, PackagePlus, Printer, Save } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Button } from '@/components/ui/button';
 import { GeneratorControls } from '@/components/worksheet/generator-controls';
 import { WorksheetPreview } from '@/components/worksheet/worksheet-preview';
+import { PreviewDialog, PreviewThumb } from '@/components/worksheet/preview-zoom';
 import { SheetContentBar } from '@/components/worksheet/sheet-content-bar';
 import { QuickStart } from '@/components/worksheet/quick-start';
 import { LockedNotice } from '@/components/worksheet/locked-notice';
@@ -168,6 +169,7 @@ export default function GeneratorPage() {
   }, []);
   // still the untouched example: the ready-made starts stay in view above it
   const isExample = example !== null && config === example;
+  const startBox = empty ? <QuickStart /> : isExample ? <QuickStart example /> : <SheetContentBar />;
 
   // Ctrl/⌘+S downloads and Ctrl/⌘+P prints the sheet (not the web page around it).
   useEffect(() => {
@@ -210,27 +212,65 @@ export default function GeneratorPage() {
     };
   }, []);
 
-  // Phones: the preview is above the settings. Choosing a letter further down changes a sheet
-  // that is off screen, so a small „Vezi fișa” button appears, says the sheet changed and
-  // scrolls up to it.
+  // Large screens (lg): the sheet gets the whole height of its column; what is on the sheet and the
+  // ready-made starts go above the settings instead, so the preview does not shrink when they appear.
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+
+  // One page index for the preview, its small copy and the full-screen view.
+  const [pageIndex, setPageIndex] = useState(0);
+  const [zoomOpen, setZoomOpen] = useState(false);
+
+  // Phones and tablets: the preview is above the settings. While the settings scroll, a small copy
+  // of the sheet stays in a corner (PreviewThumb) and shows every change; a tap opens the sheet on the
+  // whole screen. Hidden while the big preview is in view and while something is being typed (the
+  // keyboard is up and the copy would sit on the field).
   const deskRef = useRef<HTMLDivElement>(null);
   const [previewInView, setPreviewInView] = useState(true);
   const [changed, setChanged] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [typing, setTyping] = useState(false);
   const inViewRef = useRef(true);
   useEffect(() => {
     const desk = deskRef.current;
     if (!desk || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        inViewRef.current = entry.isIntersecting;
-        setPreviewInView(entry.isIntersecting);
-        if (entry.isIntersecting) setChanged(false);
+        // seen: half of the sheet on screen, or enough of it to fill a good part of the screen
+        // (the first screen of a phone shows the top of the sheet: no copy over it)
+        const room = entry.rootBounds?.height ?? window.innerHeight;
+        const seen = entry.isIntersecting && (entry.intersectionRatio >= 0.5 || entry.intersectionRect.height >= room * 0.35);
+        inViewRef.current = seen;
+        setPreviewInView(seen);
+        if (seen) setChanged(false);
       },
       // not counting what is under the menu (top) and under the action bar (bottom)
-      { rootMargin: '-72px 0px -96px 0px', threshold: 0.2 },
+      { rootMargin: '-72px 0px -96px 0px', threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     );
     observer.observe(desk);
     return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const textField = (el: Element | null) =>
+      el instanceof HTMLTextAreaElement ||
+      el instanceof HTMLSelectElement ||
+      (el instanceof HTMLInputElement && !['button', 'checkbox', 'radio', 'range', 'submit', 'reset', 'color', 'file', 'image'].includes(el.type)) ||
+      (el instanceof HTMLElement && el.isContentEditable);
+    const check = () => setTyping(textField(document.activeElement));
+    // focusout: the next field is focused right after, so look once it is
+    const later = () => window.setTimeout(check, 0);
+    document.addEventListener('focusin', check);
+    document.addEventListener('focusout', later);
+    return () => {
+      document.removeEventListener('focusin', check);
+      document.removeEventListener('focusout', later);
+    };
   }, []);
   const firstConfig = useRef(true);
   useEffect(() => {
@@ -238,13 +278,63 @@ export default function GeneratorPage() {
       firstConfig.current = false;
       return;
     }
+    setUpdating(true);
     if (!inViewRef.current) setChanged(true);
   }, [config]);
-  const seeSheet = () => {
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    columnRef.current?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+
+  // The small copy is the big preview's canvas scaled down (drawImage): the sheet is drawn once.
+  // At most one copy every 150 ms while a slider or a fast series of taps redraws the sheet.
+  const thumbRef = useRef<HTMLCanvasElement>(null);
+  const sourceRef = useRef<HTMLCanvasElement | null>(null);
+  const copyTimer = useRef<number>();
+  const settleTimer = useRef<number>();
+  const lastCopy = useRef(0);
+  const copyToThumb = useCallback(() => {
+    const src = sourceRef.current;
+    const dst = thumbRef.current;
+    if (!src || !dst || !src.width || !src.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const w = dst.clientWidth || 88;
+    const width = Math.round(w * dpr);
+    const height = Math.round((width * src.height) / src.width);
+    if (dst.width !== width) dst.width = width;
+    if (dst.height !== height) dst.height = height;
+    const ctx = dst.getContext('2d');
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(src, 0, 0, width, height);
+    lastCopy.current = performance.now();
+    // the "updating" look lasts long enough to be noticed
+    window.clearTimeout(settleTimer.current);
+    settleTimer.current = window.setTimeout(() => setUpdating(false), 350);
+  }, []);
+  const onSheetDrawn = useCallback(
+    (canvas: HTMLCanvasElement) => {
+      sourceRef.current = canvas;
+      if (copyTimer.current !== undefined) return;
+      const wait = Math.max(0, 150 - (performance.now() - lastCopy.current));
+      copyTimer.current = window.setTimeout(() => {
+        copyTimer.current = undefined;
+        copyToThumb();
+      }, wait);
+    },
+    [copyToThumb],
+  );
+  useEffect(
+    () => () => {
+      window.clearTimeout(copyTimer.current);
+      window.clearTimeout(settleTimer.current);
+    },
+    [],
+  );
+  const openZoom = () => {
+    setZoomOpen(true);
     setChanged(false);
   };
+  const thumbShown = !wide && !empty && !previewInView && !typing;
 
   // „Trimite ca temă”: the sheet on screen, without the child's name (configForSaving takes it out of
   // the header, the rows and the title; only the position of a traced name row goes along).
@@ -347,7 +437,7 @@ export default function GeneratorPage() {
   );
 
   return (
-    <div className="min-h-screen pb-24 lg:pb-0 bg-paper" data-ready={ready || undefined}>
+    <div className="min-h-screen pb-60 lg:pb-0 bg-paper" data-ready={ready || undefined}>
       <PaywallModal isOpen={showPaywall} onClose={() => setShowPaywall(false)} />
       <Navbar />
 
@@ -361,10 +451,30 @@ export default function GeneratorPage() {
             className="order-1 lg:order-2 lg:w-[54%] lg:sticky lg:top-20 lg:self-start space-y-4 lg:space-y-3 scroll-mt-20 lg:[--sheet-fit:calc(100dvh-25rem)]"
           >
             <LockedNotice />
-            {empty ? <QuickStart /> : isExample ? <QuickStart example /> : <SheetContentBar />}
+            {!wide && startBox}
             {/* phones: no big blank page while the sheet is empty, the choices come first */}
-            <div ref={deskRef} className={`rounded-2xl overflow-hidden desk border border-line p-4 sm:p-8 lg:p-4 xl:p-5 justify-center ${empty ? 'hidden lg:flex' : 'flex'}`}>
-              <WorksheetPreview config={config} tier={tier} />
+            <div
+              ref={deskRef}
+              data-testid="preview-desk"
+              onClick={(e) => {
+                // a click on the page itself opens it large (the button below does the same from the keyboard)
+                if (!empty && (e.target as HTMLElement).closest('[data-sheet]')) openZoom();
+              }}
+              className={`relative rounded-2xl overflow-hidden desk border border-line p-4 sm:p-8 lg:p-3 xl:p-4 justify-center ${empty ? 'hidden lg:flex' : 'flex [&_[data-sheet]]:cursor-zoom-in'}`}
+            >
+              <WorksheetPreview config={config} tier={tier} width={wide ? 760 : 420} pageIndex={pageIndex} onPageChange={setPageIndex} onDraw={onSheetDrawn} />
+              {!empty && (
+                <button
+                  type="button"
+                  onClick={openZoom}
+                  aria-label="Vezi fișa mare"
+                  title="Vezi fișa mare"
+                  data-testid="preview-enlarge"
+                  className="absolute top-2 right-2 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line-strong bg-white/95 text-ink shadow-sm hover:bg-paper"
+                >
+                  <Maximize2 className="h-5 w-5" aria-hidden />
+                </button>
+              )}
             </div>
             {/* phones: sending the sheet to the parents, right under it (the action bar has no room left) */}
             {!empty && (
@@ -391,27 +501,25 @@ export default function GeneratorPage() {
           </section>
 
           <section aria-label="Setări" className="order-2 lg:order-1 lg:w-[46%]">
+            {wide && <div className="mb-4">{startBox}</div>}
             <GeneratorControls onShowPaywall={() => setShowPaywall(true)} pages={empty ? 0 : pages} />
           </section>
         </div>
       </main>
 
       {/* Phones: actions always within reach */}
-      <div data-sticky-actions className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-paper/95 backdrop-blur border-t border-line p-3">
-        {!empty && !previewInView && (
-          <button
-            type="button"
-            onClick={seeSheet}
-            className={`absolute right-3 -top-14 h-11 pl-3 pr-4 rounded-full border border-line font-bold text-sm inline-flex items-center gap-2 ${changed ? 'bg-pencil text-ink' : 'bg-white text-ink'}`}
-          >
-            <Eye className="w-5 h-5" aria-hidden />
-            <span aria-live="polite">{changed ? 'Fișa s-a schimbat · Vezi fișa' : 'Vezi fișa'}</span>
-          </button>
-        )}
+      <div
+        data-sticky-actions
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-paper/95 backdrop-blur border-t border-line p-3"
+        style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+      >
+        <PreviewThumb ref={thumbRef} shown={thumbShown} updating={updating} changed={changed} onOpen={openZoom} />
         <DownloadError message={error} className="mb-2" />
         {hint && <div className="mb-2">{hint}</div>}
         {actions}
       </div>
+
+      <PreviewDialog open={zoomOpen} onClose={() => setZoomOpen(false)} config={config} tier={tier} pageIndex={pageIndex} onPageChange={setPageIndex} />
     </div>
   );
 }
