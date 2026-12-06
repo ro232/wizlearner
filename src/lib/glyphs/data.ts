@@ -26,18 +26,19 @@ const UPPER: Record<string, GlyphDef> = {
   H: { width: 70, strokes: ['M 0 0 L 0 100', 'M 70 0 L 70 100', 'M 0 50 L 70 50'] },
   I: { width: 0, strokes: ['M 0 0 L 0 100'] },
   J: { width: 56, strokes: ['M 56 0 L 56 70 A 28 70 28 30 0 180'], arrows: [0.4] },
-  K: { width: 66, strokes: ['M 0 0 L 0 100', 'M 60 0 L 0 55', 'M 14 42 L 66 100'] },
+  // K as the owner teaches it: both arms leave the stem from one point, the upper one going up
+  K: { width: 66, strokes: ['M 0 0 L 0 100', 'M 0 55 L 60 0', 'M 0 55 L 66 100'] },
   L: { width: 56, strokes: ['M 0 0 L 0 100 L 56 100'] },
   // M and N as the owner teaches them (like A): the left stem first, up from the bottom; the pen
   // is then at the top left, where the rest starts as before (M: down to the valley, up, down the
   // right stem; N: the diagonal down, then the right stem up)
   M: { width: 90, strokes: ['M 0 100 L 0 0', 'M 0 0 L 45 72 L 90 0 L 90 100'] },
   // N in three strokes; the number 3 goes under the foot of the right stem, as 1 under the left one
-  N: { width: 70, strokes: ['M 0 100 L 0 0', 'M 0 0 L 70 100', 'M 70 100 L 70 0'], numbersBehind: [2] },
+  N: { width: 70, strokes: ['M 0 100 L 0 0', 'M 0 0 L 70 100', 'M 70 100 L 70 0'], numbersBehind: [2], arrows: [undefined, undefined, null] },
   O: { width: 80, strokes: ['A 40 50 40 50 -90 -450'], arrows: [0.25] },
   P: { width: 62, strokes: ['M 0 0 L 0 100', 'M 0 0 L 32 0 A 32 26 30 26 -90 90 L 0 52'], arrows: [0.5, 0.45] },
   Q: { width: 80, strokes: ['A 40 50 40 50 -90 -450', 'M 50 66 L 80 104'], arrows: [0.25, 0.5] },
-  R: { width: 66, strokes: ['M 0 0 L 0 100', 'M 0 0 L 32 0 A 32 26 30 26 -90 90 L 0 52', 'M 26 52 L 66 100'], arrows: [0.5, 0.45, 0.5] },
+  R: { width: 66, strokes: ['M 0 0 L 0 100', 'M 0 0 L 32 0 A 32 26 30 26 -90 90 L 0 52', 'M 0 52 L 66 100'], arrows: [0.5, 0.45, 0.5] }, // the leg leaves the stem, where the bowl meets it
   S: { width: 64, strokes: ['A 32 25 30 25 -30 -270 A 32 75 30 25 -90 150'], arrows: [[0.2, 0.75]] },
   T: { width: 70, strokes: ['M 35 0 L 35 100', 'M 0 0 L 70 0'] },
   U: { width: 70, strokes: ['M 0 0 L 0 65 A 35 65 35 35 180 0 L 70 0'], arrows: [[0.2, 0.82]] },
@@ -73,7 +74,8 @@ const LOWER: Record<string, GlyphDef> = {
   h: { width: 54, strokes: ['M 0 0 L 0 100', 'M 0 77 A 27 77 27 27 180 360 L 54 100'], arrows: [0.5, 0.45] },
   i: { width: 0, strokes: ['M 0 50 L 0 100', 'M 0 30 L 0 30.01'], arrows: [0.5, null] },
   j: { width: 22, strokes: ['M 22 50 L 22 108 A 11 108 11 27 0 180', 'M 22 30 L 22 30.01'], arrows: [0.35, null] },
-  k: { width: 50, strokes: ['M 0 0 L 0 100', 'M 44 50 L 0 80', 'M 14 70 L 50 100'] },
+  // k like K: both arms leave the stem from one point, the upper one going up
+  k: { width: 50, strokes: ['M 0 0 L 0 100', 'M 0 76 L 44 50', 'M 0 76 L 50 100'] },
   l: { width: 0, strokes: ['M 0 0 L 0 100'] },
   m: {
     width: 88,

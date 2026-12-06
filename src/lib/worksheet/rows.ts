@@ -29,7 +29,14 @@ export function isWordish(glyphs: Glyph[]): boolean {
   // A pair (Mm) stays a letter item even when the handwriting is wide; a joined word is one long glyph.
   return glyphs.length > 2 || (glyphs.length === 1 && itemWidth(glyphs) > 150);
 }
-export const INNER_GAP = 18; // between the glyphs of a pair / two-digit number / word letters
+export const INNER_GAP = 18; // between the glyphs of a two-digit number / word letters
+/**
+ * Between the two letters of a pair (Aa, Nn): wider, so the numbers and arrows of the first letter
+ * and those of the second (n: the arrow left of its stem) do not run into each other.
+ */
+export const PAIR_GAP = 30;
+const isLetterPair = (glyphs: Glyph[]) => glyphs.length === 2 && glyphs.every((g) => /^\p{L}$/u.test(g.key));
+export const innerGap = (glyphs: Glyph[]) => (isLetterPair(glyphs) ? PAIR_GAP : INNER_GAP);
 
 export interface RowGeometry {
   /** Left edge and width of the row (mm). */
@@ -95,7 +102,7 @@ export const DEFAULT_ROW_STYLE: RowStyle = {
 };
 
 export function itemWidth(glyphs: Glyph[]): number {
-  return glyphs.reduce((acc, g, i) => acc + Math.max(g.bbox.maxX - g.bbox.minX, MIN_GLYPH_WIDTH) + (i ? INNER_GAP : 0), 0);
+  return glyphs.reduce((acc, g, i) => acc + Math.max(g.bbox.maxX - g.bbox.minX, MIN_GLYPH_WIDTH) + (i ? innerGap(glyphs) : 0), 0);
 }
 
 /** Vertical extent of a row in glyph units above the cap line and below the baseline. */
@@ -129,7 +136,7 @@ export function itemOps(glyphs: Glyph[], style: GlyphStyle): DrawOp[] {
     const w = Math.max(g.bbox.maxX - g.bbox.minX, MIN_GLYPH_WIDTH);
     const shift = (w - (g.bbox.maxX - g.bbox.minX)) / 2 - g.bbox.minX; // centre narrow glyphs in their slot
     ops.push({ t: 'group', tx: x + shift, ty: 0, scale: 1, ops: renderGlyph(g, st) });
-    x += w + (i < glyphs.length - 1 ? INNER_GAP : 0);
+    x += w + (i < glyphs.length - 1 ? innerGap(glyphs) : 0);
   });
   return ops;
 }
