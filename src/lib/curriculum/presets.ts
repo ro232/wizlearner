@@ -203,6 +203,11 @@ export const SHEET_PRESETS: SheetPreset[] = [
     // clasa a II-a: its own sets (the sentences put in order instead of the pictures to join)
     byLevel: { II: { selectedItems: ['read:gap:5', 'read:order:4', 'read:fill:4', 'read:text:4'] } },
   },
+  // „Test de antrenament EN II” (en2.ts, en2-pages.ts): the three tests of the national evaluation at the end of clasa a II-a, each with
+  // its barem and the result scale; the first variant is free, „Altă variantă” draws others on the full plan
+  { id: 'test-en2-scris', title: 'Test EN II: Limbă și comunicare – Scris', text: 'Ca la Evaluarea Națională: transcrierea unui text, sinonime, antonime, forma corectă a cuvântului, punctuație, silabe; 12 itemi, 45 de minute, barem.', config: { category: 'games', selectedItems: ['en2:scris'], mathAnswers: true }, levels: ['II'] },
+  { id: 'test-en2-citit', title: 'Test EN II: Limbă și comunicare – Citit', text: 'Ca la Evaluarea Națională: un text nou și 15 întrebări (titlul și autorul, răspunsuri de încercuit, Da / Nu, părerea ta); 45 de minute, barem.', config: { category: 'games', selectedItems: ['en2:citit'], mathAnswers: true }, levels: ['II'] },
+  { id: 'test-en2-matematica', title: 'Test EN II: Matematică și explorarea mediului', text: 'Ca la Evaluarea Națională: o poveste cu un tabel și 18 itemi (numere până la 1000, probe, probleme, figuri, ceas, unități de măsură, natura); 45 de minute, barem.', config: { category: 'games', selectedItems: ['en2:mate'], mathAnswers: true }, levels: ['II'] },
   // Clasa a III-a și a IV-a, Matematică (m34.ts): the first set of each class, free; the class picks its set
   { id: 'numerele-naturale', title: 'Numerele naturale', text: 'Scrise cu cifre și cu litere, mii, sute, zeci, unități; compară și ordonează (până la 10 000, la clasa a IV-a până la 1 000 000).', config: { category: 'games', selectedItems: ['nr:1'] }, byLevel: { IV: { selectedItems: ['nr:3'] } }, levels: ['III', 'IV'] },
   { id: 'cifre-romane', title: 'Cifrele romane', text: 'I, V, X la clasa a III-a; L, C, D, M la clasa a IV-a: scrie, citește, încercuiește scrierea corectă.', config: { category: 'games', selectedItems: ['rom:1'] }, byLevel: { IV: { selectedItems: ['rom:3'] } }, levels: ['III', 'IV'] },

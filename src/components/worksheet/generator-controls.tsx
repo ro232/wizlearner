@@ -24,6 +24,7 @@ import { CLR_KIND_TITLES, clrItems, clrShortLabel } from '@/lib/worksheet/clr-pa
 import { MEM_KIND_TITLES, memItems, memShortLabel } from '@/lib/worksheet/mem-pages';
 import { M34_KIND_TITLES, m34Items, m34ShortLabel } from '@/lib/worksheet/m34-pages';
 import { R34_KIND_TITLES, r34Items, r34ShortLabel } from '@/lib/worksheet/r34-pages';
+import { en2Items, en2ShortLabel } from '@/lib/worksheet/en2-pages';
 import { readingSetLevel } from '@/lib/worksheet/reading';
 import { Button } from '@/components/ui/button';
 import { MathPicker } from './math-picker';
@@ -147,7 +148,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
       case 'prewrite':
         return [...PATTERN_IDS];
       case 'games':
-        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items()];
+        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items()];
       default:
         return [];
     }
@@ -381,6 +382,8 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 ['pict', 'Numără, colorează câte o căsuță pentru fiecare, apoi spune din care sunt mai multe (grădiniță).'],
                 ['more', 'Mai repede, mai cald, mai sus, mai întâi: încercuiește imaginea (grădiniță).'],
               ] as const).map(([kind, text]) => ({ title: `Matematică și explorare: ${MEM_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: memShortLabel })),
+              // „Test de antrenament EN II” (en2-pages.ts): the three tests of clasa a II-a, each with its barem
+              { title: 'Evaluarea Națională, clasa a II-a', text: 'Teste de antrenament ca la Evaluarea Națională: scris, citit, matematică și explorarea mediului, cu barem și calificative. Altă variantă la fiecare apăsare (planul complet). Fiecare test are mai multe pagini.', items: allItems.filter((i) => i.startsWith('en2:')), cols: 'grid-cols-3', show: en2ShortLabel, many: true },
               // Limba și literatura română, clasa a III-a și a IV-a (r34-pages.ts)
               ...([
                 ['lect', 'Un text scris pentru fișă (poveste sau text informativ) și întrebări pe două pagini: detalii, adevărat/fals, ordinea, părerea ta.'],
@@ -425,7 +428,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 return (
               <div key={group.title}>
                 <div className="font-bold text-ink">{group.title}</div>
-                <div className="text-xs text-slate-600 mb-2">{group.text} O pagină pentru fiecare.</div>
+                <div className="text-xs text-slate-600 mb-2">{group.text}{'many' in group ? '' : ' O pagină pentru fiecare.'}</div>
                 <div className={`grid gap-1.5 ${group.cols}`}>
                   {shown.map((item) => {
                     const free = isFree(item);

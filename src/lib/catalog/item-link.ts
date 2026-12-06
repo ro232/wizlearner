@@ -40,7 +40,8 @@ const HANDWRITING: readonly SchoolLevel[] = ['I', 'II', 'III', 'IV'];
 /**
  * The generator settings of one item for a class: the same defaults as a ready-made sheet
  * (presetConfig: the number range of the class for math), with the class selected.
- * A letter opens as a printed capital up to clasa pregătitoare and as the handwritten pair („Aa”) from clasa I.
+ * A letter opens as a printed capital up to clasa pregătitoare and as the handwritten pair („Aa”) from clasa I; an EN II test
+ * opens with its barem („Pagină cu răspunsuri”).
  */
 export function itemConfig(ref: ItemRef, level: SchoolLevel): WorksheetConfig {
   let config: Partial<WorksheetConfig> = { category: ref.category as ContentCategory, selectedItems: [ref.item] };
@@ -50,6 +51,8 @@ export function itemConfig(ref: ItemRef, level: SchoolLevel): WorksheetConfig {
       ? { ...config, selectedItems: [`${upper}${upper.toLocaleLowerCase('ro')}`], letterMode: 'paired', script: 'cursive' }
       : { ...config, selectedItems: [upper], letterMode: 'uppercase', script: 'print' };
   }
+  // the EN II practice tests (worksheet/en2.ts) open with their barem, as their ready-made sheets do
+  if (ref.category === 'games' && /^en2:/.test(ref.item)) config = { ...config, mathAnswers: true };
   return presetConfig({ id: '', title: '', text: '', config }, level);
 }
 

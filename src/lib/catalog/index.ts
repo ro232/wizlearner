@@ -46,6 +46,8 @@ import { m34Items } from '@/lib/worksheet/m34-pages';
 import { isM34Item, m34SetLevel } from '@/lib/worksheet/m34';
 import { r34Items } from '@/lib/worksheet/r34-pages';
 import { isR34Item, r34SetLevel } from '@/lib/worksheet/r34';
+import { en2Items } from '@/lib/worksheet/en2-pages';
+import { en2KindOf, isEn2Item } from '@/lib/worksheet/en2';
 import { itemConfig, itemParam, type ItemRef } from './item-link';
 import { entryConfig } from './entry-config';
 import { fold, words, type CatalogEntry, type SubjectId } from './search';
@@ -57,7 +59,7 @@ const inSchoolOrder = (levels: Iterable<SchoolLevel>) => LEVELS.filter((l) => ne
 export function gameItems(): string[] {
   return [
     ...ALPHABETS.ro.map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`),
-    ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(),
+    ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(),
   ];
 }
 
@@ -99,6 +101,7 @@ export function familyOf(ref: ItemRef): Family {
   if (isMemItem(item)) return { family: 'Matematică și explorarea mediului', subject: 'matematica' };
   if (isR34Item(item)) return { family: 'Limba și literatura română, clasele III–IV', subject: 'romana' };
   if (isM34Item(item)) return { family: 'Matematică, clasele III–IV', subject: 'matematica' };
+  if (isEn2Item(item)) return { family: 'Evaluarea Națională, clasa a II-a', subject: en2KindOf(item) === 'mate' ? 'matematica' : 'romana' };
   if (kind === 'find') return { family: 'Găsește litera', subject: 'romana' };
   if (kind === 'count') return { family: 'Numără și scrie', subject: 'matematica' };
   return { family: 'Unește punctele', subject: 'jocuri' };
@@ -138,6 +141,8 @@ const ITEM_TEXT: Partial<Record<ItemRef['category'], string>> = {
 
 /** The class a set was written for, where its family keeps one (READING_LEVELS, SIGN_SET_LEVELS, M34_SETS …). */
 function ownLevel(item: string): SchoolLevel | null {
+  // the EN II practice tests are for clasa a II-a only
+  if (isEn2Item(item)) return 'II';
   return readingSetLevel(item) ?? wordSetLevel(item) ?? clrSetLevel(item) ?? (isMemItem(item) ? memSetLevel(item) : null) ?? (isM34Item(item) ? m34SetLevel(item) : null) ?? (isR34Item(item) ? r34SetLevel(item) : null);
 }
 
@@ -164,6 +169,8 @@ function hasAnswers(config: WorksheetConfig): boolean {
   if (config.evaluation) return config.category === 'games';
   // „Test scurt” after a letter: its answers page is the same setting (config.mathAnswers)
   if (config.category === 'letters' && config.lesson?.test) return true;
+  // the EN II practice tests print their barem after the test with „Pagină cu răspunsuri” (en2-pages.ts)
+  if (config.category === 'games' && config.selectedItems.some(isEn2Item)) return true;
   return config.category === 'games' && config.selectedItems.some((i) => !!gameKeySection(config, i));
 }
 

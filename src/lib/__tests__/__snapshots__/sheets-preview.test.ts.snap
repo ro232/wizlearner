@@ -430,6 +430,41 @@ exports[`how every kind of sheet looks > diplome-grupa 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > en2-citit-varianta-3 1`] = `
+[
+  "c76259c78775d726",
+  "adfe8bd72f28dc4b",
+  "4f486260d3f63128",
+  "45a94836a62c24c8",
+  "81184700e994707e",
+  "c21d2ee19493e788",
+  "8f4b052c835659ab",
+]
+`;
+
+exports[`how every kind of sheet looks > en2-mate-varianta-2 1`] = `
+[
+  "590b4eaf331fb46d",
+  "38a8c2a98ff4f24d",
+  "8242cf349bd1cf3f",
+  "d2898d2be873237a",
+  "e207420081d9ace4",
+  "a83b63fe6669518e",
+  "184354779b02d465",
+  "8a9dc035d5a914d5",
+]
+`;
+
+exports[`how every kind of sheet looks > en2-scris 1`] = `
+[
+  "5ae18e7adababd59",
+  "432fa6364711a4c8",
+  "3ab40d7feedc88c5",
+  "eb8b55ea4977ee3e",
+  "4e183cd0c6241322",
+]
+`;
+
 exports[`how every kind of sheet looks > evaluare-citire-I 1`] = `
 [
   "914dee5cc68d6059",
