@@ -33,20 +33,21 @@ export const SheetContentBar = () => {
   }
 
   return (
-    <div className="rounded-2xl bg-blue-50/70 border border-blue-100 px-5 py-4" data-private>
-      <div className="flex items-center justify-between gap-4 mb-3">
+    <div className="rounded-2xl bg-blue-50/70 border border-blue-100 px-5 py-4 lg:px-4 lg:py-2.5" data-private>
+      <div className="flex items-center justify-between gap-4 mb-3 lg:mb-2">
         <p className="text-sm font-semibold text-slate-800">Pe fișă</p>
         <p className="text-xs text-slate-600">
           {config.category === 'games' || config.category === 'math' ? '' : `${rows} ${rows === 1 ? 'rând' : 'rânduri'} · `}{pages} {pages === 1 ? 'pagină' : 'pagini'}
         </p>
       </div>
-      <div className="flex flex-wrap gap-2">
+      {/* large screens: one row that slides sideways, so the preview under it keeps its height */}
+      <div className="flex flex-wrap gap-2 lg:flex-nowrap lg:overflow-x-auto lg:pb-1">
         {config.selectedItems.map((item) => {
           const icon = isPatternId(item) ? PATTERN_ICONS[item] : isActivityItem(item) ? '🧩' : isMathType(item) ? MATH_LABELS[item].icon : groupOf(item) ? GROUP_HINTS[groupOf(item)!].emoji : hintFor(item, alphabet)?.emoji;
           const label = isPatternId(item) ? PATTERN_LABELS[alphabet][item] : isActivityItem(item) ? activityLabel(item) : isMathType(item) ? MATH_LABELS[item].title : item;
           return (
             <button key={item} type="button" onClick={() => toggleItem(item)} aria-label={`Scoate ${label}`}
-              className="group inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-slate-200 rounded-full text-sm font-medium text-slate-700 hover:border-red-400 hover:bg-red-50 transition-colors">
+              className="group shrink-0 inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-slate-200 rounded-full text-sm font-medium text-slate-700 hover:border-red-400 hover:bg-red-50 transition-colors">
               {icon && <span aria-hidden>{icon}</span>}
               <span>{label}</span>
               <span className="text-slate-400 group-hover:text-red-500" aria-hidden>×</span>
@@ -55,14 +56,14 @@ export const SheetContentBar = () => {
         })}
         {words.map((word) => (
           <button key={`w-${word}`} type="button" onClick={() => removeCustomWord(word)} aria-label={`Scoate ${word}`}
-            className="group inline-flex items-center gap-1.5 px-3 py-1 bg-brand-soft border border-line rounded-full text-sm font-semibold text-slate-700 hover:border-red-400 hover:bg-red-50 transition-colors">
+            className="group shrink-0 inline-flex items-center gap-1.5 px-3 py-1 bg-brand-soft border border-line rounded-full text-sm font-semibold text-slate-700 hover:border-red-400 hover:bg-red-50 transition-colors">
             <span aria-hidden>✍️</span>
             <span>{word}</span>
             <span className="text-slate-400 group-hover:text-red-500" aria-hidden>×</span>
           </button>
         ))}
       </div>
-      <VariantButton className="mt-3" />
+      <VariantButton className="mt-3 lg:mt-2" />
     </div>
   );
 };

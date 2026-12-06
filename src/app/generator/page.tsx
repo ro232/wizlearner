@@ -212,8 +212,8 @@ export default function GeneratorPage() {
     };
   }, []);
 
-  // Large screens (lg): the sheet gets the whole height of its column; what is on the sheet and the
-  // ready-made starts go above the settings instead, so the preview does not shrink when they appear.
+  // Large screens (lg): the sheet is drawn larger (it fills the height of its column; the boxes above
+  // it are one compact line there) and there is no small copy.
   const [wide, setWide] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
@@ -451,7 +451,7 @@ export default function GeneratorPage() {
             className="order-1 lg:order-2 lg:w-[54%] lg:sticky lg:top-20 lg:self-start space-y-4 lg:space-y-3 scroll-mt-20 lg:[--sheet-fit:calc(100dvh-25rem)]"
           >
             <LockedNotice />
-            {!wide && startBox}
+            {startBox}
             {/* phones: no big blank page while the sheet is empty, the choices come first */}
             <div
               ref={deskRef}
@@ -501,7 +501,6 @@ export default function GeneratorPage() {
           </section>
 
           <section aria-label="Setări" className="order-2 lg:order-1 lg:w-[46%]">
-            {wide && <div className="mb-4">{startBox}</div>}
             <GeneratorControls onShowPaywall={() => setShowPaywall(true)} pages={empty ? 0 : pages} />
           </section>
         </div>
