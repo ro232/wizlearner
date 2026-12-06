@@ -64,11 +64,11 @@ test.describe('role', () => {
     await expectMenu(page, TEACHER_MENU, ['Pe programă', 'Fișă cu nume']);
 
     const main = page.getByRole('main');
-    for (const [name, href] of [['Fișă pentru toată grupa', '/grupa'], ['Fișe după programă', '/programa'], ['Planificare', '/planificare'], ['Caiete', '/caiete'], ['Planșe și diplome', '/planse'], ['Caută fișe', '/cauta']]) {
+    for (const [name, href] of [['Fișă pentru toată grupa', '/grupa'], ['Fișe după programă', '/programa'], ['Planificare', '/planificare'], ['Caiete', '/caiete'], ['Planșe și diplome', '/planse'], ['Caută fișe', '/cauta'], ['Litera săptămânii', '/saptamana']]) {
       await expect(main.getByRole('link', { name: new RegExp(`^${name}`) }).first(), name).toHaveAttribute('href', href);
     }
     // not built yet: shown, labelled „În curând”, and not links
-    for (const name of ['Tema săptămânii', 'Teme trimise părinților']) {
+    for (const name of ['Teme trimise părinților']) {
       const card = page.locator('[data-soon-card]').filter({ hasText: name });
       await expect(card).toContainText('În curând');
       await expect(main.getByRole('link', { name: new RegExp(name) })).toHaveCount(0);

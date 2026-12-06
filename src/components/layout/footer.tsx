@@ -29,6 +29,7 @@ export function Footer() {
             <Link href="/fise-de-lucru" className="hover:text-brand">Fișe de lucru pe clase</Link>
             <Link href="/programa" className="hover:text-brand">Fișe pe programă</Link>
             <Link href="/planificare" className="hover:text-brand">Planificare calendaristică</Link>
+            <Link href="/saptamana" className="hover:text-brand">Litera săptămânii</Link>
             <Link href="/advent" prefetch={false} className="hover:text-brand">Calendar de Advent</Link>
             <Link href="/planse" className="hover:text-brand">Planșe și diplome</Link>
             <Link href="/book" prefetch={false} className="hover:text-brand">Caiet KDP</Link>

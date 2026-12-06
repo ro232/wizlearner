@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { UserRound, Library, CalendarDays, Shapes, Check } from 'lucide-react';
+import { UserRound, Library, CalendarDays, CalendarCheck, Shapes, Check } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { DashCard } from '@/components/dashboard/dash-card';
@@ -14,7 +14,7 @@ const h2 = 'text-2xl sm:text-[28px] font-bold leading-tight text-ink';
 
 /**
  * The parent's dashboard. First the child's age or class (remembered in this browser, never a
- * name), then four cards: the name sheet, the workbooks, the Advent calendar while it runs and the
+ * name), then the cards: the name sheet, the workbooks, the Advent calendar while it runs, the letter of the week (CP, clasa I) and the
  * sheets of that class by topic. No school paperwork here: a sheet is at most three clicks away
  * (the age, the card, „Descarcă PDF”).
  */
@@ -93,6 +93,9 @@ export default function ParentDashboard() {
                     <li><DashCard href="/caiete" icon={Library} title="Caiete de lucru" text="Tot alfabetul sau toate cifrele, câte o pagină pentru fiecare." /></li>
                     {advent && (
                       <li><DashCard href="/advent" icon={CalendarDays} title="Calendar de Advent" text="O fișă pe zi, de la 1 la 24 decembrie, cu numele copilului." /></li>
+                    )}
+                    {(level === 'CP' || level === 'I') && (
+                      <li><DashCard href="/saptamana" icon={CalendarCheck} title="Litera săptămânii" text="Ce litere se învață la școală săptămâna aceasta, cu fișele lor." /></li>
                     )}
                     <li><DashCard href={STAGE_TOPICS[level].href} icon={Shapes} title="Fișe pe teme" text={`Litere, numere și jocuri pentru ${STAGE_TOPICS[level].where}, alese pe teme.`} /></li>
                   </ul>

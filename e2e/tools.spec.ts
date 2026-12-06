@@ -340,8 +340,9 @@ test('group: a list pasted from a spreadsheet, namesakes, the week of the plan',
   await expect(page.getByRole('button', { name: /^Popescu Ana:/ })).toHaveCount(2);
   await expect(page.getByRole('button', { name: /^Ionescu Luca:/ })).toHaveCount(1);
   await expect(page.getByText('2 copii cu același nume: Popescu Ana')).toBeVisible();
-  // Monday to Friday, also after the clock change at the end of October
-  await expect(page.locator('select[aria-label="Alege săptămâna"] option', { hasText: 'Săpt. 10 ·' })).toHaveText('Săpt. 10 · 9–13 noiembrie');
+  // weeks of courses: the October vacation does not count, and the days are Monday to Friday after the clock change too
+  await expect(page.locator('select[aria-label="Alege săptămâna"] option', { hasText: 'Săpt. 9 ·' })).toHaveText('Săpt. 9 · 9–13 noiembrie');
+  await expect(page.locator('select[aria-label="Alege săptămâna"] option', { hasText: 'Săpt. 15 ·' })).toHaveText('Săpt. 15 · 21–22 decembrie');
   // the letters of the week follow the textbook of the class: CP starts with A, then M
   const weekLetters = page.getByText('Plan sugerat pentru anul școlar').locator('..').locator('b').nth(1);
   await page.locator('select[aria-label="Alege săptămâna"]').selectOption('3');

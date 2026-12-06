@@ -81,6 +81,15 @@ export default function GroupPage() {
     setGroups(saved);
     const draft = loadGroupDraft();
     const now = weekOfSchoolYear(new Date());
+    // Opened from „Litera săptămânii” (/grupa?saptamana=N&clasa=CP|I): that week of the plan, in the
+    // order of that class. The class is changed only when the group's own one follows the other order.
+    const params = new URLSearchParams(window.location.search);
+    const askedWeek = Number(params.get('saptamana'));
+    const linkWeek = Number.isInteger(askedWeek) && SCHOOL_YEAR[askedWeek - 1] ? askedWeek : null;
+    const askedPlan = params.get('clasa');
+    let level = draft?.curriculumLevel;
+    if (linkWeek && (askedPlan === 'CP' || askedPlan === 'I') && letterPlanFor(level) !== askedPlan) level = askedPlan;
+    if (params.has('saptamana')) window.history.replaceState(null, '', '/grupa');
     if (draft) {
       setNamesText(draft.namesText);
       setGroupName(draft.groupName);
@@ -94,7 +103,15 @@ export default function GroupPage() {
     } else if (saved[0]) {
       openGroup(saved[0]);
     }
-    if (project) {
+    if (level !== draft?.curriculumLevel) {
+      setCurriculumLevel(level);
+      // what the class writes, as the class select does: CP capitals and small letters, clasa I handwriting
+      if (level === 'CP') { setScript('print'); setLetterMode('paired'); }
+      else setScript('cursive');
+    }
+    if (linkWeek) {
+      applyWeek(linkWeek, level);
+    } else if (project) {
       setWeek(null);
       setThemeId(project.themeId);
       setLetters(project.letters);
