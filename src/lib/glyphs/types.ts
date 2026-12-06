@@ -44,6 +44,12 @@ export interface Stroke {
    * the letter's pen, as the full stop is, and without a start ring.
    */
   solid?: boolean;
+  /**
+   * The start number goes straight behind the start (where the pen comes from), even where the
+   * automatic place would move it aside onto the next letter of a pair: the third stroke of N
+   * starts at its bottom right corner, so its 3 goes under that foot, as 1 under the left one.
+   */
+  numberBehind?: boolean;
 }
 
 export interface GlyphDef {
@@ -59,6 +65,8 @@ export interface GlyphDef {
   markPen?: number;
   /** Every stroke is drawn whole in traced copies (see Stroke.solid). */
   solid?: boolean;
+  /** Indexes of the strokes whose start number goes straight behind the start (Stroke.numberBehind). */
+  numbersBehind?: number[];
 }
 
 export interface Glyph {

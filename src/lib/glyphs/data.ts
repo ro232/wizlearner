@@ -32,7 +32,8 @@ const UPPER: Record<string, GlyphDef> = {
   // is then at the top left, where the rest starts as before (M: down to the valley, up, down the
   // right stem; N: the diagonal down, then the right stem up)
   M: { width: 90, strokes: ['M 0 100 L 0 0', 'M 0 0 L 45 72 L 90 0 L 90 100'] },
-  N: { width: 70, strokes: ['M 0 100 L 0 0', 'M 0 0 L 70 100 L 70 0'] },
+  // N in three strokes; the number 3 goes under the foot of the right stem, as 1 under the left one
+  N: { width: 70, strokes: ['M 0 100 L 0 0', 'M 0 0 L 70 100', 'M 70 100 L 70 0'], numbersBehind: [2] },
   O: { width: 80, strokes: ['A 40 50 40 50 -90 -450'], arrows: [0.25] },
   P: { width: 62, strokes: ['M 0 0 L 0 100', 'M 0 0 L 32 0 A 32 26 30 26 -90 90 L 0 52'], arrows: [0.5, 0.45] },
   Q: { width: 80, strokes: ['A 40 50 40 50 -90 -450', 'M 50 66 L 80 104'], arrows: [0.25, 0.5] },
