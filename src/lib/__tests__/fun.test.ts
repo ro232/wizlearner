@@ -330,7 +330,8 @@ describe('„Urmărește linia” and „Găsește umbra”', () => {
       expect(rows).toHaveLength(5);
       rows.forEach((r, i) => expect(r.pattern).toBe(TRACE_SETS[n - 1].patterns[i % TRACE_SETS[n - 1].patterns.length]));
       const p = page(`trace:${n}`);
-      const dashed = flattenOps(p.ops).filter((o) => o.t === 'path' && o.dash);
+      // a dashed line: one path whose subpaths are its dashes (glyphs/trace.ts)
+      const dashed = flattenOps(p.ops).filter((o) => o.t === 'path' && o.stroke === '#7F93AE' && o.subpaths.length > 1);
       expect(dashed.length, `trace ${n}`).toBeGreaterThanOrEqual(5);
       // every dash between the two pictures of its row
       for (const d of dashed) if (d.t === 'path') expect(d.subpaths[0].start.x).toBeGreaterThan(rows[0].x0 - 1);

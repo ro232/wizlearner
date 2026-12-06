@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALPHABETS, getGlyph, hintFor, LETTER_HINTS, lettersOfWord, traceLetters, unsupportedLetters } from '@/lib/glyphs/data';
 import { cursiveWord } from '@/lib/glyphs/cursive';
-import { DEFAULT_GLYPH_STYLE, dashPeriod, dashPieces, ownLead, renderGlyph, OWN_MARGIN } from '@/lib/glyphs/render';
+import { DEFAULT_GLYPH_STYLE, dashPieces, ownLead, renderGlyph, OWN_MARGIN } from '@/lib/glyphs/render';
 import { flattenOps, flattenSubpath, polylineLength } from '@/lib/glyphs/geometry';
 import type { DrawOp, Glyph, Pt } from '@/lib/glyphs/types';
 import { DEFAULT_CONFIG } from '@/types';
@@ -57,24 +57,29 @@ describe('the comma of Ș and Ț (print)', () => {
 });
 
 describe('the dashed trace style', () => {
+  // The dashes are laid out once as explicit pieces of the centre line (glyphs/trace.ts), so every
+  // backend draws the same marks: a path op of a traced copy carries its dashes as subpaths, with no
+  // dash pattern left for the backend to apply.
   const dashedOps = (g: Glyph, extra = {}) =>
-    renderGlyph(g, { ...DEFAULT_GLYPH_STYLE, variant: 'dashed', startDots: false, arrows: false, dash: [1, 2], ...extra }).filter(
+    renderGlyph(g, { ...DEFAULT_GLYPH_STYLE, variant: 'dashed', startDots: false, arrows: false, dash: [0.9, 2], ...extra }).filter(
       (o): o is Extract<DrawOp, { t: 'path' }> => o.t === 'path',
     );
+  const dashLines = (g: Glyph, extra = {}) => dashedOps(g, extra).flatMap((o) => o.subpaths.map((sp) => flattenSubpath(sp)));
+  const onLine = (p: Pt, lines: Pt[][]) => Math.min(...lines.map((l) => near(p, dense(l, 0.5))));
 
-  it('every piece of every print letter and digit begins and ends on a dash', () => {
+  it('every stroke of every print letter and digit begins and ends on a dash (all three densities)', () => {
     for (const gap of [0.55, 1, 1.5])
       for (const key of PRINT) {
-        for (const op of dashedOps(getGlyph(key)!, { dash: [1, 2 * gap] })) {
-          if (!op.dash) continue;
-          const len = polylineLength(flattenSubpath(op.subpaths[0]));
-          const [d, g] = op.dash;
-          expect(d, key).toBeGreaterThan(0);
-          const pts = flattenSubpath(op.subpaths[0]);
-          const closed = Math.hypot(pts[0].x - pts[pts.length - 1].x, pts[0].y - pts[pts.length - 1].y) < 3 && len > 30;
-          // open piece: n dashes and n − 1 gaps fill it exactly; closed: n whole periods
-          const n = closed ? len / (d + g) : (len + g) / (d + g);
-          expect(Math.abs(n - Math.round(n)), `${key} ${len.toFixed(1)} [${d.toFixed(2)}, ${g.toFixed(2)}]`).toBeLessThan(0.01);
+        const g = getGlyph(key)!;
+        const ops = dashedOps(g, { dash: [0.9 * (1 + 0.3 * (gap - 1)), Math.max(0.6, gap) + 1] });
+        for (const op of ops) expect(op.dash, key).toBeUndefined();
+        const lines = ops.flatMap((o) => o.subpaths.map((sp) => flattenSubpath(sp)));
+        for (const stroke of g.strokes) {
+          if (stroke.mark || stroke.solid || stroke.subpaths.length === 0) continue;
+          const pts = flattenSubpath(stroke.subpaths[0]);
+          if (polylineLength(pts) < 1) continue;
+          // an end that lies on another stroke is drawn by that one, within a pen width
+          for (const end of [pts[0], pts[pts.length - 1]]) expect(onLine(end, lines), `${key} ${gap}`).toBeLessThan(W);
         }
       }
   });
@@ -82,34 +87,38 @@ describe('the dashed trace style', () => {
   it('a stroke long enough to curve shows at least four dashes (arches of m, n, h; bowls; s)', () => {
     for (const key of PRINT) {
       const g = getGlyph(key)!;
-      const period = dashPeriod(g, { ...DEFAULT_GLYPH_STYLE, variant: 'dashed', dash: [1, 2] });
-      for (const stroke of g.strokes) {
-        if (stroke.mark) continue;
-        for (const piece of dashPieces(stroke.subpaths, W)) {
-          if (piece.radius === Infinity || piece.length < W * 6) continue;
-          const op = dashedOps({ ...g, strokes: [{ subpaths: [piece.subpath] }] }, { dashPeriod: period })[0];
-          expect(op.dash, `${key} curved piece of ${piece.length.toFixed(0)}`).toBeDefined();
-          const [d, gp] = op.dash!;
-          expect(Math.round((piece.length + (piece.closed ? 0 : gp)) / (d + gp)), key).toBeGreaterThanOrEqual(4);
-          // and the gap stays visible between round-capped dashes
-          if (!piece.closed) expect(gp - W, key).toBeGreaterThanOrEqual(W * 0.4);
-        }
+      // letters of one stroke: nothing of it is left out as drawn twice
+      if (g.strokes.filter((s) => !s.mark).length !== 1) continue;
+      const lines = dashLines(g);
+      for (const piece of dashPieces(g.strokes[0].subpaths, W)) {
+        if (piece.radius === Infinity || piece.length < W * 6) continue;
+        const pts = dense(flattenSubpath(piece.subpath), 0.5);
+        const on = lines.filter((l) => l.every((p) => near(p, pts) < 0.5));
+        expect(on.length, `${key} curved piece of ${piece.length.toFixed(0)}`).toBeGreaterThanOrEqual(4);
       }
     }
-    // the arch of n: six dashes, where the old fixed pattern gave three and a half
-    const n = getGlyph('n')!;
-    const arch = dashedOps(n)[1];
-    const len = polylineLength(flattenSubpath(arch.subpaths[0]));
-    expect(Math.round((len + arch.dash![1]) / (arch.dash![0] + arch.dash![1]))).toBeGreaterThanOrEqual(6);
+    // the arch of n, past its stem: at least five dashes, where the old fixed pattern gave three and a half
+    expect(dashedOps(getGlyph('n')!)[1].subpaths.length).toBeGreaterThanOrEqual(5);
+    // and the gaps between round-capped dashes stay visible
+    const o = dashLines(getGlyph('o')!);
+    for (let i = 1; i < o.length; i++) expect(Math.hypot(o[i][0].x - o[i - 1][o[i - 1].length - 1].x, o[i][0].y - o[i - 1][o[i - 1].length - 1].y) - W).toBeGreaterThanOrEqual(W * 0.4);
   });
 
-  it('cuts at sharp corners, so the points of V, W, Z, M are always drawn', () => {
-    expect(dashedOps(getGlyph('V')!).length).toBe(2);
-    expect(dashedOps(getGlyph('w')!).length).toBe(4);
-    expect(dashedOps(getGlyph('Z')!).length).toBe(3);
-    // handwriting: every stroke is still drawn, its smooth curves uncut
+  it('draws the points of V, W, Z, M with a dash on them', () => {
+    const points: [string, Pt[]][] = [
+      ['V', [{ x: 38, y: 100 }]],
+      ['w', [{ x: 19.5, y: 100 }, { x: 39, y: 50 }, { x: 58.5, y: 100 }]],
+      ['Z', [{ x: 66, y: 0 }, { x: 0, y: 100 }]],
+      ['M', [{ x: 45, y: 72 }, { x: 90, y: 0 }]],
+    ];
+    for (const [key, ps] of points) {
+      const lines = dashLines(getGlyph(key)!);
+      for (const p of ps) expect(onLine(p, lines), `${key} ${p.x},${p.y}`).toBeLessThan(0.5);
+    }
+    // handwriting: every stroke is still drawn
     const word = cursiveWord('fluture')!;
-    expect(dashedOps(word, { strokeWidth: 6, dash: [1.6, 1.4] }).length).toBeGreaterThanOrEqual(word.strokes.filter((s) => !s.mark).length);
+    const ops = renderGlyph(word, { ...DEFAULT_GLYPH_STYLE, variant: 'dashed', startDots: false, arrows: false, strokeWidth: 6, dash: [1.2, 2] });
+    expect(ops.filter((o) => o.t === 'path').length).toBeGreaterThanOrEqual(word.strokes.length);
   });
 });
 

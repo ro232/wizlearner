@@ -1,5 +1,6 @@
 import type { DrawOp, Glyph, Pt, Seg, Stroke, Subpath } from './types';
 import { dist, flattenSubpath, pointAlong, polylineLength, strokeStart } from './geometry';
+import { traceMarks, type TraceMarks } from './trace';
 
 export type TraceVariant = 'solid' | 'dashed' | 'dotted' | 'outline';
 
@@ -25,14 +26,18 @@ export interface GlyphStyle {
   maxDots?: number;
   /** Draw at most N arrows in total. */
   maxArrows?: number;
-  /** Dash pattern for the `dashed` variant, in stroke widths (default 1 on, 2 off). */
+  /**
+   * Dash pattern for the `dashed` variant, in stroke widths along the centre line (default 1 on,
+   * 2 off): with round caps a dash shows one pen width longer and a gap one pen width shorter.
+   * Each run of a stroke is fitted to a whole number of dashes near this size (see trace.ts).
+   */
   dash?: [number, number];
   /**
    * Length of one dash + gap of the `dashed` variant, in glyph units. Left out, it is worked out
    * from the letter (see dashPeriod); a word passes the same value to all its letters.
    */
   dashPeriod?: number;
-  /** Gap between dots of the `dotted` variant, in stroke widths (default 1.5). */
+  /** Distance between dot centres of the `dotted` variant, in stroke widths (default 2.2). */
   dotGap?: number;
   /** A small ring where each stroke starts, without number or arrows (traced copies). */
   startRings?: boolean;
@@ -63,50 +68,56 @@ export function renderGlyph(glyph: Glyph, style: GlyphStyle): DrawOp[] {
   const w = style.strokeWidth;
 
   // 1. strokes
-  const period = style.variant === 'dashed' ? style.dashPeriod ?? dashPeriod(glyph, style) : 0;
-  for (const stroke of glyph.strokes) {
+  const marks = style.variant === 'dashed' || style.variant === 'dotted' ? tracedMarks(glyph, style) : null;
+  glyph.strokes.forEach((stroke, si) => {
     if (isDotStroke(stroke)) {
       const p = strokeStart(stroke);
       ops.push({ t: 'circle', cx: p.x, cy: p.y, r: w * 0.62, fill: style.color });
-      continue;
+      return;
     }
     const subpaths = stroke.subpaths;
     const pen = stroke.pen ?? 1; // the comma of Ș/Ț is finer than the letter
     // A breve, circumflex or comma is too short to survive a dash pattern drawn at letter
     // thickness: it breaks into one or two blobs and the letter stops being recognisable.
     // Trace copies draw it as a slimmer continuous mark in the same faded colour.
-    if (stroke.mark && (style.variant === 'dashed' || style.variant === 'dotted')) {
+    if (stroke.mark && marks) {
       ops.push({ t: 'path', subpaths, stroke: style.color, strokeWidth: w * 0.6, cap: 'round' });
-      continue;
+      return;
     }
     // the comma of a sentence: a dash pattern would cut it into a ring and a speck
-    if (stroke.solid && (style.variant === 'dashed' || style.variant === 'dotted')) {
+    if (stroke.solid && marks) {
       ops.push({ t: 'path', subpaths, stroke: style.color, strokeWidth: w, cap: 'round' });
-      continue;
+      return;
     }
     switch (style.variant) {
       case 'solid':
         ops.push({ t: 'path', subpaths, stroke: style.color, strokeWidth: w * pen, cap: 'round' });
         break;
       case 'dashed': {
-        // Every straight or curved piece gets its own pattern, fitted to its length: it starts
-        // and ends on a dash, so stroke ends and corners are always drawn.
-        const spec = dashSpec(style, w);
-        for (const piece of dashPieces(subpaths, w)) {
-          const dash = fitDash(piece.length, period, spec, piece.closed);
-          ops.push({ t: 'path', subpaths: [piece.subpath], stroke: style.color, strokeWidth: w, cap: 'round', ...(dash ? { dash } : {}) });
+        // explicit dashes (trace.ts): fitted to each run, never doubled where strokes overlap
+        const lines = marks!.dashes[si].filter((d) => polylineLength(d) > 0.05);
+        if (lines.length) {
+          ops.push({
+            t: 'path',
+            subpaths: lines.map((d) => ({ start: d[0], segs: d.slice(1).map((p) => ({ kind: 'L' as const, p })) })),
+            stroke: style.color,
+            strokeWidth: w,
+            cap: 'round',
+          });
         }
+        // a dash with no length (a stroke drawn wholly over others shows its ends): a dot
+        for (const d of marks!.dashes[si]) if (polylineLength(d) <= 0.05) ops.push({ t: 'circle', cx: d[0].x, cy: d[0].y, r: w / 2, fill: style.color });
         break;
       }
       case 'dotted':
-        ops.push({ t: 'path', subpaths, stroke: style.color, strokeWidth: w, cap: 'round', dash: [0.01, w * (style.dotGap ?? 1.5)] });
+        for (const p of marks!.dots[si]) ops.push({ t: 'circle', cx: p.x, cy: p.y, r: w / 2, fill: style.color });
         break;
       case 'outline':
         ops.push({ t: 'path', subpaths, stroke: style.color, strokeWidth: w * (1 + 0.3 * pen), cap: 'round' });
         ops.push({ t: 'path', subpaths, stroke: style.paper, strokeWidth: w * (1 + 0.3 * pen) - w * 0.6 * Math.min(1, pen + 0.1), cap: 'round' });
         break;
     }
-  }
+  });
 
   const outline = glyph.strokes.flatMap((st) => st.subpaths.flatMap((sp) => densify(flattenSubpath(sp), w * 0.4)));
   const centre = { x: (glyph.bbox.minX + glyph.bbox.maxX) / 2, y: (glyph.bbox.minY + glyph.bbox.maxY) / 2 };
@@ -451,28 +462,28 @@ function strokeArrow(span: ArrowSpan, outline: Pt[], centre: Pt, w: number, ink:
 
 // ───────────────────────── dashes ─────────────────────────
 
-/** The dash pattern of a style, in glyph units: its usual size and the smallest it may shrink to. */
-interface DashSpec {
-  on: number;
-  off: number;
-  minOn: number;
-  minOff: number;
+/** The dash pattern of a style along the centre line, in glyph units. */
+function dashSpec(style: GlyphStyle, w: number): { on: number; off: number } {
+  return { on: w * (style.dash?.[0] ?? 1), off: w * (style.dash?.[1] ?? 2) };
 }
 
-function dashSpec(style: GlyphStyle, w: number): DashSpec {
-  const on = w * (style.dash?.[0] ?? 1);
-  const off = w * (style.dash?.[1] ?? 2);
-  // Round caps make a dash look one pen width longer and a gap one pen width shorter:
-  // the tightest pattern still shows a gap of about half a pen width between short dashes.
-  return { on, off, minOn: Math.min(on, w * 0.6), minOff: Math.min(off, w * 1.5) };
-}
+/** Tight curves may shorten dashes and gaps together, down to this share of the usual size. */
+export const DASH_TIGHTEST = 0.75;
 
-/** The gap that goes with a period (dash + gap): both shrink together from the usual size to the smallest. */
-function gapAt(period: number, spec: DashSpec): number {
-  const lo = spec.minOn + spec.minOff, hi = spec.on + spec.off;
-  if (hi - lo < 1e-6 || period >= hi) return spec.off;
-  if (period <= lo) return spec.minOff;
-  return spec.minOff + ((spec.off - spec.minOff) * (period - lo)) / (hi - lo);
+/** Dash and dot marks of a traced copy (see trace.ts), for the style's pattern and the letter's curves. */
+export function tracedMarks(glyph: Glyph, style: GlyphStyle): TraceMarks {
+  const w = style.strokeWidth;
+  const { on, off } = dashSpec(style, w);
+  const period = style.dashPeriod ?? dashPeriod(glyph, style);
+  const tightness = Math.max(DASH_TIGHTEST, Math.min(1, period / (on + off)));
+  return traceMarks(glyph, {
+    w,
+    variant: style.variant === 'dotted' ? 'dotted' : 'dashed',
+    // on paper: round caps add a pen width to a dash and take it from a gap
+    dashVisible: [on / w + 1, Math.max(0.3, off / w - 1)],
+    tightness: Math.round(tightness * 1000) / 1000,
+    dotSpacing: style.dotGap ?? 2.2,
+  });
 }
 
 interface DashPiece {
@@ -558,41 +569,13 @@ const PERIOD_PER_RADIUS = 0.63;
 export function dashPeriod(glyph: Glyph, style: GlyphStyle): number {
   const w = style.strokeWidth;
   const spec = dashSpec(style, w);
-  let period = spec.on + spec.off;
+  const hi = spec.on + spec.off;
+  let period = hi;
   for (const stroke of glyph.strokes) {
     if (stroke.mark || isDotStroke(stroke)) continue;
     for (const piece of dashPieces(stroke.subpaths, w)) period = Math.min(period, piece.radius * PERIOD_PER_RADIUS);
   }
-  return Math.max(spec.minOn + spec.minOff, period);
-}
-
-/**
- * [dash, gap] for a piece of the given length, as close to `period` as lets a whole number of
- * dashes fit exactly: the piece begins and ends on a dash (a closed one ends on a gap, so its
- * first and last dash do not run together). Undefined = too short to dash, draw it whole.
- */
-export function fitDash(length: number, period: number, spec: DashSpec, closed = false): [number, number] | undefined {
-  const lo = spec.minOn + spec.minOff, hi = spec.on + spec.off;
-  const target = Math.max(lo, Math.min(hi, period));
-  if (closed) {
-    let n = Math.max(3, Math.round(length / target));
-    while (n > 3 && length / n < lo) n--;
-    const p = length / n;
-    const g = Math.min(gapAt(p, spec), p * 0.75);
-    return [p - g, g];
-  }
-  let n = Math.round((length + gapAt(target, spec)) / target);
-  if (n < 2) n = length >= 2 * spec.minOn + spec.minOff ? 2 : 1;
-  // n dashes and n − 1 gaps make up the length: n·period − gap(period) = length
-  const b = hi - lo > 1e-6 ? (spec.off - spec.minOff) / (hi - lo) : 0;
-  const a = spec.minOff - b * lo;
-  for (; n >= 2; n--) {
-    const p = (length + a) / (n - b);
-    const g = p >= hi ? spec.off : p <= lo ? spec.minOff : a + b * p;
-    const d = (length - (n - 1) * g) / n;
-    if (d >= spec.minOn * 0.7) return [d, g];
-  }
-  return undefined;
+  return Math.max(hi * DASH_TIGHTEST, period);
 }
 
 /** Visual bounding box including stroke width, diacritics and dots. */

@@ -127,9 +127,9 @@ export function rowHeightMm(glyphs: Glyph[], s: number, stroke = 10, cursive = f
 export function itemOps(glyphs: Glyph[], style: GlyphStyle): DrawOp[] {
   const ops: DrawOp[] = [];
   let x = 0;
-  // One dash size for the whole item (a pair or a word), set by its tightest letter.
+  // One dash (or dot) size for the whole item (a pair or a word), set by its tightest letter.
   const drawn = glyphs.filter((g) => g.strokes.length);
-  const st = style.variant === 'dashed' && drawn.length > 1 && style.dashPeriod === undefined
+  const st = (style.variant === 'dashed' || style.variant === 'dotted') && drawn.length > 1 && style.dashPeriod === undefined
     ? { ...style, dashPeriod: Math.min(...drawn.map((g) => dashPeriod(g, style))) }
     : style;
   glyphs.forEach((g, i) => {
@@ -195,11 +195,23 @@ function modelStyle(st: RowStyle): GlyphStyle {
   };
 }
 
+/**
+ * Dashes and dots of the traced copies, in pen widths. On paper (round caps included) a dash of
+ * the `normale` density is about 1.9 pens long with a gap of one pen; `dese` makes both shorter,
+ * `rare` both longer. Handwriting, with its thinner pen, has slightly longer dashes. Dots are 2.2
+ * pens apart (`normale`). trace.ts fits these to every run of every stroke.
+ */
+export function copyPattern(st: Pick<RowStyle, 'gapScale' | 'cursive'>): Pick<GlyphStyle, 'dash' | 'dotGap'> {
+  const k = st.gapScale ?? 1;
+  const dash = (st.cursive ? 2.2 : 1.9) * (1 + 0.3 * (k - 1));
+  const gap = Math.max(0.6, k);
+  // the style gives the pattern along the centre line: a cap adds a pen to a dash and takes one from a gap
+  return { dash: [dash - 1, gap + 1], dotGap: 2.2 * (1 + 0.4 * (k - 1)) };
+}
+
 function copyStyle(st: RowStyle, fade: number): GlyphStyle {
   return {
-    // Handwriting is all curves and thin loops: longer dashes keep the line readable.
-    dash: st.cursive ? [1.6, 1.4 * (st.gapScale ?? 1)] : [1, 2 * (st.gapScale ?? 1)],
-    dotGap: Math.max(1.2, 1.5 * (st.gapScale ?? 1)),
+    ...copyPattern(st),
     color: mixColor(st.ink ?? INK, st.paper ?? PAPER, 1 - st.vis * 0.85 * fade),
     strokeWidth: st.stroke,
     variant: st.variant,
