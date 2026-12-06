@@ -205,6 +205,7 @@ describe('the „Sunete și silabe” competences', () => {
     expect(listed('gradinita', 'D.3.2')).toEqual(['sunetul-initial', 'primul-sunet', 'cate-silabe']);
     // „Ce literă lipsește?” (reading-pages.ts) practises 1.3 too
     expect(listed('clasa-pregatitoare', '1.3')).toEqual([...ids, 'citire-litera-lipsa']);
-    expect(listed('clasa-1', '1.3')).toEqual([...ids, 'citire-litera-lipsa']);
+    // … and the word work of clasa I (words-pages.ts)
+    expect(listed('clasa-1', '1.3')).toEqual([...ids, 'citire-litera-lipsa', 'citire-litere-lipsa', 'citire-ordoneaza-literele']);
   });
 });

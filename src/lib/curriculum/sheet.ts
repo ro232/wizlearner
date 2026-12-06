@@ -163,6 +163,30 @@ const RULES: Record<string, Rule> = {
   // „Citirea unor mesaje scrise, întâlnite în mediul cunoscut” is about the messages around the child.
   'read:text:I': { I: school(CLR, 'I', '3.2') },
   'read:text:II': { II: school(CLR, 'II', '3.2') },
+  // the word work (words-pages.ts), "kind:n" per set: each set prints its code only in the class it is written for.
+  // Missing letters: in CP the word read under its picture and completed, CP 3.1 „Recunoașterea unor cuvinte uzuale,
+  // din universul apropiat, scrise cu litere mari și mici de tipar” (not CP 1.3: the gaps are not only the first or
+  // the last sound); I 1.3 „Identificarea unor sunete, silabe, cuvinte în enunțuri rostite cu claritate”; II 1.3
+  // „Identificarea sunetelor și silabelor în cuvinte…”.
+  'miss:1': { CP: school(CLR, 'CP', '3.1') },
+  'miss:2': { CP: school(CLR, 'CP', '3.1') },
+  'miss:3': { I: school(CLR, 'I', '1.3') },
+  'miss:4': { I: school(CLR, 'I', '1.3') },
+  'miss:5': { I: school(CLR, 'I', '1.3') },
+  'miss:6': { II: school(CLR, 'II', '1.3') },
+  // the letters of a word put in order: the same — CP 3.1 (the word recognised from its letters and its picture),
+  // I 1.3 and II 1.3 (the sounds of the word, in their order)
+  'anag:1': { CP: school(CLR, 'CP', '3.1') },
+  'anag:2': { I: school(CLR, 'I', '1.3') },
+  'anag:3': { I: school(CLR, 'I', '1.3') },
+  'anag:4': { II: school(CLR, 'II', '1.3') },
+  // the sentence put in order and written with its capital and full stop, as „Ordonează cuvintele”: CP 4.2
+  // „Redactarea unor mesaje simple, în contexte uzuale de comunicare” (in print, so not I 4.2), I 4.2 „Redactarea
+  // unor mesaje scurte, formate din cuvinte scrise cu litere de mână…”, II 4.2 „…cu respectarea convențiilor de bază”
+  'sent:1': { CP: school(CLR, 'CP', '4.2') },
+  'sent:2': { I: school(CLR, 'I', '4.2') },
+  'sent:3': { I: school(CLR, 'I', '4.2') },
+  'sent:4': { II: school(CLR, 'II', '4.2') },
   // ── the other math topics (multiply.ts, clock.ts, calendar-pages.ts, measure.ts, fractions.ts, figures.ts)
   // „Grupe egale”: CP 1.5 „Efectuarea de adunări repetate/ scăderi repetate prin numărare și reprezentări
   // obiectuale în concentrul 0-31”, I 1.5 the same „…în concentrul 0-100”; in 0–1000 the sheet also writes the

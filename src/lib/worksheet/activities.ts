@@ -10,6 +10,8 @@ import { buildPhonologyPage, isPhonologyItem, phonologyLabel } from './phonology
 import { buildSortingPage, isSortingItem, sortingLabel } from './sorting-pages';
 import { buildReadingPage, readingLabel } from './reading-pages';
 import { isReadingItem } from './reading';
+import { buildWordPage, wordLabel } from './words-pages';
+import { isWordItem } from './word-sets';
 import { buildFunPage, funLabel } from './fun-pages';
 import { isFunItem } from './fun';
 import { buildExplorePage, exploreLabel } from './explore-pages';
@@ -41,13 +43,14 @@ export const DOT_SHAPE_LABELS: Record<DotShape, string> = { star: 'stea', heart:
 export const COUNT_RANGES = ['count:5', 'count:10'] as const;
 
 export function isActivityItem(item: string): boolean {
-  return /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tree))$/.test(item) || isPhonologyItem(item) || isSortingItem(item) || isReadingItem(item) || isFunItem(item) || isExploreItem(item) || isClrItem(item) || isMemItem(item) || isSubjectItem(item) || isM34Item(item) || isR34Item(item);
+  return /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tree))$/.test(item) || isPhonologyItem(item) || isSortingItem(item) || isReadingItem(item) || isWordItem(item) || isFunItem(item) || isExploreItem(item) || isClrItem(item) || isMemItem(item) || isSubjectItem(item) || isM34Item(item) || isR34Item(item);
 }
 
 export function activityLabel(item: string): string {
   if (isPhonologyItem(item)) return phonologyLabel(item);
   if (isSortingItem(item)) return sortingLabel(item);
   if (isReadingItem(item)) return readingLabel(item);
+  if (isWordItem(item)) return wordLabel(item);
   if (isFunItem(item)) return funLabel(item);
   if (isExploreItem(item)) return exploreLabel(item);
   if (isSubjectItem(item)) return subjectLabel(item);
@@ -366,6 +369,12 @@ export function buildActivityPages(config: WorksheetConfig, tier: Tier, allowed:
     const reading = buildReadingPage(config, item, tier);
     if (reading) {
       pages.push(reading);
+      continue;
+    }
+    // „Citire și scriere”: the word work — missing letters, letters and words to put in order (words-pages.ts)
+    const words = buildWordPage(config, item, tier);
+    if (words) {
+      pages.push(words);
       continue;
     }
     // Limba și literatura română, clasa a III-a și a IV-a (r34-pages.ts): one or two pages per item

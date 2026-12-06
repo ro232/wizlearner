@@ -6,6 +6,7 @@ import { caseOf, firstSet, soundSet, splitSet, sylSet } from './phonology-pages'
 import { SORT_SETS, gridLayout, groupSet, oddRows, sceneLayout, sortPictures } from './sorting-pages';
 import { CATEGORY_NAMES } from './sorting';
 import { readingKeySection } from './reading-pages';
+import { wordKeySection } from './words-pages';
 import { answerKeyPages, type KeySection } from './answer-key';
 import { funKeyExtras, funKeySection } from './fun-pages';
 import { exploreKeySection } from './explore-pages';
@@ -94,7 +95,7 @@ function keySection(config: WorksheetConfig, item: string): KeySection | null {
     // the fun preschool sheets and „Explorarea mediului”: nothing for „Urmărește linia”
     default:
       // and the sheets that fill the gaps of the programme: nothing for the messages the child writes (note:1–3)
-      return funKeySection(item) ?? exploreKeySection(item) ?? clrKeySection(item) ?? memKeySection(item) ?? subjectKeySection(item) ?? m34KeySection(item) ?? r34KeySection(item);
+      return wordKeySection(config, item) ?? funKeySection(item) ?? exploreKeySection(item) ?? clrKeySection(item) ?? memKeySection(item) ?? subjectKeySection(item) ?? m34KeySection(item) ?? r34KeySection(item);
   }
 }
 

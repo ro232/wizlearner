@@ -661,7 +661,7 @@ describe('the competences', () => {
     expect(listed('gradinita', 'E.3.1')).toEqual([]);
     expect(listed('clasa-pregatitoare', '3.2', 'clr-p-ii')).toEqual(['povestea-in-imagini']);
     expect(listed('clasa-pregatitoare', '3.3', 'clr-p-ii')).toEqual(['semne-simboluri']);
-    expect(listed('clasa-pregatitoare', '4.2', 'clr-p-ii')).toEqual(['scriu-un-mesaj']);
+    expect(listed('clasa-pregatitoare', '4.2', 'clr-p-ii')).toEqual(['citire-alcatuieste-propozitia', 'scriu-un-mesaj']);
     expect(listed('clasa-pregatitoare', '1.6', 'mem-p-ii')).toEqual(['termenii-operatiilor']);
     expect(listed('clasa-1', '3.3', 'clr-p-ii')).toEqual(['semne-simboluri']);
     for (const slug of ['clasa-pregatitoare', 'clasa-1', 'clasa-2']) {

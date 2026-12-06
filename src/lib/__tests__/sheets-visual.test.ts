@@ -48,6 +48,13 @@ sheet('explorare-scoala', { category: 'games', selectedItems: ['senses:1', 'habi
 // the sets and kinds added later: reading, „Ascultă și răspunde” (with the adult's page), „Fișa cărții”, the environment
 sheet('citire-noi-cp', { category: 'games', selectedItems: ['read:match:7', 'read:gap:12', 'read:draw:11', 'read:copy:9'], curriculumLevel: 'CP', mathAnswers: true });
 sheet('citire-noi-1', { category: 'games', selectedItems: ['read:match:16', 'read:fill:7', 'read:order:11', 'read:copy:18', 'read:text:7', 'read:text:13'], curriculumLevel: 'I', mathAnswers: true });
+// „Citire și scriere”, the word work (words-pages.ts): missing letters, letters and words to put in order, with their answers
+sheet('cuvinte-litere-lipsa-cp', { category: 'games', selectedItems: ['miss:1', 'miss:2'], curriculumLevel: 'CP', mathAnswers: true });
+sheet('cuvinte-litere-lipsa-1-2', { category: 'games', selectedItems: ['miss:3', 'miss:4', 'miss:5', 'miss:6'], curriculumLevel: 'I', mathAnswers: true });
+sheet('cuvinte-ordoneaza-literele', { category: 'games', selectedItems: ['anag:1', 'anag:2', 'anag:3', 'anag:4'], curriculumLevel: 'I', mathAnswers: true });
+sheet('cuvinte-alcatuieste-propozitia', { category: 'games', selectedItems: ['sent:1', 'sent:2', 'sent:3', 'sent:4'], curriculumLevel: 'I', mathAnswers: true });
+sheet('cuvinte-cp-litere-mici', { category: 'games', selectedItems: ['miss:1', 'anag:1', 'sent:1'], curriculumLevel: 'CP', letterMode: 'lowercase', mathAnswers: true });
+sheet('cuvinte-varianta-5', { category: 'games', selectedItems: ['miss:2', 'miss:5', 'anag:3', 'sent:2'], curriculumLevel: 'I', mathAnswers: true, variantSeed: 5 });
 sheet('citire-noi-2', { category: 'games', selectedItems: ['read:gap:24', 'read:fill:16', 'read:order:12', 'read:text:14', 'read:text:20'], curriculumLevel: 'II', mathAnswers: true });
 sheet('comunicare-noi', { category: 'games', selectedItems: ['story:5', 'story:12', 'sign:4', 'sign:7', 'sign:9', 'note:4', 'note:10', 'msg:4', 'msg:9'], curriculumLevel: 'II', mathAnswers: true });
 sheet('asculta-si-raspunde', { category: 'games', selectedItems: ['listen:1', 'listen:7', 'listen:13', 'listen:18'], curriculumLevel: 'CP', mathAnswers: true });
