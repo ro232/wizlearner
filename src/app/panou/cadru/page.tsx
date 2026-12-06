@@ -64,7 +64,7 @@ export default function TeacherDashboard() {
             <li><DashCard href="/caiete" icon={Library} title="Caiete" text="Tot alfabetul sau toate cifrele, gata de printat." /></li>
             <li><DashCard href="/planse" icon={LayoutGrid} title="Planșe și diplome" text="Alfabetul pentru perete, cartonașe, diplome cu nume." /></li>
             <li><DashCard href="/cauta" icon={Search} title="Caută fișe" text="Toate fișele, după temă, clasă și materie." /></li>
-            <li><SoonCard icon={CalendarCheck} title="Tema săptămânii" text="Fișele săptămânii, alese după planificarea ta." /></li>
+            <li><DashCard href="/saptamana" icon={CalendarCheck} title="Litera săptămânii" text="Ce litere se învață săptămâna aceasta și fișele lor, gata făcute." /></li>
             <li><SoonCard icon={Send} title="Teme trimise părinților" text="Ce teme ai trimis și până când sunt valabile linkurile." /></li>
           </ul>
         </section>

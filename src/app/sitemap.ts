@@ -24,6 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/programa', 0.8),
     ...CLASS_PAGES.map((c) => page(`/programa/${c.slug}`, 0.7)),
     page('/planificare', 0.8),
+    page('/saptamana', 0.8, 'weekly'),
     page(LANDING_ROOT, 0.8, 'weekly'),
     ...LANDING_CLASSES.map((c) => page(c.path, 0.7)),
     ...LANDING_PAGES.map((p) => page(p.path, 0.6)),

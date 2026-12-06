@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CLASA_I_LETTER_UNITS, CP_LETTER_UNITS, LETTER_ORDER, LETTER_ORDER_CLASA_I, SCHOOL_YEAR, SCHOOL_YEAR_CLASA_I, WEEKS_BEFORE_LETTERS, WEEKS_IN_YEAR, letterWeeks, schoolYearFor, weekLabel, weekOfSchoolYear } from '@/lib/calendar';
+import { CLASA_I_LETTER_UNITS, CP_LETTER_UNITS, LETTER_ORDER, LETTER_ORDER_CLASA_I, SCHOOL_YEAR, SCHOOL_YEAR_CLASA_I, WEEKS_BEFORE_LETTERS, WEEKS_IN_YEAR, letterWeeks, nextCourseWeek, schoolYearFor, vacationNow, vacations, weekLabel, weekOfSchoolYear } from '@/lib/calendar';
+import { courseWeeks } from '@/lib/planning/calendar';
+import { COURSE_WEEKS } from '@/lib/planning/school-year-2026-2027';
 import { LETTER_GROUPS } from '@/lib/worksheet/letter-groups';
 import { sanitizeGroupProject } from '@/components/projects/sanitize-project';
 import { parseGroupDraft } from '@/lib/saved-groups';
@@ -88,13 +90,62 @@ describe('school-year plan', () => {
 });
 
 describe('the week of a date', () => {
-  it('finds the week of a date', () => {
-    expect(weekOfSchoolYear(new Date('2026-09-07T10:00:00'))).toBe(1);
-    expect(weekOfSchoolYear(new Date('2026-09-14T10:00:00'))).toBe(2);
-    expect(weekOfSchoolYear(new Date('2026-08-30T10:00:00'))).toBeNull();
-    expect(weekOfSchoolYear(new Date('2027-08-30T10:00:00'))).toBeNull();
+  // the plan counts weeks of courses (planning/calendar.ts), not calendar weeks
+  const at = (iso: string) => new Date(`${iso}T10:00:00`);
+
+  it('finds the week of a date, vacations left out', () => {
+    expect(weekOfSchoolYear(at('2026-09-07'))).toBe(1);
+    expect(weekOfSchoolYear(at('2026-09-14'))).toBe(2);
+    expect(weekOfSchoolYear(at('2026-10-27'))).toBeNull(); // the October vacation
+    expect(weekOfSchoolYear(at('2026-11-02'))).toBe(8); // the vacation did not move the plan on
+    expect(weekOfSchoolYear(at('2026-12-01'))).toBe(12); // a holiday still belongs to its week
+    expect(SCHOOL_YEAR[11].themeId).toBe('1-decembrie');
+    expect(weekOfSchoolYear(at('2026-12-22'))).toBe(15);
+    expect(weekOfSchoolYear(at('2026-12-23'))).toBeNull();
+    expect(weekOfSchoolYear(at('2026-12-26'))).toBeNull(); // the weekend after a week that ended on Tuesday
+    expect(weekOfSchoolYear(at('2027-01-09'))).toBe(16); // Saturday before school starts again
+    expect(weekOfSchoolYear(at('2027-01-11'))).toBe(16); // the week after the 1 December week… four weeks on
+    expect(weekOfSchoolYear(at('2026-08-30'))).toBeNull();
+    expect(weekOfSchoolYear(at('2027-08-30'))).toBeNull();
     expect(weekLabel(1)).toBe('7–11 septembrie');
     expect(weekLabel(4)).toBe('28 septembrie – 2 octombrie');
+    expect(weekLabel(15)).toBe('21–22 decembrie');
+    expect(weekLabel(99)).toBe('');
+  });
+
+  it('has as many weeks as the order gives (36, default February option), each a week of courses', () => {
+    expect(WEEKS_IN_YEAR).toBe(COURSE_WEEKS);
+    expect(WEEKS_IN_YEAR).toBe(courseWeeks().length);
+    expect(SCHOOL_YEAR.map((w) => [w.first, w.last])).toEqual(courseWeeks().map((w) => [w.first, w.last]));
+    for (const w of SCHOOL_YEAR) {
+      expect(weekOfSchoolYear(at(w.first)), w.first).toBe(w.week);
+      expect(weekOfSchoolYear(at(w.last)), w.last).toBe(w.week);
+    }
+  });
+
+  it('says when school starts again during a vacation', () => {
+    expect(vacationNow(at('2026-11-02'))).toBeNull();
+    expect(vacationNow(at('2026-12-28'))).toEqual({ name: 'Vacanța de iarnă', from: '2026-12-23', to: '2027-01-10', nextWeek: 16, reopens: '2027-01-11' });
+    expect(vacationNow(at('2026-10-27'))).toMatchObject({ name: 'Vacanța de toamnă', from: '2026-10-24', to: '2026-11-01', nextWeek: 8, reopens: '2026-11-02' });
+    expect(vacationNow(at('2027-02-16'))).toMatchObject({ name: 'Vacanța de schi', nextWeek: 21, reopens: '2027-02-22' });
+    expect(vacationNow(at('2027-05-03'))).toMatchObject({ name: 'Vacanța de primăvară', nextWeek: 30, reopens: '2027-05-05' });
+    expect(vacationNow(at('2026-08-20'))).toMatchObject({ name: 'Vacanța de vară', nextWeek: 1, reopens: '2026-09-07' });
+    expect(vacationNow(at('2027-07-01'))).toMatchObject({ name: 'Vacanța de vară', nextWeek: null, reopens: null });
+    expect(vacations().map((v) => v.afterWeek)).toEqual([7, 15, 20, 29]);
+    expect(nextCourseWeek(at('2026-12-28'))).toBe(16);
+    expect(nextCourseWeek(at('2026-12-08'))).toBe(14);
+    expect(nextCourseWeek(at('2027-06-18'))).toBeNull();
+  });
+
+  it('keeps the letters in textbook order through the vacations, without gaps', () => {
+    // CP: week 3 is A, then every textbook week in a row, whatever the vacations between them
+    const letters = SCHOOL_YEAR.slice(WEEKS_BEFORE_LETTERS).map((w) => w.letters);
+    const chunks = letterWeeks(CP_LETTER_UNITS);
+    letters.forEach((l, i) => expect(l, `week ${i + 3}`).toEqual(chunks[i % chunks.length]));
+    expect(letters.slice(0, chunks.length).flat()).toEqual(LETTER_ORDER);
+    // the week after the October vacation goes on from the week before it
+    expect(SCHOOL_YEAR[6].letters).toEqual(['R', 'C']);
+    expect(SCHOOL_YEAR[7].letters).toEqual(['O', 'L']);
   });
 });
 

@@ -27,6 +27,7 @@ import { useWorksheets } from '@/hooks/use-worksheets';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/toast';
 import { presetById, presetConfig } from '@/lib/curriculum/presets';
+import { lessonTextFor, parseLetterParam, withWeekLetters, type LessonText } from '@/lib/curriculum/week-sheets';
 import { isSchoolLevel } from '@/lib/curriculum/sheet';
 import { sanitizeConfig } from '@/stores/sanitize-config';
 import { itemConfig, parseItemParam } from '@/lib/catalog/item-link';
@@ -115,18 +116,36 @@ export default function GeneratorPage() {
     const item = preset ? null : parseItemParam(params.get('item'));
     const level = params.get('clasa');
     if ((!preset && !item) || !isSchoolLevel(level)) return;
-    const opened = sanitizeConfig(preset ? presetConfig(preset, level) : itemConfig(item!, level));
-    // an item the generator cannot draw is dropped by sanitizeConfig: the address is ignored
-    if (!opened.selectedItems.length) return;
-    const apply = () => {
-      const { childName } = useWorksheetStore.getState().config;
-      useWorksheetStore.setState({ nameSlot: null, config: sanitizeConfig({ ...opened, childName }) });
-      window.history.replaceState(null, '', '/generator');
-      if (preset) track('curriculum_preset', { preset: preset.id, level: level.toLowerCase() });
-      else track('catalog_item', { category: opened.category, level: level.toLowerCase() });
+    // „Litera săptămânii”: &litera=M (or M,U for „Găsește litera”) opens the preset on the week's letters
+    const letters = preset ? parseLetterParam(params.get('litera')) : null;
+    const start = (text?: LessonText) => {
+      const base = preset ? presetConfig(preset, level) : itemConfig(item!, level);
+      const opened = sanitizeConfig((preset && letters && withWeekLetters(base, preset.id, letters, text)) || base);
+      // an item the generator cannot draw is dropped by sanitizeConfig: the address is ignored
+      if (!opened.selectedItems.length) return;
+      const apply = () => {
+        const { childName } = useWorksheetStore.getState().config;
+        useWorksheetStore.setState({ nameSlot: null, config: sanitizeConfig({ ...opened, childName }) });
+        window.history.replaceState(null, '', '/generator');
+        if (preset) track('curriculum_preset', { preset: preset.id, level: level.toLowerCase() });
+        else track('catalog_item', { category: opened.category, level: level.toLowerCase() });
+      };
+      if (useWorksheetStore.persist.hasHydrated()) apply();
+      else return useWorksheetStore.persist.onFinishHydration(apply);
     };
-    if (useWorksheetStore.persist.hasHydrated()) apply();
-    else return useWorksheetStore.persist.onFinishHydration(apply);
+    // a lesson on another letter than the preset's: its words and sentence come from the ready lists first
+    if (!preset || !letters || preset.id !== 'lectia-literei') return start();
+    let live = true;
+    let stop: (() => void) | undefined;
+    void lessonTextFor(letters[0])
+      .catch(() => undefined)
+      .then((text) => {
+        if (live) stop = start(text);
+      });
+    return () => {
+      live = false;
+      stop?.();
+    };
   }, []);
 
   // A first visit starts with a filled example sheet. Only when nothing is kept in this browser
