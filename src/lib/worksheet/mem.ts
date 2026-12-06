@@ -1,5 +1,6 @@
 import { countOf } from '@/components/worksheet/plural';
 import { currentVariant, vkey } from './variant';
+import { times } from './mul-sign';
 
 /**
  * Data of the „Matematică și explorarea mediului” sheets that fill the gaps of the programme
@@ -95,6 +96,7 @@ export interface TermPicture { op: '+' | '−'; a: number; b: number; picture: s
 export interface TermsSet { level: 'CP' | 'I' | 'II'; labels: TermLabel[]; bank: string[]; signs: TermSign[]; sentences: TermSentence[]; pictures: TermPicture[] }
 
 export const MINUS = '−';
+/** The multiplication as the builders compute with it; printed with the sheet's sign (mem-pages.ts shown, mul-sign.ts). */
 export const TIMES = '·';
 
 function evalOp(a: number, op: string, b: number): number | null {
@@ -568,9 +570,9 @@ export function numberRow(p: NumberPattern, count: number): number[] {
   return Array.from({ length: count }, (_, i) => (p.times ? p.start * p.step ** i : p.start + i * p.step));
 }
 
-/** „+ 2”, „− 10”, „· 2”: the rule of a number row. */
+/** „+ 2”, „− 10”, „· 2” (or „× 2”, the sheet's sign: mul-sign.ts): the rule of a number row. */
 export function ruleOf(p: NumberPattern): string {
-  if (p.times) return `${TIMES} ${p.step}`;
+  if (p.times) return `${times()} ${p.step}`;
   return p.step < 0 ? `${MINUS} ${-p.step}` : `+ ${p.step}`;
 }
 

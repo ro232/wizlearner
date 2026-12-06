@@ -71,6 +71,8 @@ export interface PrintableSettings {
   /** The tables poster: multiplication or addition; the ten tables, the 10 × 10 square, or the square to fill in. */
   tableOp: PosterOp;
   tableStyle: PosterStyle;
+  /** The multiplication poster: „×” ('x') instead of the dot „·” (unset). */
+  mulSign?: 'x';
 }
 
 export const DEFAULT_PRINTABLE: PrintableSettings = {
@@ -113,7 +115,7 @@ export function buildPrintablePages(s: PrintableSettings, text: DiplomaText, tie
     case 'today':
       return buildTodayPages({ border: s.border }, tier);
     case 'tables':
-      return buildTablePosterPages({ op: s.tableOp, style: s.tableStyle, border: s.border }, tier);
+      return buildTablePosterPages({ op: s.tableOp, style: s.tableStyle, border: s.border, ...(s.mulSign === 'x' ? { mulSign: 'x' as const } : {}) }, tier);
   }
 }
 
@@ -196,6 +198,8 @@ export function sanitizePrintable(raw: unknown): PrintableSettings {
     lessons: oneOf(r.lessons, [4, 5, 6, 7] as const, d.lessons as 5),
     tableOp: oneOf(r.tableOp, POSTER_OPS, d.tableOp),
     tableStyle: oneOf(r.tableStyle, POSTER_STYLES, d.tableStyle),
+    // the multiplication sign: only the cross is written (unset: the dot, as the posters always had)
+    ...(r.mulSign === 'x' ? { mulSign: 'x' as const } : {}),
   };
 }
 

@@ -2,6 +2,7 @@ import { countOf } from '@/components/worksheet/plural';
 import { fmtNum } from './math';
 import { hasSettledWords, numberWordsLarge } from './number-words';
 import type { Block, Expr, Tok } from './blocks34';
+import { times as timesSign } from './mul-sign';
 
 /**
  * Matematică, clasa a III-a și a IV-a (programme mate-iii-iv, OMEN 5003/2014): the data of the sheets in the „Jocuri”
@@ -120,7 +121,6 @@ export const cnt = (n: number, one: string, many: string) => countOf(n, one, man
 /** „de” before the noun after a number, when Romanian puts one („24 de mere”, „112 mere”). */
 const de = (n: number) => (countOf(n, 'x', 'x').includes(' de ') ? ' de' : '');
 export const MINUS = '−';
-export const TIMES = '·';
 const cmp = (a: number, b: number) => (a < b ? '<' : a > b ? '>' : '=');
 
 // ───────────────────────── a sheet ─────────────────────────
@@ -370,9 +370,9 @@ function rotSheet(n: number): M34Sheet {
 /** An expression and its value, built so every step is a natural number and every division exact. */
 interface Calc { text: string; value: number; leftToRight?: number }
 
-/** Evaluates an expression written with +, −, ·, :, ( ), [ ] in the school order (brackets, then · and :, then + and −). */
+/** Evaluates an expression written with +, −, · (or ×), :, ( ), [ ] in the school order (brackets, then · and :, then + and −). */
 export function evaluate(text: string): number {
-  const src = text.replace(/\s+/g, '').replace(/−/g, '-').replace(/·/g, '*').replace(/:/g, '/').replace(/\[/g, '(').replace(/\]/g, ')');
+  const src = text.replace(/\s+/g, '').replace(/−/g, '-').replace(/[·×]/g, '*').replace(/:/g, '/').replace(/\[/g, '(').replace(/\]/g, ')');
   let i = 0;
   const num = (): number => {
     if (src[i] === '(') {
@@ -416,20 +416,20 @@ function opsCalcs(rand: () => number, kind: 'plain' | 'round' | 'square', count:
     let text = '';
     if (kind === 'plain') {
       const forms = [
-        `${a} + ${p} ${TIMES} ${q}`, `${a + p * q} ${MINUS} ${p} ${TIMES} ${q}`, `${p} ${TIMES} ${q} + ${r} ${TIMES} ${s}`, `${p * q} : ${q} + ${a}`,
-        `${a} + ${r * s} : ${s}`, `${p} ${TIMES} ${q} ${MINUS} ${r * s} : ${r}`, `${a + p * q} ${MINUS} ${p} ${TIMES} ${q} + ${r}`,
+        `${a} + ${p} ${timesSign()} ${q}`, `${a + p * q} ${MINUS} ${p} ${timesSign()} ${q}`, `${p} ${timesSign()} ${q} + ${r} ${timesSign()} ${s}`, `${p * q} : ${q} + ${a}`,
+        `${a} + ${r * s} : ${s}`, `${p} ${timesSign()} ${q} ${MINUS} ${r * s} : ${r}`, `${a + p * q} ${MINUS} ${p} ${timesSign()} ${q} + ${r}`,
       ];
       text = forms[int(rand, 0, forms.length - 1)];
     } else if (kind === 'round') {
       const forms = [
-        `(${a} + ${p}) ${TIMES} ${q}`, `(${a} ${MINUS} ${p}) ${TIMES} ${q}`, `${p} ${TIMES} (${q} + ${r})`, `(${p * q} + ${r * q}) : ${q}`,
-        `${a} ${MINUS} (${p} + ${q})`, `(${a} + ${p * r}) ${MINUS} ${q} ${TIMES} ${r}`, `${p} ${TIMES} (${a} ${MINUS} ${q})`, `(${q * r} ${MINUS} ${q}) : ${q}`,
+        `(${a} + ${p}) ${timesSign()} ${q}`, `(${a} ${MINUS} ${p}) ${timesSign()} ${q}`, `${p} ${timesSign()} (${q} + ${r})`, `(${p * q} + ${r * q}) : ${q}`,
+        `${a} ${MINUS} (${p} + ${q})`, `(${a} + ${p * r}) ${MINUS} ${q} ${timesSign()} ${r}`, `${p} ${timesSign()} (${a} ${MINUS} ${q})`, `(${q * r} ${MINUS} ${q}) : ${q}`,
       ];
       text = forms[int(rand, 0, forms.length - 1)];
     } else {
       const forms = [
-        `[(${a} + ${p}) ${TIMES} ${q} ${MINUS} ${r}] ${TIMES} ${s}`, `[${a} ${MINUS} (${p} + ${q})] ${TIMES} ${r}`, `${s} ${TIMES} [${a} + (${p} ${MINUS} 1) ${TIMES} ${q}]`,
-        `[(${p * q} + ${q * r}) : ${q} + ${s}] ${TIMES} ${t()}`, `${a * 10} ${MINUS} [${p} ${TIMES} (${q} + ${r}) + ${s}]`, `[${a} + ${p} ${TIMES} (${q} + ${r})] ${MINUS} ${s * 2}`,
+        `[(${a} + ${p}) ${timesSign()} ${q} ${MINUS} ${r}] ${timesSign()} ${s}`, `[${a} ${MINUS} (${p} + ${q})] ${timesSign()} ${r}`, `${s} ${timesSign()} [${a} + (${p} ${MINUS} 1) ${timesSign()} ${q}]`,
+        `[(${p * q} + ${q * r}) : ${q} + ${s}] ${timesSign()} ${t()}`, `${a * 10} ${MINUS} [${p} ${timesSign()} (${q} + ${r}) + ${s}]`, `[${a} + ${p} ${timesSign()} (${q} + ${r})] ${MINUS} ${s * 2}`,
       ];
       text = forms[int(rand, 0, forms.length - 1)];
     }
@@ -466,7 +466,7 @@ function opsSheet(n: number): M34Sheet {
   const tf = distinct(iii ? 4 : 3, () => [int(rand, 3, 20), int(rand, 2, 9), int(rand, 2, 9)] as const, (x) => x.join()).map(([a, p, q], k) => {
     const right = a + p * q;
     const shown = k % 2 === 0 ? right : leftToRight(a, p, q);
-    return { text: `${a} + ${p} ${TIMES} ${q} = ${shown}`, answer: shown === right };
+    return { text: `${a} + ${p} ${timesSign()} ${q} = ${shown}`, answer: shown === right };
   });
   blocks.push({ t: 'tf', heading: 'Adevărat (A) sau fals (F)? Încercuiește.', items: tf });
   if (iii) {
@@ -475,8 +475,8 @@ function opsSheet(n: number): M34Sheet {
     blocks.push({
       t: 'fill', heading: 'Scrie exercițiul, apoi calculează.',
       items: [
-        { text: `La ${x} adaugă produsul numerelor ${y} și ${z}:  {_}`, answers: [`${x} + ${y} ${TIMES} ${z} = ${x + y * z}`] },
-        { text: `Înmulțește cu ${u} suma numerelor ${v} și ${w}:  {_}`, answers: [`(${v} + ${w}) ${TIMES} ${u} = ${(v + w) * u}`] },
+        { text: `La ${x} adaugă produsul numerelor ${y} și ${z}:  {_}`, answers: [`${x} + ${y} ${timesSign()} ${z} = ${x + y * z}`] },
+        { text: `Înmulțește cu ${u} suma numerelor ${v} și ${w}:  {_}`, answers: [`(${v} + ${w}) ${timesSign()} ${u} = ${(v + w) * u}`] },
       ],
     });
   }
@@ -502,7 +502,7 @@ function inmSheet(n: number): M34Sheet {
     // „înmulțirea unui număr cu 10, 100”; „înmulțirea a două numere dintre care unul este scris cu o cifră”; „…factorii au cel
     // puțin două cifre și rezultatul nu depășește 10.000”
     const tens = distinct(6, () => (rand() < 0.5 ? [int(rand, 11, 99), 10] : [int(rand, 11, 99), 100]) as [number, number], (p) => p.join());
-    blocks.push({ t: 'fill', heading: 'Calculează în minte.', items: tens.map(([a, b]) => ({ text: `${a} ${TIMES} ${b} = {}`, answers: [f(a * b)] })), cols: 3, box: 15 });
+    blocks.push({ t: 'fill', heading: 'Calculează în minte.', items: tens.map(([a, b]) => ({ text: `${a} ${timesSign()} ${b} = {}`, answers: [f(a * b)] })), cols: 3, box: 15 });
     const one = distinct(2, () => [int(rand, 112, 2499), int(rand, 2, 4)] as [number, number], (p) => p.join());
     const two = distinct(2, () => {
       for (;;) {
@@ -510,9 +510,9 @@ function inmSheet(n: number): M34Sheet {
         if (a * b <= 10000) return [a, b] as [number, number];
       }
     }, (p) => p.join());
-    column = [...one, ...two].map(([a, b]) => ({ text: `${a} ${TIMES} ${b} =`, answer: f(a * b) }));
+    column = [...one, ...two].map(([a, b]) => ({ text: `${a} ${timesSign()} ${b} =`, answer: f(a * b) }));
     const miss = distinct(4, () => [int(rand, 2, 9), int(rand, 2, 9)] as [number, number], (p) => p.join());
-    blocks.push({ t: 'fill', heading: 'Află numărul necunoscut.', items: miss.map(([a, b], k) => (k % 2 ? { text: `${a} ${TIMES} {} = ${a * b}`, answers: [String(b)] } : { text: `{} ${TIMES} ${b} = ${a * b}`, answers: [String(a)] })), cols: 4, box: 10 });
+    blocks.push({ t: 'fill', heading: 'Află numărul necunoscut.', items: miss.map(([a, b], k) => (k % 2 ? { text: `${a} ${timesSign()} {} = ${a * b}`, answers: [String(b)] } : { text: `{} ${timesSign()} ${b} = ${a * b}`, answers: [String(a)] })), cols: 4, box: 10 });
   } else if (n === 2) {
     // „împărțirea numerelor de două cifre la un număr de o cifră cu rest 0 (tabla împărțirii dedusă din tabla înmulțirii)”
     const table = distinct(8, () => [int(rand, 2, 9), int(rand, 2, 10)] as [number, number], (p) => p.join());
@@ -534,22 +534,22 @@ function inmSheet(n: number): M34Sheet {
     }, (p) => p.join());
     blocks.push({
       t: 'fill', heading: 'Verifică împărțirea prin înmulțire.',
-      items: check.map(([d, q]) => ({ text: `${d * q} : ${d} = ${q}, pentru că ${q} ${TIMES} ${d} = {}`, answers: [String(d * q)] })), cols: 2, box: 10,
+      items: check.map(([d, q]) => ({ text: `${d * q} : ${d} = ${q}, pentru că ${q} ${timesSign()} ${d} = {}`, answers: [String(d * q)] })), cols: 2, box: 10,
     });
   } else if (n === 3) {
     // „înmulțirea unui număr cu 10, 100, 1 000”; „înmulțirea numerelor când factorii au cel mult trei cifre”
     const tens = distinct(6, () => [int(rand, 12, 999), [10, 100, 1000][int(rand, 0, 2)]] as [number, number], (p) => p.join());
-    blocks.push({ t: 'fill', heading: 'Calculează în minte.', items: tens.map(([a, b]) => ({ text: `${a} ${TIMES} ${f(b)} = {}`, answers: [f(a * b)] })), cols: 3, box: 19 });
+    blocks.push({ t: 'fill', heading: 'Calculează în minte.', items: tens.map(([a, b]) => ({ text: `${a} ${timesSign()} ${f(b)} = {}`, answers: [f(a * b)] })), cols: 3, box: 19 });
     column = [
       ...distinct(2, () => [int(rand, 105, 989), int(rand, 12, 98)] as [number, number], (p) => p.join()),
       ...distinct(2, () => [int(rand, 105, 989), int(rand, 105, 989)] as [number, number], (p) => p.join()),
-    ].map(([a, b]) => ({ text: `${a} ${TIMES} ${b} =`, answer: f(a * b) }));
+    ].map(([a, b]) => ({ text: `${a} ${timesSign()} ${b} =`, answer: f(a * b) }));
     // „proprietățile înmulțirii”: grouping the factors makes it easy
     const easy = distinct(3, () => {
       const pair = [[25, 4], [5, 20], [50, 2], [125, 8]][int(rand, 0, 3)];
       return [pair[0], int(rand, 7, 99), pair[1]] as [number, number, number];
     }, (p) => p.join());
-    blocks.push({ t: 'fill', heading: 'Calculează ușor, grupând factorii potriviți.', items: easy.map(([a, b, c]) => ({ text: `${a} ${TIMES} ${b} ${TIMES} ${c} = {}`, answers: [f(a * b * c)] })), cols: 3, box: 16 });
+    blocks.push({ t: 'fill', heading: 'Calculează ușor, grupând factorii potriviți.', items: easy.map(([a, b, c]) => ({ text: `${a} ${timesSign()} ${b} ${timesSign()} ${c} = {}`, answers: [f(a * b * c)] })), cols: 3, box: 16 });
   } else {
     // „împărțirea unui număr cu 10, 100, 1000”; „împărțirea numerelor mai mici de 1 000 000 la un număr de cel mult două
     // cifre (cu rest zero sau diferit de zero)”
@@ -571,7 +571,7 @@ function inmSheet(n: number): M34Sheet {
   if (column.length) {
     const ex = column;
     blocks.splice(1, 0, {
-      t: 'draw', heading: n <= 2 ? 'Calculează în coloană, pe pătrățele.' : n === 3 ? 'Calculează în coloană, pe pătrățele.' : 'Împarte pe pătrățele. Fă proba: cât · împărțitor + rest = deîmpărțit.',
+      t: 'draw', heading: n <= 2 ? 'Calculează în coloană, pe pătrățele.' : n === 3 ? 'Calculează în coloană, pe pătrățele.' : `Împarte pe pătrățele. Fă proba: cât ${timesSign()} împărțitor + rest = deîmpărțit.`,
       height: n === 2 ? 62 : 92, answers: ex.map((e, i) => `${String.fromCharCode(97 + i)}) ${e.text} ${e.answer}`),
       draw: () => undefined, // m34-pages.ts columnOps
     });
@@ -617,7 +617,7 @@ function probSet(n: number): Problem[] {
     return [
       {
         text: `Ana are ${cnt(a, 'timbru', 'timbre')}. Fratele ei are de ${k} ori mai multe. Câte timbre au împreună?`,
-        solution: `${a} ${TIMES} ${k} = ${a * k} (timbre are fratele); ${a} + ${a * k} = ${a + a * k} (timbre)`,
+        solution: `${a} ${timesSign()} ${k} = ${a * k} (timbre are fratele); ${a} + ${a * k} = ${a + a * k} (timbre)`,
         answer: cnt(a + a * k, 'timbru', 'timbre'),
       },
       {
@@ -644,7 +644,7 @@ function probSet(n: number): Problem[] {
       },
       {
         text: `3 caiete și 2 pixuri costă ${cnt(3 * c + 2 * p, 'leu', 'lei')}. 3 caiete și 5 pixuri costă ${cnt(3 * c + 5 * p, 'leu', 'lei')}. Cât costă un pix? Dar un caiet?`,
-        solution: `metoda comparației: ${3 * c + 5 * p} ${MINUS} ${3 * c + 2 * p} = ${3 * p} (lei costă 3 pixuri); ${3 * p} : 3 = ${p} (lei un pix); ${3 * c + 2 * p} ${MINUS} 2 ${TIMES} ${p} = ${3 * c}; ${3 * c} : 3 = ${c} (lei un caiet)`,
+        solution: `metoda comparației: ${3 * c + 5 * p} ${MINUS} ${3 * c + 2 * p} = ${3 * p} (lei costă 3 pixuri); ${3 * p} : 3 = ${p} (lei un pix); ${3 * c + 2 * p} ${MINUS} 2 ${timesSign()} ${p} = ${3 * c}; ${3 * c} : 3 = ${c} (lei un caiet)`,
         answer: `un pix ${cnt(p, 'leu', 'lei')}, un caiet ${cnt(c, 'leu', 'lei')}`,
       },
     ];
@@ -667,12 +667,12 @@ function probSet(n: number): Problem[] {
     },
     {
       text: `Un fermier are ${cnt(sacks, 'sac', 'saci')} cu grâu, fiecare de ${kg} kg. Vinde ${f(sell)} kg. Câte kilograme de grâu îi rămân?`,
-      solution: `${sacks} ${TIMES} ${kg} = ${f(sacks * kg)} (kg); ${f(sacks * kg)} ${MINUS} ${f(sell)} = ${f(sacks * kg - sell)} (kg)`,
+      solution: `${sacks} ${timesSign()} ${kg} = ${f(sacks * kg)} (kg); ${f(sacks * kg)} ${MINUS} ${f(sell)} = ${f(sacks * kg - sell)} (kg)`,
       answer: `${f(sacks * kg - sell)} kg`,
     },
     {
       text: `Suma a două numere este ${f(part * (times + 1))}. Un număr este de ${times} ori mai mare decât celălalt. Află numerele.`,
-      solution: `${times} + 1 = ${times + 1} (părți egale); ${f(part * (times + 1))} : ${times + 1} = ${f(part)} (numărul mic); ${f(part)} ${TIMES} ${times} = ${f(part * times)} (numărul mare)`,
+      solution: `${times} + 1 = ${times + 1} (părți egale); ${f(part * (times + 1))} : ${times + 1} = ${f(part)} (numărul mic); ${f(part)} ${timesSign()} ${times} = ${f(part * times)} (numărul mare)`,
       answer: `${f(part)} și ${f(part * times)}`,
     },
   ];
@@ -682,7 +682,7 @@ function probSet(n: number): Problem[] {
 function composeExercise(n: number): string {
   const rand = seed34(`prob:compose:${n}`);
   const a = int(rand, 120, 480), b = int(rand, 20, 90), k = int(rand, 2, 6);
-  return [`${a} + (${a} ${MINUS} ${b})`, `${b} ${TIMES} ${k} + ${a}`, `(${a} + ${b}) ${TIMES} ${k}`, `${a * k} : ${k} ${MINUS} ${b}`][n - 1];
+  return [`${a} + (${a} ${MINUS} ${b})`, `${b} ${timesSign()} ${k} + ${a}`, `(${a} + ${b}) ${timesSign()} ${k}`, `${a * k} : ${k} ${MINUS} ${b}`][n - 1];
 }
 
 function probSheet(n: number): M34Sheet {
@@ -887,7 +887,7 @@ function perSheet(n: number): PerSheet {
   if (iii) {
     const side = int(rand, 12, 48), L = int(rand, 20, 60), l = int(rand, 8, L - 4);
     blocks.push(
-      { t: 'write', heading: 'Problema 1', prompts: [`Un teren în formă de pătrat are latura de ${side} m. Câți metri de gard trebuie pentru a-l împrejmui?`], rows: 6, ruling: 'grid', answer: `P = ${side} + ${side} + ${side} + ${side} = ${4 * side} m (sau 4 ${TIMES} ${side} = ${4 * side}). Răspuns: ${4 * side} m de gard.` },
+      { t: 'write', heading: 'Problema 1', prompts: [`Un teren în formă de pătrat are latura de ${side} m. Câți metri de gard trebuie pentru a-l împrejmui?`], rows: 6, ruling: 'grid', answer: `P = ${side} + ${side} + ${side} + ${side} = ${4 * side} m (sau 4 ${timesSign()} ${side} = ${4 * side}). Răspuns: ${4 * side} m de gard.` },
       { t: 'write', heading: 'Problema 2', prompts: [`O grădină dreptunghiulară are lungimea de ${L} m și lățimea de ${l} m. Află perimetrul grădinii.`], rows: 6, ruling: 'grid', answer: `P = ${L} + ${l} + ${L} + ${l} = ${2 * (L + l)} m. Răspuns: ${2 * (L + l)} m.` },
     );
   } else {

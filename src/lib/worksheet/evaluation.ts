@@ -13,6 +13,7 @@ import {
   problemAnswer, rng, seedOf, topicOptions, type Exercise, type MathRange, type MathType,
 } from './math';
 import { isMulType } from './multiply';
+import { mulSignOf, shownSign, withMulSign } from './mul-sign';
 import { clockTimes, clocksOps, digital, timeWords, type ClockTime } from './clock';
 import { lei, moneyExercises, moneyPageOps, type MoneyExercise } from './money';
 import { problemsHeight, problemsPageOps, wordProblems, type WordProblem } from './problems';
@@ -238,7 +239,8 @@ function gridBlock(type: MathType, exercises: Exercise[], range: MathRange): Eva
   };
   return {
     item: type,
-    title: MATH_LABELS[type].title,
+    // „Numărul lipsă (·, :)”: the sign named in the title is the sheet's (mul-sign.ts)
+    title: shownSign(MATH_LABELS[type].title),
     prompt: GRID_PROMPT[type]!,
     // one exercise a line: a page break may fall between two lines; two columns (lettered down each column) stay together
     parts: cols === 1
@@ -989,7 +991,8 @@ export function buildEvaluationPages(config: WorksheetConfig, tier: Tier): Sheet
 /** How many pages of an evaluation are the pupils' and how many the teacher's (the answers); null when it is not an evaluation. */
 export function evaluationPageSplit(config: WorksheetConfig, tier: Tier): { pupil: number; key: number } | null {
   if (!config.evaluation || (config.category !== 'math' && config.category !== 'games')) return null;
-  const pages = buildEvaluationPages(config, tier);
+  // laid out with the sheet's multiplication sign, as the printed evaluation is (a „×” is wider than the drawn dot)
+  const pages = withMulSign(mulSignOf(config), () => buildEvaluationPages(config, tier));
   if (!pages.length) return null;
   const key = pages.filter((p) => p.answerKey).length;
   return { pupil: pages.length - key, key };

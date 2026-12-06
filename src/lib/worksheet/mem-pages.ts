@@ -13,6 +13,7 @@ import {
   type MemKind, type PlaneShape, type Solid, type TermSentence,
 } from './mem';
 import { currentVariant, vkey } from './variant';
+import { times } from './mul-sign';
 
 /**
  * The „Matematică și explorarea mediului” sheets that fill the gaps of the programme, and three
@@ -100,8 +101,15 @@ function sentenceWidth(s: TermSentence, size: number, boxW: number): number {
   return p.afterX + (p.after ? textRoom(p.after, size) : 0);
 }
 
-/** A token of an operation: the dot of the multiplication is drawn (the font's „·” is too small to see). */
+/** A token as printed: the multiplication (the token „·” of mem.ts) with the sheet's sign (mul-sign.ts). */
+const shown = (t: string) => (t === TIMES ? times() : t);
+
+/**
+ * A token of an operation: the dot of the multiplication is drawn (the font's „·” is too small to see); a „×”
+ * chosen for the sheet is printed with the font, as „+” is.
+ */
 function tokenOps(ops: DrawOp[], t: string, x: number, y: number, size: number, fill = INK, align: 'left' | 'center' = 'left'): number {
+  t = shown(t);
   if (t === TIMES) {
     const w = size * 0.5;
     ops.push({ t: 'circle', cx: align === 'center' ? x : x + w / 2, cy: y - size * 0.3, r: size * 0.13, fill });
@@ -213,7 +221,7 @@ function termsPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
       box(ops, b3.x, b3.y, b3.w, b3.h);
     });
   }
-  heading(ops, lay.signsTop + 4, set.level === 'CP' ? 'Scrie semnul potrivit: +, − sau =.' : set.level === 'I' ? 'Scrie semnul potrivit: <, >, =, + sau −.' : 'Scrie semnul potrivit: +, −, · sau :.');
+  heading(ops, lay.signsTop + 4, set.level === 'CP' ? 'Scrie semnul potrivit: +, − sau =.' : set.level === 'I' ? 'Scrie semnul potrivit: <, >, =, + sau −.' : `Scrie semnul potrivit: +, −, ${times()} sau :.`);
   set.signs.forEach((s, i) => {
     const p = lay.signs[i];
     let x = p.x;
@@ -1142,9 +1150,9 @@ export function memKeySection(item: string, variant = currentVariant()): KeySect
       return {
         title,
         entries: [
-          ...set.labels.map((l) => `${l.tokens.join(' ')}: ${l.words.map((w, k) => (w ? `${l.tokens[k * 2]} – ${w}` : '')).filter(Boolean).join(', ')}`),
+          ...set.labels.map((l) => `${l.tokens.map(shown).join(' ')}: ${l.words.map((w, k) => (w ? `${l.tokens[k * 2]} – ${w}` : '')).filter(Boolean).join(', ')}`),
           ...set.pictures.map((p) => `${p.a} ${p.op} ${p.b} = ${p.op === '+' ? p.a + p.b : p.a - p.b}`),
-          ...set.signs.map((s) => s.tokens.map((t) => (t === '?' ? s.answer : t)).join(' ')),
+          ...set.signs.map((s) => s.tokens.map((t) => shown(t === '?' ? s.answer : t)).join(' ')),
           ...set.sentences.map((s) => s.text.replace('{}', s.answer)),
         ],
         perLine: 1,
