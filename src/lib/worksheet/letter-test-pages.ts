@@ -355,14 +355,14 @@ function copyTask(c: Ctx): Task | null {
   };
 }
 
-function readTask(c: Ctx, school: boolean): Task | null {
+function readTask(c: Ctx): Task | null {
   const items = [...c.data.readSyllables.map((x) => lessonCase(x, c.wordMode === 'uppercase' ? 'uppercase' : 'lowercase')), ...c.data.readWords.map((w) => wordInCase(w, c.wordMode, 'theme'))];
   if (!items.length) return null;
   const glyphs = items.map((t) => lineGlyphs(t, c.cursive));
   const ink = inkOf(glyphs, c.stroke);
   return {
     title: 'Citește',
-    prompt: school ? 'Citește cu voce tare. Învățătorul bifează căsuța.' : 'Citește cu voce tare. Adultul bifează căsuța.',
+    prompt: 'Citește cu voce tare. Adultul bifează căsuța.',
     score: items.length,
     height: 24,
     draw(ops, y, h) {
@@ -451,7 +451,7 @@ function testTasks(config: WorksheetConfig, tier: Tier): { tasks: Task[]; item: 
     stroke: cursive ? 7 : 10,
     guide: config.showGuideLines === false ? null : GUIDE_COLORS[config.guideColor] ?? GUIDE_COLORS.gray,
   };
-  const tasks = [gridTask(ctx), choicesTask(ctx), writeTask(ctx), copyTask(ctx), readTask(ctx, school)].filter((t): t is Task => !!t);
+  const tasks = [gridTask(ctx), choicesTask(ctx), writeTask(ctx), copyTask(ctx), readTask(ctx)].filter((t): t is Task => !!t);
   return { tasks, item, ctx, school };
 }
 
