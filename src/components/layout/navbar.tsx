@@ -14,6 +14,7 @@ import { useRoleStore, ROLE_HOME, type Role } from '@/stores/role-store';
 import { adventBannerVisible } from '@/lib/advent-season';
 import { linkPrefetch } from '@/lib/role-links';
 import { navItemsFor, type NavGroup, type NavLink } from './nav-items';
+import { PackBadge } from '@/components/pack/pack-badge';
 
 const TIER_LABEL = { free: 'Gratuit', starter: 'Starter', full: 'Complet' } as const;
 
@@ -323,6 +324,8 @@ export function Navbar() {
             <Search className="w-[18px] h-[18px] lg:w-4 lg:h-4" aria-hidden />
             <span className="hidden xl:inline">Caută</span>
           </Link>
+          {/* „Pachetul meu”: only while it has sheets (a tiny store; the panel loads when opened) */}
+          <PackBadge />
           {role && <RoleSwitch role={role} open={menu === 'rol'} onOpenChange={(o) => setMenu(o ? 'rol' : null)} onPick={pickRole} />}
           {user && (
             <Badge variant="outline" className={cn('hidden sm:inline-flex text-xs font-medium', tier === 'free' && 'border-line-strong text-slate-600 bg-white', tier === 'starter' && 'border-green-200 text-green-700 bg-green-50', tier === 'full' && 'border-blue-200 text-brand bg-brand-soft')}>
