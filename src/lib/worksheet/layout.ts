@@ -425,6 +425,11 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
   const lesson = isLesson(config);
   // a lesson counts its own rows (four parts): its pages fill by height, without repeats
   const maxRows = lesson ? Infinity : Math.max(1, config.rowsPerPage || 6);
+  // Rows asked for one by one (rows per item, or for all): the page takes as many as fit on it, so
+  // three rows of A and one of B go on the first page together, not two of them over to a second page.
+  // „Rânduri pe pagină” still decides how many rows a page gets when it repeats the chosen ones to fill up.
+  const explicitRows = (config.repetitionsPerItem ?? 1) > 1 || Object.keys(config.rowsByItem ?? {}).length > 0;
+  const splitMax = explicitRows ? Infinity : maxRows;
   const variant: TraceVariant = config.fontStyle === 'cursive' ? 'dashed' : (config.fontStyle as TraceVariant);
   const vis = Math.max(1, Math.min(10, config.tracingVisibility || 7)) / 10;
   const showHint = config.showLetterIcons && config.category === 'letters';
@@ -503,8 +508,8 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
     // A word row and its empty row stay on the same page (when the two fit on a page at all).
     const partner = !row.blank && flowRows[i + 1]?.blank ? flowRows[i + 1] : null;
     const pairH = partner ? h + rowGap + heightOf(partner) : 0;
-    if (partner && maxRows >= 2 && contentTop + pairH <= contentBottom) {
-      if (!(y + pairH <= contentBottom && current.length + 2 <= maxRows) && current.length > 0) {
+    if (partner && splitMax >= 2 && contentTop + pairH <= contentBottom) {
+      if (!(y + pairH <= contentBottom && current.length + 2 <= splitMax) && current.length > 0) {
         pages.push(current);
         current = [];
         y = contentTop;
@@ -514,7 +519,7 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
       i++;
       continue;
     }
-    const fits = y + h <= contentBottom && current.length < maxRows;
+    const fits = y + h <= contentBottom && current.length < splitMax;
     if (!fits && current.length > 0) {
       pages.push(current);
       current = [];
