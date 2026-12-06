@@ -17,14 +17,20 @@ interface PagesPreviewProps {
   /** Controlled page index (optional). */
   pageIndex?: number;
   onPageChange?: (index: number) => void;
+  /** Called with the canvas each time the page has been drawn (e.g. to copy it into a thumbnail). */
+  onDraw?: (canvas: HTMLCanvasElement) => void;
+  /** Leaves out the previous/next buttons (a page that shows its own). */
+  hideNav?: boolean;
 }
 
 /**
  * Draws page descriptions (the same ones the PDF uses) on a canvas, with
  * previous/next navigation. Used by the worksheet generator and the book composer.
  */
-export function PagesPreview({ pages, width = 420, className, pageLabel = 'Pagina', emptyMessage = null, pageIndex, onPageChange }: PagesPreviewProps) {
+export function PagesPreview({ pages, width = 420, className, pageLabel = 'Pagina', emptyMessage = null, pageIndex, onPageChange, onDraw, hideNav = false }: PagesPreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const onDrawRef = useRef(onDraw);
+  onDrawRef.current = onDraw;
   const [internalIndex, setInternalIndex] = useState(0);
   const index = pageIndex ?? internalIndex;
   const setIndex = (i: number) => {
@@ -51,7 +57,10 @@ export function PagesPreview({ pages, width = 420, className, pageLabel = 'Pagin
     canvas.style.height = 'auto';
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const draw = () => drawPageToCanvas(ctx, page, cssScale * dpr);
+    const draw = () => {
+      drawPageToCanvas(ctx, page, cssScale * dpr);
+      onDrawRef.current?.(canvas);
+    };
     draw();
     // Redraw once the worksheet font is available so text matches the PDF.
     if (typeof document !== 'undefined' && 'fonts' in document) {
@@ -73,7 +82,7 @@ export function PagesPreview({ pages, width = 420, className, pageLabel = 'Pagin
           </div>
         )}
       </div>
-      {pages.length > 1 && (
+      {pages.length > 1 && !hideNav && (
         <div className="relative mt-3 flex items-center justify-center gap-3 text-xs font-semibold text-slate-600">
           <button
             type="button"

@@ -4,7 +4,12 @@ import { readFile } from 'node:fs/promises';
 /** Collect page errors and console errors (fonts, analytics and the like excluded). */
 export function watchErrors(page: Page): string[] {
   const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+  page.on('pageerror', (e) => {
+    // WebKit reports the Next.js prefetches (?_rsc=…) it cancels when the page is left as
+    // „… due to access control checks.”: an aborted request of the browser, not an error of the page.
+    if (/_rsc=.*access control checks/.test(e.message)) return;
+    errors.push(`pageerror: ${e.message}`);
+  });
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     const t = m.text();
