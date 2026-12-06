@@ -28,8 +28,11 @@ const UPPER: Record<string, GlyphDef> = {
   J: { width: 56, strokes: ['M 56 0 L 56 70 A 28 70 28 30 0 180'], arrows: [0.4] },
   K: { width: 66, strokes: ['M 0 0 L 0 100', 'M 60 0 L 0 55', 'M 14 42 L 66 100'] },
   L: { width: 56, strokes: ['M 0 0 L 0 100 L 56 100'] },
-  M: { width: 90, strokes: ['M 0 0 L 0 100', 'M 0 0 L 45 72 L 90 0 L 90 100'] },
-  N: { width: 70, strokes: ['M 0 0 L 0 100', 'M 0 0 L 70 100 L 70 0'] },
+  // M and N as the owner teaches them (like A): the left stem first, up from the bottom; the pen
+  // is then at the top left, where the rest starts as before (M: down to the valley, up, down the
+  // right stem; N: the diagonal down, then the right stem up)
+  M: { width: 90, strokes: ['M 0 100 L 0 0', 'M 0 0 L 45 72 L 90 0 L 90 100'] },
+  N: { width: 70, strokes: ['M 0 100 L 0 0', 'M 0 0 L 70 100 L 70 0'] },
   O: { width: 80, strokes: ['A 40 50 40 50 -90 -450'], arrows: [0.25] },
   P: { width: 62, strokes: ['M 0 0 L 0 100', 'M 0 0 L 32 0 A 32 26 30 26 -90 90 L 0 52'], arrows: [0.5, 0.45] },
   Q: { width: 80, strokes: ['A 40 50 40 50 -90 -450', 'M 50 66 L 80 104'], arrows: [0.25, 0.5] },
