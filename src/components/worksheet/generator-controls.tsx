@@ -546,6 +546,13 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
 
       {/* 2b. How many rows each chosen item gets (traced categories only); a lesson counts its rows by part */}
       {traced && (lesson ? <LessonPanel pages={pages} onShowPaywall={onShowPaywall} /> : <ItemRows pages={pages} />)}
+      {config.category === 'letters' && !lesson && (
+        // the pictures beside the letters (avion, balon…): here, where the letters are chosen, not hidden under „Avansat”
+        <label className="flex items-center gap-3 cursor-pointer hover:bg-slate-50 p-2 -mx-2 rounded-lg transition-colors min-h-[44px]">
+          <input type="checkbox" checked={config.showLetterIcons} onChange={toggleEmoji} className="w-4 h-4 rounded border-slate-300 cursor-pointer" />
+          <span className="text-sm text-slate-700">Imagini lângă litere (avion, balon…)</span>
+        </label>
+      )}
 
       {/* 3. Child's name and words */}
       <div className="rounded-xl border border-line bg-paper p-4 space-y-3">
@@ -709,7 +716,6 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
         <Slider label="Rânduri pe pagină" value={config.rowsPerPage} min={3} max={8} onChange={setRowsPerPage} left="3" right="8" />
         <div className="space-y-1 pt-3 border-t border-slate-200">
           {([
-            ['Imagini lângă litere', config.showLetterIcons, toggleEmoji],
             ['Săgeți de direcție', config.showDirectionalArrows, toggleArrows],
             ['Puncte de start numerotate', config.showStartDots !== false, toggleStartDots],
             ['Liniatură', config.showGuideLines, toggleGuideLines],

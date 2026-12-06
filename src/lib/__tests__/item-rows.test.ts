@@ -201,3 +201,14 @@ describe('carried with the sheet', () => {
   });
 });
 
+
+describe('rows asked for one by one are not repeated to fill the page', () => {
+  it('1 row of A and 3 of B: exactly those 4 rows', () => {
+    const c = cfg({ selectedItems: ['A', 'B'], rowsByItem: { B: 3 } });
+    const rows = rowItems(c, 'full');
+    expect(rows.map((r) => r.item)).toEqual(['A', 'B', 'B', 'B']);
+    const page = buildWorksheetPages(c, 'full')[0];
+    const models = page.ops.filter((o) => o.t === 'text' && (o.text === 'avion' || o.text === 'balon')).length;
+    expect(models).toBe(4);
+  });
+});
