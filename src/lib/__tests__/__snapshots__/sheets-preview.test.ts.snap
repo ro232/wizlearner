@@ -1021,6 +1021,15 @@ exports[`how every kind of sheet looks > matematica-inmultire 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > matematica-inmultire-cruce 1`] = `
+[
+  "a06725f7d287f30f",
+  "b48ede188d06bcff",
+  "9e06e4e15029d720",
+  "029e641dc5438de8",
+]
+`;
+
 exports[`how every kind of sheet looks > matematica-masurari 1`] = `
 [
   "0f4ec44678661ca3",
@@ -1297,6 +1306,12 @@ exports[`how every kind of sheet looks > tabla-adunarii-7-goala 1`] = `
 exports[`how every kind of sheet looks > tabla-inmultirii-3-completa 1`] = `
 [
   "7c833ba23a5de844",
+]
+`;
+
+exports[`how every kind of sheet looks > tabla-inmultirii-3-completa-cruce 1`] = `
+[
+  "35b71bb569594040",
 ]
 `;
 

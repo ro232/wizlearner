@@ -13,6 +13,7 @@ import { buildMathPages, isMathType } from './math';
 import { buildEvaluationPages } from './evaluation';
 import { gameAnswerPages } from './game-keys';
 import { variantOf, withVariant } from './variant';
+import { mulSignOf, withMulSign } from './mul-sign';
 import { globalRows, rowsFor } from './item-rows';
 import { groupOf } from './letter-groups';
 import { isLesson } from './lesson';
@@ -362,9 +363,12 @@ export function buildWorksheetPages(config: WorksheetConfig, tier: Tier): PageOp
   });
 }
 
-/** Every generator called while the pages are built draws the variant of this sheet (variant.ts). */
+/**
+ * Every generator called while the pages are built draws the variant of this sheet (variant.ts) and prints
+ * its multiplications with the sign of this sheet (mul-sign.ts).
+ */
 function buildPagesWithoutCompetence(config: WorksheetConfig, tier: Tier): SheetPage[] {
-  return withVariant(variantOf(config), () => buildSheetPages(config, tier));
+  return withMulSign(mulSignOf(config), () => withVariant(variantOf(config), () => buildSheetPages(config, tier)));
 }
 
 function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {

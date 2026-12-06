@@ -2,6 +2,7 @@ import type { DrawOp } from '@/lib/glyphs/types';
 import type { WorksheetConfig } from '@/types';
 import { fitSize } from './page-kit';
 import { INK } from './rows';
+import { DOT, times, type MulSign } from './mul-sign';
 
 /**
  * „Tabla adunării / înmulțirii”: the tables of the numbers 1–10, one table per column,
@@ -15,7 +16,8 @@ import { INK } from './rows';
  *
  * Programme: addition and subtraction, „Adunarea și scăderea în concentrul 0-31 / 0-100” (CP, clasa I);
  * multiplication and division, „Înmulțirea în concentrul 0-100”, „Împărțirea cu rest 0 în concentrul
- * 0-100” (clasa a II-a). The multiplication sign is „·”, as on the other sheets of the site (multiply.ts).
+ * 0-100” (clasa a II-a). The multiplication sign is the sheet's: „·” as on the other sheets of the site (multiply.ts)
+ * or „×” (mul-sign.ts).
  */
 
 export const TABLE_OPS = ['add', 'sub', 'mul', 'div'] as const;
@@ -41,7 +43,9 @@ export const FREE_TABLE_NUMBER = 2;
 
 export const TABLE_OP_LABELS: Record<TableOp, string> = { add: 'Adunare', sub: 'Scădere', mul: 'Înmulțire', div: 'Împărțire' };
 export const TABLE_VERSION_LABELS: Record<TableVersion, string> = { full: 'Completă', empty: 'Goală', partial: 'Parțială' };
-const SIGN: Record<TableOp, string> = { add: '+', sub: '−', mul: '·', div: ':' };
+const SIGN: Record<Exclude<TableOp, 'mul'>, string> = { add: '+', sub: '−', div: ':' };
+/** The sign of an operation; the multiplication's is the sheet's („·” or „×”). */
+const signOf = (op: TableOp, sign: MulSign) => (op === 'mul' ? sign : SIGN[op]);
 /** „Tabla înmulțirii cu 3”, „Tabla împărțirii la 3”. */
 const TABLE_NAME: Record<TableOp, string> = { add: 'adunării', sub: 'scăderii', mul: 'înmulțirii', div: 'împărțirii' };
 const TABLE_PREP: Record<TableOp, string> = { add: 'cu', sub: 'cu', mul: 'cu', div: 'la' };
@@ -79,6 +83,8 @@ export function tableRows(op: TableOp, n: number): TableRow[] {
 
 export interface NumberTable {
   op: TableOp;
+  /** The multiplication sign of the table (unset: the sign of the build in progress, mul-sign.ts). */
+  sign?: MulSign;
   n: number;
   rows: TableRow[];
   /** Which results the child writes (true: an empty box). */
@@ -121,8 +127,8 @@ export function tablesInstruction(version: TableVersion): string {
 }
 
 /** A row as text, for the answers page: „3 · 4 = 12”. */
-export function rowText(op: TableOp, r: TableRow): string {
-  return `${r.a} ${SIGN[op]} ${r.b} = ${r.result}`;
+export function rowText(op: TableOp, r: TableRow, sign: MulSign = times()): string {
+  return `${r.a} ${signOf(op, sign)} ${r.b} = ${r.result}`;
 }
 
 /** Three tables on a page, one per column. */
@@ -191,15 +197,16 @@ export function tableColumnOps(t: NumberTable, x: number, w: number, top: number
   const boxX = bEnd + em(gap + signW + gap);
   const boxW = em(boxEm);
   const boxH = Math.min(size * 1.5, rowH - 2);
+  const sign = t.sign ?? times();
   t.rows.forEach((r, i) => {
     const cy = y0 + i * rowH + rowH / 2;
     if (i % 2 === 1) ops.push({ t: 'rect', x, y: cy - rowH / 2, w, h: rowH, rx: 2, fill: STRIPE });
     const base = cy + size * 0.36;
     const text = (s: string, tx: number, align: 'left' | 'center' | 'right', fill = INK) => ops.push({ t: 'text', x: tx, y: base, text: s, size, fill, weight: 'bold', align });
     text(String(r.a), aEnd, 'right');
-    // „·” is small in the font: a little larger, so it reads at a glance
-    if (t.op === 'mul') ops.push({ t: 'text', x: signX, y: base + size * 0.08, text: SIGN[t.op], size: size * 1.35, fill: INK, weight: 'bold', align: 'center' });
-    else text(SIGN[t.op], signX, 'center');
+    // „·” is small in the font: a little larger, so it reads at a glance („×” is as big as „+”)
+    if (t.op === 'mul' && sign === DOT) ops.push({ t: 'text', x: signX, y: base + size * 0.08, text: DOT, size: size * 1.35, fill: INK, weight: 'bold', align: 'center' });
+    else text(signOf(t.op, sign), signX, 'center');
     // the second number left aligned, close to its sign (3 · 1, 3 · 10); „=” stays on one line down the column
     text(String(r.b), bX, 'left');
     text('=', eqX, 'center');

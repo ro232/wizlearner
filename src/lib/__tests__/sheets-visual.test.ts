@@ -87,6 +87,9 @@ sheet('matematica-tabla-7', { category: 'math', selectedItems: ['mul', 'div', 'm
 sheet('tabla-inmultirii-3-completa', { category: 'math', selectedItems: ['tables'], mathTables: { op: 'mul', numbers: [3], version: 'full', missing: 5 }, curriculumLevel: 'II' });
 sheet('tabla-adunarii-7-goala', { category: 'math', selectedItems: ['tables'], mathTables: { op: 'add', numbers: [7], version: 'empty', missing: 5 }, curriculumLevel: 'CP' });
 sheet('tabla-inmultirii-4-6-partiala', { category: 'math', selectedItems: ['tables'], mathTables: { op: 'mul', numbers: [4, 5, 6], version: 'partial', missing: 5 }, mathAnswers: true });
+// „Semnul înmulțirii: ×” (mul-sign.ts): the table, and the multiplication sheets with their answers page (the curriculum line keeps its „·”)
+sheet('tabla-inmultirii-3-completa-cruce', { category: 'math', selectedItems: ['tables'], mathTables: { op: 'mul', numbers: [3], version: 'full', missing: 5 }, curriculumLevel: 'II', mulSign: 'x' });
+sheet('matematica-inmultire-cruce', { category: 'math', selectedItems: ['groups', 'mul', 'mulmiss'], mathRange: 1000, mathAnswers: true, curriculumLevel: 'II', mulSign: 'x' });
 sheet('matematica-ceas-clasa-1', { category: 'math', selectedItems: ['clock', 'clockdraw'], mathRange: 100, mathClock: 'half', mathAnswers: true, curriculumLevel: 'I' });
 sheet('matematica-ceas-minute', { category: 'math', selectedItems: ['clock', 'clockdraw'], mathRange: 1000, mathClock: 'five', mathAnswers: true, curriculumLevel: 'II' });
 sheet('matematica-calendar', { category: 'math', selectedItems: ['week', 'months', 'calmonth'], mathRange: 1000, mathAnswers: true, curriculumLevel: 'II' });

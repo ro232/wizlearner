@@ -202,6 +202,64 @@ test.describe('generator', () => {
     await expectPdfDownload(page, () => download(page).click());
     expect(errors).toEqual([]);
   });
+
+  test('math: „Semnul înmulțirii” ×, only where there is a multiplication, then the tables PDF', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/generator');
+    await page.locator('[data-ready]').waitFor();
+    await page.getByRole('button', { name: /Matematică/ }).first().click();
+    const sign = page.locator('[data-mul-sign]');
+    // additions alone: nothing to choose
+    await page.getByRole('button', { name: /^Adunări 3/ }).click();
+    await expect(sign).toHaveCount(0);
+    await page.getByRole('button', { name: /^Adunări 3/ }).click();
+    await page.getByRole('button', { name: /^Tabla adunării \/ înmulțirii/ }).click();
+    const options = page.locator('[data-tables-options]');
+    await options.getByRole('button', { name: 'Adunare' }).click();
+    await expect(sign).toHaveCount(0);
+    await options.getByRole('button', { name: 'Înmulțire' }).click();
+    await expect(sign).toBeVisible();
+    const dot = sign.getByRole('button', { name: /punct/ });
+    const cross = sign.getByRole('button', { name: /cruce/ });
+    await expect(dot).toHaveAttribute('aria-pressed', 'true');
+    await cross.click();
+    await expect(cross).toHaveAttribute('aria-pressed', 'true');
+    await expect(dot).toHaveAttribute('aria-pressed', 'false');
+    await expect(sign).toContainText('3 × 4 = 12');
+    for (const b of [dot, cross]) {
+      const box = (await b.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeGreaterThanOrEqual(44);
+    }
+    // the choice stays after a reload (the sheet is kept in the browser)
+    await page.reload();
+    await page.locator('[data-ready]').waitFor();
+    await expect(page.locator('[data-mul-sign]').getByRole('button', { name: /cruce/ })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByLabel('Pagină cu răspunsuri').check();
+    await expectNoSidewaysScroll(page);
+    await expectPdfDownload(page, () => download(page).click());
+    expect(errors).toEqual([]);
+  });
+});
+
+test('/planse: the multiplication poster with „×”', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/planse?p=tabla');
+  const group = page.getByRole('group', { name: 'Semnul înmulțirii' });
+  await group.getByRole('button', { name: /cruce/ }).click();
+  await expect(group.getByRole('button', { name: /cruce/ })).toHaveAttribute('aria-pressed', 'true');
+  expect((await group.getByRole('button', { name: /cruce/ }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // the addition poster has no multiplication sign to choose
+  await page.getByRole('button', { name: 'adunării', exact: true }).click();
+  await expect(group).toHaveCount(0);
+  await page.getByRole('button', { name: 'înmulțirii', exact: true }).click();
+  await expect(group.getByRole('button', { name: /cruce/ })).toHaveAttribute('aria-pressed', 'true');
+  await expectNoSidewaysScroll(page);
+  if (await page.locator('[data-free-note]').count()) {
+    await page.getByRole('button', { name: /^Descarcă \(varianta completă\)/ }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  } else await expectPdfDownload(page, () => page.getByRole('button', { name: /^Descarcă PDF/ }).first().click());
+  expect(errors).toEqual([]);
 });
 
 test('/planse: the multiplication square, the PDF', async ({ page }) => {

@@ -112,6 +112,7 @@ const fillBoxes = (f: Fill) => (f.text.match(/\{_?\}/g) ?? []).length;
 
 // ───────────────────────── texts with the multiplication dot, expressions ─────────────────────────
 
+/** The multiplication dot, drawn round; a „×” chosen for the sheet (mul-sign.ts) is printed with the font, as „+” is. */
 export const TIMES = '·';
 
 /** The arrow „→”: Nunito has no glyph for it, so it is drawn. */

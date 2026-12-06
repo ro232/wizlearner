@@ -101,6 +101,11 @@ export interface WorksheetConfig {
    * partial, and how many results a partial table hides. Unset: the multiplication table of 2, complete.
    */
   mathTables?: { op: 'add' | 'sub' | 'mul' | 'div'; numbers: number[]; version: 'full' | 'empty' | 'partial'; missing: number };
+  /**
+   * „Semnul înmulțirii” (worksheet/mul-sign.ts): 'x' prints every multiplication with „×”; unset, the dot „·”
+   * (the sheets as they always were). Only the operator changes, never a „·” separator in a title or footer.
+   */
+  mulSign?: 'x';
   /** Clock sheets: ore fixe, also half hours (unset), also quarters, every 5 minutes. */
   mathClock?: 'hour' | 'half' | 'quarter' | 'five';
   /** Print the curriculum competence of the sheet for this class (grădiniță, CP, I, II); unset = no label. */

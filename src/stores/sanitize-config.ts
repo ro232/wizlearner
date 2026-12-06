@@ -184,6 +184,8 @@ export function sanitizeConfig(raw: unknown): WorksheetConfig {
       missing: typeof t.missing === 'number' && Number.isFinite(t.missing) ? int(t.missing, 1, 9, 5) : 5,
     };
   }
+  // „Semnul înmulțirii”: only the cross is written (unset: the dot, as every sheet always had)
+  if (r.mulSign === 'x') config.mulSign = 'x';
   if (r.mathClock === 'hour' || r.mathClock === 'half' || r.mathClock === 'quarter' || r.mathClock === 'five') config.mathClock = r.mathClock;
   if (r.curriculumLevel === 'presc' || r.curriculumLevel === 'CP' || r.curriculumLevel === 'I' || r.curriculumLevel === 'II' || r.curriculumLevel === 'III' || r.curriculumLevel === 'IV') config.curriculumLevel = r.curriculumLevel;
   if (wordPictures) config.wordPictures = wordPictures;

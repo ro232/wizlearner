@@ -307,6 +307,16 @@ export default function PrintablesPage() {
               <>
                 <Choice title="Tabla" value={s.tableOp} onChange={(v) => set({ tableOp: v })} options={[['mul', 'înmulțirii'], ['add', 'adunării']]} />
                 <Choice title="Cum arată" value={s.tableStyle} onChange={(v) => set({ tableStyle: v })} options={[['list', 'tablele 1–10'], ['grid', '10\u00a0×\u00a010'], ['blank', 'de completat']]} />
+                {s.tableOp === 'mul' && (
+                  <Choice title="Semnul înmulțirii" value={s.mulSign === 'x' ? 'x' : 'dot'} onChange={(v) => setS((cur) => {
+                      // the dot is the field unset, as the posters always were
+                      const next = { ...cur };
+                      if (v === 'x') next.mulSign = 'x';
+                      else delete next.mulSign;
+                      return next;
+                    })}
+                    options={[['dot', '·\u00a0punct'], ['x', '×\u00a0cruce']]} />
+                )}
                 <p className="text-sm text-slate-700">
                   {s.tableStyle === 'list' ? 'Toate cele zece table pe o pagină, pentru peretele clasei.' : s.tableStyle === 'grid' ? 'Tabla lui Pitagora: rezultatul este unde se întâlnesc rândul și coloana.' : 'Pătratul cu numerele pe margini: copiii scriu rezultatele.'}
                 </p>

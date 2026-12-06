@@ -30,6 +30,8 @@ interface WorksheetState {
   /** „Tabla adunării / înmulțirii”: change some of its settings (the rest as they are, or the defaults). */
   setMathTables: (patch: Partial<NonNullable<WorksheetConfig['mathTables']>>) => void;
   setTraceDensity: (density: 'sparse' | 'normal' | 'dense') => void;
+  /** „Semnul înmulțirii”: the cross „×” (true) or the dot „·” (false: the field is removed, the sheet as it always was). */
+  setMulCross: (cross: boolean) => void;
   newMathSet: () => void;
   /** „Altă variantă”: the next variant of the games on the sheet (worksheet/variant.ts); `first` goes back to the first one. */
   newVariant: (first?: boolean) => void;
@@ -146,6 +148,12 @@ export const useWorksheetStore = create<WorksheetState>()(persist((set) => ({
   setMathClock: (mathClock) => set((state) => ({ config: { ...state.config, mathClock } })),
   setMathTables: (patch) => set((state) => ({ config: { ...state.config, mathTables: { op: 'mul', numbers: [2], version: 'full', missing: 5, ...state.config.mathTables, ...patch } } })),
   setTraceDensity: (traceDensity) => set((state) => ({ config: { ...state.config, traceDensity } })),
+  setMulCross: (cross) => set((state) => {
+    const config = { ...state.config };
+    if (cross) config.mulSign = 'x';
+    else delete config.mulSign;
+    return { config };
+  }),
   newMathSet: () => set((state) => ({ config: { ...state.config, mathSeed: (state.config.mathSeed ?? 1) + 1 } })),
   newVariant: (first) => set((state) => {
     const config = { ...state.config };

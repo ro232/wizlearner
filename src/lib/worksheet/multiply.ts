@@ -3,6 +3,7 @@ import type { WorksheetConfig } from '@/types';
 import { hasIcon, iconOps } from '@/lib/hints/icons';
 import { ACCENT, INK, MUTED, PAPER } from './rows';
 import type { Exercise } from './math';
+import { times, type MulSign } from './mul-sign';
 
 /**
  * „Înmulțire și împărțire”, clasa a II-a: „Înmulțirea în concentrul 0-100”, „Împărțirea cu rest 0 în
@@ -19,6 +20,8 @@ import type { Exercise } from './math';
  * „Grupe egale” (groups) is the way in: „3 grupe a câte 4” drawn with pictures, the child counts and
  * writes 4 + 4 + 4 = 12 (CP and clasa I: „adunări repetate … prin numărare și reprezentări
  * obiectuale”); in 0–1000 (clasa a II-a) also 3 · 4 = 12.
+ *
+ * The multiplication sign is the sheet's („·” or „×”, mul-sign.ts): passed in, or the sign of the build in progress.
  */
 
 export const MUL_TYPES = ['mul', 'div', 'mulmiss'] as const;
@@ -37,7 +40,6 @@ export function mathTableOf(config: Pick<WorksheetConfig, 'mathTable'>): number 
   return typeof t === 'number' && (MATH_TABLES as readonly number[]).includes(t) ? t : 0;
 }
 
-const DOT = '·';
 const int = (rand: () => number, lo: number, hi: number) => lo + Math.floor(rand() * (hi - lo + 1));
 
 function shuffle<T>(xs: T[], rand: () => number): T[] {
@@ -49,15 +51,15 @@ function shuffle<T>(xs: T[], rand: () => number): T[] {
   return out;
 }
 
-const mul = (a: number, b: number): Exercise => ({ cells: [String(a), DOT, String(b), '=', null], answer: String(a * b) });
+const mul = (a: number, b: number, sign: MulSign): Exercise => ({ cells: [String(a), sign, String(b), '=', null], answer: String(a * b) });
 const div = (a: number, b: number): Exercise => ({ cells: [String(a), ':', String(b), '=', null], answer: String(a / b) });
 
 /** The four ways of hiding a number of k · b = p (k, b ≥ 1). */
-function missing(k: number, b: number, form: number): Exercise {
+function missing(k: number, b: number, form: number, sign: MulSign): Exercise {
   const p = k * b;
   switch (form % 4) {
-    case 0: return { cells: [String(k), DOT, null, '=', String(p)], answer: String(b) };
-    case 1: return { cells: [null, DOT, String(b), '=', String(p)], answer: String(k) };
+    case 0: return { cells: [String(k), sign, null, '=', String(p)], answer: String(b) };
+    case 1: return { cells: [null, sign, String(b), '=', String(p)], answer: String(k) };
     case 2: return { cells: [null, ':', String(k), '=', String(b)], answer: String(p) };
     default: return { cells: [String(p), ':', null, '=', String(b)], answer: String(k) };
   }
@@ -69,7 +71,7 @@ const key = (e: Exercise) => e.cells.join(' ');
  * The exercises of one page, `count` of them (20 on a page), never one twice. With a table: the
  * table in order, then the same facts mixed up (the factors swapped, the other division, 0).
  */
-export function mulExercises(type: MulType, table: number, rand: () => number, count = 20): Exercise[] {
+export function mulExercises(type: MulType, table: number, rand: () => number, count = 20, sign: MulSign = times()): Exercise[] {
   const out: Exercise[] = [];
   const seen = new Set<string>();
   const add = (e: Exercise) => {
@@ -81,25 +83,25 @@ export function mulExercises(type: MulType, table: number, rand: () => number, c
     const k = table;
     const half = Math.ceil(count / 2);
     // the table in order: 3 · 1 … 3 · 10; 3 : 3 … 30 : 3; 3 · □ = 3 … 3 · □ = 30
-    for (let b = 1; b <= 10 && out.length < half; b++) add(type === 'mul' ? mul(k, b) : type === 'div' ? div(k * b, k) : missing(k, b, 0));
+    for (let b = 1; b <= 10 && out.length < half; b++) add(type === 'mul' ? mul(k, b, sign) : type === 'div' ? div(k * b, k) : missing(k, b, 0, sign));
     // then mixed up
     const rest: Exercise[] = [];
     for (let b = 1; b <= 10; b++) {
-      if (type === 'mul') rest.push(mul(b, k));
+      if (type === 'mul') rest.push(mul(b, k, sign));
       else if (type === 'div') rest.push(div(k * b, b));
-      else for (let f = 1; f < 4; f++) rest.push(missing(k, b, f));
+      else for (let f = 1; f < 4; f++) rest.push(missing(k, b, f, sign));
     }
     for (const e of shuffle(rest, rand)) add(e);
-    if (type === 'mul') add(mul(k, 0));
+    if (type === 'mul') add(mul(k, 0, sign));
     if (type === 'div') add({ cells: ['0', ':', String(k), '=', null], answer: '0' });
     return out;
   }
   for (let tries = 0; out.length < count && tries < count * 60; tries++) {
     const a = int(rand, 2, 10);
     const b = int(rand, 1, 10);
-    if (type === 'mul') add(rand() < 0.5 ? mul(a, b) : mul(b, a));
+    if (type === 'mul') add(rand() < 0.5 ? mul(a, b, sign) : mul(b, a, sign));
     else if (type === 'div') add(div(a * b, a));
-    else add(missing(a, b, int(rand, 0, 3)));
+    else add(missing(a, b, int(rand, 0, 3), sign));
   }
   return out;
 }
@@ -147,10 +149,10 @@ export function groupsItems(range: number, rand: () => number): GroupsItem[] {
   return chosen.map(([groups, each], i) => ({ groups, each, picture: pics[i % pics.length] }));
 }
 
-export function groupsAnswer(it: GroupsItem, withProduct: boolean): string {
+export function groupsAnswer(it: GroupsItem, withProduct: boolean, sign: MulSign = times()): string {
   const sum = Array.from({ length: it.groups }, () => it.each).join(' + ');
   const total = it.groups * it.each;
-  return `${it.groups} grupe a câte ${it.each}: ${sum} = ${total}${withProduct ? `; ${it.groups} ${DOT} ${it.each} = ${total}` : ''}`;
+  return `${it.groups} grupe a câte ${it.each}: ${sum} = ${total}${withProduct ? `; ${it.groups} ${sign} ${it.each} = ${total}` : ''}`;
 }
 
 export function groupsTitle(range: number): string {
@@ -196,7 +198,7 @@ const groupCols = (n: number) => (n <= 3 ? n : Math.ceil(n / 2));
  * The rows of a groups sheet: each a card with the groups (a rounded frame each), then
  * „□ grupe a câte □”, „□ + □ + □ = □” and, in 0–1000, „□ · □ = □”.
  */
-export function groupsPageOps(items: GroupsItem[], withProduct: boolean, x0: number, x1: number, top: number, bottom: number, label: (i: number) => string = (i) => `${i + 1}.`): DrawOp[] {
+export function groupsPageOps(items: GroupsItem[], withProduct: boolean, x0: number, x1: number, top: number, bottom: number, label: (i: number) => string = (i) => `${i + 1}.`, sign: MulSign = times()): DrawOp[] {
   const ops: DrawOp[] = [];
   const rowH = (bottom - top) / items.length;
   const w = x1 - x0;
@@ -240,7 +242,7 @@ export function groupsPageOps(items: GroupsItem[], withProduct: boolean, x0: num
     sum.push('=', null);
     const sx = Math.max(end + 7, left + w * 0.36);
     boxLine(ops, sum, sx, lineY(0), size, bw);
-    if (withProduct) boxLine(ops, [null, DOT, null, '=', null], sx, lineY(1), size, bw);
+    if (withProduct) boxLine(ops, [null, sign, null, '=', null], sx, lineY(1), size, bw);
   });
   return ops;
 }

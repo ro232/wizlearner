@@ -27,6 +27,7 @@ import { readingSetLevel } from '@/lib/worksheet/reading';
 import { Button } from '@/components/ui/button';
 import { MathPicker } from './math-picker';
 import { AnswerOptions } from './answer-options';
+import { MulSignChoice } from './mul-sign-choice';
 import { TraceStylePicker } from './trace-style-picker';
 import { Lock, RotateCcw, Plus, X, ChevronDown, UserRound } from 'lucide-react';
 import { isCursive } from '@/lib/worksheet/layout';
@@ -510,7 +511,8 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
           </Button>
         </div>
         {(config.category === 'math' || config.category === 'games') && (
-          <div className="mt-3">
+          <div className="mt-3 space-y-3">
+            <MulSignChoice />
             <AnswerOptions />
           </div>
         )}

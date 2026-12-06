@@ -15,6 +15,7 @@ import { memKeySection } from './mem-pages';
 import { m34KeySection } from './m34-pages';
 import { r34KeySection } from './r34-pages';
 import { variantOf, withVariant } from './variant';
+import { mulSignOf, withMulSign } from './mul-sign';
 
 /**
  * The answers of the game pages („Jocuri”) for the answers page: read from the same functions
@@ -27,9 +28,12 @@ import { variantOf, withVariant } from './variant';
 
 const list = (xs: string[]) => xs.join(', ');
 
-/** The section of one game item, or null when the item has nothing to check: the answers of the sheet's variant (variant.ts). */
+/**
+ * The section of one game item, or null when the item has nothing to check: the answers of the sheet's variant
+ * (variant.ts), its multiplications written with the sheet's sign (mul-sign.ts).
+ */
 export function gameKeySection(config: WorksheetConfig, item: string): KeySection | null {
-  return withVariant(variantOf(config), () => keySection(config, item));
+  return withMulSign(mulSignOf(config), () => withVariant(variantOf(config), () => keySection(config, item)));
 }
 
 function keySection(config: WorksheetConfig, item: string): KeySection | null {
