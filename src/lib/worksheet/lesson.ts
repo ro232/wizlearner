@@ -33,6 +33,11 @@ export function isLesson(config: Pick<WorksheetConfig, 'category' | 'lesson'>): 
   return config.category === 'letters' && !!config.lesson;
 }
 
+/** Is this a „Test scurt” of a letter or group (the lesson's check, letter-test-pages.ts)? */
+export function isLetterTest(config: Pick<WorksheetConfig, 'category' | 'lesson'>): boolean {
+  return isLesson(config) && config.lesson!.test === true;
+}
+
 /** The letter of a letter item („M”, „m”, „Mm” → „M”), or null. */
 export function lessonLetter(item: string): string | null {
   const ch = [...normalizeKey(item)][0];
@@ -94,6 +99,8 @@ export function sanitizeLesson(raw: unknown): LessonConfig {
   }
   const sentence = cleanLessonSentence(r.sentence);
   if (sentence) out.sentence = sentence;
+  // „Test scurt”: written only when on, so a lesson stays exactly as it was saved
+  if (r.test === true) out.test = true;
   return out;
 }
 

@@ -74,6 +74,8 @@ interface WorksheetState {
   toggleWordFillRow: () => void;
   /** „Lecția literei” on (the first chosen letter stays, the others go) or off (the sheet of letters as before). */
   setLessonMode: (on: boolean) => void;
+  /** „Test scurt”: the one-page check of the lesson's letter (on: a lesson is started if there is none; off: back to the lesson). */
+  setLetterTest: (on: boolean) => void;
   /** The letter or group of the lesson, with its words (unset: chosen by the lesson panel when its lists load). */
   setLessonItem: (item: string, words?: string[]) => void;
   setLessonCount: (section: LessonSection, n: number) => void;
@@ -126,6 +128,14 @@ const STORAGE_KEY = 'wizlearner-last-sheet';
  */
 export function hasStoredSheet(): boolean {
   return safeStorage.getItem(STORAGE_KEY) !== null;
+}
+
+/** A new lesson on the first chosen letter (or group); its words come with the lesson panel. */
+function startLesson(c: WorksheetConfig): WorksheetConfig {
+  const counts = { ...(c.script === 'cursive' || c.fontStyle === 'cursive' ? LESSON_DEFAULT_COUNTS_CURSIVE : LESSON_DEFAULT_COUNTS) };
+  const { rowsByItem: _own, ...rest } = c;
+  void _own;
+  return { ...rest, category: 'letters', selectedItems: c.category === 'letters' ? c.selectedItems.slice(0, 1) : [], lesson: { counts } };
 }
 
 export const useWorksheetStore = create<WorksheetState>()(persist((set) => ({
@@ -316,17 +326,31 @@ export const useWorksheetStore = create<WorksheetState>()(persist((set) => ({
       void _off;
       return { config };
     }
-    if (c.lesson) return state;
-    const counts = { ...(c.script === 'cursive' || c.fontStyle === 'cursive' ? LESSON_DEFAULT_COUNTS_CURSIVE : LESSON_DEFAULT_COUNTS) };
-    const { rowsByItem: _own, ...rest } = c;
-    void _own;
-    // the first chosen letter (or group) becomes the lesson's; its words come with the lesson panel
-    return { config: { ...rest, category: 'letters', selectedItems: c.category === 'letters' ? c.selectedItems.slice(0, 1) : [], lesson: { counts } } };
+    if (c.lesson) {
+      // from „Test scurt” back to the lesson of the same letter
+      if (!c.lesson.test) return state;
+      const { test: _test, ...lesson } = c.lesson;
+      void _test;
+      return { config: { ...c, lesson } };
+    }
+    return { config: startLesson(c) };
+  }),
+  setLetterTest: (on) => set((state) => {
+    const c = state.config;
+    if (!on) {
+      if (!c.lesson?.test) return state;
+      const { test: _test, ...lesson } = c.lesson;
+      void _test;
+      return { config: { ...c, lesson } };
+    }
+    if (c.lesson?.test && c.category === 'letters') return state;
+    const base = c.lesson && c.category === 'letters' ? c : startLesson(c);
+    return { config: { ...base, lesson: { ...base.lesson!, test: true } } };
   }),
   setLessonItem: (item, words) => set((state) => {
     const c = state.config;
     if (!c.lesson || c.category !== 'letters' || !itemFitsCategory(item, 'letters')) return state;
-    const lesson: LessonConfig = { counts: c.lesson.counts };
+    const lesson: LessonConfig = { counts: c.lesson.counts, ...(c.lesson.test ? { test: true as const } : {}) };
     const clean = words?.map(cleanLessonWord).filter(Boolean);
     if (clean) lesson.words = Array.from(new Set(clean)).slice(0, LESSON_MAX_WORDS);
     // the teacher's sentence stays while it has the new letter too

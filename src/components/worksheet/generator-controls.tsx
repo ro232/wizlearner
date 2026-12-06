@@ -114,7 +114,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
     addCustomWord, removeCustomWord, setDifficulty, setScript, setLetterSize, setVisibility,
     setBackgroundPattern, setGuideColor, setRowsPerPage, toggleGuideLines,
     toggleArrows, toggleStartDots, toggleEmoji, toggleReward, toggleFullPage, toggleLeftHanded,
-    toggleFillPage, setChildName, resetConfig, setCurriculumLevel, setLessonMode, setLessonItem,
+    toggleFillPage, setChildName, resetConfig, setCurriculumLevel, setLessonMode, setLetterTest, setLessonItem,
   } = useWorksheetStore();
 
   // The four groups of settings. „Avansat” starts closed; for a parent „Nivel” too (fewer decisions
@@ -157,6 +157,8 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
   const usable = allItems.filter(isFree);
   // „Lecția literei” (lesson-panel.tsx): one letter or group, the sheet built in four parts
   const lesson = config.category === 'letters' && !!config.lesson;
+  // „Test scurt” (letter-test-pages.ts): the same one letter or group, checked on one page
+  const letterTest = lesson && config.lesson?.test === true;
   // „Grupuri de litere”: ce, ci, ge, gi, che, chi, ghe, ghi (Romanian alphabet), in the letter mode of the sheet
   const groups = config.category === 'letters' && alphabet === 'ro' ? groupItems(config.letterMode) : [];
 
@@ -189,7 +191,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
   const wordExample = tier === 'free' ? (alphabet === 'ro' ? 'ex. BEC, ac' : 'e.g. BED, cab') : alphabet === 'ro' ? 'ex. MAMA, toamna' : 'e.g. CAT';
   // letters, numbers, shapes and patterns are traced; math and games draw their own pages
   const traced = config.category !== 'games' && config.category !== 'math';
-  const pickTitle = lesson ? 'Alege litera lecției' : { letters: 'Alege literele', numbers: 'Alege cifrele', shapes: 'Alege formele', prewrite: 'Alege exercițiile', math: 'Matematică', games: 'Alege jocurile' }[config.category as 'letters'] ?? 'Alege';
+  const pickTitle = letterTest ? 'Alege litera testului' : lesson ? 'Alege litera lecției' : { letters: 'Alege literele', numbers: 'Alege cifrele', shapes: 'Alege formele', prewrite: 'Alege exercițiile', math: 'Matematică', games: 'Alege jocurile' }[config.category as 'letters'] ?? 'Alege';
 
   return (
     <div className="w-full bg-white rounded-2xl border border-line p-5 sm:p-6 space-y-4">
@@ -258,14 +260,19 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
       {config.category === 'letters' && alphabet === 'ro' && (
         <div data-sheet-kind>
           <SectionLabel>Fișa</SectionLabel>
-          <div className="grid grid-cols-2 gap-2">
+          {/* three kinds of sheet side by side: the test is its own sheet (not an option of the lesson), on the same one letter */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <Choice active={!lesson} onClick={() => setLessonMode(false)}>
               <div className="text-sm font-bold">Litere la alegere</div>
               <div className="text-[11px] text-slate-500">{parent ? 'câte litere vrei, rând după rând' : 'una sau mai multe, rând după rând'}</div>
             </Choice>
-            <Choice active={lesson} onClick={() => setLessonMode(true)}>
+            <Choice active={lesson && !letterTest} onClick={() => setLessonMode(true)}>
               <div className="text-sm font-bold">Lecția literei</div>
               <div className="text-[11px] text-slate-500">{parent ? 'o literă: silabe, cuvinte, propoziție' : 'litera, silabe, cuvinte, propoziție'}</div>
+            </Choice>
+            <Choice active={letterTest} onClick={() => setLetterTest(true)}>
+              <div className="text-sm font-bold">Test scurt</div>
+              <div className="text-[11px] text-slate-500">{parent ? 'după lecție: ce știe singur, pe o pagină' : 'după literă: 5 sarcini, „Acum pot”, calificativ'}</div>
             </Choice>
           </div>
         </div>

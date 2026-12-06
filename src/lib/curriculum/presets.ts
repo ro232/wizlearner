@@ -46,6 +46,16 @@ export const SHEET_PRESETS: SheetPreset[] = [
       },
     },
   },
+  // „Test scurt” after a letter (worksheet/letter-test-pages.ts): the check at the end of a letter's unit, with its answers page
+  {
+    id: 'test-litera',
+    title: 'Test scurt după literă',
+    text: 'O pagină după lecția literei: găsește litera, imagini cu ea, scrie singur, copiază, citește; „Acum pot” și calificativ.',
+    levels: ['CP', 'I'],
+    config: { category: 'letters', selectedItems: ['M'], letterMode: 'uppercase', script: 'print', lesson: { counts: { letter: 4, syll: 1, words: 3, sentence: 2 }, test: true }, mathAnswers: true },
+    // clasa I: handwriting, as the lesson
+    byLevel: { I: { selectedItems: ['Mm'], letterMode: 'paired', script: 'cursive', lesson: { counts: { letter: 3, syll: 1, words: 2, sentence: 2 }, test: true } } },
+  },
   { id: 'grafisme', title: 'Elemente grafice', text: 'Linii, zigzag, valuri: mâna se pregătește pentru litere.', config: { category: 'prewrite', selectedItems: ['vertical', 'zigzag', 'waves'] } },
   { id: 'cifre', title: 'Cifre de trasat', text: 'Cifrele cu ordinea liniilor, de urmărit și de scris.', config: { category: 'numbers', selectedItems: ['1', '2', '3'] } },
   { id: 'forme', title: 'Forme geometrice de trasat', text: 'Cerc, pătrat, triunghi, dreptunghi.', config: { category: 'shapes', selectedItems: ['circle', 'square', 'triangle', 'rectangle'] } },

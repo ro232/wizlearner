@@ -12,6 +12,7 @@ import { readingSetLevel } from '@/lib/worksheet/reading';
 import { isM34Item, m34SetLevel } from '@/lib/worksheet/m34';
 import { isR34Item, r34SetLevel } from '@/lib/worksheet/r34';
 import { BOOK_LEVELS, LISTEN_LEVELS, SIGN_SET_LEVELS } from '@/lib/worksheet/clr';
+import { testPictureMode } from '@/lib/worksheet/letter-test';
 
 /** The class picked in the generator. "presc" = grădiniță. */
 export type SchoolLevel = 'presc' | 'CP' | 'I' | 'II' | 'III' | 'IV';
@@ -55,6 +56,24 @@ function lettersRule(config: WorksheetConfig, level: SchoolLevel): CompetenceRef
   if (level === 'CP') return cursive ? null : school(CLR, 'CP', '4.1'); // „Trasarea elementelor grafice și a contururilor literelor”
   if (level === 'I') return cursive ? school(CLR, 'I', '4.1') : null; // „Scrierea literelor de mână”
   // clasa a II-a: „Scrierea unor mesaje” — a traced word or name is not a message, so no code
+  return null;
+}
+
+/**
+ * „Test scurt” after a letter (letter-test-pages.ts): the pictures, the reading and the writing each with their code.
+ * CP: 1.3 „Identificarea sunetului inițial și/ sau final dintr-un cuvânt…” only when the pictures are of names that start
+ * with the letter (a letter heard inside the word, a group, written words are not the initial sound); 3.1 „Recunoașterea
+ * unor cuvinte uzuale … scrise cu litere mari și mici de tipar” (the word read aloud); 4.1 „Trasarea elementelor grafice și
+ * a contururilor literelor” (the letter written alone, the syllables and the word copied). Handwriting is not in the CP
+ * programme: no code. Clasa I: 1.3 „Identificarea unor sunete, silabe, cuvinte în enunțuri rostite cu claritate” (any
+ * picture task but the written words); 3.1 „Citirea unor cuvinte și propoziții scurte, scrise cu litere de tipar sau de
+ * mână”; 4.1 „Scrierea literelor de mână” only in handwriting. Grădiniță and clasa a II-a: as a letter sheet (lettersRule).
+ */
+function letterTestRule(config: WorksheetConfig, level: SchoolLevel): CompetenceRef[] | null {
+  const cursive = config.script === 'cursive' || config.fontStyle === 'cursive';
+  const mode = config.selectedItems[0] ? testPictureMode(config.selectedItems[0]) : null;
+  if (level === 'CP') return cursive ? [] : [...(mode === 'start' ? [school(CLR, 'CP', '1.3')] : []), school(CLR, 'CP', '3.1'), school(CLR, 'CP', '4.1')];
+  if (level === 'I') return [...(mode && mode !== 'words' ? [school(CLR, 'I', '1.3')] : []), school(CLR, 'I', '3.1'), ...(cursive ? [school(CLR, 'I', '4.1')] : [])];
   return null;
 }
 
@@ -637,7 +656,9 @@ export function sheetCompetences(config: WorksheetConfig, level: SchoolLevel | u
   if (config.category === 'shapes' && level !== 'presc' && !config.selectedItems.every((s) => BASIC_SHAPES.has(s))) return [];
   const refs: CompetenceRef[] = [];
   if (config.category === 'letters') {
-    const r = lettersRule(config, level);
+    const test = config.lesson?.test === true ? letterTestRule(config, level) : null;
+    const r = test ? null : lettersRule(config, level);
+    if (test) refs.push(...test);
     if (r) refs.push(r);
   } else {
     for (const item of config.category === 'games' ? config.selectedItems : []) refs.push(...sets34(item, level));

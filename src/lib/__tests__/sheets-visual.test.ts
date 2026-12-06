@@ -134,6 +134,11 @@ const lesson = (letter: number, syll: number, words: number, sentence: number) =
 sheet('lectia-M-mari', { selectedItems: ['M'], lesson: { counts: lesson(4, 1, 3, 2), words: ['măr', 'mamă', 'masă', 'melc', 'mare'], sentence: 'Mama are mere.' } });
 sheet('lectia-A-mana', { script: 'cursive', letterMode: 'paired', selectedItems: ['Aa'], lesson: { counts: lesson(3, 1, 2, 2), words: ['ac', 'apă', 'avion', 'albină'], sentence: 'Ana are un ac.' } });
 sheet('lectia-che-mici', { letterMode: 'lowercase', selectedItems: ['che'], wordCopyRow: true, lesson: { counts: lesson(3, 1, 2, 2), words: ['cheie', 'chec', 'ureche', 'ochelari'], sentence: 'Cheia e mică.' } });
+// „Test scurt” after a letter (letter-test-pages.ts): capitals with the class codes, a group in small letters, handwriting with its answers page
+const test = { counts: lesson(4, 1, 3, 2), test: true as const };
+sheet('test-M-mari', { selectedItems: ['M'], curriculumLevel: 'CP', childName: 'Ana', lesson: test });
+sheet('test-che-mici', { letterMode: 'lowercase', selectedItems: ['che'], lesson: test });
+sheet('test-A-mana-raspunsuri', { script: 'cursive', letterMode: 'paired', selectedItems: ['Aa'], curriculumLevel: 'I', mathAnswers: true, lesson: test });
 sheet('lectia-dictando', { letterMode: 'paired', selectedItems: ['Șș'], backgroundPattern: 'dictando', variantSeed: 2, lesson: { counts: lesson(2, 2, 2, 1), words: ['șal', 'școală', 'șarpe'], sentence: 'Am o șapcă.' } });
 // „Grupuri de litere” chosen like letters
 sheet('grupuri-de-litere', { letterMode: 'lowercase', selectedItems: ['ce', 'ci', 'ge', 'gi', 'che', 'chi', 'ghe', 'ghi'] });

@@ -120,14 +120,14 @@ function footer(ops: DrawOp[], tier: Tier): void {
 
 // ───────────────────────── find the letter ─────────────────────────
 
-const LOOKALIKES: Record<string, string[]> = {
+export const LOOKALIKES: Record<string, string[]> = {
   A: ['V', 'H', 'Ă', 'Â', 'R'], Ă: ['A', 'Â', 'Ș'], Â: ['A', 'Ă', 'Î'], B: ['P', 'R', 'D', 'E'], C: ['O', 'G', 'Q'], D: ['O', 'P', 'B'],
   E: ['F', 'L', 'B'], F: ['E', 'P', 'T'], G: ['C', 'O', 'Q'], H: ['N', 'A', 'K'], I: ['L', 'T', 'Î'], Î: ['I', 'T', 'Â'], J: ['I', 'L', 'U'],
   K: ['X', 'R', 'H'], L: ['I', 'E', 'T'], M: ['N', 'W', 'V'], N: ['M', 'H', 'Z'], O: ['Q', 'C', 'D'], P: ['R', 'B', 'F'], Q: ['O', 'G', 'C'],
   R: ['P', 'B', 'K'], S: ['Ș', 'Z', 'C'], Ș: ['S', 'Ț', 'Ă'], T: ['Ț', 'I', 'L'], Ț: ['T', 'Ș', 'Î'], U: ['V', 'J', 'O'], V: ['U', 'W', 'Y'],
   W: ['M', 'V', 'N'], X: ['K', 'Y', 'Z'], Y: ['V', 'X', 'T'], Z: ['N', 'S', 'X'],
 };
-const LOWER_LOOKALIKES: Record<string, string[]> = {
+export const LOWER_LOOKALIKES: Record<string, string[]> = {
   b: ['d', 'p', 'h'], d: ['b', 'p', 'q'], p: ['q', 'b', 'd'], q: ['p', 'd', 'g'], n: ['m', 'u', 'h'], m: ['n', 'w'], u: ['n', 'v'],
   a: ['o', 'd', 'ă', 'â'], e: ['c', 'o'], i: ['l', 'j', 'î'], l: ['i', 't'], h: ['n', 'b'], g: ['q', 'y'], s: ['ș', 'z'], t: ['ț', 'f', 'l'],
 };
