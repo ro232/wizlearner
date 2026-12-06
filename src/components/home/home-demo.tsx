@@ -168,10 +168,10 @@ export function HomeDemo({ children, more }: { children: ReactNode; more?: React
       className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_auto_auto_1fr] gap-x-14 gap-y-6"
     >
       {/* the headline (from the page) */}
-      <div className="min-w-0 lg:col-start-1 lg:row-start-1">{children}</div>
+      <div className="order-1 lg:order-none min-w-0 lg:col-start-1 lg:row-start-1">{children}</div>
 
       {/* the two modes and the field */}
-      <div className="min-w-0 lg:col-start-1 lg:row-start-2 flex flex-col gap-5">
+      <div className="order-2 lg:order-none min-w-0 lg:col-start-1 lg:row-start-2 flex flex-col gap-5">
         <div role="group" aria-label="Pentru cine faci fișa" className="grid grid-cols-2 gap-1 rounded-xl border border-line-strong bg-paper p-1 max-w-[460px]">
           {(
             [
@@ -257,7 +257,7 @@ export function HomeDemo({ children, more }: { children: ReactNode; more?: React
       </div>
 
       {/* the sheet: live once the engine is here, the static sample until then */}
-      <figure className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:self-start m-0">
+      <figure className="order-4 lg:order-none min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:self-start m-0">
         <div className="desk rounded-2xl border border-line p-4 sm:p-6" data-demo-preview>
           <div role="img" aria-label={previewLabel} className={`mx-auto w-full ${mode === 'grupa' ? 'max-w-[268px] sm:max-w-[328px]' : 'max-w-[240px] sm:max-w-[300px]'}`}>
             {mode === 'copil' ? (
@@ -273,7 +273,7 @@ export function HomeDemo({ children, more }: { children: ReactNode; more?: React
       </figure>
 
       {/* download, share, more options */}
-      <div className="min-w-0 lg:col-start-1 lg:row-start-3 flex flex-col gap-3 max-w-[460px]">
+      <div className="order-3 lg:order-none min-w-0 lg:col-start-1 lg:row-start-3 flex flex-col gap-3 max-w-[460px]">
         {DemoActions ? (
           <DemoActions mode={mode} name={name} namesText={namesText} empty={empty} onEmpty={pointToField} autoStart={pending} onStarted={started} />
         ) : (
@@ -303,7 +303,7 @@ export function HomeDemo({ children, more }: { children: ReactNode; more?: React
         )}
       </div>
 
-      {more && <div className="min-w-0 lg:col-start-1 lg:row-start-4 lg:self-end">{more}</div>}
+      {more && <div className="order-5 lg:order-none min-w-0 lg:col-start-1 lg:row-start-4 lg:self-end">{more}</div>}
     </div>
   );
 }
