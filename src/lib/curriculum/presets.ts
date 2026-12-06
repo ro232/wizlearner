@@ -46,6 +46,16 @@ export const SHEET_PRESETS: SheetPreset[] = [
       },
     },
   },
+  // „Test scurt” after a letter (worksheet/letter-test-pages.ts): the check at the end of a letter's unit, with its answers page
+  {
+    id: 'test-litera',
+    title: 'Test scurt după literă',
+    text: 'O pagină după lecția literei: găsește litera, imagini cu ea, scrie singur, copiază, citește; „Acum pot” și calificativ.',
+    levels: ['CP', 'I'],
+    config: { category: 'letters', selectedItems: ['M'], letterMode: 'uppercase', script: 'print', lesson: { counts: { letter: 4, syll: 1, words: 3, sentence: 2 }, test: true }, mathAnswers: true },
+    // clasa I: handwriting, as the lesson
+    byLevel: { I: { selectedItems: ['Mm'], letterMode: 'paired', script: 'cursive', lesson: { counts: { letter: 3, syll: 1, words: 2, sentence: 2 }, test: true } } },
+  },
   { id: 'grafisme', title: 'Elemente grafice', text: 'Linii, zigzag, valuri: mâna se pregătește pentru litere.', config: { category: 'prewrite', selectedItems: ['vertical', 'zigzag', 'waves'] } },
   { id: 'cifre', title: 'Cifre de trasat', text: 'Cifrele cu ordinea liniilor, de urmărit și de scris.', config: { category: 'numbers', selectedItems: ['1', '2', '3'] } },
   { id: 'forme', title: 'Forme geometrice de trasat', text: 'Cerc, pătrat, triunghi, dreptunghi.', config: { category: 'shapes', selectedItems: ['circle', 'square', 'triangle', 'rectangle'] } },
@@ -78,6 +88,10 @@ export const SHEET_PRESETS: SheetPreset[] = [
   { id: 'citire-deseneaza', title: 'Citește și desenează', text: 'Citește „un nor”, „doi nori” și desenează în căsuță.', config: { category: 'games', selectedItems: ['read:draw:1'] }, byLevel: { I: { selectedItems: ['read:draw:4'] } }, levels: ['CP', 'I'] },
   { id: 'citire-completeaza', title: 'Completează propoziția', text: 'Alege cuvântul potrivit și scrie-l pe linie.', config: { category: 'games', selectedItems: ['read:fill:1'] }, levels: ['I'] },
   { id: 'citire-ordoneaza', title: 'Ordonează cuvintele', text: 'Așază cuvintele în ordine și scrie propoziția de mână.', config: { category: 'games', selectedItems: ['read:order:1'] }, byLevel: { II: { selectedItems: ['read:order:4'] } }, levels: ['I', 'II'] },
+  // … and the word work (words-pages.ts): the free set of each class
+  { id: 'citire-litere-lipsa', title: 'Completează literele care lipsesc', text: 'Scrie în căsuțe literele care lipsesc din numele imaginii.', config: { category: 'games', selectedItems: ['miss:1'] }, byLevel: { I: { selectedItems: ['miss:3'] }, II: { selectedItems: ['miss:6'] } }, levels: ['CP', 'I', 'II'] },
+  { id: 'citire-ordoneaza-literele', title: 'Ordonează literele', text: 'Pune literele în ordine și scrie cuvântul imaginii.', config: { category: 'games', selectedItems: ['anag:1'] }, byLevel: { I: { selectedItems: ['anag:2'] }, II: { selectedItems: ['anag:4'] } }, levels: ['CP', 'I', 'II'] },
+  { id: 'citire-alcatuieste-propozitia', title: 'Alcătuiește propoziția', text: 'Așază cuvintele în ordine și scrie propoziția cu literă mare și punct.', config: { category: 'games', selectedItems: ['sent:1'] }, byLevel: { I: { selectedItems: ['sent:2'] }, II: { selectedItems: ['sent:4'] } }, levels: ['CP', 'I', 'II'] },
   { id: 'citire-copiaza', title: 'Copiază', text: 'Cuvinte de tipar la pregătitoare; propoziții de mână, pe liniatura caietului, la clasa I și a II-a.', config: { category: 'games', selectedItems: ['read:copy:1'] }, byLevel: { I: { selectedItems: ['read:copy:3'] }, II: { selectedItems: ['read:copy:5'] } }, levels: ['CP', 'I', 'II'] },
   { id: 'citire-text', title: 'Citește și răspunde', text: 'Un text scurt și trei întrebări despre el.', config: { category: 'games', selectedItems: ['read:text:1'] }, byLevel: { II: { selectedItems: ['read:text:4'] } }, levels: ['I', 'II'] },
   // Înmulțire și împărțire, ceasul, calendarul, măsurări, figuri (multiply.ts … figures.ts)

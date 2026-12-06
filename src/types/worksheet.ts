@@ -29,6 +29,11 @@ export interface LessonConfig {
   words?: string[];
   /** „Propoziția”, written by the teacher (≤ 80 characters). */
   sentence?: string;
+  /**
+   * „Test scurt”: instead of the lesson, a one-page check of the same letter or group (worksheet/letter-test-pages.ts):
+   * find the letter, pictures, write alone, copy, read; „Acum pot” and the calificativ. Unset: the lesson.
+   */
+  test?: true;
 }
 
 export interface WorksheetConfig {

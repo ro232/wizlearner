@@ -310,6 +310,53 @@ exports[`how every kind of sheet looks > coperta-kdp-mana 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > cuvinte-alcatuieste-propozitia 1`] = `
+[
+  "ef679cb818cc6a19",
+  "400af1271ef9bda9",
+  "1b26a3a9886e892e",
+  "81ed18e3e2b406f0",
+  "50bc5adf859b1716",
+]
+`;
+
+exports[`how every kind of sheet looks > cuvinte-cp-litere-mici 1`] = `
+[
+  "677696e0ae1064c3",
+  "70c95d343b5a6f68",
+  "5069116fe830944c",
+  "5637256046225b5a",
+]
+`;
+
+exports[`how every kind of sheet looks > cuvinte-litere-lipsa-1-2 1`] = `
+[
+  "8e14905407798948",
+  "29a1eb15d10140db",
+  "7e40c8964b57bd7d",
+  "0340952ec4f1b010",
+  "37a3cdb137609135",
+]
+`;
+
+exports[`how every kind of sheet looks > cuvinte-litere-lipsa-cp 1`] = `
+[
+  "7a648e33294ddec5",
+  "7a0219e3233d1458",
+  "8d597af8788d4d51",
+]
+`;
+
+exports[`how every kind of sheet looks > cuvinte-ordoneaza-literele 1`] = `
+[
+  "9a63c8b0d57c6799",
+  "908d820d1ad47a16",
+  "c754fd0a4541ddcb",
+  "9ba9861be0660f69",
+  "40c425de39dcc777",
+]
+`;
+
 exports[`how every kind of sheet looks > cuvinte-rand-liber-dictando 1`] = `
 [
   "2b57913785effaa7",
@@ -329,6 +376,16 @@ exports[`how every kind of sheet looks > cuvinte-rand-liber-umple-tipar 1`] = `
   "09a1b0f10db9b825",
   "64996a6424c49a5e",
   "78e9fc5385410d21",
+]
+`;
+
+exports[`how every kind of sheet looks > cuvinte-varianta-5 1`] = `
+[
+  "ba5b202e4ef4a14a",
+  "28febf67bcd272e4",
+  "f1575afb08e106e5",
+  "bae52646cee9945f",
+  "807a8d877df4822c",
 ]
 `;
 
@@ -1319,6 +1376,25 @@ exports[`how every kind of sheet looks > tabla-inmultirii-4-6-partiala 1`] = `
 [
   "2789b738bae2de35",
   "6ab15615dce22935",
+]
+`;
+
+exports[`how every kind of sheet looks > test-A-mana-raspunsuri 1`] = `
+[
+  "af6499d103df334b",
+  "9f8dd6447a1dbfd3",
+]
+`;
+
+exports[`how every kind of sheet looks > test-M-mari 1`] = `
+[
+  "6b557884ef0a6388",
+]
+`;
+
+exports[`how every kind of sheet looks > test-che-mici 1`] = `
+[
+  "6bcf3add4108060e",
 ]
 `;
 

@@ -14,8 +14,10 @@ export function VariantButton({ className = '' }: { className?: string }) {
   // „Lecția literei”: another variant traces the next words of the lesson's list
   const lessonWords = config.category === 'letters' && config.lesson ? config.lesson.words?.length ?? 0 : 0;
   const lesson = lessonWords > 0 && !!config.lesson && config.lesson.counts.words > 0 && lessonWords > config.lesson.counts.words;
-  if (config.category !== 'games' && !lesson) return null;
-  const varying = lesson ? 1 : config.selectedItems.filter(hasVariants).length;
+  // „Test scurt”: other letters around, other pictures, syllables and words
+  const test = config.category === 'letters' && config.lesson?.test === true && config.selectedItems.length > 0;
+  if (config.category !== 'games' && !lesson && !test) return null;
+  const varying = lesson || test ? 1 : config.selectedItems.filter(hasVariants).length;
   if (!varying) return null;
   const variant = variantOf(config);
   const all = varying === config.selectedItems.length;
@@ -27,7 +29,7 @@ export function VariantButton({ className = '' }: { className?: string }) {
         <Shuffle className="w-4 h-4" aria-hidden /> Altă variantă
       </button>
       <span className="text-xs text-slate-600" aria-live="polite" data-variant-note>
-        Varianta {variant}{lesson ? ': aceeași lecție, alte cuvinte din listă.' : all ? ': aceleași jocuri, alte imagini și numere.' : ': se schimbă jocurile cu mai multe variante; textele rămân.'}
+        Varianta {variant}{test ? ': aceeași literă, alte litere în grilă, alte imagini, silabe și cuvinte.' : lesson ? ': aceeași lecție, alte cuvinte din listă.' : all ? ': aceleași jocuri, alte imagini și numere.' : ': se schimbă jocurile cu mai multe variante; textele rămân.'}
       </span>
       {variant > 1 && (
         <button type="button" onClick={() => newVariant(true)} className="min-h-[2.75rem] px-1 text-xs font-bold text-blue-700 underline underline-offset-2 hover:text-blue-900">

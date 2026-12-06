@@ -88,7 +88,7 @@ const KIND: Partial<Record<WorksheetConfig['category'], string>> = {
 export function defaultSheetName(config: WorksheetConfig): string {
   const safe = configForSaving(config);
   const lesson = safe.category === 'letters' && !!safe.lesson;
-  const kind = lesson ? 'Lecția literei' : safe.evaluation && (safe.category === 'math' || safe.category === 'games') ? 'Evaluare' : KIND[safe.category] ?? 'Fișă';
+  const kind = lesson && safe.lesson?.test ? 'Test scurt' : lesson ? 'Lecția literei' : safe.evaluation && (safe.category === 'math' || safe.category === 'games') ? 'Evaluare' : KIND[safe.category] ?? 'Fișă';
   // a lesson prints its own words, not the words to trace
   const words = safe.category === 'letters' && !lesson ? safe.customWords : [];
   // what the person chose, in words: "Adunări", not the internal "add"

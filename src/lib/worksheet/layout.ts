@@ -16,7 +16,8 @@ import { variantOf, withVariant } from './variant';
 import { mulSignOf, withMulSign } from './mul-sign';
 import { globalRows, rowsFor } from './item-rows';
 import { groupOf } from './letter-groups';
-import { isLesson } from './lesson';
+import { isLesson, isLetterTest } from './lesson';
+import { buildLetterTestPages } from './letter-test-pages';
 import { GROUP_HINTS, lessonCase, lessonSyllables, lessonTitle } from './lesson-text';
 import { clrTeacherPages } from './clr-pages';
 import type { SheetPage } from './answer-key';
@@ -381,6 +382,11 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
     const pages = buildMathPages(config, tier);
     if (pages.length) return pages;
   }
+  // „Test scurt” after a letter: its own page (letter-test-pages.ts); a letter not on this plan has none (the empty lesson page)
+  if (isLetterTest(config)) {
+    const pages = buildLetterTestPages(config, tier);
+    if (pages.length) return pages;
+  }
   if (config.category === 'games') {
     const pages: SheetPage[] = buildActivityPages(config, tier, (item) => isItemAllowed(item, 'games', tier));
     // „Ascultă și răspunde”: the texts the adult reads aloud, after the pupils' pages (clr-pages.ts)
@@ -641,6 +647,7 @@ export function countWorksheetPages(config: WorksheetConfig, tier: Tier): number
 export function hasContent(config: WorksheetConfig, tier: Tier): boolean {
   if (config.category === 'games') return buildActivityPages(config, tier, (item) => isItemAllowed(item, 'games', tier)).length > 0;
   if (config.category === 'math') return config.selectedItems.some(isMathType);
+  if (isLetterTest(config)) return buildLetterTestPages(config, tier).length > 0;
   return rowItems(config, tier).length > 0;
 }
 
