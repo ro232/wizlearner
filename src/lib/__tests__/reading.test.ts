@@ -484,17 +484,20 @@ describe('the competences', () => {
   it('the „Fișe pe programă” pages list the reading sheets under their codes, and the class evaluations', () => {
     const listed = (slug: string, code: string) =>
       classCoverage(CLASS_PAGES.find((c) => c.slug === slug)!).flatMap((g) => g.items).find((i) => i.code === code && i.programme === 'clr-p-ii')!.presets.map((p) => p.id).filter((id) => id.startsWith('citire-'));
-    expect(listed('clasa-pregatitoare', '3.1')).toEqual(['citire-uneste', 'citire-deseneaza']);
+    // … and the word work (words-pages.ts): missing letters and letters in order in CP 3.1, I and II 1.3; the sentence in 4.2
+    expect(listed('clasa-pregatitoare', '3.1')).toEqual(['citire-uneste', 'citire-deseneaza', 'citire-litere-lipsa', 'citire-ordoneaza-literele']);
+    expect(listed('clasa-pregatitoare', '4.2')).toEqual(['citire-alcatuieste-propozitia']);
+    expect(listed('clasa-1', '1.3')).toEqual(['citire-litera-lipsa', 'citire-litere-lipsa', 'citire-ordoneaza-literele']);
     expect(listed('clasa-pregatitoare', '1.3')).toEqual(['citire-litera-lipsa']);
     expect(listed('clasa-pregatitoare', '4.1')).toEqual(['citire-copiaza']);
     expect(listed('clasa-1', '3.1')).toEqual(['citire-uneste', 'citire-deseneaza', 'citire-completeaza']);
     expect(listed('clasa-1', '3.2')).toEqual(['citire-text']);
     expect(listed('clasa-1', '4.1')).toEqual(['citire-copiaza']);
-    expect(listed('clasa-1', '4.2')).toEqual(['citire-ordoneaza']);
-    expect(listed('clasa-2', '1.3')).toEqual(['citire-litera-lipsa']);
+    expect(listed('clasa-1', '4.2')).toEqual(['citire-ordoneaza', 'citire-alcatuieste-propozitia']);
+    expect(listed('clasa-2', '1.3')).toEqual(['citire-litera-lipsa', 'citire-litere-lipsa', 'citire-ordoneaza-literele']);
     expect(listed('clasa-2', '3.2')).toEqual(['citire-text']);
     expect(listed('clasa-2', '4.1')).toEqual(['citire-copiaza']);
-    expect(listed('clasa-2', '4.2')).toEqual(['citire-ordoneaza']);
+    expect(listed('clasa-2', '4.2')).toEqual(['citire-ordoneaza', 'citire-alcatuieste-propozitia']);
     for (const p of SHEET_PRESETS.filter((x) => x.id.startsWith('citire-')))
       for (const level of p.levels!) expect(sheetCompetences(presetConfig(p, level), level).length, `${p.id} ${level}`).toBe(1);
     const ev = (slug: string) => classEvaluations(CLASS_PAGES.find((c) => c.slug === slug)!).find((e) => e.preset.id === 'evaluare-citire')?.codes;

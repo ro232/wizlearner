@@ -16,6 +16,7 @@ import { fold } from '@/lib/catalog/search';
 import { PHONO_KIND_TITLES, phonologyItems } from '@/lib/worksheet/phonology-pages';
 import { SORTING_KIND_TITLES, sortingItems, sortingShortLabel } from '@/lib/worksheet/sorting-pages';
 import { READ_KIND_TITLES, readingItems, readingShortLabel } from '@/lib/worksheet/reading-pages';
+import { WORD_KIND_TITLES, wordItems, wordShortLabel } from '@/lib/worksheet/words-pages';
 import { FUN_KIND_TITLES, funItems, funShortLabel } from '@/lib/worksheet/fun-pages';
 import { exploreItems, exploreShortLabel } from '@/lib/worksheet/explore-pages';
 import { SUBJECT_KIND_TITLES, subjectItems, subjectShortLabel } from '@/lib/worksheet/subjects-pages';
@@ -146,7 +147,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
       case 'prewrite':
         return [...PATTERN_IDS];
       case 'games':
-        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items()];
+        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items()];
       default:
         return [];
     }
@@ -314,6 +315,12 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 ['copy', 'Cuvinte de tipar (CP = clasa pregătitoare) sau propoziții de scris de mână, pe liniatura caietului.'],
                 ['text', 'Un text scurt și întrebări cu răspuns de încercuit (clasa I, a II-a).'],
               ] as const).map(([kind, text]) => ({ title: `Citire și scriere: ${READ_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`read:${kind}:`)), cols: 'grid-cols-3 sm:grid-cols-6', show: readingShortLabel, fold: true })),
+              // … and the word work (words-pages.ts)
+              ...([
+                ['miss', 'Cuvântul imaginii în căsuțe, cu una, două sau trei litere lipsă ori un grup (ce, ci, ge, gi, che, chi, ghe, ghi); la clasa pregătitoare, literele de ales sus.'],
+                ['anag', 'Literele unui cuvânt amestecate, imaginea lui și rândul pe care copilul scrie cuvântul.'],
+                ['sent', 'Cuvintele unei propoziții amestecate, cu literă mică și fără punct: copilul o scrie cu literă mare și punct.'],
+              ] as const).map(([kind, text]) => ({ title: `Citire și scriere: ${WORD_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: wordShortLabel, tall: true })),
               // Fișe distractive (fun-pages.ts)
               ...([
                 ['color', 'Un desen cu numere de la 1 la 5 și culorile lor, cu numele culorii (merge și la imprimarea alb-negru).'],
@@ -426,7 +433,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                     return (
                       <button key={item} type="button" onClick={() => handleItemClick(item)} aria-pressed={selected}
                         aria-label={`${group.title}: ${group.show(item)}${free ? '' : ' (varianta completă)'}`}
-                        className={`relative min-h-[2.5rem] px-1 rounded-lg border text-sm font-bold ${selected ? 'border-blue-500 bg-blue-50 text-blue-700' : free ? 'border-slate-300 bg-white text-slate-700 hover:border-blue-300' : 'border-slate-200 bg-slate-100 text-slate-400'}`}>
+                        className={`relative ${'tall' in group ? 'min-h-[2.75rem]' : 'min-h-[2.5rem]'} px-1 rounded-lg border text-sm font-bold ${selected ? 'border-blue-500 bg-blue-50 text-blue-700' : free ? 'border-slate-300 bg-white text-slate-700 hover:border-blue-300' : 'border-slate-200 bg-slate-100 text-slate-400'}`}>
                         {group.show(item)}
                         {!free && <Lock className="absolute top-0.5 right-0.5 w-3 h-3 text-amber-600" aria-hidden />}
                       </button>

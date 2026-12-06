@@ -33,6 +33,8 @@ const PHONO_ITEM = /^(sound:(A|B|C|D|F|L|M|P|R|S|T|U|V)|(first|syl|split):[1-6])
 const SORTING_ITEM = /^(sort|odd|group|pos):[1-6]$/;
 // „Citire și scriere” (reading.ts: isReadingItem)
 const READING_ITEM = /^read:((match|draw|fill|order):([1-9]|1[0-6])|(gap|copy):([1-9]|1\d|2[0-4])|text:([1-9]|1\d|20))$/;
+// … and its word work (word-sets.ts: isWordItem)
+const WORD_ITEM = /^(miss:[1-6]|(anag|sent):[1-4])$/;
 // the fun preschool sheets (fun.ts: isFunItem) and „Explorarea mediului” (explore.ts: isExploreItem)
 const FUN_ITEM = /^(color|colsum|maze|diff|trace|shadow):[1-6]$/;
 const EXPLORE_ITEM = /^((plant|body|senses|home|habitat|move|baby|weather|wear|melt|cycle|cover|eat|tame|alive|food|mat|recycle|day|obs):[1-3]|(water|space):[1-4]|season:[1-7])$/;
@@ -80,7 +82,7 @@ export function itemFitsCategory(item: unknown, category: ContentCategory): item
     case 'games':
       if (PHONO_ITEM.test(item)) return true;
       if (SORTING_ITEM.test(item)) return true;
-      if (READING_ITEM.test(item)) return true;
+      if (READING_ITEM.test(item) || WORD_ITEM.test(item)) return true;
       if (FUN_ITEM.test(item) || EXPLORE_ITEM.test(item)) return true;
       if (SUBJECT_ITEM.test(item)) return true;
       if (CLR_ITEM.test(item) || MEM_ITEM.test(item)) return true;

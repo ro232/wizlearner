@@ -30,6 +30,8 @@ import { isPhonologyItem, phonologyItems } from '@/lib/worksheet/phonology-pages
 import { isSortingItem, sortingItems } from '@/lib/worksheet/sorting-pages';
 import { readingItems } from '@/lib/worksheet/reading-pages';
 import { isReadingItem, readingSetLevel } from '@/lib/worksheet/reading';
+import { wordItems } from '@/lib/worksheet/words-pages';
+import { isWordItem, wordSetLevel } from '@/lib/worksheet/word-sets';
 import { funItems } from '@/lib/worksheet/fun-pages';
 import { isFunItem } from '@/lib/worksheet/fun';
 import { exploreItems } from '@/lib/worksheet/explore-pages';
@@ -55,7 +57,7 @@ const inSchoolOrder = (levels: Iterable<SchoolLevel>) => LEVELS.filter((l) => ne
 export function gameItems(): string[] {
   return [
     ...ALPHABETS.ro.map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`),
-    ...phonologyItems(), ...sortingItems(), ...readingItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(),
+    ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(),
   ];
 }
 
@@ -89,7 +91,7 @@ export function familyOf(ref: ItemRef): Family {
   const kind = item.split(':')[0];
   if (isPhonologyItem(item)) return { family: 'Sunete și silabe', subject: 'romana' };
   if (isSortingItem(item)) return { family: 'Sortare, grupare, orientare în spațiu', subject: 'matematica' };
-  if (isReadingItem(item)) return { family: 'Citire și scriere', subject: 'romana' };
+  if (isReadingItem(item) || isWordItem(item)) return { family: 'Citire și scriere', subject: 'romana' };
   if (isFunItem(item)) return { family: 'Fișe distractive', subject: 'jocuri' };
   if (isExploreItem(item)) return { family: 'Explorarea mediului', subject: 'mediu' };
   if (isSubjectItem(item)) return ART_KINDS.has(kind) ? { family: 'Arte vizuale și abilități practice', subject: 'arte' } : kind === 'en' ? { family: 'Limba engleză', subject: 'engleza' } : { family: 'Dezvoltare personală', subject: 'dezvoltare' };
@@ -136,7 +138,7 @@ const ITEM_TEXT: Partial<Record<ItemRef['category'], string>> = {
 
 /** The class a set was written for, where its family keeps one (READING_LEVELS, SIGN_SET_LEVELS, M34_SETS …). */
 function ownLevel(item: string): SchoolLevel | null {
-  return readingSetLevel(item) ?? clrSetLevel(item) ?? (isMemItem(item) ? memSetLevel(item) : null) ?? (isM34Item(item) ? m34SetLevel(item) : null) ?? (isR34Item(item) ? r34SetLevel(item) : null);
+  return readingSetLevel(item) ?? wordSetLevel(item) ?? clrSetLevel(item) ?? (isMemItem(item) ? memSetLevel(item) : null) ?? (isM34Item(item) ? m34SetLevel(item) : null) ?? (isR34Item(item) ? r34SetLevel(item) : null);
 }
 
 /** The codes a sheet prints in a class, as teachers write them: „1.4”; „D.3.2” in preschool. */
