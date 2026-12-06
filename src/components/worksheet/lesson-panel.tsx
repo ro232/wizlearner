@@ -14,6 +14,7 @@ import { isCursive, isWordAllowed, lessonSentenceFit } from '@/lib/worksheet/lay
 import { Stepper } from './item-rows';
 import { WordOptions } from './word-lists';
 import { pagini } from './plural';
+import { LetterTestPanel } from './letter-test-panel';
 
 type LessonData = { letters: readonly WordList[]; groups: readonly WordList[]; sentences: Readonly<Record<string, readonly string[]>> };
 // the word lists and the suggested sentences are loaded once, when a lesson is first opened
@@ -48,10 +49,11 @@ export function LessonPanel({ pages, onShowPaywall }: { pages?: number; onShowPa
   const item = config.selectedItems[0];
   const key = item ? listKey(item) : '';
   const list = data && key ? (groupOf(item) ? data.groups : data.letters).find((l) => l.id === key) : undefined;
-  const wordsUnset = !!lesson && !!item && lesson.words === undefined;
+  // „Test scurt” has no words to choose (it takes its own from the lists)
+  const wordsUnset = !!lesson && !lesson.test && !!item && lesson.words === undefined;
 
   useEffect(() => {
-    if (!lesson || data) return;
+    if (!lesson || lesson.test || data) return;
     let live = true;
     void loadLessonData().then((d) => live && setData(d));
     return () => {
@@ -64,6 +66,7 @@ export function LessonPanel({ pages, onShowPaywall }: { pages?: number; onShowPa
   }, [wordsUnset, list, setWords]);
 
   if (!lesson) return null;
+  if (lesson.test) return <LetterTestPanel pages={pages} />;
   const group = item ? groupOf(item) : null;
   const cursive = isCursive(config);
   const syllables = item ? lessonSyllables(item) : [];

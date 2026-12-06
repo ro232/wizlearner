@@ -162,6 +162,8 @@ function codesByLevel(levels: SchoolLevel[], config: (level: SchoolLevel) => Wor
 function hasAnswers(config: WorksheetConfig): boolean {
   if (config.category === 'math') return config.selectedItems.some((i) => i !== 'tables') || tablesOf(config).version !== 'full';
   if (config.evaluation) return config.category === 'games';
+  // „Test scurt” after a letter: its answers page is the same setting (config.mathAnswers)
+  if (config.category === 'letters' && config.lesson?.test) return true;
   return config.category === 'games' && config.selectedItems.some((i) => !!gameKeySection(config, i));
 }
 

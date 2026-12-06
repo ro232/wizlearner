@@ -1379,6 +1379,25 @@ exports[`how every kind of sheet looks > tabla-inmultirii-4-6-partiala 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > test-A-mana-raspunsuri 1`] = `
+[
+  "af6499d103df334b",
+  "9f8dd6447a1dbfd3",
+]
+`;
+
+exports[`how every kind of sheet looks > test-M-mari 1`] = `
+[
+  "6b557884ef0a6388",
+]
+`;
+
+exports[`how every kind of sheet looks > test-che-mici 1`] = `
+[
+  "6bcf3add4108060e",
+]
+`;
+
 exports[`how every kind of sheet looks > varianta-3-evaluare 1`] = `
 [
   "665c29e8358edb43",

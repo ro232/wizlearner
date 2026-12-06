@@ -852,7 +852,7 @@ export function evaluationPlan(config: WorksheetConfig, tier: Tier): EvaluationP
   }));
 }
 
-function calificativExtra(total: number): KeyExtra {
+export function calificativExtra(total: number): KeyExtra {
   const bands = calificativBands(total);
   return {
     height: 13 + bands.length * 7.5 + 10,
