@@ -135,6 +135,9 @@ describe('stroke-order numbers', () => {
       const g = getGlyph(key)!;
       for (const l of labels(g)) {
         const i = Number(l.text) - 1;
+        // placed on purpose straight under its start (N: 3 under the right foot, as 1 under the left;
+        // the diagonal only ends there, its own number is at the top left)
+        if (g.strokes[i].numberBehind) continue;
         const mine = strokePts(g, i);
         const others = g.strokes.flatMap((_, j) => (j === i ? [] : strokePts(g, j)));
         if (!others.length) continue;

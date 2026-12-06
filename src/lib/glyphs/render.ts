@@ -126,7 +126,7 @@ export function renderGlyph(glyph: Glyph, style: GlyphStyle): DrawOp[] {
       if ((!stroke.pen || stroke.pen >= 1) && !stroke.solid) rings.push({ p: flattenSubpath(stroke.subpaths[0])[0], r: ringR });
       if (!style.startDots) return;
       const others = lines.filter((_, j) => j !== i).flat(2);
-      const p = dotPosition(stroke, outline, numbers.map((d) => d.p), r * 0.8, w, centre, others);
+      const p = stroke.numberBehind ? behindStart(stroke, r * 0.8, w) : dotPosition(stroke, outline, numbers.map((d) => d.p), r * 0.8, w, centre, others);
       numbers.push({ p, n: i + 1 });
       taken.push(p, ...Array.from({ length: 8 }, (_, k) => ({ x: p.x + r * 0.8 * Math.cos((k * Math.PI) / 4), y: p.y + r * 0.8 * Math.sin((k * Math.PI) / 4) })));
     });
@@ -244,6 +244,17 @@ export function dotPosition(stroke: Stroke, outline: Pt[], placed: Pt[], r: numb
     }
   }
   return best!.c;
+}
+
+/** The first place dotPosition tries: just behind the start, opposite the way the pen leaves it. */
+export function behindStart(stroke: Stroke, r: number, w: number): Pt {
+  const pts = flattenSubpath(stroke.subpaths[0]);
+  const start = pts[0];
+  const total = polylineLength(pts);
+  const ahead = total > 0.5 ? pointAlong(pts, Math.min(1, (w * 1.5) / total)).p : { x: start.x, y: start.y + 1 };
+  const len = dist(start, ahead) || 1;
+  const d = r + w * 0.65;
+  return { x: start.x - ((ahead.x - start.x) / len) * d, y: start.y - ((ahead.y - start.y) / len) * d };
 }
 
 /** A number is this much nearer to its own stroke than to any other one (glyph units). */

@@ -25,14 +25,16 @@ describe('capital print M and N: the left stem first, drawn up (as A)', () => {
     expect(g.width === 90 && g.bbox.minX === 0 && g.bbox.maxX === 90 && g.bbox.minY === 0 && g.bbox.maxY === 100).toBe(true);
   });
 
-  it('N: up the left stem, then the diagonal down to the bottom right and the right stem up', () => {
+  it('N in three strokes: up the left stem, the diagonal down to the bottom right, the right stem up', () => {
     const g = getGlyph('N')!;
-    expect(g.strokes).toHaveLength(2);
+    expect(g.strokes).toHaveLength(3);
     expect(ends('N', 0)).toEqual([[0, 100], [0, 0]]);
-    const pts = points('N', 1);
-    expect(ends('N', 1)).toEqual([[0, 0], [70, 0]]);
-    expect(pts.some((p) => Math.round(p.x) === 70 && Math.round(p.y) === 100), 'down to the bottom right first').toBe(true);
+    expect(ends('N', 1)).toEqual([[0, 0], [70, 100]]);
+    expect(ends('N', 2)).toEqual([[70, 100], [70, 0]]);
     expect(g.width === 70 && g.bbox.minX === 0 && g.bbox.maxX === 70 && g.bbox.minY === 0 && g.bbox.maxY === 100).toBe(true);
+    // start number 3 at the foot of the right stem
+    const three = renderGlyph(g, DEFAULT_GLYPH_STYLE).find((op) => op.t === 'text' && op.text === '3');
+    expect(three && three.t === 'text' && three.y > 60 && three.x > 0).toBe(true);
   });
 
   it('puts start number 1 at the foot of the left stem and 2 at the top left', () => {
