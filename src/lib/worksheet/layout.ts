@@ -533,7 +533,8 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
 
   // A short (last) page: repeat its rows, in order, until the page is full, so no sheet
   // comes out half empty. With one page that is every chosen row.
-  if (config.fillPage !== false && rows.length > 0 && !perItem && !lesson) {
+  // Not when the rows were asked for one by one: 1 row of A and 3 of B stay exactly that (owner's report).
+  if (config.fillPage !== false && !explicitRows && rows.length > 0 && !perItem && !lesson) {
     const page = pages[pages.length - 1];
     const cycle = page.slice();
     y = contentTop + page.reduce((acc, r) => acc + heightOf(r) + rowGap, 0);
