@@ -4,7 +4,7 @@ import type { DrawOp, Glyph, PageOps, Pt } from '@/lib/glyphs/types';
 import { getGlyph, hintFor, normalizeKey, sentenceMarkGlyph, traceLetters, type Alphabet } from '@/lib/glyphs/data';
 import { madeWith, BRAND_NAME } from '@/lib/brand';
 import { isProperNoun } from '@/lib/themes';
-import { cursiveGlyph, cursiveWord } from '@/lib/glyphs/cursive';
+import { CURSIVE_STROKE, cursiveGlyph, cursiveWord } from '@/lib/glyphs/cursive';
 import type { TraceVariant } from '@/lib/glyphs/render';
 import { isPatternId, type PatternId } from '@/lib/glyphs/patterns';
 import { isItemAllowed } from '@/lib/access';
@@ -404,7 +404,7 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
   const cursive = isCursive(config);
   // Handwriting: the small letters are half as tall as the capitals, so the whole size goes up a step.
   const s = ((CAP_HEIGHT_MM[config.letterSize] ?? 14) / 100) * (cursive ? 1.3 : 1);
-  const stroke = cursive ? 6 : 10; // handwriting has thin loops: a lighter pen keeps them open
+  const stroke = cursive ? CURSIVE_STROKE : 10; // handwriting has thin loops: a lighter pen keeps them open
   const rowGap = ROW_GAP_MM[config.rowSpacing] ?? 7;
   const guide = GUIDE_COLORS[config.guideColor] ?? GUIDE_COLORS.gray;
 

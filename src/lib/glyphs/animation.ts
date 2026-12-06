@@ -1,6 +1,8 @@
 import type { Glyph, Pt } from './types';
 import { dist, flattenSubpath, polylineLength } from './geometry';
 import { arrowSpans, isDotStroke, renderGlyph, DEFAULT_GLYPH_STYLE, MARK_INK } from './render';
+import { getGlyph } from './data';
+import { CURSIVE_STROKE, cursiveGlyph, hasCursive } from './cursive';
 
 /**
  * How a letter is written, as a timeline for an on-screen animation („Cum se scrie litera A”).
@@ -11,9 +13,27 @@ import { arrowSpans, isDotStroke, renderGlyph, DEFAULT_GLYPH_STYLE, MARK_INK } f
  *
  * Everything is in glyph units (cap height 100, baseline y = 100) and milliseconds at normal speed;
  * a slower speed only stretches the clock (the component divides the elapsed time).
- * Pure: no DOM, no React. Script-neutral: it takes any Glyph, so handwriting can use it once its
- * strokes are confirmed.
+ * Pure: no DOM, no React. Script-neutral: it takes any Glyph. Print letters come from data.ts
+ * (getGlyph), handwriting from cursive.ts (cursiveGlyph) — the very calls the sheets make
+ * (worksheet/layout.ts glyphsForItem), see scriptGlyph below.
+ *
+ * Handwriting („de mână”) is animated from the cursive data as it is today; the owner has not yet
+ * reviewed these animations letter by letter (pending his review — no notice on the public pages,
+ * his decision).
  */
+
+/** Print letters („de tipar”) or joined handwriting („de mână”, clasa I). */
+export type AnimationScript = 'print' | 'cursive';
+
+/**
+ * The glyph of one letter in a script, from the same source as the sheets: a print letter or digit
+ * from data.ts, a handwriting letter from cursive.ts (the sheets write digits in print even on a
+ * handwriting sheet, so there is no handwriting digit: undefined).
+ */
+export function scriptGlyph(ch: string, script: AnimationScript): Glyph | undefined {
+  if (script === 'cursive') return hasCursive(ch) ? cursiveGlyph(ch) : undefined;
+  return getGlyph(ch);
+}
 
 /** One pen-down run of a stroke (a stroke may lift the pen once: the `l` of the stroke DSL). */
 export interface AnimRun {
@@ -72,10 +92,30 @@ export interface PlanTiming {
   lift: number;
   /** Pen width used to place the numbers (as on the sheets). */
   strokeWidth: number;
+  /**
+   * Smallest radius of a number (glyph units), as the sheets pass it (render.ts minDotRadius); left
+   * out, the radius follows the pen alone.
+   */
+  minDotRadius?: number;
 }
 
 /** About 3.5 s for A (three straight lines). */
 export const DEFAULT_TIMING: PlanTiming = { msPerUnit: 10, pause: 450, minStroke: 380, lift: 220, strokeWidth: DEFAULT_GLYPH_STYLE.strokeWidth };
+
+/**
+ * The number radius of a handwriting sheet at its default size (letterSize large: cap height 19 mm,
+ * ×1.3 for handwriting; the sheets give a number at least 1.45 mm): the numbers and arrows of the
+ * animation are placed exactly as on that sheet.
+ */
+export const CURSIVE_MIN_DOT_RADIUS = 1.45 / ((19 / 100) * 1.3);
+
+/**
+ * Handwriting: the thinner pen of the handwriting sheets, and a slightly quicker pen, since its
+ * joined strokes are long (f is one stroke of almost 600 units).
+ */
+export const CURSIVE_TIMING: PlanTiming = { ...DEFAULT_TIMING, msPerUnit: 8, strokeWidth: CURSIVE_STROKE, minDotRadius: CURSIVE_MIN_DOT_RADIUS };
+
+export const timingFor = (script: AnimationScript): PlanTiming => (script === 'cursive' ? CURSIVE_TIMING : DEFAULT_TIMING);
 
 const fmt = (n: number) => (Math.round(n * 100) / 100).toString();
 
@@ -84,8 +124,8 @@ export function polylineD(points: Pt[]): string {
 }
 
 /** Where the sheets print each stroke's number (renderGlyph's own placement, so both agree). */
-function numberPositions(glyph: Glyph, w: number): Map<number, Pt> {
-  const ops = renderGlyph(glyph, { ...DEFAULT_GLYPH_STYLE, strokeWidth: w, startDots: true, arrows: false });
+function numberPositions(glyph: Glyph, w: number, minDotRadius?: number): Map<number, Pt> {
+  const ops = renderGlyph(glyph, { ...DEFAULT_GLYPH_STYLE, strokeWidth: w, startDots: true, arrows: false, ...(minDotRadius !== undefined ? { minDotRadius } : {}) });
   const out = new Map<number, Pt>();
   for (const op of ops) if (op.t === 'text') out.set(Number(op.text), { x: op.x, y: op.y });
   return out;
@@ -93,7 +133,7 @@ function numberPositions(glyph: Glyph, w: number): Map<number, Pt> {
 
 export function buildAnimationPlan(glyph: Glyph, timing: Partial<PlanTiming> = {}): AnimationPlan {
   const t = { ...DEFAULT_TIMING, ...timing };
-  const numbers = numberPositions(glyph, t.strokeWidth);
+  const numbers = numberPositions(glyph, t.strokeWidth, t.minDotRadius);
   let clock = 0;
   const strokes: AnimStroke[] = glyph.strokes.map((stroke, i) => {
     if (i > 0) clock += t.pause;
@@ -202,9 +242,13 @@ export interface AnimArrow {
  * stroke they belong to, for the still picture shown instead of the animation (reduced motion).
  * renderGlyph emits them in stroke order, a stroke at most as many as it has arrow spans; each one
  * goes to the nearest stroke that still can take it, never to an earlier one.
+ *
+ * With `minDotRadius` (handwriting) the numbers are placed too, as on the model of a sheet, so the
+ * arrows keep clear of them exactly as there; without it (print, as first released) they are not.
  */
-export function strokeArrows(glyph: Glyph, strokeWidth = DEFAULT_TIMING.strokeWidth): AnimArrow[][] {
-  const ops = renderGlyph(glyph, { ...DEFAULT_GLYPH_STYLE, color: '#fffffe', strokeWidth, startDots: false, arrows: true });
+export function strokeArrows(glyph: Glyph, strokeWidth = DEFAULT_TIMING.strokeWidth, minDotRadius?: number): AnimArrow[][] {
+  const numbered = minDotRadius !== undefined;
+  const ops = renderGlyph(glyph, { ...DEFAULT_GLYPH_STYLE, color: '#fffffe', strokeWidth, startDots: numbered, arrows: true, ...(numbered ? { minDotRadius } : {}) });
   const lines = glyph.strokes.map((st) => st.subpaths.flatMap((sp) => flattenSubpath(sp, 24)));
   const room = glyph.strokes.map((st) => arrowSpans(st).length);
   const out: AnimArrow[][] = glyph.strokes.map(() => []);

@@ -2,10 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Footprints, Play, RotateCcw } from 'lucide-react';
-import { getGlyph } from '@/lib/glyphs/data';
-import { buildAnimationPlan, frameAt, strokeArrows, type AnimArrow, type AnimationPlan } from '@/lib/glyphs/animation';
+import { buildAnimationPlan, frameAt, scriptGlyph, strokeArrows, timingFor, type AnimArrow, type AnimationPlan, type AnimationScript } from '@/lib/glyphs/animation';
+import { SLANT } from '@/lib/glyphs/cursive';
 import { MARK_INK } from '@/lib/glyphs/render';
-import type { Glyph } from '@/lib/glyphs/types';
 import { animationLabel } from '@/lib/letters/how-to-write';
 
 /**
@@ -14,6 +13,7 @@ import { animationLabel } from '@/lib/letters/how-to-write';
  *
  *   <LetterAnimation char="A" />            one letter or digit
  *   <LetterAnimation char={['A', 'a']} />   the capital, then the small letter, side by side
+ *   <LetterAnimation char={['A', 'a']} script="cursive" />   the same in handwriting („de mână”)
  *
  * Plays once when it first scrolls into view; „Arată din nou” replays it, „Încet / Normal” sets the
  * pace, „Pas cu pas” draws one stroke per tap. With reduced motion the strokes are shown still, with
@@ -23,26 +23,39 @@ import { animationLabel } from '@/lib/letters/how-to-write';
  * iOS draws exactly what is computed).
  */
 
-/** Only print letters for now; handwriting (glyphs/cursive.ts) joins here once it is confirmed. */
-export type AnimationScript = 'print';
-
-function glyphFor(ch: string, script: AnimationScript): Glyph | undefined {
-  switch (script) {
-    case 'print':
-      return getGlyph(ch);
-  }
-}
+/*
+ * Handwriting („de mână”) is drawn from glyphs/cursive.ts as the handwriting sheets draw it; the
+ * owner has not reviewed these animations yet (pending his review; no notice on the page, his choice).
+ */
+export type { AnimationScript };
 
 const BRAND = '#2448E8';
 const FAINT = '#E3E7EF';
 const RULE = '#AEB8CC';
 const RULE_MID = '#C3CBDA';
+const RULE_SLANT = '#DCE1EA';
 const PENCIL = '#E8913A';
-const PEN = 10; // stroke width in glyph units, as on the sheets
 const PAD = 18;
-const TOP = -48; // room for the marks of Ă, Â, Î
-const BOTTOM = 148; // room for the descenders (g, j, p, q, y) and the comma of Ș, Ț
 const MIN_W = 92;
+
+/** What differs between print and handwriting on screen. */
+interface ScriptLook {
+  /** Stroke width in glyph units, as on the sheets (print 10, handwriting 6). */
+  pen: number;
+  /** Top and bottom of the picture, glyph units. */
+  top: number;
+  bottom: number;
+  /** Radius and font size of the number circles. */
+  numberR: number;
+  numberSize: number;
+}
+
+const LOOK: Record<AnimationScript, ScriptLook> = {
+  // room for the marks of Ă, Â, Î above; the descenders (g, j, p, q, y) and the comma of Ș, Ț below
+  print: { pen: 10, top: -48, bottom: 148, numberR: 7.4, numberSize: 10.5 },
+  // the handwriting ruling goes from the top line (0) to the tail line (150); Ă's breve reaches −17
+  cursive: { pen: timingFor('cursive').strokeWidth, top: -34, bottom: 166, numberR: 6.6, numberSize: 9.5 },
+};
 /** Between the capital and the small letter. */
 const GAP_BETWEEN = 700;
 const SLOW = 1.8;
@@ -57,6 +70,7 @@ interface Item {
 
 /** The width of a letter's picture: the letter, its numbers and the arrows of the sheets, with a margin. */
 function viewOf(plan: AnimationPlan, arrows: AnimArrow[][]): { x: number; w: number } {
+  // (the same margins for both scripts; handwriting letters start with their lead-in at x = 0)
   let lo = Math.min(plan.bbox.minX, 0) - PAD;
   let hi = Math.max(plan.bbox.maxX, plan.width) + PAD;
   const xs = [...plan.strokes.map((s) => s.numberAt.x), ...arrows.flat().flatMap((a) => a.head.map((p) => p.x))];
@@ -73,6 +87,28 @@ function viewOf(plan: AnimationPlan, arrows: AnimArrow[][]): { x: number; w: num
   const w = hi - lo;
   if (w >= MIN_W) return { x: lo, w };
   return { x: lo - (MIN_W - w) / 2, w: MIN_W };
+}
+
+/**
+ * The ruling of the handwriting sheets (worksheet/rows.ts guideOps with cursive): the body of the small
+ * letters between the two strong lines (50 and 100), a light line for the tall letters (0) and one for
+ * the tails (150), and light slanted lines with the slope of the letters, 34 units apart.
+ */
+function CursiveRuling({ x, w }: { x: number; w: number }) {
+  const lean = 150 * SLANT;
+  const slants: number[] = [];
+  for (let px = Math.floor((x - lean) / 34) * 34; px <= x + w; px += 34) slants.push(px);
+  return (
+    <g aria-hidden data-ruling="cursive">
+      {slants.map((px) => (
+        <line key={px} x1={px} y1={150} x2={px + lean} y2={0} stroke={RULE_SLANT} strokeWidth={0.9} />
+      ))}
+      <line x1={x} x2={x + w} y1={0} y2={0} stroke={RULE_MID} strokeWidth={1} />
+      <line x1={x} x2={x + w} y1={50} y2={50} stroke={RULE} strokeWidth={1.5} />
+      <line x1={x} x2={x + w} y1={100} y2={100} stroke={RULE} strokeWidth={1.8} />
+      <line x1={x} x2={x + w} y1={150} y2={150} stroke={RULE_MID} strokeWidth={1} />
+    </g>
+  );
 }
 
 function usePrefersReducedMotion(): boolean {
@@ -110,10 +146,11 @@ export function LetterAnimation({ char, script = 'print', height = 220, autoplay
     let offset = 0;
     const out: Item[] = [];
     for (const ch of chars) {
-      const g = glyphFor(ch, script);
+      const g = scriptGlyph(ch, script);
       if (!g) continue;
-      const plan = buildAnimationPlan(g);
-      const arrows = strokeArrows(g);
+      const timing = timingFor(script);
+      const plan = buildAnimationPlan(g, timing);
+      const arrows = strokeArrows(g, timing.strokeWidth, timing.minDotRadius);
       out.push({ ch, plan, arrows, offset, view: viewOf(plan, arrows) });
       offset += plan.total + GAP_BETWEEN;
     }
@@ -174,13 +211,13 @@ export function LetterAnimation({ char, script = 'print', height = 220, autoplay
 
   useEffect(() => () => cancelAnimationFrame(clock.current.raf), []);
 
-  // a new letter: start again from nothing
+  // a new letter (or the other script): start again from nothing
   useEffect(() => {
     stop();
     setTime(0);
     setShownSteps(0);
     seen.current = false;
-  }, [charsKey, stop]);
+  }, [charsKey, script, stop]);
 
   // play once on first sight (not on every render, not when coming back into view)
   useEffect(() => {
@@ -205,7 +242,7 @@ export function LetterAnimation({ char, script = 'print', height = 220, autoplay
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [autoplay, reduced, stepMode, run, total, charsKey]);
+  }, [autoplay, reduced, stepMode, run, total, charsKey, script]);
 
   const replay = () => {
     seen.current = true;
@@ -256,9 +293,12 @@ export function LetterAnimation({ char, script = 'print', height = 220, autoplay
         : '\u00a0';
 
   if (!items.length) return null;
+  const look = LOOK[script];
+  const PEN = look.pen;
+  const { top: TOP, bottom: BOTTOM } = look;
 
   return (
-    <div ref={root} className={className} data-letter-animation={charsKey}>
+    <div ref={root} className={className} data-letter-animation={charsKey} data-script={script}>
       <div className="flex flex-wrap items-end justify-center gap-4 sm:gap-8">
         {items.map((it) => {
           const f = frameAt(it.plan, shownTime - it.offset);
@@ -268,17 +308,23 @@ export function LetterAnimation({ char, script = 'print', height = 220, autoplay
             <figure key={it.ch} className="m-0 flex flex-col items-center">
               <svg
                 role="img"
-                aria-label={animationLabel(it.ch)}
+                aria-label={animationLabel(it.ch, script)}
                 viewBox={`${it.view.x} ${TOP} ${it.view.w} ${BOTTOM - TOP}`}
                 width={Math.round(it.view.w * scale)}
                 height={height}
                 className="block max-w-full h-auto select-none"
                 data-glyph={it.ch}
               >
-                {/* the school lines: top, the middle one dashed, the baseline */}
-                <line x1={it.view.x} x2={it.view.x + it.view.w} y1={0} y2={0} stroke={RULE} strokeWidth={1.3} />
-                <line x1={it.view.x} x2={it.view.x + it.view.w} y1={50} y2={50} stroke={RULE_MID} strokeWidth={1.3} strokeDasharray="5 5" />
-                <line x1={it.view.x} x2={it.view.x + it.view.w} y1={100} y2={100} stroke={RULE} strokeWidth={2} />
+                {script === 'cursive' ? (
+                  <CursiveRuling x={it.view.x} w={it.view.w} />
+                ) : (
+                  <>
+                    {/* the school lines: top, the middle one dashed, the baseline */}
+                    <line x1={it.view.x} x2={it.view.x + it.view.w} y1={0} y2={0} stroke={RULE} strokeWidth={1.3} />
+                    <line x1={it.view.x} x2={it.view.x + it.view.w} y1={50} y2={50} stroke={RULE_MID} strokeWidth={1.3} strokeDasharray="5 5" />
+                    <line x1={it.view.x} x2={it.view.x + it.view.w} y1={100} y2={100} stroke={RULE} strokeWidth={2} />
+                  </>
+                )}
                 {/* the letter, faint, underneath */}
                 <g aria-hidden>
                   {it.plan.strokes.map((s) =>
@@ -335,8 +381,8 @@ export function LetterAnimation({ char, script = 'print', height = 220, autoplay
                   {it.plan.strokes.map((s, i) =>
                     i < f.started ? (
                       <g key={s.number} className="letter-anim-pop">
-                        <circle cx={s.numberAt.x} cy={s.numberAt.y} r={7.4} fill={BRAND} stroke="#fff" strokeWidth={1.2} />
-                        <text x={s.numberAt.x} y={s.numberAt.y + 0.4} fontSize={10.5} fontWeight={700} fill="#fff" textAnchor="middle" dominantBaseline="central" fontFamily="Nunito, 'Segoe UI', Arial, sans-serif">
+                        <circle cx={s.numberAt.x} cy={s.numberAt.y} r={look.numberR} fill={BRAND} stroke="#fff" strokeWidth={1.2} />
+                        <text x={s.numberAt.x} y={s.numberAt.y + 0.4} fontSize={look.numberSize} fontWeight={700} fill="#fff" textAnchor="middle" dominantBaseline="central" fontFamily="Nunito, 'Segoe UI', Arial, sans-serif">
                           {s.number}
                         </text>
                       </g>

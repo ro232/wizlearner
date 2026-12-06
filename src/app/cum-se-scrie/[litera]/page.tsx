@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, FileText } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { LetterAnimation } from '@/components/letters/letter-animation';
-import { HOW_TO_ITEMS, HOW_TO_ROOT, howToBySlug, howToMeta, howToPath, howToSentence, nameOf, type HowToItem } from '@/lib/letters/how-to-write';
+import { HOW_TO_ITEMS, HOW_TO_ROOT, hasHandwriting, howToBySlug, howToMeta, howToPath, howToSentence, nameOf, type HowToItem } from '@/lib/letters/how-to-write';
 import { parseLetterParam, weekLetterHref } from '@/lib/curriculum/week-sheets';
 import { itemHref } from '@/lib/catalog/item-link';
 import { pageMetadata } from '@/lib/seo/metadata';
@@ -44,6 +44,9 @@ export default function HowToWritePage({ params }: { params: { litera: string } 
   const prev = HOW_TO_ITEMS[at - 1];
   const next = HOW_TO_ITEMS[at + 1];
   const sheet = sheetLink(item);
+  // handwriting (glyphs/cursive.ts, as on the handwriting sheets) for every letter the data has; not
+  // for digits. Pending the owner's review of the handwriting animations; no notice here (his choice).
+  const handwriting = hasHandwriting(item);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -70,6 +73,16 @@ export default function HowToWritePage({ params }: { params: { litera: string } 
           <div className="mt-6 rounded-2xl border border-line bg-paper px-3 py-6 sm:px-6">
             <LetterAnimation char={item.chars} height={240} />
           </div>
+
+          {handwriting && (
+            <section id="de-mana" aria-labelledby="de-mana-titlu" className="mt-10 scroll-mt-20" data-how-to-cursive>
+              <h2 id="de-mana-titlu" className="text-2xl sm:text-3xl font-bold text-ink">De mână</h2>
+              <p className="mt-2 max-w-2xl text-lg text-slate-700" data-how-to-sentence-cursive>{howToSentence(item, 'cursive')}</p>
+              <div className="mt-4 rounded-2xl border border-line bg-paper px-3 py-6 sm:px-6">
+                <LetterAnimation char={item.chars} script="cursive" height={240} />
+              </div>
+            </section>
+          )}
 
           <div className="mt-6 flex flex-wrap gap-3">
             {sheet && (

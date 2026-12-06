@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ArrowRight, X } from 'lucide-react';
 import { howToPath, howToSlugFor } from '@/lib/letters/slugs';
+import type { AnimationScript } from '@/lib/glyphs/animation';
+import { ScriptToggle } from './script-switch';
 
 // the glyphs and the animation load only when a letter is opened
 const LetterAnimation = dynamic(() => import('./letter-animation').then((m) => m.LetterAnimation), {
@@ -15,10 +17,12 @@ const LetterAnimation = dynamic(() => import('./letter-animation').then((m) => m
 /**
  * A small panel with the animation of a letter (capital and small letter): /saptamana opens it from
  * the big letter cards. A native <dialog> (focus, Esc and the backdrop come with it); a tap outside
- * the panel closes it too.
+ * the panel closes it too. „De tipar / De mână” switches the script (print by default for every class;
+ * handwriting from the handwriting data of the sheets, pending the owner's review).
  */
 export function LetterDialog({ letter, onClose }: { letter: string | null; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [script, setScript] = useState<AnimationScript>('print');
 
   useEffect(() => {
     const d = ref.current;
@@ -59,11 +63,12 @@ export function LetterDialog({ letter, onClose }: { letter: string | null; onClo
               <X className="h-5 w-5" aria-hidden />
             </button>
           </div>
+          <ScriptToggle value={script} onChange={setScript} className="mt-3" />
           <div className="mt-3 rounded-xl bg-paper px-2 py-4">
-            <LetterAnimation char={[upper, lower]} height={200} />
+            <LetterAnimation key={script} char={[upper, lower]} script={script} height={200} />
           </div>
           {slug && (
-            <Link href={howToPath(slug)} prefetch={false} className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-brand hover:underline">
+            <Link href={script === 'cursive' ? `${howToPath(slug)}#de-mana` : howToPath(slug)} prefetch={false} className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-brand hover:underline">
               Pagina literei {upper}, cu fișa ei <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           )}
