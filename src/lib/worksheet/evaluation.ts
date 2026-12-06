@@ -84,7 +84,7 @@ type Area = EvalArea;
 const letter = (i: number) => `${String.fromCharCode(97 + i)})`;
 
 /** Math topics without a short form in an evaluation (their pages are whole exercises of their own). */
-const EVAL_LESS_MATH = new Set<string>(['groups', 'clockdraw', 'week', 'months', 'calmonth', 'length', 'mass', 'ruler', 'units', 'frac', 'figures']);
+const EVAL_LESS_MATH = new Set<string>(['groups', 'tables', 'clockdraw', 'week', 'months', 'calmonth', 'length', 'mass', 'ruler', 'units', 'frac', 'figures']);
 
 /** Whether an item has a short form for an evaluation. */
 export function isEvaluationItem(item: string): boolean {

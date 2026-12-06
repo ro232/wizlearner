@@ -14,6 +14,7 @@ import { CALENDAR_TITLES, calendarAnswers, calendarOps, calmonthSheet, monthsShe
 import { UNIT_NAMES, lengthAnswers, lengthOps, lengthSheet, lengthSheetII, massAnswers, massAnswersII, massItems, massOps, massOpsII, massSheetII, rulerAnswers, rulerSheet, rulerSheetOps, unitsAnswers, unitsOps, unitsSheet } from './measure';
 import { fracAnswers, fracOps, fracSheet } from './fractions';
 import { figuresAnswers, figuresOps, figuresSheet } from './figures';
+import { FREE_TABLE_NUMBER, hiddenCount, hiddenRows, rowText, tableName, tablePages, tableRows, tablesInstruction, tablesOf, tablesPageOps, tablesTitle, type NumberTable, type TablesConfig } from './number-tables';
 
 /**
  * Math sheets ("Matematică"), new every time on request: compare numbers, add, subtract,
@@ -38,9 +39,10 @@ export const NUMBER_MATH_TYPES = ['cmp', 'add', 'sub', 'mix', 'addpic', 'missing
 /**
  * The other topics of the programme: equal groups, multiplication and division (clasa a II-a), the
  * clock, the calendar, measuring, halves and quarters, shapes (multiply.ts, clock.ts,
- * calendar-pages.ts, measure.ts, fractions.ts, figures.ts). Only „groups” goes by the number range.
+ * calendar-pages.ts, measure.ts, fractions.ts, figures.ts), and the tables of 1–10 to learn and fill in
+ * (number-tables.ts: „tables”, one or more pages). Only „groups” goes by the number range.
  */
-export const TOPIC_MATH_TYPES = ['groups', 'mul', 'div', 'mulmiss', 'clock', 'clockdraw', 'week', 'months', 'calmonth', 'length', 'mass', 'ruler', 'units', 'frac', 'figures'] as const;
+export const TOPIC_MATH_TYPES = ['groups', 'mul', 'div', 'mulmiss', 'tables', 'clock', 'clockdraw', 'week', 'months', 'calmonth', 'length', 'mass', 'ruler', 'units', 'frac', 'figures'] as const;
 export const MATH_TYPES = [...NUMBER_MATH_TYPES, ...TOPIC_MATH_TYPES] as const;
 export type MathType = (typeof MATH_TYPES)[number];
 export type TopicMathType = (typeof TOPIC_MATH_TYPES)[number];
@@ -85,6 +87,7 @@ export const MATH_LABELS: Record<MathType, { title: string; text: string; icon: 
   mul: { title: 'Înmulțiri', text: '3 · 4 = ?', icon: '✖️' },
   div: { title: 'Împărțiri', text: '12 : 3 = ?', icon: '➗' },
   mulmiss: { title: 'Numărul lipsă (·, :)', text: '3 · ? = 12', icon: '🔍' },
+  tables: { title: 'Tabla adunării / înmulțirii', text: 'completă, goală, parțială', icon: '📋' },
   clock: { title: 'Cât este ceasul?', text: 'citește ora', icon: '🕒' },
   clockdraw: { title: 'Desenează acele', text: 'pe ceas', icon: '🕘' },
   week: { title: 'Zilele săptămânii', text: 'luni, marți…', icon: '📅' },
@@ -104,7 +107,7 @@ export const MATH_LABELS: Record<MathType, { title: string; text: string; icon: 
  */
 export const PAID_MATH_TYPES: readonly MathType[] = ['calmonth', 'units', 'frac'];
 /** The topics drawn on pages of their own, not as a grid of exercises. */
-const DRAWN_TYPES: readonly MathType[] = ['money', 'problems', 'groups', 'clock', 'clockdraw', 'week', 'months', 'calmonth', 'length', 'mass', 'ruler', 'units', 'frac', 'figures'];
+const DRAWN_TYPES: readonly MathType[] = ['money', 'problems', 'groups', 'tables', 'clock', 'clockdraw', 'week', 'months', 'calmonth', 'length', 'mass', 'ruler', 'units', 'frac', 'figures'];
 export const isDrawnType = (t: MathType) => DRAWN_TYPES.includes(t);
 
 /**
@@ -575,6 +578,7 @@ export const INSTRUCTIONS: Record<MathType, string> = {
   mul: 'Calculează și scrie rezultatul în căsuță.',
   div: 'Calculează și scrie rezultatul în căsuță.',
   mulmiss: 'Ce număr lipsește? Scrie-l în căsuță.',
+  tables: 'Completează rezultatele care lipsesc.', // see tablesInstruction
   clock: 'Cât este ceasul? Scrie ora în căsuțe.',
   clockdraw: 'Desenează acele: acul mic arată ora, acul mare minutele.',
   week: 'Citește cu atenție și completează.',
@@ -594,7 +598,8 @@ const CARRY_TEXT: Record<MathCarry, string> = { without: 'fără trecere peste o
  * Title of a sheet and of its answers: picture sums never go above 10, whatever the range;
  * additions and subtractions say whether they carry („Adunări (0–100), fără trecere peste ordin”).
  */
-export function mathTitle(type: MathType, range: MathRange, carry: MathCarry = 'mixed', opts: { table?: number; clock?: ClockStep } = {}): string {
+export function mathTitle(type: MathType, range: MathRange, carry: MathCarry = 'mixed', opts: { table?: number; clock?: ClockStep; tables?: TablesConfig } = {}): string {
+  if (type === 'tables') return opts.tables ? tablesTitle(opts.tables) : MATH_LABELS.tables.title;
   if (type === 'money') return `Bani (până la ${lei(range)})`;
   if (isMulType(type)) return mulTitle(type, opts.table ?? 0);
   if (type === 'groups') return groupsTitle(range);
@@ -748,6 +753,7 @@ function answersPerLine(type: MathType): number {
   if (type === 'problems' || type === 'groups' || type === 'clockdraw' || type === 'frac' || type === 'figures') return 1;
   if (type === 'money' || type === 'clock' || type === 'week' || type === 'months' || type === 'calmonth' || type === 'length') return 2;
   if (type === 'mass' || type === 'ruler' || type === 'units') return 3;
+  if (type === 'tables') return 4;
   return type === 'seq' || type === 'nbr' ? 4 : 8;
 }
 
@@ -873,6 +879,38 @@ export function topicOptions(config: WorksheetConfig, tier: Tier): { table: numb
   return { table: FREE_MATH_TABLE, clock: FREE_CLOCK_STEPS.includes(clock) ? clock : 'half' };
 }
 
+/**
+ * „Tabla adunării / înmulțirii”: the chosen tables with the results each hides, drawn from the seed per table
+ * (another seed hides other results). The free plan: the table of 2, as for the multiplication sheets.
+ */
+export function numberTables(config: WorksheetConfig, tier: Tier): { settings: TablesConfig; tables: NumberTable[] } {
+  const t = tablesOf(config);
+  const settings = tier === 'free' ? { ...t, numbers: [FREE_TABLE_NUMBER] } : t;
+  const seed = config.mathSeed ?? 1;
+  const tables = settings.numbers.map((n): NumberTable => {
+    const rand = rng(seedOf(`tables:${settings.op}:${n}:${settings.missing}:${seed}`));
+    return { op: settings.op, n, rows: tableRows(settings.op, n), hidden: hiddenRows(settings.version, settings.missing, rand) };
+  });
+  return { settings, tables };
+}
+
+/** The pages of the tables, three tables a page, the header of the math sheets on each. */
+function tablesSheetPages(config: WorksheetConfig, settings: TablesConfig, tables: NumberTable[]): DrawOp[][] {
+  return tablePages(tables).map((group, i) => {
+    const ops: DrawOp[] = [];
+    const top = frame(ops, config, tablesTitle(settings), tablesInstruction(settings.version));
+    ops.push(...tablesPageOps(group, M, W - M, top, H - M - 13, i * 3));
+    return ops;
+  });
+}
+
+/** The answers of the tables: per table, the rows the child completes („3 · 4 = 12”); none for a complete table. */
+function tablesSections(tables: NumberTable[]): KeySection[] {
+  return tables
+    .filter((t) => hiddenCount([t]) > 0)
+    .map((t) => ({ title: tableName(t.op, t.n), entries: t.rows.filter((_, i) => t.hidden[i]).map((r) => rowText(t.op, r)), perLine: answersPerLine('tables'), numbered: false }));
+}
+
 /** Whether a math item is on the tier: the clasa a II-a topics (calendar, units, fractions) are full plan only. */
 export function isMathTypeAllowed(type: MathType, tier: Tier): boolean {
   return isItemAllowed(type, 'math', tier);
@@ -891,6 +929,7 @@ export function buildMathPages(config: WorksheetConfig, tier: Tier): SheetPage[]
   const money = types.includes('money') ? moneyExercises(small, rng(seedOf(`money:${small}:${seed}`))) : [];
   const problems = types.includes('problems') ? wordProblems(small, rng(seedOf(`problems:${small}:${seed}`))) : [];
   const topics = new Map(types.map((t) => [t, topicPage(t, typeRange(t, range), seed, { ...opts, level: config.curriculumLevel })] as const));
+  const tables = types.includes('tables') ? numberTables(config, tier) : null;
   const sets = types.map((type) => {
     const topic = topics.get(type);
     return {
@@ -903,13 +942,16 @@ export function buildMathPages(config: WorksheetConfig, tier: Tier): SheetPage[]
         : mathExercises(type, range, seed, grid(type, range).count, carry, opts.table),
     };
   });
-  const pages: DrawOp[][] = sets.map(({ type, exercises }) => {
+  const pages: DrawOp[][] = sets.flatMap(({ type, exercises }) => {
+    // the tables: one page for every three of them
+    if (type === 'tables' && tables) return tablesSheetPages(config, tables.settings, tables.tables);
     const topic = topics.get(type);
-    if (topic) return drawTopicPage(config, topic);
-    return type === 'money' ? moneyPage(config, small, money) : type === 'problems' ? problemsPage(config, small, problems) : exercisePage(config, type, range, exercises, carry, opts.table);
+    if (topic) return [drawTopicPage(config, topic)];
+    return [type === 'money' ? moneyPage(config, small, money) : type === 'problems' ? problemsPage(config, small, problems) : exercisePage(config, type, range, exercises, carry, opts.table)];
   });
   const sheets = pages.length;
-  if (config.mathAnswers && sets.length) pages.push(...answerKeyPages(config, answerSections(range, sets, carry)));
+  const sections = sets.flatMap((set) => (set.type === 'tables' ? (tables ? tablesSections(tables.tables) : []) : answerSections(range, [set], carry)));
+  if (config.mathAnswers && sections.length) pages.push(...answerKeyPages(config, sections));
   return pages.map((ops, i): SheetPage => {
     footer(ops, tier, i + 1, pages.length);
     return { width: W, height: H, ops, ...(i >= sheets ? { answerKey: true } : {}) };

@@ -27,6 +27,8 @@ interface WorksheetState {
   setMathCarry: (carry: 'without' | 'with' | 'mixed') => void;
   setMathTable: (table: number) => void;
   setMathClock: (step: 'hour' | 'half' | 'quarter' | 'five') => void;
+  /** „Tabla adunării / înmulțirii”: change some of its settings (the rest as they are, or the defaults). */
+  setMathTables: (patch: Partial<NonNullable<WorksheetConfig['mathTables']>>) => void;
   setTraceDensity: (density: 'sparse' | 'normal' | 'dense') => void;
   newMathSet: () => void;
   /** „Altă variantă”: the next variant of the games on the sheet (worksheet/variant.ts); `first` goes back to the first one. */
@@ -142,6 +144,7 @@ export const useWorksheetStore = create<WorksheetState>()(persist((set) => ({
   setMathCarry: (mathCarry) => set((state) => ({ config: { ...state.config, mathCarry } })),
   setMathTable: (mathTable) => set((state) => ({ config: { ...state.config, mathTable } })),
   setMathClock: (mathClock) => set((state) => ({ config: { ...state.config, mathClock } })),
+  setMathTables: (patch) => set((state) => ({ config: { ...state.config, mathTables: { op: 'mul', numbers: [2], version: 'full', missing: 5, ...state.config.mathTables, ...patch } } })),
   setTraceDensity: (traceDensity) => set((state) => ({ config: { ...state.config, traceDensity } })),
   newMathSet: () => set((state) => ({ config: { ...state.config, mathSeed: (state.config.mathSeed ?? 1) + 1 } })),
   newVariant: (first) => set((state) => {

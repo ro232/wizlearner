@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Award, CalendarDays, Download, Grid3x3, LayoutGrid, Printer, Sun, Type, CircleDot, Users } from 'lucide-react';
+import { Award, CalendarDays, Download, Grid3x3, LayoutGrid, Printer, Sun, Type, CircleDot, Users, Table2 } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { Button } from '@/components/ui/button';
@@ -33,10 +33,11 @@ const PRODUCTS: { kind: PrintableKind; icon: typeof Type; sub: string }[] = [
   { kind: 'diploma', icon: Award, sub: 'cu numele fiecărui copil' },
   { kind: 'timetable', icon: Grid3x3, sub: 'de completat de mână' },
   { kind: 'today', icon: Sun, sub: 'ziua, data, vremea' },
+  { kind: 'tables', icon: Table2, sub: 'înmulțirea și adunarea' },
 ];
 
 const label = 'block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2';
-const pill = (on: boolean) => `min-h-10 px-2 py-1.5 rounded-lg border text-sm font-bold text-center ${on ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white text-ink hover:border-brand'}`;
+const pill = (on: boolean) => `min-h-11 px-2 py-1.5 rounded-lg border text-sm font-bold text-center ${on ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white text-ink hover:border-brand'}`;
 const field = 'w-full px-3 py-2.5 border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-line';
 
 function Choice<T extends string | number | boolean>({ title, value, options, onChange }: { title: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
@@ -139,7 +140,7 @@ export default function PrintablesPage() {
             <p className="inline-block font-bold text-[13px] tracking-[0.12em] uppercase text-pen border-b border-brand pb-1">Pentru clasă și grupă</p>
             <h1 className="mt-3 text-3xl sm:text-4xl font-bold text-ink">Planșe, cartonașe și diplome</h1>
             <p className="mt-2 text-slate-700">
-              Alfabetul pentru peretele clasei, cartonașe și jetoane de decupat, diplome cu numele fiecărui copil, orarul și panoul „Ziua de azi”.
+              Alfabetul pentru peretele clasei, cartonașe și jetoane de decupat, diplome cu numele fiecărui copil, orarul, panoul „Ziua de azi” și tabla înmulțirii.
               Alegi, vezi pagina și descarci PDF-ul gata de printat.
             </p>
           </div>
@@ -299,6 +300,16 @@ export default function PrintablesPage() {
             {s.kind === 'timetable' && (
               <>
                 <Choice title="Ore pe zi" value={s.lessons} onChange={(v) => set({ lessons: v })} options={[[4, '4'], [5, '5'], [6, '6'], [7, '7']]} />
+                <Choice title="Chenar" value={s.border} onChange={(v) => set({ border: v })} options={[['simple', 'linie dublă'], ['dots', 'buline'], ['none', 'fără']]} />
+              </>
+            )}
+            {s.kind === 'tables' && (
+              <>
+                <Choice title="Tabla" value={s.tableOp} onChange={(v) => set({ tableOp: v })} options={[['mul', 'înmulțirii'], ['add', 'adunării']]} />
+                <Choice title="Cum arată" value={s.tableStyle} onChange={(v) => set({ tableStyle: v })} options={[['list', 'tablele 1–10'], ['grid', '10\u00a0×\u00a010'], ['blank', 'de completat']]} />
+                <p className="text-sm text-slate-700">
+                  {s.tableStyle === 'list' ? 'Toate cele zece table pe o pagină, pentru peretele clasei.' : s.tableStyle === 'grid' ? 'Tabla lui Pitagora: rezultatul este unde se întâlnesc rândul și coloana.' : 'Pătratul cu numerele pe margini: copiii scriu rezultatele.'}
+                </p>
                 <Choice title="Chenar" value={s.border} onChange={(v) => set({ border: v })} options={[['simple', 'linie dublă'], ['dots', 'buline'], ['none', 'fără']]} />
               </>
             )}

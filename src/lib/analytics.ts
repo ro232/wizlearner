@@ -33,7 +33,7 @@
  *   level     difficulty level, or the class: cp | i | ii
  *   preset    a quick-start preset id
  *   kind      what was made: sheet | workbook | book | name-book | group, or a printable of /planse:
- *             alfabet | cartonase | jetoane | diplome | orar | ziua-de-azi
+ *             alfabet | cartonase | jetoane | diplome | orar | ziua-de-azi | tabla
  *   format    output format or paper size (pdf | docx | print …)
  *   script    print | cursive
  *   theme     a weekly theme id

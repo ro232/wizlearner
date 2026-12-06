@@ -23,6 +23,7 @@ import { SHEET_PRESETS, presetConfig, type SheetPreset } from '@/lib/curriculum/
 import { SCHOOL_LEVELS, sheetCompetences, type SchoolLevel } from '@/lib/curriculum/sheet';
 import { COUNT_RANGES, DOT_SHAPES, DOT_SHAPE_LABELS, activityLabel, type DotShape } from '@/lib/worksheet/activities';
 import { MATH_LABELS, MATH_TYPES, isMathType } from '@/lib/worksheet/math';
+import { tablesOf } from '@/lib/worksheet/number-tables';
 import { buildWorksheetPages } from '@/lib/worksheet/layout';
 import { gameKeySection } from '@/lib/worksheet/game-keys';
 import { isPhonologyItem, phonologyItems } from '@/lib/worksheet/phonology-pages';
@@ -152,9 +153,12 @@ function codesByLevel(levels: SchoolLevel[], config: (level: SchoolLevel) => Wor
   return out;
 }
 
-/** Whether the sheet has a page with answers (the same question the generator asks: game-keys.ts; every math sheet has one). */
+/**
+ * Whether the sheet has a page with answers (the same question the generator asks: game-keys.ts; every math sheet has one,
+ * except a complete „Tabla adunării / înmulțirii”, which is the answer itself).
+ */
 function hasAnswers(config: WorksheetConfig): boolean {
-  if (config.category === 'math') return true;
+  if (config.category === 'math') return config.selectedItems.some((i) => i !== 'tables') || tablesOf(config).version !== 'full';
   if (config.evaluation) return config.category === 'games';
   return config.category === 'games' && config.selectedItems.some((i) => !!gameKeySection(config, i));
 }

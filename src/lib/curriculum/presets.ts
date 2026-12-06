@@ -85,6 +85,9 @@ export const SHEET_PRESETS: SheetPreset[] = [
   { id: 'mate-inmultiri', title: 'Înmulțiri', text: 'Tabla înmulțirii: una aleasă (2–10) sau toate amestecate.', config: { category: 'math', selectedItems: ['mul'] }, levels: ['II', 'III'] },
   { id: 'mate-impartiri', title: 'Împărțiri', text: 'Împărțiri exacte din tabla împărțirii, numere până la 100.', config: { category: 'math', selectedItems: ['div'] }, levels: ['II', 'III'] },
   { id: 'mate-factor-lipsa', title: 'Numărul lipsă la înmulțire și împărțire', text: '3 · □ = 12, □ : 4 = 5.', config: { category: 'math', selectedItems: ['mulmiss'] }, levels: ['II', 'III'] },
+  // „Tabla adunării / înmulțirii” (number-tables.ts): the table to learn, then empty or with results missing
+  { id: 'mate-tabla-adunarii', title: 'Tabla adunării', text: 'Tabla adunării cu 1–10: completă, de învățat, sau cu rezultatele de completat.', config: { category: 'math', selectedItems: ['tables'], mathTables: { op: 'add', numbers: [2], version: 'partial', missing: 5 } }, levels: ['CP', 'I'] },
+  { id: 'mate-tabla-inmultirii', title: 'Tabla înmulțirii', text: 'Tabla înmulțirii cu 1–10: completă, de învățat, goală sau parțială.', config: { category: 'math', selectedItems: ['tables'], mathTables: { op: 'mul', numbers: [2], version: 'partial', missing: 5 } }, levels: ['II', 'III'] },
   {
     id: 'mate-ceas', title: 'Cât este ceasul?', text: 'Citește ora pe ceas și scrie-o: ora fixă și jumătatea; la clasa a II-a și sferturi, minute.',
     config: { category: 'math', selectedItems: ['clock'] }, levels: ['I', 'II', 'III'], byLevel: { I: { mathClock: 'half' }, II: { mathClock: 'five' }, III: { mathClock: 'five' } },

@@ -24,7 +24,7 @@ const CATEGORIES: readonly ContentCategory[] = ['letters', 'numbers', 'shapes', 
 const MATH_IDS: readonly string[] = [
   'cmp', 'add', 'sub', 'mix', 'addpic', 'missing', 'seq', 'nbr', 'money', 'problems',
   // the other topics (TOPIC_MATH_TYPES): groups, multiplication, clock, calendar, measuring, fractions, shapes
-  'groups', 'mul', 'div', 'mulmiss', 'clock', 'clockdraw', 'week', 'months', 'calmonth', 'length', 'mass', 'ruler', 'units', 'frac', 'figures',
+  'groups', 'mul', 'div', 'mulmiss', 'tables', 'clock', 'clockdraw', 'week', 'months', 'calmonth', 'length', 'mass', 'ruler', 'units', 'frac', 'figures',
 ];
 const GAME_ITEM = /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tree))$/;
 // „Sunete și silabe” (phonology-pages.ts: isPhonologyItem)
@@ -173,6 +173,17 @@ export function sanitizeConfig(raw: unknown): WorksheetConfig {
   if (config.evaluation && r.evaluationAnswers === false) config.evaluationAnswers = false;
   if (r.mathCarry === 'without' || r.mathCarry === 'with' || r.mathCarry === 'mixed') config.mathCarry = r.mathCarry;
   if (typeof r.mathTable === 'number' && [0, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(r.mathTable)) config.mathTable = r.mathTable;
+  // „Tabla adunării / înmulțirii” (number-tables.ts tablesOf reads it the same way): known values only
+  if (r.mathTables && typeof r.mathTables === 'object' && !Array.isArray(r.mathTables)) {
+    const t = r.mathTables as Record<string, unknown>;
+    const numbers = Array.isArray(t.numbers) ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((n) => (t.numbers as unknown[]).includes(n)) : [];
+    config.mathTables = {
+      op: t.op === 'add' || t.op === 'sub' || t.op === 'div' ? t.op : 'mul',
+      numbers: numbers.length ? numbers : [2],
+      version: t.version === 'empty' || t.version === 'partial' ? t.version : 'full',
+      missing: typeof t.missing === 'number' && Number.isFinite(t.missing) ? int(t.missing, 1, 9, 5) : 5,
+    };
+  }
   if (r.mathClock === 'hour' || r.mathClock === 'half' || r.mathClock === 'quarter' || r.mathClock === 'five') config.mathClock = r.mathClock;
   if (r.curriculumLevel === 'presc' || r.curriculumLevel === 'CP' || r.curriculumLevel === 'I' || r.curriculumLevel === 'II' || r.curriculumLevel === 'III' || r.curriculumLevel === 'IV') config.curriculumLevel = r.curriculumLevel;
   if (wordPictures) config.wordPictures = wordPictures;
