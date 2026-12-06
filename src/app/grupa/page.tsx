@@ -12,11 +12,12 @@ import { useWorksheetStore } from '@/stores/worksheet-store';
 import { FREE_GROUP_LIMIT } from '@/lib/access';
 import { THEMES, themeById } from '@/lib/themes';
 import { ALPHABETS } from '@/lib/glyphs/data';
+import { LETTER_GROUPS, groupOf } from '@/lib/worksheet/letter-groups';
 import { buildGroupPages, childSheetConfig, parseNameList, MAX_CHILDREN, MAX_LETTERS } from '@/lib/worksheet/group';
-import { SCHOOL_YEAR, WEEKS_IN_YEAR, weekLabel, weekOfSchoolYear } from '@/lib/calendar';
+import { SCHOOL_YEAR, WEEKS_IN_YEAR, letterPlanFor, schoolYearFor, weekLabel, weekOfSchoolYear } from '@/lib/calendar';
 import { useTypedBeforeHydration } from '@/hooks/use-typed-before-hydration';
 import { clearGroupDraft, loadGroupDraft, loadGroups, storeGroupDraft, storeGroups, type SavedGroup } from '@/lib/saved-groups';
-import { sanitizeGroupProject } from '@/components/projects/sanitize-project';
+import { isWeekItem, sanitizeGroupProject } from '@/components/projects/sanitize-project';
 import { DownloadError } from '@/components/worksheet/download-error';
 import { ForeignLettersNote } from '@/components/worksheet/foreign-letters-note';
 import { copii, countOf, fise, pagini } from '@/components/worksheet/plural';
@@ -105,9 +106,9 @@ export default function GroupPage() {
     } else if (draft && draft.writtenInWeek === now) {
       setWeek(draft.week && SCHOOL_YEAR[draft.week - 1] ? draft.week : null);
       setThemeId(draft.themeId && themeById(draft.themeId) ? draft.themeId : undefined);
-      setLetters(draft.letters.filter((l) => ALPHABETS.ro.includes(l)).slice(0, MAX_LETTERS));
+      setLetters(draft.letters.filter(isWeekItem).slice(0, MAX_LETTERS));
     } else if (now) {
-      applyWeek(now);
+      applyWeek(now, draft?.curriculumLevel);
     }
     setRestored(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -136,8 +137,9 @@ export default function GroupPage() {
     [previewKeys.join('\n'), themeId, letters, letterMode, script, difficulty, levels, withFind, curriculumLevel, variantSeed],
   );
 
-  function applyWeek(w: number) {
-    const plan = SCHOOL_YEAR[w - 1];
+  // The plan follows the class: CP / grădiniță or clasa I have different textbook orders.
+  function applyWeek(w: number, level: SchoolLevel | undefined = curriculumLevel) {
+    const plan = schoolYearFor(level)[w - 1];
     if (!plan) return;
     setWeek(w);
     setThemeId(plan.themeId);
@@ -214,7 +216,7 @@ export default function GroupPage() {
         : count === 1 ? 'Gata: fișa copilului.' : `Gata: ${fise(count)}, câte una pentru fiecare copil.`;
     });
 
-  const plan = week ? SCHOOL_YEAR[week - 1] : null;
+  const plan = week ? schoolYearFor(curriculumLevel)[week - 1] : null;
   const planTheme = plan ? themeById(plan.themeId) : undefined;
 
   return (
@@ -378,6 +380,16 @@ export default function GroupPage() {
                   </button>
                 ))}
               </div>
+              {/* clasa I learns the letter groups as items of their own (and a week of its plan can hold one) */}
+              {(letterPlanFor(curriculumLevel) === 'I' || letters.some((l) => groupOf(l))) && (
+                <div className="mt-1 grid grid-cols-4 sm:grid-cols-8 gap-1" aria-label="Grupuri de litere">
+                  {LETTER_GROUPS.map((g) => (
+                    <button key={g} type="button" onClick={() => toggleLetter(g)} aria-pressed={letters.includes(g)} className={`h-9 text-sm ${pill(letters.includes(g))}`}>
+                      {g}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
@@ -406,6 +418,9 @@ export default function GroupPage() {
                 onChange={(e) => {
                   const level = (e.target.value || undefined) as SchoolLevel | undefined;
                   setCurriculumLevel(level);
+                  // a week of the plan, letters untouched: the letters of that week in the new class's order
+                  const before = week ? schoolYearFor(curriculumLevel)[week - 1] : null;
+                  if (week && before && before.letters.join() === letters.join()) applyWeek(week, level);
                   // what each class writes: grădiniță capitals, CP capitals and small letters, from clasa I handwriting
                   if (level === 'presc') { setScript('print'); setLetterMode('uppercase'); }
                   else if (level === 'CP') { setScript('print'); setLetterMode('paired'); }

@@ -342,6 +342,17 @@ test('group: a list pasted from a spreadsheet, namesakes, the week of the plan',
   await expect(page.getByText('2 copii cu același nume: Popescu Ana')).toBeVisible();
   // Monday to Friday, also after the clock change at the end of October
   await expect(page.locator('select[aria-label="Alege săptămâna"] option', { hasText: 'Săpt. 10 ·' })).toHaveText('Săpt. 10 · 9–13 noiembrie');
+  // the letters of the week follow the textbook of the class: CP starts with A, then M
+  const weekLetters = page.getByText('Plan sugerat pentru anul școlar').locator('..').locator('b').nth(1);
+  await page.locator('select[aria-label="Alege săptămâna"]').selectOption('3');
+  await expect(weekLetters).toHaveText('A');
+  await expect(page.getByRole('button', { name: 'A', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // clasa I: its own order, with the letter groups (week 10: ce, ci)
+  await page.locator('#group-curriculum').selectOption('I');
+  await expect(weekLetters).toHaveText('A, M');
+  await page.locator('select[aria-label="Alege săptămâna"]').selectOption('10');
+  await expect(weekLetters).toHaveText('ce, ci');
+  await expect(page.getByRole('button', { name: 'ce', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('the sign-in page explains itself', async ({ page }) => {

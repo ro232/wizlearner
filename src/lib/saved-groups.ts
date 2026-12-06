@@ -96,7 +96,7 @@ export function parseGroupDraft(raw: string | null): GroupDraft | null {
       week,
       writtenInWeek,
       themeId: typeof r.themeId === 'string' ? r.themeId : undefined,
-      letters: Array.isArray(r.letters) ? r.letters.filter((l): l is string => typeof l === 'string' && l.length <= 2).slice(0, 4) : [],
+      letters: Array.isArray(r.letters) ? r.letters.filter((l): l is string => typeof l === 'string' && l.length <= 3).slice(0, 4) : [],
       letterMode: r.letterMode === 'paired' ? 'paired' : 'uppercase',
       script: r.script === 'cursive' ? 'cursive' : 'print',
       difficulty: isDifficulty(r.difficulty) ? r.difficulty : 'beginner',
