@@ -55,7 +55,7 @@ test('the three kinds in the picker on a narrow phone: every set a button big en
     for (const b of await sets.all()) {
       await b.scrollIntoViewIfNeeded();
       const box = (await b.boundingBox())!;
-      expect(box.height, (await b.textContent()) ?? '').toBeGreaterThanOrEqual(40);
+      expect(box.height, (await b.textContent()) ?? '').toBeGreaterThanOrEqual(44);
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(390);
       // the whole label is on the button, not cut

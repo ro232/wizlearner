@@ -60,6 +60,11 @@ export function wordLabel(item: string): string {
 }
 
 const TRACE = '#8AA0BC';
+/**
+ * The model on a clasa pregătitoare print row: light orange, the colour of the examples' lines (page-kit.ts
+ * exampleLine), so its letters stand apart from the blue lines they sit between (cap line to baseline).
+ */
+const PRINT_MODEL = '#EFB27A';
 /** mm per glyph unit of the writing rows (the body of the small letters is 50 units), as on the reading sheets. */
 const RULE_S: Record<WordLevel, number> = { CP: 0.1, I: 0.11, II: 0.1 };
 
@@ -87,7 +92,7 @@ function printLine(text: string, x: number, baseline: number, s: number, color: 
 
 /** The model on a writing row: print in clasa pregătitoare, joined handwriting from clasa I. */
 function modelLine(level: WordLevel, text: string, x: number, baseline: number, s: number, color: string, dashed = false) {
-  return level === 'CP' ? printLine(text, x, baseline, s, color, dashed) : cursiveLine(text, x, baseline, s, color, dashed);
+  return level === 'CP' ? printLine(text, x, baseline, s, color === TRACE ? PRINT_MODEL : color, dashed) : cursiveLine(text, x, baseline, s, color, dashed);
 }
 
 /** A tile with a letter (or a word card): soft fill, the text centred. */
@@ -219,7 +224,7 @@ function anagPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
     if (i) ops.push({ t: 'line', x1: M, y1: y, x2: W - M, y2: y, stroke: CELL_STROKE, strokeWidth: 0.4 });
     const tilesTop = y + 3;
     // the ink of the row: the tiles, then the writing row (handwriting has a tail line under the baseline)
-    const baseline = tilesTop + t + (level === 'CP' ? 5.5 : 3.5) + 100 * s;
+    const baseline = tilesTop + t + (level === 'CP' ? 7.5 : 3.5) + 100 * s;
     const bottom = baseline + (level === 'CP' ? 0 : 50 * s);
     ops.push(...iconOps(READ_PICTURES[it.word], M + 3 + pic / 2, (tilesTop + bottom) / 2, pic));
     it.letters.forEach((ch, k) => tile(ops, x0 + k * (t + tileGap), tilesTop, t, t, rc(ch), t * 0.6));
@@ -298,7 +303,7 @@ function sentPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
     }
     const model = lines(rc(sentence));
     for (let r = 0; r < rows; r++) {
-      const baseline = y + h + (level === 'CP' ? 6 : 4.5) + 100 * s + r * (150 * s + rowGap);
+      const baseline = y + h + (level === 'CP' ? 8 : 4.5) + 100 * s + r * (150 * s + rowGap);
       ops.push(...rulingOps(level, left, room, baseline, s));
       if (i === 0) ops.push(...modelLine(level, model[r], left + 3, baseline, s, TRACE, true).ops);
     }
