@@ -96,6 +96,11 @@ export interface WorksheetConfig {
   mathCarry?: 'without' | 'with' | 'mixed';
   /** Multiplication and division sheets: one table (2–10) or all of them mixed (0 / unset). */
   mathTable?: number;
+  /**
+   * „Tabla adunării / înmulțirii” (worksheet/number-tables.ts): the operation, the tables 1–10, complete / empty /
+   * partial, and how many results a partial table hides. Unset: the multiplication table of 2, complete.
+   */
+  mathTables?: { op: 'add' | 'sub' | 'mul' | 'div'; numbers: number[]; version: 'full' | 'empty' | 'partial'; missing: number };
   /** Clock sheets: ore fixe, also half hours (unset), also quarters, every 5 minutes. */
   mathClock?: 'hour' | 'half' | 'quarter' | 'five';
   /** Print the curriculum competence of the sheet for this class (grădiniță, CP, I, II); unset = no label. */

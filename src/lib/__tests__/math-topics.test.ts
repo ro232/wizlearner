@@ -63,7 +63,8 @@ describe('the topics are math items', () => {
   });
 
   it('every topic: the same sheet for the same seed, another one for another seed', () => {
-    for (const t of TOPIC_MATH_TYPES) {
+    // the complete table of „tables” (its default) is the same on every seed: its partial version is checked in number-tables.test.ts
+    for (const t of TOPIC_MATH_TYPES.filter((x) => x !== 'tables')) {
       const a = JSON.stringify(pagesOf({ selectedItems: [t], mathSeed: 4, mathRange: 1000, mathClock: 'five' }));
       expect(JSON.stringify(pagesOf({ selectedItems: [t], mathSeed: 4, mathRange: 1000, mathClock: 'five' })), t).toBe(a);
       const others = [5, 6, 7].map((seed) => JSON.stringify(pagesOf({ selectedItems: [t], mathSeed: seed, mathRange: 1000, mathClock: 'five' })));
@@ -553,7 +554,7 @@ describe('curriculum codes of the topics', () => {
   const RANGE = { presc: 10, CP: 10, I: 100, II: 1000 } as const;
   const EXPECTED: Record<string, Partial<Record<'presc' | 'CP' | 'I' | 'II', string[]>>> = {
     groups: { CP: ['1.5'], I: ['1.5'], II: ['1.5'] },
-    mul: { II: ['1.5'] }, div: { II: ['1.5'] }, mulmiss: { II: ['1.5'] },
+    mul: { II: ['1.5'] }, div: { II: ['1.5'] }, mulmiss: { II: ['1.5'] }, tables: { II: ['1.5'] },
     clock: { I: ['6.2'], II: ['6.2'] }, clockdraw: { I: ['6.2'], II: ['6.2'] },
     week: { CP: ['6.2'], I: ['6.2'], II: ['6.2'] }, months: { I: ['6.2'], II: ['6.2'] }, calmonth: { II: ['6.2'] },
     length: { presc: ['E.2.2', 'E.2.4'], CP: ['6.1'], I: ['6.1'], II: ['6.1'] }, mass: { presc: ['E.2.2'], II: ['6.4'] },
@@ -612,7 +613,7 @@ describe('curriculum codes of the topics', () => {
     expect(cp.codes('6.2')).toEqual(['mate-saptamana']);
     expect(i.codes('6.2')).toEqual(['mate-ceas', 'mate-ceas-acele', 'mate-saptamana', 'mate-luni']);
     expect(i.codes('6.4')).toEqual(['mate-rigla']);
-    expect(ii.codes('1.5')).toEqual(['mate-grupe', 'mate-inmultiri', 'mate-impartiri', 'mate-factor-lipsa']);
+    expect(ii.codes('1.5')).toEqual(['mate-grupe', 'mate-inmultiri', 'mate-impartiri', 'mate-factor-lipsa', 'mate-tabla-inmultirii']);
     // the balance of clasa a II-a weighs in kilograms and grams (measure.ts massSheetII): 6.4, not the unconventional measures of 6.1
     expect(ii.codes('6.4')).toEqual(['mate-balanta', 'mate-rigla', 'mate-unitati']);
     expect(ii.codes('6.1')).toEqual(['mate-lungimi']);

@@ -5,6 +5,7 @@ import { useWorksheetStore } from '@/stores/worksheet-store';
 import { CARRY_TYPES, FREE_MATH_RANGE, MATH_CARRY, MATH_LABELS, MATH_RANGES, PAID_MATH_TYPES, fmtNum, hasCarryChoice, isBigRange, mathCarryOf, mathRangeOf, type MathCarry, type MathType } from '@/lib/worksheet/math';
 import { FREE_MATH_TABLE, MATH_TABLES, MUL_TYPES, mathTableOf } from '@/lib/worksheet/multiply';
 import { CLOCK_STEPS, CLOCK_STEP_LABELS, FREE_CLOCK_STEPS, clockStepOf } from '@/lib/worksheet/clock';
+import { FREE_TABLE_NUMBER, TABLE_MISSING, TABLE_NUMBERS, TABLE_OPS, TABLE_OP_LABELS, TABLE_VERSIONS, TABLE_VERSION_LABELS, tablesOf } from '@/lib/worksheet/number-tables';
 
 const CARRY_LABELS: Record<MathCarry, string> = { without: 'Fără', with: 'Cu', mixed: 'Amestecat' };
 
@@ -12,6 +13,7 @@ const CARRY_LABELS: Record<MathCarry, string> = { without: 'Fără', with: 'Cu',
 const TYPE_GROUPS: { title: string; types: MathType[] }[] = [
   { title: 'Numere și operații', types: ['cmp', 'add', 'sub', 'mix', 'addpic', 'missing', 'seq', 'nbr', 'money', 'problems'] },
   { title: 'Înmulțire și împărțire', types: ['groups', 'mul', 'div', 'mulmiss'] },
+  { title: 'Tablele 1–10', types: ['tables'] },
   { title: 'Ceasul și calendarul', types: ['clock', 'clockdraw', 'week', 'months', 'calmonth'] },
   { title: 'Măsurări', types: ['length', 'mass', 'ruler', 'units'] },
   { title: 'Fracții și figuri', types: ['frac', 'figures'] },
@@ -21,7 +23,7 @@ const TYPE_GROUPS: { title: string; types: MathType[] }[] = [
 export function MathPicker({ onShowPaywall }: { onShowPaywall: () => void }) {
   const config = useWorksheetStore((s) => s.config);
   const tier = useWorksheetStore((s) => s.tier);
-  const { toggleItem, setMathRange, setMathCarry, setMathTable, setMathClock, newMathSet } = useWorksheetStore();
+  const { toggleItem, setMathRange, setMathCarry, setMathTable, setMathClock, setMathTables, newMathSet } = useWorksheetStore();
   const range = mathRangeOf(config);
   const carry = mathCarryOf(config);
   const carryLocked = tier === 'free';
@@ -33,6 +35,18 @@ export function MathPicker({ onShowPaywall }: { onShowPaywall: () => void }) {
   const shownClock = free && !FREE_CLOCK_STEPS.includes(clock) ? 'half' : clock;
   const tables = config.selectedItems.some((t) => (MUL_TYPES as readonly string[]).includes(t));
   const clocks = config.selectedItems.includes('clock') || config.selectedItems.includes('clockdraw');
+  const numberTables = config.selectedItems.includes('tables');
+  const tablesCfg = tablesOf(config);
+  // what the sheet really gets: the free plan prints the table of 2
+  const tableNumbers: number[] = free ? [FREE_TABLE_NUMBER] : tablesCfg.numbers;
+  const allTables = tableNumbers.length === TABLE_NUMBERS.length;
+  const toggleTableNumber = (n: number) => {
+    if (free && n !== FREE_TABLE_NUMBER) return onShowPaywall();
+    const on = tableNumbers.includes(n);
+    // at least one table stays chosen
+    if (on && tableNumbers.length === 1) return;
+    setMathTables({ numbers: TABLE_NUMBERS.filter((x) => (x === n ? !on : tableNumbers.includes(x))) });
+  };
   const pill = (on: boolean) =>
     `rounded-lg border font-bold transition-all ${on ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-300 bg-white text-slate-700 hover:border-blue-300'}`;
 
@@ -138,6 +152,74 @@ export function MathPicker({ onShowPaywall }: { onShowPaywall: () => void }) {
             })}
           </div>
           <p className="mt-1 text-xs text-slate-600">Clasa a II-a: înmulțiri și împărțiri exacte până la 100{table ? ` (tabla cu ${table})` : ', din toate tablele'}.</p>
+        </div>
+      )}
+
+      {numberTables && (
+        <div className="space-y-3" data-tables-options>
+          <div>
+            <div className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Tabla: operația</div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="group" aria-label="Operația tablei">
+              {TABLE_OPS.map((op) => (
+                <button key={op} type="button" aria-pressed={tablesCfg.op === op} onClick={() => setMathTables({ op })} className={`h-11 text-sm ${pill(tablesCfg.op === op)}`}>
+                  {TABLE_OP_LABELS[op]}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Tablele cu</div>
+            <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="Tablele numerelor">
+              {TABLE_NUMBERS.map((n) => {
+                const locked = free && n !== FREE_TABLE_NUMBER;
+                const on = tableNumbers.includes(n);
+                return (
+                  <button key={n} type="button" aria-pressed={on} onClick={() => toggleTableNumber(n)}
+                    aria-label={`Tabla cu ${n}${locked ? ' (varianta completă)' : ''}`}
+                    className={`relative h-11 text-sm ${pill(on)} ${locked ? 'opacity-60' : ''}`}>
+                    {n}
+                    {locked && <Lock className="absolute top-0.5 right-0.5 w-3 h-3 text-amber-600" aria-hidden />}
+                  </button>
+                );
+              })}
+            </div>
+            <button type="button" aria-pressed={allTables} onClick={() => (free ? onShowPaywall() : setMathTables({ numbers: allTables ? [FREE_TABLE_NUMBER] : [...TABLE_NUMBERS] }))}
+              aria-label={`Toate tablele, de la 1 la 10${free ? ' (varianta completă)' : ''}`}
+              className={`relative mt-1.5 w-full h-11 text-sm ${pill(allTables)} ${free ? 'opacity-60' : ''}`}>
+              Toate (1–10)
+              {free && <Lock className="absolute top-0.5 right-0.5 w-3 h-3 text-amber-600" aria-hidden />}
+            </button>
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Varianta</div>
+            <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Varianta tablei">
+              {TABLE_VERSIONS.map((v) => (
+                <button key={v} type="button" aria-pressed={tablesCfg.version === v} onClick={() => setMathTables({ version: v })} className={`h-11 text-sm ${pill(tablesCfg.version === v)}`}>
+                  {TABLE_VERSION_LABELS[v]}
+                </button>
+              ))}
+            </div>
+          </div>
+          {tablesCfg.version === 'partial' && (
+            <div>
+              <div className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Câte rezultate lipsesc</div>
+              <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Câte rezultate lipsesc din fiecare tablă">
+                {TABLE_MISSING.map((m) => (
+                  <button key={m} type="button" aria-pressed={tablesCfg.missing === m} onClick={() => setMathTables({ missing: m })} className={`h-11 text-sm ${pill(tablesCfg.missing === m)}`}>
+                    {m === 5 ? 'Jumătate' : `${m} din 10`}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <p className="text-xs text-slate-600">
+            {tablesCfg.version === 'full'
+              ? 'Tabla întreagă, de citit și de învățat. Trei table pe pagină.'
+              : tablesCfg.version === 'empty'
+                ? 'Copilul scrie toate rezultatele. Răspunsurile: „Pagină cu răspunsuri”.'
+                : 'Lipsesc alte rezultate la fiecare „Alte exerciții”. Răspunsurile: „Pagină cu răspunsuri”.'}
+            {tablesCfg.op === 'add' || tablesCfg.op === 'sub' ? ' Clasa pregătitoare și clasa I.' : ' Clasa a II-a.'}
+          </p>
         </div>
       )}
 

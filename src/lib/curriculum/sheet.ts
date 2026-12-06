@@ -178,6 +178,12 @@ const RULES: Record<string, Rule> = {
   mul: { II: school(MEM, 'II', '1.5'), III: school(MATE, 'III', '2.5') },
   div: { II: school(MEM, 'II', '1.5'), III: school(MATE, 'III', '2.5') },
   mulmiss: { II: school(MEM, 'II', '1.5'), III: school(MATE, 'III', '2.5') },
+  // „Tabla adunării / înmulțirii” (number-tables.ts), by its operation (ruleKeys): the tables of addition and
+  // subtraction up to 10 + 10 under CP 1.4 „Efectuarea de adunări și scăderi în concentrul 0-31…” and I 1.4
+  // „Efectuarea de adunări și scăderi în concentrul 0-100…”; multiplication and division as the other table sheets
+  // (II 1.5, III 2.5)
+  'tables:add': { CP: school(MEM, 'CP', '1.4'), I: school(MEM, 'I', '1.4') },
+  'tables:mul': { II: school(MEM, 'II', '1.5'), III: school(MATE, 'III', '2.5') },
   // the clock, under the time contents of 6.2: I „Utilizarea unor unități de măsură pentru determinarea și
   // compararea duratelor unor activități cotidiene” (contents „Ora (ora fixă, jumătatea de oră)”: only those
   // steps, see CLOCK_I); II „Utilizarea unor unități de măsură pentru determinarea, compararea și ordonarea
@@ -586,7 +592,7 @@ function sets34(item: string, level: SchoolLevel): CompetenceRef[] {
 }
 
 /** Topics whose sheet does not depend on the number range (only „groups” does): the range never takes their code away. */
-const RANGE_FREE = new Set(['mul', 'div', 'mulmiss', 'clock', 'clockdraw', 'week', 'months', 'calmonth', 'length', 'mass', 'ruler', 'units', 'frac', 'figures']);
+const RANGE_FREE = new Set(['mul', 'div', 'mulmiss', 'tables', 'tables:add', 'tables:mul', 'clock', 'clockdraw', 'week', 'months', 'calmonth', 'length', 'mass', 'ruler', 'units', 'frac', 'figures']);
 /** Clasa I: „Ora (ora fixă, jumătatea de oră)”: clocks with quarters or minutes are clasa a II-a. */
 const CLOCK_I = new Set(['hour', 'half']);
 /** „Grupe egale” writes the multiplication only in 0–1000 (multiply.ts groupsWithProduct): II 1.5 only there. */
@@ -599,7 +605,8 @@ const GROUPS_II = 1000;
 export const NUMBER_LIMIT: Record<SchoolLevel, number> = { presc: 10, CP: 31, I: 100, II: 1000, III: 10000, IV: 1000000 };
 
 function ruleKeys(config: WorksheetConfig): string[] {
-  if (config.category === 'math') return config.selectedItems;
+  // the tables go by their operation: addition and subtraction, or multiplication and division
+  if (config.category === 'math') return config.selectedItems.map((i) => (i === 'tables' ? (config.mathTables?.op === 'add' || config.mathTables?.op === 'sub' ? 'tables:add' : 'tables:mul') : i));
   // "kind:n" when one set has its own rule (sign:1, terms:3 …), else the kind
   if (config.category === 'games') return config.selectedItems.map((i) => (readingSetLevel(i) ? `${i.split(':').slice(0, 2).join(':')}:${readingSetLevel(i)}` : i in RULES ? i : i.split(':')[0]));
   return [config.category];

@@ -4,6 +4,7 @@ import { buildCardPages, type CardOptions } from '@/lib/printables/cards';
 import { buildTokenPages } from '@/lib/printables/tokens';
 import { buildDiplomaPages } from '@/lib/printables/diplomas';
 import { buildTimetablePages, buildTodayPages } from '@/lib/printables/classroom';
+import { buildTablePosterPages } from '@/lib/printables/tables';
 
 const cards = (o: Partial<CardOptions>): CardOptions => ({ set: 'letters', letters: [], perPage: 12, backs: false, script: 'print', letterCase: 'upper', numberMax: 20, objects: false, ...o });
 
@@ -36,4 +37,7 @@ export const PRINTABLE_SAMPLES: Record<string, () => PageOps[]> = {
   'orar-5': () => buildTimetablePages({ lessons: 5, border: 'simple' }, 'full'),
   'orar-7-buline': () => buildTimetablePages({ lessons: 7, border: 'dots' }, 'full'),
   'ziua-de-azi': () => buildTodayPages({ border: 'dots' }, 'full'),
+  'plansa-tabla-inmultirii-patrat': () => buildTablePosterPages({ op: 'mul', style: 'grid', border: 'simple' }, 'full'),
+  'plansa-tabla-adunarii-1-10': () => buildTablePosterPages({ op: 'add', style: 'list', border: 'dots' }, 'full'),
+  'plansa-tabla-de-completat': () => buildTablePosterPages({ op: 'mul', style: 'blank', border: 'none' }, 'full'),
 };

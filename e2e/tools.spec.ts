@@ -176,6 +176,46 @@ test.describe('generator', () => {
     await expectPdfDownload(page, () => download(page).click());
     expect(errors).toEqual([]);
   });
+
+  test('math: the tables, partial with half the results missing, answers, the PDF', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/generator');
+    await page.locator('[data-ready]').waitFor();
+    await page.getByRole('button', { name: /Matematică/ }).first().click();
+    await page.getByRole('button', { name: /^Tabla adunării \/ înmulțirii/ }).click();
+    const options = page.locator('[data-tables-options]');
+    await options.getByRole('button', { name: 'Înmulțire' }).click();
+    // the table of 2 is chosen and free; the others belong to the full plan (unless the site is open to everyone)
+    await expect(options.getByRole('button', { name: /^Tabla cu 2$/ })).toHaveAttribute('aria-pressed', 'true');
+    const five = options.getByRole('button', { name: /^Tabla cu 5/ });
+    const locked = /varianta completă/.test((await five.getAttribute('aria-label')) ?? '');
+    if (!locked) await five.click();
+    await options.getByRole('button', { name: 'Parțială' }).click();
+    await options.getByRole('button', { name: 'Jumătate' }).click();
+    await expect(options.getByRole('button', { name: 'Jumătate' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(five).toHaveAttribute('aria-pressed', locked ? 'false' : 'true');
+    // every control of the tables is big enough for a finger
+    for (const b of await options.getByRole('button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await page.getByRole('button', { name: /Alte exerciții/ }).click();
+    await page.getByLabel('Pagină cu răspunsuri').check();
+    await expectNoSidewaysScroll(page);
+    await expectPdfDownload(page, () => download(page).click());
+    expect(errors).toEqual([]);
+  });
+});
+
+test('/planse: the multiplication square, the PDF', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/planse?p=tabla');
+  await page.getByRole('button', { name: '10 × 10' }).click();
+  await expect(page.getByRole('button', { name: '10 × 10' })).toHaveAttribute('aria-pressed', 'true');
+  await expectNoSidewaysScroll(page);
+  // a board of the full plan, like the timetable: on the free plan the button opens the plans (unless the site is open)
+  if (await page.locator('[data-free-note]').count()) {
+    await page.getByRole('button', { name: /^Descarcă \(varianta completă\)/ }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  } else await expectPdfDownload(page, () => page.getByRole('button', { name: /^Descarcă PDF/ }).first().click());
+  expect(errors).toEqual([]);
 });
 
 test('ready-made workbook: handwriting, free pages download', async ({ page }) => {

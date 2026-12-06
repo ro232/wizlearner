@@ -1114,6 +1114,24 @@ exports[`how every kind of sheet looks > plansa-alfabet-mana 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > plansa-tabla-adunarii-1-10 1`] = `
+[
+  "a58d055e4fd055fe",
+]
+`;
+
+exports[`how every kind of sheet looks > plansa-tabla-de-completat 1`] = `
+[
+  "f58ea5af3e43fa41",
+]
+`;
+
+exports[`how every kind of sheet looks > plansa-tabla-inmultirii-patrat 1`] = `
+[
+  "bfd789b80eb95277",
+]
+`;
+
 exports[`how every kind of sheet looks > probleme-5 1`] = `
 [
   "2e587d75c33f3d67",
@@ -1267,6 +1285,25 @@ exports[`how every kind of sheet looks > sunete-silabe 1`] = `
   "786629bea486ad6b",
   "fd7d5140e95135a8",
   "b6beaa338f6b609a",
+]
+`;
+
+exports[`how every kind of sheet looks > tabla-adunarii-7-goala 1`] = `
+[
+  "a484c7159d8bc1b5",
+]
+`;
+
+exports[`how every kind of sheet looks > tabla-inmultirii-3-completa 1`] = `
+[
+  "7c833ba23a5de844",
+]
+`;
+
+exports[`how every kind of sheet looks > tabla-inmultirii-4-6-partiala 1`] = `
+[
+  "2789b738bae2de35",
+  "6ab15615dce22935",
 ]
 `;
 

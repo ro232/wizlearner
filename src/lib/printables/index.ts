@@ -7,6 +7,7 @@ import { buildCardPages, cardsFor, CARD_SET_TITLES, type CardSet, type LetterCas
 import { buildTokenPages, tokenList, type TokenSet, type TokenShape } from './tokens';
 import { buildDiplomaPages, diplomaById, DIPLOMAS, type DiplomaId, type DiplomaText } from './diplomas';
 import { buildTimetablePages, buildTodayPages } from './classroom';
+import { buildTablePosterPages, POSTER_OPS, POSTER_STYLES, POSTER_TITLE, type PosterOp, type PosterStyle } from './tables';
 import type { BorderStyle, InkMode } from './common';
 
 /**
@@ -16,12 +17,13 @@ import type { BorderStyle, InkMode } from './common';
  * Free plan: the alphabet posters and the letter cards of the free letters (A–E, with Ă and Â, as
  * everywhere on the site), and a diploma for one child, with the small „Creat cu …” line.
  * Full plan: everything else — the whole alphabet, syllables, picture and number cards, tokens,
- * diplomas for a whole list of names, the timetable and the „Ziua de azi” board — without the line.
+ * diplomas for a whole list of names, the timetable, the „Ziua de azi” board and the tables of
+ * multiplication and addition (tables.ts) — without the line.
  */
 
-export type PrintableKind = 'alphabet' | 'cards' | 'tokens' | 'diploma' | 'timetable' | 'today';
+export type PrintableKind = 'alphabet' | 'cards' | 'tokens' | 'diploma' | 'timetable' | 'today' | 'tables';
 
-export const PRINTABLE_KINDS: PrintableKind[] = ['alphabet', 'cards', 'tokens', 'diploma', 'timetable', 'today'];
+export const PRINTABLE_KINDS: PrintableKind[] = ['alphabet', 'cards', 'tokens', 'diploma', 'timetable', 'today', 'tables'];
 
 /** Lowercase identifiers for analytics (ALLOWED_PROPS in src/lib/analytics.ts) and the address (?p=). */
 export const PRINTABLE_IDS: Record<PrintableKind, string> = {
@@ -31,6 +33,7 @@ export const PRINTABLE_IDS: Record<PrintableKind, string> = {
   diploma: 'diplome',
   timetable: 'orar',
   today: 'ziua-de-azi',
+  tables: 'tabla',
 };
 
 export const PRINTABLE_TITLES: Record<PrintableKind, string> = {
@@ -40,6 +43,7 @@ export const PRINTABLE_TITLES: Record<PrintableKind, string> = {
   diploma: 'Diplome',
   timetable: 'Orarul clasei',
   today: 'Ziua de azi',
+  tables: 'Tabla înmulțirii',
 };
 
 /** Every setting of every printable: what the page keeps, what a saved project holds. No names, no typed text. */
@@ -64,6 +68,9 @@ export interface PrintableSettings {
   nameScript: Script;
   /** Timetable: lessons a day. */
   lessons: number;
+  /** The tables poster: multiplication or addition; the ten tables, the 10 × 10 square, or the square to fill in. */
+  tableOp: PosterOp;
+  tableStyle: PosterStyle;
 }
 
 export const DEFAULT_PRINTABLE: PrintableSettings = {
@@ -85,6 +92,8 @@ export const DEFAULT_PRINTABLE: PrintableSettings = {
   feminine: false,
   nameScript: 'cursive',
   lessons: 5,
+  tableOp: 'mul',
+  tableStyle: 'list',
 };
 
 export const EMPTY_TEXT: DiplomaText = { names: [] };
@@ -103,6 +112,8 @@ export function buildPrintablePages(s: PrintableSettings, text: DiplomaText, tie
       return buildTimetablePages({ lessons: s.lessons, border: s.border }, tier);
     case 'today':
       return buildTodayPages({ border: s.border }, tier);
+    case 'tables':
+      return buildTablePosterPages({ op: s.tableOp, style: s.tableStyle, border: s.border }, tier);
   }
 }
 
@@ -183,6 +194,8 @@ export function sanitizePrintable(raw: unknown): PrintableSettings {
     feminine: bool(r.feminine, d.feminine),
     nameScript: oneOf(r.nameScript, ['print', 'cursive'] as const, d.nameScript),
     lessons: oneOf(r.lessons, [4, 5, 6, 7] as const, d.lessons as 5),
+    tableOp: oneOf(r.tableOp, POSTER_OPS, d.tableOp),
+    tableStyle: oneOf(r.tableStyle, POSTER_STYLES, d.tableStyle),
   };
 }
 
@@ -199,6 +212,8 @@ export function printableTitle(s: PrintableSettings): string {
       return s.tokenSet === 'math' ? 'Jetoane: numere și semne' : 'Jetoane: litere';
     case 'diploma':
       return `Diplome: ${diplomaById(s.diploma).label}`;
+    case 'tables':
+      return `${POSTER_TITLE[s.tableOp]}: ${s.tableStyle === 'list' ? 'tablele 1–10' : s.tableStyle === 'grid' ? 'pătratul 10 × 10' : 'pătratul de completat'}`;
     default:
       return PRINTABLE_TITLES[s.kind];
   }
