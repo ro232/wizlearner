@@ -29,7 +29,7 @@ test.describe('generator', () => {
     expect(errors).toEqual([]);
   });
 
-  test('rows for each letter: one raised to 4 rows adds a page, then the PDF', async ({ page }) => {
+  test('rows for each letter: the first page fills up before a second one is added, then the PDF', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
@@ -46,6 +46,10 @@ test.describe('generator', () => {
     for (let i = 0; i < 3; i++) await more.click();
     await expect(list.locator('[data-item="B"] output')).toHaveText('4');
     await expect(list.locator('[data-item="A"] output')).toHaveText('1');
+    // 5 rows still fit on the first page (not only „Rânduri pe pagină”, 4)
+    await expect(list.locator('[data-page-count]')).toHaveText('Iese o pagină');
+    for (let i = 0; i < 4; i++) await more.click();
+    await expect(list.locator('[data-item="B"] output')).toHaveText('8');
     await expect(list.locator('[data-page-count]')).toHaveText('Ies 2 pagini');
     await expect(page.getByRole('button', { name: 'Mai puține rânduri pentru A' })).toBeDisabled();
     await expectPdfDownload(page, () => download(page).click());
