@@ -82,15 +82,19 @@ describe('layout: rows of each item', () => {
     expect(counts(cfg({ category: 'prewrite', selectedItems: ['zigzag', 'waves'], rowsByItem: { waves: 3 } }))).toEqual({ zigzag: 1, waves: 3 });
   });
 
-  it('pages are added: 2 letters, one raised to 4 rows (4 rows a page, no filling) → 2 pages', () => {
+  it('rows asked for one by one fill a page by height, then pages are added', () => {
     const base = cfg({ selectedItems: ['A', 'B'], rowsPerPage: 4, fillPage: false });
     expect(countWorksheetPages(base, 'full')).toBe(1);
-    expect(countWorksheetPages({ ...base, rowsByItem: { B: 4 } }, 'full')).toBe(2);
-    const pages = buildWorksheetPages({ ...base, rowsByItem: { B: 4 } }, 'full');
-    expect(pages.some((p) => p.ops.some((o) => o.t === 'text' && o.text === 'Pagina 2 din 2'))).toBe(true);
-    // with „Umple pagina” the last page is still filled up; the count is the same
-    expect(countWorksheetPages({ ...base, fillPage: true, rowsByItem: { B: 4 } }, 'full')).toBe(2);
-    expect(countWorksheetPages({ ...base, rowsByItem: { A: 10, B: 10 } }, 'full')).toBe(5);
+    // 1 row of A + 4 of B = 5 rows: more than „Rânduri pe pagină” (4), but they fit, so one page (owner's report)
+    expect(countWorksheetPages({ ...base, rowsByItem: { B: 4 } }, 'full')).toBe(1);
+    // 20 large rows: as many pages as needed, each full by height
+    const many = buildWorksheetPages({ ...base, rowsByItem: { A: 10, B: 10 } }, 'full');
+    const perPage = Math.ceil(20 / many.length);
+    expect(many.length).toBeGreaterThan(1);
+    expect(perPage).toBeGreaterThan(4);
+    expect(many.some((p) => p.ops.some((o) => o.t === 'text' && o.text === `Pagina 2 din ${many.length}`))).toBe(true);
+    // with „Umple pagina” the count is the same
+    expect(countWorksheetPages({ ...base, fillPage: true, rowsByItem: { A: 10, B: 10 } }, 'full')).toBe(many.length);
   });
 
   it('workbook (a page for each): an item with 3 rows gets 3 pages, as the count for all always did', () => {
@@ -196,3 +200,4 @@ describe('carried with the sheet', () => {
     expect('rowsByItem' in pruneRowsByItem({ category: 'math', selectedItems: ['add'], rowsByItem: { add: 2 } })).toBe(false);
   });
 });
+
