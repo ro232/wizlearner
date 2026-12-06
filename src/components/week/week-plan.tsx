@@ -8,6 +8,8 @@ import { dayLabel, rangeLabel, weekdayName } from '@/lib/planning/calendar';
 import type { WeekSheetLink } from '@/lib/curriculum/week-sheets';
 import { loadGroupDraft } from '@/lib/saved-groups';
 import { stageLevel, useRoleStore } from '@/stores/role-store';
+import { howToSlugFor } from '@/lib/letters/slugs';
+import { LetterDialog } from '@/components/letters/letter-dialog';
 
 export interface PlanRow {
   week: number;
@@ -71,6 +73,7 @@ const shownLetter = (l: string) => ([...l].length === 1 ? `${l}${l.toLocaleLower
 export function WeekPlan({ plans, vacations, total }: { plans: Record<LetterPlan, PlanRow[]>; vacations: VacationRow[]; total: number }) {
   const [plan, setPlan] = useState<LetterPlan>('CP');
   const [today, setToday] = useState<{ iso: string; week: number | null; vacation: Vacation | null } | null>(null);
+  const [opened, setOpened] = useState<string | null>(null);
   const childStage = useRoleStore((s) => s.childStage);
   const roleHydrated = useRoleStore((s) => s.hydrated);
 
@@ -131,13 +134,24 @@ export function WeekPlan({ plans, vacations, total }: { plans: Record<LetterPlan
                       Săptămâna {row.week} din {total} · {row.label}
                     </p>
                     {row.letters.length ? (
-                      <p className="mt-4 flex flex-wrap items-end gap-3" aria-label={`Literele săptămânii: ${row.letters.map(shownLetter).join(', ')}`} data-week-letters>
-                        {row.letters.map((l) => (
-                          <span key={l} className="inline-flex min-w-[88px] h-[104px] items-center justify-center rounded-2xl border border-line bg-paper px-4 text-[64px] font-bold leading-none text-brand" aria-hidden>
-                            {shownLetter(l)}
-                          </span>
-                        ))}
-                      </p>
+                      <>
+                        <p className="mt-4 flex flex-wrap items-end gap-3" aria-label={`Literele săptămânii: ${row.letters.map(shownLetter).join(', ')}`} data-week-letters>
+                          {row.letters.map((l) =>
+                            howToSlugFor(l) ? (
+                              // a letter opens its animation: how it is written, stroke by stroke
+                              <button key={l} type="button" onClick={() => setOpened(l)} aria-label={`Cum se scrie litera ${l}`} data-week-letter={l}
+                                className="inline-flex min-w-[88px] h-[104px] items-center justify-center rounded-2xl border border-line bg-paper px-4 text-[64px] font-bold leading-none text-brand hover:border-brand hover:bg-brand-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                                <span aria-hidden>{shownLetter(l)}</span>
+                              </button>
+                            ) : (
+                              <span key={l} className="inline-flex min-w-[88px] h-[104px] items-center justify-center rounded-2xl border border-line bg-paper px-4 text-[64px] font-bold leading-none text-brand" aria-hidden>
+                                {shownLetter(l)}
+                              </span>
+                            ),
+                          )}
+                        </p>
+                        {row.letters.some((l) => howToSlugFor(l)) && <p className="mt-2 text-sm text-slate-600">Atinge litera ca să vezi cum se scrie.</p>}
+                      </>
                     ) : (
                       <p className="mt-4 text-2xl font-bold text-ink" data-week-letters>Numele copilului și creionul</p>
                     )}
@@ -173,6 +187,7 @@ export function WeekPlan({ plans, vacations, total }: { plans: Record<LetterPlan
             </>
           )}
         </div>
+        <LetterDialog letter={opened} onClose={() => setOpened(null)} />
       </section>
 
       <section className="max-w-[1120px] mx-auto px-4 sm:px-6 pb-14" aria-labelledby="an-titlu">
