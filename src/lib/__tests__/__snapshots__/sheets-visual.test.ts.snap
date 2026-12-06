@@ -71,7 +71,7 @@ exports[`how every kind of sheet looks > bani-1000 1`] = `
 
 exports[`how every kind of sheet looks > caiet-alfabet-mana 1`] = `
 [
-  "12e87b01cbdd3c8b",
+  "927a78ad3dc3e304",
   "523d231d299c6c0c",
   "fec68db0803018fc",
 ]
@@ -147,7 +147,7 @@ exports[`how every kind of sheet looks > cartonase-litere 1`] = `
 
 exports[`how every kind of sheet looks > cartonase-litere-mana-8 1`] = `
 [
-  "582cedae106d98ee",
+  "8b4e0710a2f5d4b3",
   "fa703706411dd871",
 ]
 `;
@@ -222,7 +222,7 @@ exports[`how every kind of sheet looks > citire-cp 1`] = `
 exports[`how every kind of sheet looks > citire-mana 1`] = `
 [
   "570d3941448feb76",
-  "afd3c31955df5373",
+  "f06ff4a56fa2b921",
 ]
 `;
 
@@ -306,7 +306,7 @@ exports[`how every kind of sheet looks > comunicare-presc 1`] = `
 
 exports[`how every kind of sheet looks > coperta-kdp-mana 1`] = `
 [
-  "163704e5738f5b87",
+  "bc0057a179e15fc0",
 ]
 `;
 
@@ -412,7 +412,7 @@ exports[`how every kind of sheet looks > diploma-cititoare-tipar 1`] = `
 
 exports[`how every kind of sheet looks > diploma-cp 1`] = `
 [
-  "88a66ed3335cb381",
+  "21db670b070da25c",
 ]
 `;
 
@@ -424,7 +424,7 @@ exports[`how every kind of sheet looks > diploma-fara-nume 1`] = `
 
 exports[`how every kind of sheet looks > diplome-grupa 1`] = `
 [
-  "9e52f956eac8cfc6",
+  "0c9fedc3e6da535e",
   "d008e7d547e4a619",
   "998b61271eed6e15",
 ]
@@ -744,8 +744,8 @@ exports[`how every kind of sheet looks > jocuri-raspunsuri 1`] = `
 
 exports[`how every kind of sheet looks > lectia-A-mana 1`] = `
 [
-  "561ff7c07531f327",
-  "09d171423af51161",
+  "714b5d72f51dd948",
+  "2e316504bdf58252",
 ]
 `;
 
@@ -781,19 +781,19 @@ exports[`how every kind of sheet looks > limba-engleza 1`] = `
 
 exports[`how every kind of sheet looks > litere-mana-advanced 1`] = `
 [
-  "021d8da5a3e5c45d",
+  "0d82c98895f12f79",
 ]
 `;
 
 exports[`how every kind of sheet looks > litere-mana-beginner 1`] = `
 [
-  "bf296f95c6c3a8e6",
+  "d74415eed5d9eb3c",
 ]
 `;
 
 exports[`how every kind of sheet looks > litere-mana-intermediate 1`] = `
 [
-  "021d8da5a3e5c45d",
+  "0d82c98895f12f79",
 ]
 `;
 
@@ -1207,7 +1207,7 @@ exports[`how every kind of sheet looks > plansa-alfabet-contur 1`] = `
 
 exports[`how every kind of sheet looks > plansa-alfabet-mana 1`] = `
 [
-  "d9b3765bcd7c84d5",
+  "003fb41eb018d133",
   "9ce161859e4f4e7b",
   "bc46dc4aa14ff285",
   "2bd9443225b4728e",
@@ -1416,8 +1416,8 @@ exports[`how every kind of sheet looks > tabla-inmultirii-4-6-partiala 1`] = `
 
 exports[`how every kind of sheet looks > test-A-mana-raspunsuri 1`] = `
 [
-  "af6499d103df334b",
-  "9f8dd6447a1dbfd3",
+  "8067c668fa63e52d",
+  "b5e3f9a38aa10147",
 ]
 `;
 
