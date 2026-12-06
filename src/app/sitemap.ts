@@ -3,6 +3,7 @@ import { SEO_SHEETS } from '@/lib/seo/catalog';
 import { CLASS_PAGES } from '@/lib/curriculum/presets';
 import { LANDING_CLASSES, LANDING_PAGES, LANDING_ROOT } from '@/lib/seo/landing';
 import { CONTENT_UPDATED, absoluteUrl } from '@/lib/seo/site';
+import { HOW_TO_ITEMS, HOW_TO_ROOT, howToPath } from '@/lib/letters/slugs';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // The date of the last content change, not of the build: search engines ignore a lastmod that moves on every deploy.
@@ -25,6 +26,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...CLASS_PAGES.map((c) => page(`/programa/${c.slug}`, 0.7)),
     page('/planificare', 0.8),
     page('/saptamana', 0.8, 'weekly'),
+    page(HOW_TO_ROOT, 0.7),
+    ...HOW_TO_ITEMS.map((i) => page(howToPath(i.slug), 0.5)),
     page(LANDING_ROOT, 0.8, 'weekly'),
     ...LANDING_CLASSES.map((c) => page(c.path, 0.7)),
     ...LANDING_PAGES.map((p) => page(p.path, 0.6)),

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { LOCAL_SITE_URL, SITE_URL, absoluteUrl, resolveSiteUrl, CONTENT_UPDATED } from '@/lib/seo/site';
 import { ROUTE_META, TITLE_MAX, DESCRIPTION_MAX, SITE_NAME, DEFAULT_TITLE, DEFAULT_DESCRIPTION } from '@/lib/seo/metadata';
 import { SEO_SHEETS } from '@/lib/seo/catalog';
+import { HOW_TO_ITEMS } from '@/lib/letters/how-to-write';
 import { LANDING_CLASSES, LANDING_PAGES } from '@/lib/seo/landing';
 import { readOperator, operatorSentence, operatorDetails, missingOperatorFields, warnIfOperatorIncomplete } from '@/lib/legal';
 import sitemap from '@/app/sitemap';
@@ -34,8 +35,8 @@ describe('public address of the site', () => {
 
   it('sitemap and robots are built from it', () => {
     const urls = sitemap().map((e) => e.url);
-    // + /programa, its class pages, /planificare, /saptamana, and /fise-de-lucru with its class and topic pages
-    expect(urls.length).toBe(13 + SEO_SHEETS.length + 1 + CLASS_PAGES.length + 1 + 1 + 1 + LANDING_CLASSES.length + LANDING_PAGES.length);
+    // + /programa, its class pages, /planificare, /saptamana, /cum-se-scrie with its letters and digits, and /fise-de-lucru with its class and topic pages
+    expect(urls.length).toBe(13 + SEO_SHEETS.length + 1 + CLASS_PAGES.length + 1 + 1 + 1 + HOW_TO_ITEMS.length + 1 + LANDING_CLASSES.length + LANDING_PAGES.length);
     expect(new Set(urls).size).toBe(urls.length);
     for (const u of urls) {
       expect(u.startsWith(SITE_URL), u).toBe(true);
