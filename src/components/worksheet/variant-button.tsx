@@ -11,6 +11,7 @@ import { hasVariants, variantOf } from '@/lib/worksheet/variant';
 export function VariantButton({ className = '' }: { className?: string }) {
   const config = useWorksheetStore((s) => s.config);
   const newVariant = useWorksheetStore((s) => s.newVariant);
+  const tier = useWorksheetStore((s) => s.tier);
   // „Lecția literei”: another variant traces the next words of the lesson's list
   const lessonWords = config.category === 'letters' && config.lesson ? config.lesson.words?.length ?? 0 : 0;
   const lesson = lessonWords > 0 && !!config.lesson && config.lesson.counts.words > 0 && lessonWords > config.lesson.counts.words;
@@ -21,6 +22,9 @@ export function VariantButton({ className = '' }: { className?: string }) {
   if (!varying) return null;
   const variant = variantOf(config);
   const all = varying === config.selectedItems.length;
+  // „Test de antrenament EN II”: the free plan prints the first variant of each test (en2-pages.ts en2VariantFor)
+  const en2 = config.category === 'games' && config.selectedItems.some((i) => i.startsWith('en2:'));
+  const en2Free = en2 && tier === 'free';
   return (
     <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 ${className}`} data-variant>
       <button type="button" onClick={() => newVariant()} data-variant-button
@@ -29,7 +33,7 @@ export function VariantButton({ className = '' }: { className?: string }) {
         <Shuffle className="w-4 h-4" aria-hidden /> Altă variantă
       </button>
       <span className="text-xs text-slate-600" aria-live="polite" data-variant-note>
-        Varianta {variant}{test ? ': aceeași literă, alte litere în grilă, alte imagini, silabe și cuvinte.' : lesson ? ': aceeași lecție, alte cuvinte din listă.' : all ? ': aceleași jocuri, alte imagini și numere.' : ': se schimbă jocurile cu mai multe variante; textele rămân.'}
+        Varianta {variant}{en2Free ? ': testele EN II rămân la varianta 1 în planul gratuit; alte variante sunt în planul complet.' : en2 && all ? ': aceleași tipuri de itemi, alt text, alte numere și alt barem.' : test ? ': aceeași literă, alte litere în grilă, alte imagini, silabe și cuvinte.' : lesson ? ': aceeași lecție, alte cuvinte din listă.' : all ? ': aceleași jocuri, alte imagini și numere.' : ': se schimbă jocurile cu mai multe variante; textele rămân.'}
       </span>
       {variant > 1 && (
         <button type="button" onClick={() => newVariant(true)} className="min-h-[2.75rem] px-1 text-xs font-bold text-blue-700 underline underline-offset-2 hover:text-blue-900">

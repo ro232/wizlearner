@@ -47,6 +47,8 @@ const MEM_ITEM = /^(terms:[1-6]|(place|coord):[1-3]|regular:[1-4]|(sort2|plan|ca
 const M34_ITEM = /^((nr|rom|rot|ops|inm|prob|fr|mas):[1-4]|(per|geo|date|sir):[12])$/;
 // … and Limba și literatura română (r34.ts: isR34Item)
 const R34_ITEM = /^(lect:[1-6]|(parti|orto|comp|func):[1-4]|(aud|punct|voc|dict|carte):[12])$/;
+// „Test de antrenament EN II” (en2.ts: isEn2Item)
+const EN2_ITEM = /^en2:(scris|citit|mate)$/;
 const MATH_RANGES: readonly number[] = [5, 10, 20, 31, 100, 1000, 10000, 1000000];
 
 const MAX_ITEMS = 120;
@@ -87,6 +89,7 @@ export function itemFitsCategory(item: unknown, category: ContentCategory): item
       if (SUBJECT_ITEM.test(item)) return true;
       if (CLR_ITEM.test(item) || MEM_ITEM.test(item)) return true;
       if (M34_ITEM.test(item) || R34_ITEM.test(item)) return true;
+      if (EN2_ITEM.test(item)) return true;
       return GAME_ITEM.test(item);
     default:
       return false;

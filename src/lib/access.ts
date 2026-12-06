@@ -10,6 +10,7 @@ import { isFreeMemItem, isMemItem } from '@/lib/worksheet/mem';
 import { isFreeM34Item, isM34Item } from '@/lib/worksheet/m34';
 import { isFreeR34Item, isR34Item } from '@/lib/worksheet/r34';
 import { isFreeWordItem, isWordItem } from '@/lib/worksheet/word-sets';
+import { isEn2Item } from '@/lib/worksheet/en2';
 
 /**
  * One place that decides whether an item is usable on a tier. The item picker,
@@ -62,6 +63,8 @@ export function isItemAllowed(item: string, category: ContentCategory, tier: Tie
       // clasa a III-a și a IV-a (m34.ts): the first set of each class of each kind
       if (isM34Item(item)) return isFreeM34Item(item);
       if (isR34Item(item)) return isFreeR34Item(item);
+      // „Test de antrenament EN II”: the three tests are free in their first variant; the other variants are on the full plan (en2-pages.ts)
+      if (isEn2Item(item)) return true;
       // „Citire și scriere” ("read:<kind>:<set>"): the first set of each class (CP 1, I 1, II 1) of each kind
       // the word work of „Citire și scriere” (word-sets.ts): the first set of each class of each kind, the same rule
       if (isWordItem(item)) return isFreeWordItem(item);

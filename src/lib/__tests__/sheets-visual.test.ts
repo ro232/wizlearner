@@ -146,6 +146,10 @@ const test = { counts: lesson(4, 1, 3, 2), test: true as const };
 sheet('test-M-mari', { selectedItems: ['M'], curriculumLevel: 'CP', childName: 'Ana', lesson: test });
 sheet('test-che-mici', { letterMode: 'lowercase', selectedItems: ['che'], lesson: test });
 sheet('test-A-mana-raspunsuri', { script: 'cursive', letterMode: 'paired', selectedItems: ['Aa'], curriculumLevel: 'I', mathAnswers: true, lesson: test });
+// „Test de antrenament EN II” (en2-pages.ts): the three tests with their barem, in three variants
+sheet('en2-scris', { category: 'games', selectedItems: ['en2:scris'], curriculumLevel: 'II', mathAnswers: true });
+sheet('en2-citit-varianta-3', { category: 'games', selectedItems: ['en2:citit'], curriculumLevel: 'II', variantSeed: 3, mathAnswers: true });
+sheet('en2-mate-varianta-2', { category: 'games', selectedItems: ['en2:mate'], curriculumLevel: 'II', variantSeed: 2, childName: 'Ana Popescu', mathAnswers: true });
 sheet('lectia-dictando', { letterMode: 'paired', selectedItems: ['Șș'], backgroundPattern: 'dictando', variantSeed: 2, lesson: { counts: lesson(2, 2, 2, 1), words: ['șal', 'școală', 'șarpe'], sentence: 'Am o șapcă.' } });
 // „Grupuri de litere” chosen like letters
 sheet('grupuri-de-litere', { letterMode: 'lowercase', selectedItems: ['ce', 'ci', 'ge', 'gi', 'che', 'chi', 'ghe', 'ghi'] });
