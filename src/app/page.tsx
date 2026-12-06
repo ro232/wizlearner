@@ -35,7 +35,7 @@ function Hero() {
           Fișe de lucru cu numele copilului, gata în câteva secunde
         </h1>
         <p className="mt-4 max-w-[520px] text-lg leading-relaxed text-slate-600">
-          Scrie numele și vezi fișa pe loc. Pentru grădiniță și <span className="whitespace-nowrap">clasele 0–II</span>, fără cont.
+          Scrie numele și vezi fișa pe loc. De la grădiniță la <span className="whitespace-nowrap">clasa a II-a</span>, fără cont.
         </p>
       </HomeDemo>
     </section>
