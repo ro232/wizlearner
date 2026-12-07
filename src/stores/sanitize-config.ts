@@ -7,6 +7,9 @@ import { isGroupItem } from '@/lib/worksheet/letter-groups';
 import { sanitizeLesson } from '@/lib/worksheet/lesson';
 import { cleanProblemNames, isMoreItem } from '@/lib/worksheet/more-sets';
 import { sanitizePageLayout } from '@/lib/worksheet/compose';
+import { isFise2Item } from '@/lib/worksheet/fise2-sets';
+import { isLitItem } from '@/lib/worksheet/lit-sets';
+import { sanitizeLiteracy } from '@/lib/worksheet/lit-cloze';
 
 /**
  * A sheet configuration that comes from outside the running page — the browser's storage,
@@ -84,6 +87,8 @@ export function itemFitsCategory(item: unknown, category: ContentCategory): item
     case 'math':
       return MATH_IDS.includes(item);
     case 'games':
+      // „Socotim cu imagini”, „Compară grupurile”, „Careul de litere”, „Sudoku” (fise2-sets.ts, no imports)
+      if (isFise2Item(item)) return true;
       if (PHONO_ITEM.test(item)) return true;
       if (SORTING_ITEM.test(item)) return true;
       if (READING_ITEM.test(item) || WORD_ITEM.test(item)) return true;
@@ -94,6 +99,8 @@ export function itemFitsCategory(item: unknown, category: ContentCategory): item
       if (EN2_ITEM.test(item)) return true;
       // „Găsește greșeala”, the problems with names, „Pare și impare”, „Compară o sumă” (more-sets.ts, no imports)
       if (isMoreItem(item)) return true;
+      // „Completează textul”, „Vocalele”, „Cu ce sunet începe?”, „Lipește silabele” (lit-sets.ts, no imports)
+      if (isLitItem(item)) return true;
       return GAME_ITEM.test(item);
     default:
       return false;
@@ -204,6 +211,9 @@ export function sanitizeConfig(raw: unknown): WorksheetConfig {
   // the children's names of the problems (more-sets.ts): clean names only, written only when there are some
   const problemNames = cleanProblemNames(r.problemNames);
   if (problemNames.length) config.problemNames = problemNames;
+  // the teacher's text of „Completează textul” and the options of the literacy sheets (lit-cloze.ts): known values only
+  const literacy = sanitizeLiteracy(r.literacy);
+  if (literacy) config.literacy = literacy;
   // „Rânduri pentru fiecare”: only for items on this sheet, traced in rows, each 1–10 (unset when none is left)
   if (r.rowsByItem && typeof r.rowsByItem === 'object' && !Array.isArray(r.rowsByItem) && isRowCategory(category)) {
     const chosen = new Set(config.selectedItems);

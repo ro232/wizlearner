@@ -65,7 +65,7 @@ export const SEASONS: Season[] = [
     day: () => ({ month: 12, day: 25 }),
     before: 35,
     after: 20,
-    items: ['seo:tema-craciun', 'seo:tema-mos-nicolae', 'seo:tema-iarna', 'games:shadow:6', 'games:maze:4', 'games:color:6', 'games:colsum:6', 'games:diff:6', 'games:trace:6', 'games:season:5', 'games:dots:tree', 'games:lines:2', 'games:lines:1', 'games:water:1'],
+    items: ['seo:tema-craciun', 'seo:tema-mos-nicolae', 'seo:tema-iarna', 'games:shadow:6', 'games:maze:4', 'games:color:6', 'games:colsum:6', 'games:diff:6', 'games:trace:6', 'games:season:5', 'games:dots:tree', 'games:lines:2', 'games:lines:1', 'games:water:1', 'games:soct:iarna'],
   },
   {
     id: 'martisor',
@@ -78,7 +78,7 @@ export const SEASONS: Season[] = [
     day: () => ({ month: 3, day: 1 }),
     before: 28,
     after: 8,
-    items: ['seo:tema-primavara', 'games:season:2', 'games:color:4', 'games:colsum:4', 'games:plant:1', 'games:color:3', 'games:sym:3'],
+    items: ['seo:tema-primavara', 'games:season:2', 'games:color:4', 'games:colsum:4', 'games:plant:1', 'games:color:3', 'games:sym:3', 'games:soct:primavara'],
   },
   {
     id: 'paste',
@@ -130,7 +130,7 @@ export const SEASONS: Season[] = [
     day: () => ({ month: 10, day: 1 }),
     before: 21,
     after: 45,
-    items: ['seo:tema-toamna', 'seo:tema-fructe-legume', 'games:season:4', 'games:sort:1', 'games:group:1', 'games:group:4', 'games:shadow:2'],
+    items: ['seo:tema-toamna', 'seo:tema-fructe-legume', 'games:season:4', 'games:sort:1', 'games:group:1', 'games:group:4', 'games:shadow:2', 'games:soct:toamna'],
   },
 ];
 

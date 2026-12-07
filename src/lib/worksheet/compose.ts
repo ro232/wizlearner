@@ -2,6 +2,7 @@ import type { ContentCategory, PageLayout, PageRest, PageShare, WorksheetConfig 
 import type { DrawOp } from '@/lib/glyphs/types';
 import { textWidthMm } from '@/lib/book/text';
 import { normalizeKey } from '@/lib/glyphs/data';
+import { isPicMathItem } from './fise2-sets';
 
 /**
  * „Aranjarea paginii” — the composed page, in a simple, template-based form (the owner's request: teachers
@@ -38,14 +39,15 @@ const MISS_ITEM = /^miss:[1-6]$/;
 /** Whether an item is laid out as items in a block (columns, a share of the page, a second exercise). */
 export function isComposableItem(category: ContentCategory, item: string): boolean {
   if (category === 'math') return GRID_MATH_TYPES.includes(item);
-  if (category === 'games') return MISS_ITEM.test(item);
+  // … and the scenes of „Socotim cu imagini” and the rows of „Compară grupurile” (fise2-sets.ts, socotim-pages.ts)
+  if (category === 'games') return MISS_ITEM.test(item) || isPicMathItem(item);
   return false;
 }
 
 /** The columns an item can take: the math grids 1–4, the word cards 1–2. */
 export function maxColsOf(category: ContentCategory, item: string): number {
   if (category === 'math' && GRID_MATH_TYPES.includes(item)) return MAX_COLS;
-  if (category === 'games' && MISS_ITEM.test(item)) return 2;
+  if (category === 'games' && (MISS_ITEM.test(item) || isPicMathItem(item))) return 2;
   return 1;
 }
 

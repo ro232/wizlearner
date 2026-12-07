@@ -106,6 +106,16 @@ exports[`how every kind of sheet looks > caiet-nume 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > careul-de-litere 1`] = `
+[
+  "2f958bf65c0a8f15",
+  "c07095531ff09fe9",
+  "5bc0f824241c0afc",
+  "ef3bd7341542d90b",
+  "31c7a8da2ed2373a",
+]
+`;
+
 exports[`how every kind of sheet looks > cartonase-buline 1`] = `
 [
   "dd9473c5ee8d6c7d",
@@ -269,6 +279,17 @@ exports[`how every kind of sheet looks > compara-o-suma 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > completeaza-textul 1`] = `
+[
+  "0cdde73b6d3bfb57",
+  "19732a4a6067bd05",
+  "9ac6155fc2ee3e56",
+  "7a71fb89d84898f9",
+  "84dbe0e03472da76",
+  "bd1f4162eab9dad2",
+]
+`;
+
 exports[`how every kind of sheet looks > compusa-adunari-jumatate-compara 1`] = `
 [
   "253659736f4b7ffc",
@@ -337,6 +358,16 @@ exports[`how every kind of sheet looks > comunicare-presc 1`] = `
 exports[`how every kind of sheet looks > coperta-kdp-mana 1`] = `
 [
   "1f4f9e78fea76d66",
+]
+`;
+
+exports[`how every kind of sheet looks > cu-ce-sunet-incepe 1`] = `
+[
+  "69048acde12ecc02",
+  "dae04af0c471b3ac",
+  "e2320a73c32916ec",
+  "caef41a25ae5b3b0",
+  "d7c3ad76663ce565",
 ]
 `;
 
@@ -822,6 +853,17 @@ exports[`how every kind of sheet looks > limba-engleza 1`] = `
   "6fc8d6fc408fdf34",
   "0d5ed1341a0f4eaf",
   "a1fe31b7da59414d",
+]
+`;
+
+exports[`how every kind of sheet looks > lipeste-silabele 1`] = `
+[
+  "7f9fef2dd030d90e",
+  "b03acf22569a6f10",
+  "799d2f162c26127b",
+  "e700206f337b1c53",
+  "4b89f09ae7e10aae",
+  "f695f1a873532c73",
 ]
 `;
 
@@ -1432,6 +1474,15 @@ exports[`how every kind of sheet looks > romana-4-scriere 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > socotim-cu-imagini 1`] = `
+[
+  "857d74b268944905",
+  "c3857ee3ae3f4b75",
+  "67eb19c02e227cad",
+  "8c76583a3d3d11b8",
+]
+`;
+
 exports[`how every kind of sheet looks > sortare 1`] = `
 [
   "61354b74b19ab490",
@@ -1442,6 +1493,15 @@ exports[`how every kind of sheet looks > sortare 1`] = `
   "5daf18f8cb52010e",
   "77b039f82851c85f",
   "8353452634675d01",
+]
+`;
+
+exports[`how every kind of sheet looks > sudoku-pentru-copii 1`] = `
+[
+  "4735fcc97c87c0f7",
+  "08ce283600e5cccd",
+  "8e5aa54b53d1af6e",
+  "4fa437c95321960a",
 ]
 `;
 
@@ -1547,6 +1607,20 @@ exports[`how every kind of sheet looks > varianta-12-scoala 1`] = `
   "e9f6c6845d278030",
   "0cef22e0592f4ed3",
   "87b0008cafe24235",
+]
+`;
+
+exports[`how every kind of sheet looks > vocalele 1`] = `
+[
+  "d742fd308d7ac28d",
+  "08d56bad77e2353e",
+  "e9f99756eb56dcd0",
+  "1694c07ad79d532d",
+  "20441caef995735e",
+  "bfaf19f93af875fd",
+  "41b97692c9dbf459",
+  "17d35fb6147b7a58",
+  "6b95dd4c1434824c",
 ]
 `;
 

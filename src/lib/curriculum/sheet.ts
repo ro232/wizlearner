@@ -13,6 +13,7 @@ import { isM34Item, m34SetLevel } from '@/lib/worksheet/m34';
 import { isR34Item, r34SetLevel } from '@/lib/worksheet/r34';
 import { BOOK_LEVELS, LISTEN_LEVELS, SIGN_SET_LEVELS } from '@/lib/worksheet/clr';
 import { testPictureMode } from '@/lib/worksheet/letter-test';
+import { litItems, litKindOf, litSetLevel, type LitKind, type LitLevel } from '@/lib/worksheet/lit-sets';
 
 /** The class picked in the generator. "presc" = grădiniță. */
 export type SchoolLevel = 'presc' | 'CP' | 'I' | 'II' | 'III' | 'IV';
@@ -533,6 +534,34 @@ const RULES: Record<string, Rule> = {
   // apropiat”. No sheet for E 3.1 („Evidențiează caracteristicile unor obiecte localizate în spațiul
   // înconjurător”): it asks for real objects observed in the room, not pictures.
   more: { presc: presc('E', '1.2') },
+  // „Socotim cu imagini” (socotim.ts): a group of pictures, some taken away or some more coming. Grădiniță: the child counts
+  // what is left or how many there are now, E 2.1 „Demonstrează familiarizarea cu conceptul de număr și cu numerația”; CP 1.4
+  // „Efectuarea de adunări și scăderi în concentrul 0-31, prin adăugarea /extragerea a 1-5 elemente dintr-o mulțime dată”
+  // (the sets of CP add or take away 1–5, up to 10); I 1.4 „Efectuarea de adunări și scăderi, mental și în scris, în
+  // concentrul 0-100, recurgând frecvent la numărare” (up to 20, the child counts and writes the operation). The theme pages
+  // (soct) follow the sheet's class: in clasa a II-a they stay up to 20, below its programme (0–1000): no code.
+  'soc:1': { presc: presc('E', '2.1') },
+  'soc:2': { presc: presc('E', '2.1') },
+  'soc:3': { CP: school(MEM, 'CP', '1.4') },
+  'soc:4': { CP: school(MEM, 'CP', '1.4') },
+  'soc:5': { CP: school(MEM, 'CP', '1.4') },
+  'soc:6': { I: school(MEM, 'I', '1.4') },
+  soct: { presc: presc('E', '2.1'), CP: school(MEM, 'CP', '1.4'), I: school(MEM, 'I', '1.4') },
+  // „Compară grupurile”: which group has more (grădiniță, E 2.1, the number and the numeration); how many in each and
+  // <, >, = (CP 1.2 „Compararea numerelor în concentrul 0-31”, as „Compară numerele”)
+  'cmpg:1': { presc: presc('E', '2.1') },
+  'cmpg:2': { CP: school(MEM, 'CP', '1.2') },
+  // „Careul de litere” (careu.ts): words read letter by letter and found in the grid. CP 3.1 „Recunoașterea unor cuvinte
+  // uzuale, din universul apropiat, scrise cu litere mari și mici de tipar”; I 3.1 „Citirea unor cuvinte și propoziții
+  // scurte, scrise cu litere de tipar sau de mână”. Clasa a II-a: II 3.1 is about the messages around the child, not words
+  // in a puzzle: no code. The letter's word search (careul) follows the sheet's class.
+  'careu:1': { CP: school(CLR, 'CP', '3.1') },
+  'careu:2': { CP: school(CLR, 'CP', '3.1') },
+  'careu:3': { I: school(CLR, 'I', '3.1') },
+  'careu:4': { I: school(CLR, 'I', '3.1') },
+  careul: { CP: school(CLR, 'CP', '3.1'), I: school(CLR, 'I', '3.1') },
+  // „Sudoku pentru copii”: a logic puzzle; no specific competence of the programme describes it plainly (MEM 3.1 is about
+  // regularities of the near environment): no code, the sets keep their class (fise2-sets.ts)
 };
 
 // ── The „Comunicare” sets added later (clr.ts): each set is written for one class and prints its code only there.
@@ -558,6 +587,39 @@ LISTEN_LEVELS.forEach((level, i) => {
 BOOK_LEVELS.forEach((level, i) => {
   RULES[`book:${i + 1}`] = { [level]: school(CLR, level, '3.4') };
 });
+
+/**
+ * The literacy sheets (lit-sets.ts, lit-pages.ts): each set prints its code only in the class it is written for; the
+ * teacher's text of „Completează textul” in the class chosen on the sheet.
+ * - „Completează textul”: CP 3.1 „Recunoașterea unor cuvinte uzuale, din universul apropiat, scrise cu litere mari și mici
+ *   de tipar” (the words of the bank read and put in the text); I 3.1 „Citirea unor cuvinte și propoziții scurte, scrise cu
+ *   litere de tipar sau de mână”; II 3.2 „Identificarea mesajului unui text în care se relatează întâmplări, fenomene din
+ *   universul cunoscut” (the gap is found from what the text says; II 3.1 is about the messages around the child).
+ * - „Vocalele”: in CP the printed word read under its picture, CP 3.1, as „Completează literele care lipsesc” (not CP 1.3:
+ *   the vowels are not only the first or the last sound); I 1.3 „Identificarea unor sunete, silabe, cuvinte în enunțuri
+ *   rostite cu claritate” (contents „Sunetele limbii române. Articularea vocalelor și consoanelor (fără denumire)”); II 1.3
+ *   „Identificarea sunetelor și silabelor în cuvinte…” (contents „Sunetele limbii române. Vocale și consoane”). Sorting
+ *   single letters (CP, I) is not reading a word nor hearing a sound in one: no code; the words of clasa a II-a, II 1.3.
+ * - „Cu ce sunet începe?”: CP 1.3 „Identificarea sunetului inițial și/ sau final dintr-un cuvânt…”, I 1.3, as „Primul sunet”.
+ * - „Lipește silabele”: CP 1.3 („…a silabelor…”), I 1.3, as „Desparte în silabe”.
+ */
+const LIT_CODES: Record<LitKind, Partial<Record<LitLevel, string>>> = {
+  cloze: { CP: '3.1', I: '3.1', II: '3.2' },
+  vowc: { CP: '3.1', I: '1.3', II: '1.3' },
+  vowm: { CP: '3.1', I: '1.3', II: '1.3' },
+  vows: { II: '1.3' },
+  vown: { CP: '3.1', I: '1.3', II: '1.3' },
+  ini: { CP: '1.3', I: '1.3' },
+  sjoin: { CP: '1.3', I: '1.3' },
+  smatch: { CP: '1.3', I: '1.3' },
+};
+for (const item of litItems()) {
+  const codes = LIT_CODES[litKindOf(item)!];
+  const own = litSetLevel(item);
+  const rule: Rule = {};
+  for (const level of own ? [own] : (['CP', 'I', 'II'] as const)) if (codes[level]) rule[level] = school(CLR, level, codes[level]!);
+  RULES[item] = rule;
+}
 
 /**
  * ── Clasa a III-a și a IV-a: the Matematică sheets (m34.ts) and the Limba și literatura română sheets (r34.ts). Each set is
