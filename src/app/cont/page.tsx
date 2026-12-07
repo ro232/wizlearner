@@ -11,6 +11,8 @@ import { useWorksheets } from '@/hooks/use-worksheets';
 import { ProjectsPanel } from '@/components/account/projects-panel';
 import { HistoryPanel } from '@/components/account/history-panel';
 import { ChildrenPanel } from '@/components/account/children-panel';
+import { TermsBanner } from '@/components/account/terms-consent';
+import { DeleteAccountSection } from '@/components/account/delete-account';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { PORTAL_BUTTON, subscriptionSummary } from '@/lib/billing/summary';
 import { OPERATOR } from '@/lib/legal';
@@ -35,7 +37,7 @@ const TIER = { free: 'Gratuit', starter: 'Starter', full: 'Complet' } as const;
 const CONTACT_EMAIL = OPERATOR.email?.includes('@') ? OPERATOR.email : null;
 
 export default function AccountPage() {
-  const { user, profile, loading, signOut, redeemAccessCode } = useAuth();
+  const { user, profile, loading, signOut, redeemAccessCode, acceptTerms } = useAuth();
   const { worksheets, fetchWorksheets, updateWorksheet, deleteWorksheet } = useWorksheets(user?.id);
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -119,6 +121,8 @@ export default function AccountPage() {
           <Button variant="outline" onClick={signOut} className="gap-1.5"><LogOut className="w-4 h-4" aria-hidden /> Ieși</Button>
         </div>
 
+        <TermsBanner user={user} onAccept={acceptTerms} />
+
         {paidNotice && (
           <div className="rounded-2xl bg-green-50 border border-green-200 p-4 text-green-800">
             Mulțumim! Plata a fost primită. Dacă varianta completă nu apare încă, reîncarcă pagina peste câteva secunde.
@@ -198,6 +202,8 @@ export default function AccountPage() {
           <div className="flex items-center gap-2 mb-3"><History className="w-5 h-5 text-pen" aria-hidden /><h2 className="text-lg font-bold text-slate-900">Descărcate recent</h2></div>
           <HistoryPanel userId={user.id} />
         </section>
+
+        <DeleteAccountSection contactEmail={CONTACT_EMAIL} onSignOut={signOut} />
       </main>
       <Footer />
     </div>

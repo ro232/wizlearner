@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { BRAND_WORDMARK } from '@/lib/brand';
 import { LogoMark } from '@/components/layout/logo';
+import { TermsCheckbox } from '@/components/account/terms-consent';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -33,6 +34,14 @@ export default function LoginPage() {
   // shown in the page, in place of the browser's blocking alert()
   const [notice, setNotice] = useState('');
   const [signUpSent, setSignUpSent] = useState(false);
+  // „Am citit și accept Termenii…”: needed on every path that can create an account
+  // (Google, the e-mail link, „Creează cont”); signing in with a password does not need it.
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const termsReason = useMagicLink
+    ? 'Bifează căsuța ca să primești linkul.'
+    : isSignUp
+      ? 'Bifează căsuța ca să continui cu Google sau să creezi contul.'
+      : 'Bifează căsuța ca să continui cu Google.';
 
   // Why this page opened: a sign-in link that did not work (auth/callback), or „Salvează” pressed without an account.
   useEffect(() => {
@@ -42,6 +51,7 @@ export default function LoginPage() {
   }, []);
 
   const handleGoogleSignIn = async () => {
+    if (!termsAccepted) return;
     setIsLoading(true);
     setError('');
     try {
@@ -61,6 +71,11 @@ export default function LoginPage() {
 
     if (!email || !password) {
       setError('Completează emailul și parola.');
+      setIsLoading(false);
+      return;
+    }
+    if (isSignUp && !termsAccepted) {
+      setError(termsReason);
       setIsLoading(false);
       return;
     }
@@ -103,6 +118,11 @@ export default function LoginPage() {
     setIsLoading(true);
     setError('');
 
+    if (!termsAccepted) {
+      setError(termsReason);
+      setIsLoading(false);
+      return;
+    }
     if (!email) {
       setError('Scrie adresa de email.');
       setIsLoading(false);
@@ -202,11 +222,14 @@ export default function LoginPage() {
                 </div>
               )}
 
+              <TermsCheckbox checked={termsAccepted} onChange={setTermsAccepted} reason={termsReason} disabled={isLoading} />
+
               {/* Google Sign In - Primary */}
               {!useMagicLink && (
                 <Button
                   onClick={handleGoogleSignIn}
-                  disabled={isLoading}
+                  disabled={isLoading || !termsAccepted}
+                  aria-describedby={termsAccepted ? undefined : 'terms-reason'}
                   size="lg"
                   className="w-full h-12 gap-2 rounded-xl" data-btn="ink"
                 >
@@ -267,7 +290,8 @@ export default function LoginPage() {
 
                   <Button
                     type="submit"
-                    disabled={isLoading}
+                    disabled={isLoading || (isSignUp && !termsAccepted)}
+                    aria-describedby={isSignUp && !termsAccepted ? 'terms-reason' : undefined}
                     size="lg"
                     className="w-full h-10 gap-2 rounded-xl" data-btn="ink"
                   >
@@ -320,7 +344,8 @@ export default function LoginPage() {
 
                   <Button
                     type="submit"
-                    disabled={isLoading}
+                    disabled={isLoading || !termsAccepted}
+                    aria-describedby={termsAccepted ? undefined : 'terms-reason'}
                     size="lg"
                     className="w-full h-10 gap-2 rounded-xl" data-btn="ink"
                   >

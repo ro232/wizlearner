@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { AdventBanner } from '@/components/home/advent-banner';
+import { AccountDeletedNotice } from '@/components/home/account-deleted-notice';
 import { RoleCards } from '@/components/home/role-cards';
 import { HomeDemo } from '@/components/home/home-demo';
 import { POPULAR_SHEETS, sheetPage, sheetSvg } from '@/components/home/home-sheets';
@@ -103,6 +104,7 @@ export default function Home() {
     <div className="min-h-screen bg-white">
       <Navbar />
       <main>
+        <AccountDeletedNotice />
         <Hero />
         {/* teacher or parent: one click to the right dashboard and menu */}
         <RoleCards />
