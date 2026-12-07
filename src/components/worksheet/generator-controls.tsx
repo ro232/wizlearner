@@ -25,6 +25,8 @@ import { MEM_KIND_TITLES, memItems, memShortLabel } from '@/lib/worksheet/mem-pa
 import { M34_KIND_TITLES, m34Items, m34ShortLabel } from '@/lib/worksheet/m34-pages';
 import { R34_KIND_TITLES, r34Items, r34ShortLabel } from '@/lib/worksheet/r34-pages';
 import { en2Items, en2ShortLabel } from '@/lib/worksheet/en2-pages';
+import { LIT_GROUP_TITLES, litItems, litShortLabel } from '@/lib/worksheet/lit-pages';
+import { LiteracyFields } from './literacy-fields';
 import { readingSetLevel } from '@/lib/worksheet/reading';
 import { Button } from '@/components/ui/button';
 import { MathPicker } from './math-picker';
@@ -214,7 +216,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
       case 'prewrite':
         return [...PATTERN_IDS];
       case 'games':
-        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items()];
+        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...litItems()];
       default:
         return [];
     }
@@ -427,6 +429,17 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
               { sec: 'litere', title: `Sunete și silabe: ${PHONO_KIND_TITLES.first.toLocaleLowerCase('ro')}`, text: 'Sub fiecare imagine, litera cu care începe cuvântul. Seturi diferite de imagini.', items: allItems.filter((i) => i.startsWith('first:')), cols: 'grid-cols-6', show: (i: string) => i.slice(6) },
               { sec: 'litere', title: `Sunete și silabe: ${PHONO_KIND_TITLES.syl.toLocaleLowerCase('ro')}`, text: 'Cuvinte de 1–4 silabe: o bulină colorată pentru fiecare silabă. Seturi diferite de cuvinte.', items: allItems.filter((i) => i.startsWith('syl:')), cols: 'grid-cols-6', show: (i: string) => i.slice(4) },
               { sec: 'litere', title: `Sunete și silabe: ${PHONO_KIND_TITLES.split.toLocaleLowerCase('ro')}`, text: 'Silabele de urmărit, apoi de scris în căsuțe (clasa pregătitoare, clasa I). Seturi diferite de cuvinte.', items: allItems.filter((i) => i.startsWith('split:')), cols: 'grid-cols-6', show: (i: string) => i.slice(6) },
+              // „Vocalele”, „Cu ce sunet începe?”, „Lipește silabele” (lit-pages.ts)
+              ...([
+                ['vowc', 'Cuvinte cu imagini: copilul încercuiește vocalele; sus, vocalele și „â și î: același sunet” (CP = clasa pregătitoare, semestrul al II-lea).'],
+                ['vowm', 'Cuvântul imaginii în căsuțe, fără vocale: copilul le scrie (c_l → cal).'],
+                ['vows', 'Literele (CP, clasa I) sau cuvintele (clasa a II-a, după prima ori ultima literă) de scris în căsuța VOCALE sau CONSOANE.'],
+                ['vown', 'Cuvinte cu imagini: copilul numără vocalele fiecărui cuvânt și scrie numărul în căsuță.'],
+              ] as const).map(([kind, text]) => ({ sec: 'litere', title: LIT_GROUP_TITLES[kind], text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: litShortLabel, tall: true })),
+              { sec: 'litere', title: `${LIT_GROUP_TITLES.ini} Alege litera`, text: 'Imagini și câte trei litere: copilul o încercuiește pe cea cu care începe cuvântul (clasa pregătitoare). „Până la L”: doar literele învățate până la L, în ordinea abecedarului.', items: allItems.filter((i) => i.startsWith('ini:c:')), cols: 'grid-cols-3 sm:grid-cols-4', show: litShortLabel, fold: true },
+              { sec: 'litere', title: `${LIT_GROUP_TITLES.ini} Scrie litera`, text: 'Imagini și un rând de caiet: copilul scrie de mână litera de început (clasa I). „Până la R”: doar literele învățate până la R, în ordinea manualului.', items: allItems.filter((i) => i.startsWith('ini:w:')), cols: 'grid-cols-3 sm:grid-cols-4', show: litShortLabel, fold: true },
+              { sec: 'litere', title: LIT_GROUP_TITLES.sjoin, text: 'ca + să = casă: silabele lipite și cuvântul scris pe rând; două sau trei silabe la clasa pregătitoare, trei sau patru la clasa I.', items: allItems.filter((i) => i.startsWith('sjoin:')), cols: 'grid-cols-2 sm:grid-cols-4', show: litShortLabel, tall: true },
+              { sec: 'litere', title: LIT_GROUP_TITLES.smatch, text: 'Cartonașe cu silabe în coloane, de unit cu o linie, apoi cuvintele scrise lângă imaginile lor (imaginile se pot scoate, mai jos).', items: allItems.filter((i) => i.startsWith('smatch:')), cols: 'grid-cols-2 sm:grid-cols-4', show: litShortLabel, tall: true },
               // Sortare, grupare, orientare în spațiu (sorting-pages.ts)
               { sec: 'sortare', title: SORTING_KIND_TITLES.sort, text: 'Imagini de unit cu grupa lor: după fel, mărime sau formă.', items: allItems.filter((i) => i.startsWith('sort:')), cols: 'grid-cols-2 sm:grid-cols-3', show: sortingShortLabel },
               { sec: 'sortare', title: SORTING_KIND_TITLES.odd, text: 'Rânduri de câte patru imagini: copilul o taie pe cea din altă grupă. Seturile 4–6 sunt mai grele.', items: allItems.filter((i) => i.startsWith('odd:')), cols: 'grid-cols-6', show: sortingShortLabel },
@@ -448,6 +461,8 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 ['anag', 'Literele unui cuvânt amestecate, imaginea lui și rândul pe care copilul scrie cuvântul.'],
                 ['sent', 'Cuvintele unei propoziții amestecate, cu literă mică și fără punct: copilul o scrie cu literă mare și punct.'],
               ] as const).map(([kind, text]) => ({ sec: 'citire', title: `Citire și scriere: ${WORD_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: wordShortLabel, tall: true })),
+              // „Completează textul” (lit-pages.ts): the ready texts and the teacher's own, typed under the picker
+              { sec: 'citire', title: LIT_GROUP_TITLES.cloze, text: 'Un text scurt cu goluri: patru texte gata scrise (CP = clasa pregătitoare) sau „Textul meu”, scris mai jos, cu cuvintele de completat între paranteze drepte.', items: allItems.filter((i) => i.startsWith('cloze:')), cols: 'grid-cols-2 sm:grid-cols-3', show: litShortLabel, tall: true },
               // Fișe distractive (fun-pages.ts)
               ...([
                 ['color', 'Un desen cu numere de la 1 la 5 și culorile lor, cu numele culorii (merge și la imprimarea alb-negru).'],
@@ -600,6 +615,8 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 Niciun joc cu acest nume aici. <a href={`/cauta?q=${encodeURIComponent(setFilter.trim())}`} className="font-bold text-blue-700 underline underline-offset-2">Caută în toate fișele</a>
               </p>
             )}
+            {/* „Completează textul”: the options and the teacher's text; „Lipește silabele”: the pictures (lit-pages.ts) */}
+            <LiteracyFields />
           </div>
         ) : (
         <div className={`grid gap-1.5 p-2 bg-slate-50 rounded-lg border border-slate-200 ${config.category === 'prewrite' || config.category === 'shapes' ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-6 sm:grid-cols-7 lg:grid-cols-8'}`}>

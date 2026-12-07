@@ -52,7 +52,7 @@ export function vkey(base: string, variant: number = current): string {
 }
 
 /** Items of „Jocuri” that have other variants (the others are one authored text, scene or experiment). */
-const VARIANT_ITEM = /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tree)|sound:.+|(first|syl|split|sort|odd|group|pos|color|colsum|maze|diff|trace|shadow|terms):[1-6]|place:[1-3]|coord:[1-3]|regular:[1-4]|(sort2|pict):[12]|(sides|solid|around|more):1|miss:[1-6]|(anag|sent):[1-4]|en2:(scris|citit|mate))$/;
+const VARIANT_ITEM = /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tree)|sound:.+|(first|syl|split|sort|odd|group|pos|color|colsum|maze|diff|trace|shadow|terms):[1-6]|place:[1-3]|coord:[1-3]|regular:[1-4]|(sort2|pict):[12]|(sides|solid|around|more):1|miss:[1-6]|(anag|sent):[1-4]|en2:(scris|citit|mate)|(vowc|vowm|vows|sjoin|smatch):[1-4]|vown:[1-3]|ini:[cw]:.+)$/;
 
 export function hasVariants(item: string): boolean {
   return VARIANT_ITEM.test(item);

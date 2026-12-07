@@ -152,6 +152,13 @@ sheet('en2-scris', { category: 'games', selectedItems: ['en2:scris'], curriculum
 sheet('en2-citit-varianta-3', { category: 'games', selectedItems: ['en2:citit'], curriculumLevel: 'II', variantSeed: 3, mathAnswers: true });
 sheet('en2-mate-varianta-2', { category: 'games', selectedItems: ['en2:mate'], curriculumLevel: 'II', variantSeed: 2, childName: 'Ana Popescu', mathAnswers: true });
 sheet('lectia-dictando', { letterMode: 'paired', selectedItems: ['Șș'], backgroundPattern: 'dictando', variantSeed: 2, lesson: { counts: lesson(2, 2, 2, 1), words: ['șal', 'școală', 'șarpe'], sentence: 'Am o șapcă.' } });
+// the literacy sheets (lit-pages.ts), with their answers: „Completează textul” (the four ready texts and the teacher's own, with the
+// first letters and the writing rows), „Vocalele” (every kind), „Cu ce sunet începe?” (both modes, all letters and a stage),
+// „Lipește silabele” (pairs, four syllables, the cards in two and three columns and in halves)
+sheet('completeaza-textul', { category: 'games', selectedItems: ['cloze:1', 'cloze:2', 'cloze:3', 'cloze:4', 'cloze:t'], curriculumLevel: 'II', mathAnswers: true, literacy: { clozeText: 'Iarna în parc\nA nins toată [noaptea]. Dimineața, parcul era [alb]. Ana și Radu au ieșit cu [sania].\nLa prânz, mama i-a chemat acasă. Aveau obrajii [roșii] de frig, dar erau [veseli].', clozeFirst: true, clozeLines: true } });
+sheet('vocalele', { category: 'games', selectedItems: ['vowc:1', 'vowc:4', 'vowm:1', 'vowm:3', 'vows:1', 'vows:3', 'vown:1', 'vown:3'], curriculumLevel: 'I', mathAnswers: true });
+sheet('cu-ce-sunet-incepe', { category: 'games', selectedItems: ['ini:c:all', 'ini:c:L', 'ini:w:all', 'ini:w:Ș'], curriculumLevel: 'CP', mathAnswers: true });
+sheet('lipeste-silabele', { category: 'games', selectedItems: ['sjoin:1', 'sjoin:4', 'smatch:1', 'smatch:2', 'smatch:4'], curriculumLevel: 'CP', mathAnswers: true });
 // „Grupuri de litere” chosen like letters
 sheet('grupuri-de-litere', { letterMode: 'lowercase', selectedItems: ['ce', 'ci', 'ge', 'gi', 'che', 'chi', 'ghe', 'ghi'] });
 // „Aranjarea paginii” (compose.ts): the teacher's instruction, two columns of mixed operations; adunări on the top half and

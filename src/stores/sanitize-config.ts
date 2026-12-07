@@ -6,6 +6,8 @@ import { ROWS_MAX, ROWS_MIN, isRowCategory } from '@/lib/worksheet/item-rows';
 import { isGroupItem } from '@/lib/worksheet/letter-groups';
 import { sanitizeLesson } from '@/lib/worksheet/lesson';
 import { sanitizePageLayout } from '@/lib/worksheet/compose';
+import { isLitItem } from '@/lib/worksheet/lit-sets';
+import { sanitizeLiteracy } from '@/lib/worksheet/lit-cloze';
 
 /**
  * A sheet configuration that comes from outside the running page — the browser's storage,
@@ -91,6 +93,8 @@ export function itemFitsCategory(item: unknown, category: ContentCategory): item
       if (CLR_ITEM.test(item) || MEM_ITEM.test(item)) return true;
       if (M34_ITEM.test(item) || R34_ITEM.test(item)) return true;
       if (EN2_ITEM.test(item)) return true;
+      // „Completează textul”, „Vocalele”, „Cu ce sunet începe?”, „Lipește silabele” (lit-sets.ts, no imports)
+      if (isLitItem(item)) return true;
       return GAME_ITEM.test(item);
     default:
       return false;
@@ -198,6 +202,9 @@ export function sanitizeConfig(raw: unknown): WorksheetConfig {
   // the two options of the words to trace: written only when on (off = the sheet as it always was)
   if (r.wordCopyRow === true) config.wordCopyRow = true;
   if (r.wordFillRow === true) config.wordFillRow = true;
+  // the teacher's text of „Completează textul” and the options of the literacy sheets (lit-cloze.ts): known values only
+  const literacy = sanitizeLiteracy(r.literacy);
+  if (literacy) config.literacy = literacy;
   // „Rânduri pentru fiecare”: only for items on this sheet, traced in rows, each 1–10 (unset when none is left)
   if (r.rowsByItem && typeof r.rowsByItem === 'object' && !Array.isArray(r.rowsByItem) && isRowCategory(category)) {
     const chosen = new Set(config.selectedItems);

@@ -11,6 +11,7 @@ import { isFreeM34Item, isM34Item } from '@/lib/worksheet/m34';
 import { isFreeR34Item, isR34Item } from '@/lib/worksheet/r34';
 import { isFreeWordItem, isWordItem } from '@/lib/worksheet/word-sets';
 import { isEn2Item } from '@/lib/worksheet/en2';
+import { isFreeLitItem, isLitItem } from '@/lib/worksheet/lit-sets';
 
 /**
  * One place that decides whether an item is usable on a tier. The item picker,
@@ -68,6 +69,8 @@ export function isItemAllowed(item: string, category: ContentCategory, tier: Tie
       // „Citire și scriere” ("read:<kind>:<set>"): the first set of each class (CP 1, I 1, II 1) of each kind
       // the word work of „Citire și scriere” (word-sets.ts): the first set of each class of each kind, the same rule
       if (isWordItem(item)) return isFreeWordItem(item);
+      // „Completează textul”, „Vocalele”, „Cu ce sunet începe?”, „Lipește silabele” (lit-sets.ts): the same rule; the teacher's text is free
+      if (isLitItem(item)) return isFreeLitItem(item);
       if (kind === 'read') {
         const levels = READING_LEVELS[arg as ReadKind];
         const n = Number(item.split(':')[2]);

@@ -4,6 +4,7 @@ import { PATTERN_IDS, PATTERN_LABELS, isPatternId } from '@/lib/glyphs/patterns'
 import { SHAPES, SHAPE_LABELS } from '@/lib/constants';
 import { MATH_LABELS, isMathType } from './math';
 import { activityLabel, isActivityItem } from './activities';
+import { clozeTextWithoutName } from './lit-cloze';
 
 /**
  * The owner's rule, promised in the privacy policy: a child's name is never stored on our
@@ -66,6 +67,10 @@ export function configForSaving(config: WorksheetConfig): WorksheetConfig {
     void _named;
     if (Object.keys(layout).length) out.pageLayout = layout;
     else delete out.pageLayout;
+  }
+  if (config.literacy?.clozeText && name.trim()) {
+    // „Completează textul”: the teacher's text is kept, the child's name taken out of it („Ana are [mere].” → „… are [mere].”)
+    out.literacy = { ...config.literacy, clozeText: clozeTextWithoutName(config.literacy.clozeText, (w) => isChildName(w, name), name) };
   }
   if (config.lesson) {
     // „Lecția literei”: neither a word nor the sentence may carry the name („Ana are mere.”)
