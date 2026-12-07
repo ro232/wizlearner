@@ -13,6 +13,7 @@ import { isM34Item, m34SetLevel } from '@/lib/worksheet/m34';
 import { isR34Item, r34SetLevel } from '@/lib/worksheet/r34';
 import { BOOK_LEVELS, LISTEN_LEVELS, SIGN_SET_LEVELS } from '@/lib/worksheet/clr';
 import { testPictureMode } from '@/lib/worksheet/letter-test';
+import { litItems, litKindOf, litSetLevel, type LitKind, type LitLevel } from '@/lib/worksheet/lit-sets';
 
 /** The class picked in the generator. "presc" = grădiniță. */
 export type SchoolLevel = 'presc' | 'CP' | 'I' | 'II' | 'III' | 'IV';
@@ -558,6 +559,39 @@ LISTEN_LEVELS.forEach((level, i) => {
 BOOK_LEVELS.forEach((level, i) => {
   RULES[`book:${i + 1}`] = { [level]: school(CLR, level, '3.4') };
 });
+
+/**
+ * The literacy sheets (lit-sets.ts, lit-pages.ts): each set prints its code only in the class it is written for; the
+ * teacher's text of „Completează textul” in the class chosen on the sheet.
+ * - „Completează textul”: CP 3.1 „Recunoașterea unor cuvinte uzuale, din universul apropiat, scrise cu litere mari și mici
+ *   de tipar” (the words of the bank read and put in the text); I 3.1 „Citirea unor cuvinte și propoziții scurte, scrise cu
+ *   litere de tipar sau de mână”; II 3.2 „Identificarea mesajului unui text în care se relatează întâmplări, fenomene din
+ *   universul cunoscut” (the gap is found from what the text says; II 3.1 is about the messages around the child).
+ * - „Vocalele”: in CP the printed word read under its picture, CP 3.1, as „Completează literele care lipsesc” (not CP 1.3:
+ *   the vowels are not only the first or the last sound); I 1.3 „Identificarea unor sunete, silabe, cuvinte în enunțuri
+ *   rostite cu claritate” (contents „Sunetele limbii române. Articularea vocalelor și consoanelor (fără denumire)”); II 1.3
+ *   „Identificarea sunetelor și silabelor în cuvinte…” (contents „Sunetele limbii române. Vocale și consoane”). Sorting
+ *   single letters (CP, I) is not reading a word nor hearing a sound in one: no code; the words of clasa a II-a, II 1.3.
+ * - „Cu ce sunet începe?”: CP 1.3 „Identificarea sunetului inițial și/ sau final dintr-un cuvânt…”, I 1.3, as „Primul sunet”.
+ * - „Lipește silabele”: CP 1.3 („…a silabelor…”), I 1.3, as „Desparte în silabe”.
+ */
+const LIT_CODES: Record<LitKind, Partial<Record<LitLevel, string>>> = {
+  cloze: { CP: '3.1', I: '3.1', II: '3.2' },
+  vowc: { CP: '3.1', I: '1.3', II: '1.3' },
+  vowm: { CP: '3.1', I: '1.3', II: '1.3' },
+  vows: { II: '1.3' },
+  vown: { CP: '3.1', I: '1.3', II: '1.3' },
+  ini: { CP: '1.3', I: '1.3' },
+  sjoin: { CP: '1.3', I: '1.3' },
+  smatch: { CP: '1.3', I: '1.3' },
+};
+for (const item of litItems()) {
+  const codes = LIT_CODES[litKindOf(item)!];
+  const own = litSetLevel(item);
+  const rule: Rule = {};
+  for (const level of own ? [own] : (['CP', 'I', 'II'] as const)) if (codes[level]) rule[level] = school(CLR, level, codes[level]!);
+  RULES[item] = rule;
+}
 
 /**
  * ── Clasa a III-a și a IV-a: the Matematică sheets (m34.ts) and the Limba și literatura română sheets (r34.ts). Each set is

@@ -50,6 +50,7 @@ import { en2Items } from '@/lib/worksheet/en2-pages';
 import { en2KindOf, isEn2Item } from '@/lib/worksheet/en2';
 import { moreItems } from '@/lib/worksheet/more-pages';
 import { isMoreItem, moreKindOf, moreSetLevel } from '@/lib/worksheet/more-sets';
+import { isLitItem, litItems, litKindOf, litSetLevel } from '@/lib/worksheet/lit-sets';
 import { itemConfig, itemParam, type ItemRef } from './item-link';
 import { entryConfig } from './entry-config';
 import { fold, words, type CatalogEntry, type SubjectId } from './search';
@@ -61,7 +62,7 @@ const inSchoolOrder = (levels: Iterable<SchoolLevel>) => LEVELS.filter((l) => ne
 export function gameItems(): string[] {
   return [
     ...ALPHABETS.ro.map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`),
-    ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(),
+    ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(),
   ];
 }
 
@@ -105,6 +106,8 @@ export function familyOf(ref: ItemRef): Family {
   if (isM34Item(item)) return { family: 'Matematică, clasele III–IV', subject: 'matematica' };
   if (isEn2Item(item)) return { family: 'Evaluarea Națională, clasa a II-a', subject: en2KindOf(item) === 'mate' ? 'matematica' : 'romana' };
   if (isMoreItem(item)) return moreKindOf(item)?.startsWith('err') ? { family: 'Citire și scriere', subject: 'romana' } : { family: 'Matematică și explorarea mediului', subject: 'matematica' };
+  // „Completează textul” with the reading sheets; „Vocalele”, „Cu ce sunet începe?”, „Lipește silabele” with the sounds and syllables
+  if (isLitItem(item)) return { family: litKindOf(item) === 'cloze' ? 'Citire și scriere' : 'Sunete și silabe', subject: 'romana' };
   if (kind === 'find') return { family: 'Găsește litera', subject: 'romana' };
   if (kind === 'count') return { family: 'Numără și scrie', subject: 'matematica' };
   return { family: 'Unește punctele', subject: 'jocuri' };
@@ -148,6 +151,8 @@ function ownLevel(item: string): SchoolLevel | null {
   if (isEn2Item(item)) return 'II';
   // „Găsește greșeala”, the problems with names, „Pare și impare”, „Compară o sumă”: the class of the set („o literă”: none)
   if (isMoreItem(item)) return moreSetLevel(item);
+  // the literacy sheets (lit-sets.ts): the class of the set; the teacher's text follows the sheet's class
+  if (isLitItem(item)) return litSetLevel(item);
   return readingSetLevel(item) ?? wordSetLevel(item) ?? clrSetLevel(item) ?? (isMemItem(item) ? memSetLevel(item) : null) ?? (isM34Item(item) ? m34SetLevel(item) : null) ?? (isR34Item(item) ? r34SetLevel(item) : null);
 }
 

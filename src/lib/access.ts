@@ -12,6 +12,7 @@ import { isFreeR34Item, isR34Item } from '@/lib/worksheet/r34';
 import { isFreeWordItem, isWordItem } from '@/lib/worksheet/word-sets';
 import { isEn2Item } from '@/lib/worksheet/en2';
 import { isFreeMoreItem, isMoreItem } from '@/lib/worksheet/more-sets';
+import { isFreeLitItem, isLitItem } from '@/lib/worksheet/lit-sets';
 
 /**
  * One place that decides whether an item is usable on a tier. The item picker,
@@ -71,6 +72,8 @@ export function isItemAllowed(item: string, category: ContentCategory, tier: Tie
       if (isWordItem(item)) return isFreeWordItem(item);
       // „Găsește greșeala”, the problems with names, „Pare și impare”, „Compară o sumă” (more-sets.ts): the same rule; „o literă” by its letter
       if (isMoreItem(item)) return isFreeMoreItem(item, (l) => isItemAllowed(l, 'letters', tier));
+      // „Completează textul”, „Vocalele”, „Cu ce sunet începe?”, „Lipește silabele” (lit-sets.ts): the same rule; the teacher's text is free
+      if (isLitItem(item)) return isFreeLitItem(item);
       if (kind === 'read') {
         const levels = READING_LEVELS[arg as ReadKind];
         const n = Number(item.split(':')[2]);

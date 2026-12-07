@@ -30,6 +30,8 @@ import { buildEn2Pages, en2Label } from './en2-pages';
 import { isEn2Item } from './en2';
 import { buildMorePage, moreLabel } from './more-pages';
 import { isMoreItem } from './more-sets';
+import { buildLitPage, litLabel } from './lit-pages';
+import { isLitItem } from './lit-sets';
 import { currentVariant, vkey } from './variant';
 
 /**
@@ -47,7 +49,7 @@ export const DOT_SHAPE_LABELS: Record<DotShape, string> = { star: 'stea', heart:
 export const COUNT_RANGES = ['count:5', 'count:10'] as const;
 
 export function isActivityItem(item: string): boolean {
-  return /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tree))$/.test(item) || isPhonologyItem(item) || isSortingItem(item) || isReadingItem(item) || isWordItem(item) || isFunItem(item) || isExploreItem(item) || isClrItem(item) || isMemItem(item) || isSubjectItem(item) || isM34Item(item) || isR34Item(item) || isEn2Item(item) || isMoreItem(item);
+  return /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tree))$/.test(item) || isPhonologyItem(item) || isSortingItem(item) || isReadingItem(item) || isWordItem(item) || isFunItem(item) || isExploreItem(item) || isClrItem(item) || isMemItem(item) || isSubjectItem(item) || isM34Item(item) || isR34Item(item) || isEn2Item(item) || isMoreItem(item) || isLitItem(item);
 }
 
 export function activityLabel(item: string): string {
@@ -64,6 +66,7 @@ export function activityLabel(item: string): string {
   if (isR34Item(item)) return r34Label(item);
   if (isEn2Item(item)) return en2Label(item);
   if (isMoreItem(item)) return moreLabel(item);
+  if (isLitItem(item)) return litLabel(item);
   const [kind, arg] = item.split(':');
   if (kind === 'find') return `Găsește ${arg}`;
   if (kind === 'count') return `Numără 1–${arg}`;
@@ -387,6 +390,12 @@ export function buildActivityPages(config: WorksheetConfig, tier: Tier, allowed:
     const more = buildMorePage(config, item, tier);
     if (more) {
       pages.push(more);
+      continue;
+    }
+    // „Completează textul”, „Vocalele”, „Cu ce sunet începe?”, „Lipește silabele” (lit-pages.ts)
+    const lit = buildLitPage(config, item, tier);
+    if (lit) {
+      pages.push(lit);
       continue;
     }
     // Limba și literatura română, clasa a III-a și a IV-a (r34-pages.ts): one or two pages per item

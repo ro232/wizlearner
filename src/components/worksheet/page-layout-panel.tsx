@@ -9,6 +9,8 @@ import { GRID_MATH_TYPES, MAX_INSTRUCTION, instructionSuggestion, isComposableIt
 import { INSTRUCTIONS, MATH_LABELS, grid, isMathType, mathRangeOf, typeRange } from '@/lib/worksheet/math';
 import { missAutoCols, missInstruction, wordItems, wordShortLabel } from '@/lib/worksheet/words-pages';
 import { pageLayoutProblem } from '@/lib/worksheet/layout';
+import { isLitItem } from '@/lib/worksheet/lit-sets';
+import { litInstruction } from '@/lib/worksheet/lit-pages';
 
 /**
  * „Aranjarea paginii” (worksheet/compose.ts), in the generator under the chosen exercises: the teacher's instruction,
@@ -43,6 +45,7 @@ function ownInstruction(config: WorksheetConfig) {
   return (item: string): string | undefined => {
     if (config.category === 'math' && isMathType(item)) return INSTRUCTIONS[item];
     if (config.category === 'games' && /^miss:[1-6]$/.test(item)) return missInstruction(missN(item));
+    if (config.category === 'games' && isLitItem(item)) return litInstruction(config, item);
     return undefined;
   };
 }
