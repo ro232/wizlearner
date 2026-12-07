@@ -181,7 +181,7 @@ export function hintLayout(cy: number, s: number): { icon: number; iconCy: numbe
   return { icon, iconCy: top + icon / 2, textY: top + icon + gap + HINT_LABEL_SIZE * HINT_LABEL_ASCENT };
 }
 
-function modelStyle(st: RowStyle): GlyphStyle {
+export function modelStyle(st: RowStyle): GlyphStyle {
   return {
     color: st.ink ?? INK,
     strokeWidth: st.stroke,
@@ -209,7 +209,7 @@ export function copyPattern(st: Pick<RowStyle, 'gapScale' | 'cursive'>): Pick<Gl
   return { dash: [dash - 1, gap + 1], dotGap: 2.2 * (1 + 0.4 * (k - 1)) };
 }
 
-function copyStyle(st: RowStyle, fade: number): GlyphStyle {
+export function copyStyle(st: RowStyle, fade: number): GlyphStyle {
   return {
     ...copyPattern(st),
     color: mixColor(st.ink ?? INK, st.paper ?? PAPER, 1 - st.vis * 0.85 * fade),

@@ -90,6 +90,12 @@ export interface WorksheetConfig {
   guideColor: GuideColor;
   backgroundPattern: BackgroundPattern;
   rowsPerPage: number;
+  /**
+   * „Unde scrie copilul cifrele” (worksheet/digit-squares.ts): the digits written on the squares of the math notebook,
+   * each in one 5 mm square (1) or two squares tall (2), the rows snapped to the grid and no ruling of their own.
+   * Only on a sheet of digits with the „Pătrățele” background. Unset (the usual case): the digits on their ruling, as always.
+   */
+  digitSquares?: 1 | 2;
   /** How many rows of practice each letter/item gets (1-10), unless rowsByItem says otherwise for it. */
   repetitionsPerItem: number;
   /**
@@ -232,6 +238,7 @@ export const DEFAULT_CONFIG: WorksheetConfig = {
   guideColor: 'gray',
   backgroundPattern: 'guides',
   rowsPerPage: 4,
+  // digitSquares: left out, so every sheet keeps its digits on the ruling until the squares are chosen
   repetitionsPerItem: 1,
   showGuideLines: true,
   showDirectionalArrows: true,

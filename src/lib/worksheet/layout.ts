@@ -25,6 +25,7 @@ import { composedGamePages, gameAnswerItems, gamesLayoutProblem } from './compos
 import { mathLayoutProblem } from './math';
 import type { SheetPage } from './answer-key';
 import { textWidthMm } from '@/lib/book/text';
+import { buildSquareRow, digitSquaresOf, squareCapacity, squareGrid, squareRowTops } from './digit-squares';
 import {
   INK,
   ACCENT,
@@ -413,7 +414,6 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
   // Handwriting: the small letters are half as tall as the capitals, so the whole size goes up a step.
   const s = ((CAP_HEIGHT_MM[config.letterSize] ?? 14) / 100) * (cursive ? 1.3 : 1);
   const stroke = cursive ? CURSIVE_STROKE : 10; // handwriting has thin loops: a lighter pen keeps them open
-  const rowGap = ROW_GAP_MM[config.rowSpacing] ?? 7;
   const guide = GUIDE_COLORS[config.guideColor] ?? GUIDE_COLORS.gray;
 
   const margin = 12;
@@ -437,8 +437,15 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
 
   const rows = rowItems(config, tier);
   const lesson = isLesson(config);
-  // a lesson counts its own rows (four parts): its pages fill by height, without repeats
-  const maxRows = lesson ? Infinity : Math.max(1, config.rowsPerPage || 6);
+  // „Unde scrie copilul cifrele” (digit-squares.ts): digits on the squares of the math notebook. The grid decides the
+  // rows: a page is then counted in rows of digits (each 1, as many as the grid holds), not in millimetres.
+  const squares = digitSquaresOf(config);
+  const grid = squares ? squareGrid(squares, { x: rowX, width: rowW, y: contentTop - 2, bottom: contentBottom }) : null;
+  const flowTop = grid ? 0 : contentTop;
+  const flowBottom = grid ? squareCapacity(grid) : contentBottom;
+  const rowGap = grid ? 0 : ROW_GAP_MM[config.rowSpacing] ?? 7;
+  // a lesson counts its own rows (four parts): its pages fill by height, without repeats; so do the squares
+  const maxRows = lesson || grid ? Infinity : Math.max(1, config.rowsPerPage || 6);
   // Rows asked for one by one (rows per item, or for all): the page takes as many as fit on it, so
   // three rows of A and one of B go on the first page together, not two of them over to a second page.
   // „Rânduri pe pagină” still decides how many rows a page gets when it repeats the chosen ones to fill up.
@@ -473,7 +480,7 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
   // ── split rows into pages ──
   const pages: RowItem[][] = [];
   let current: RowItem[] = [];
-  let y = contentTop;
+  let y = flowTop;
   // A long word or full name must fit across the page as one model: shrink that row only.
   const scaleOf = (row: RowItem) => {
     if (!row.word) return s;
@@ -486,7 +493,7 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
     if (cursive && fit < s * 0.55) return Math.min(s, s * ((rowW - pictureW - 3) / modelW));
     return fit;
   };
-  const heightOf = (row: RowItem) => rowHeightMm(row.glyphs, scaleOf(row), stroke, cursive && !row.pattern) + lessonTitleH(row);
+  const heightOf = (row: RowItem) => (grid ? 1 : rowHeightMm(row.glyphs, scaleOf(row), stroke, cursive && !row.pattern) + lessonTitleH(row));
   // Workbook: one page per item, the item on every row, its word on the last two rows.
   const pageTitles: string[] = [];
   if (config.pagePerItem && !lesson) {
@@ -501,10 +508,10 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
         const glyphs = cursive ? (joined ? [joined] : []) : glyphsForWord(text);
         if (glyphs.length) wordRow = { item: text, glyphs, word: true, picture: word.emoji };
       }
-      let yy = contentTop;
+      let yy = flowTop;
       const tail = wordRow ? [wordRow, wordRow] : [];
       const tailH = tail.reduce((a, r) => a + heightOf(r) + rowGap, 0);
-      while (page.length < maxRows - tail.length && yy + heightOf(row) + tailH <= contentBottom) {
+      while (page.length < maxRows - tail.length && yy + heightOf(row) + tailH <= flowBottom) {
         page.push(row);
         yy += heightOf(row) + rowGap;
       }
@@ -522,22 +529,22 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
     // A word row and its empty row stay on the same page (when the two fit on a page at all).
     const partner = !row.blank && flowRows[i + 1]?.blank ? flowRows[i + 1] : null;
     const pairH = partner ? h + rowGap + heightOf(partner) : 0;
-    if (partner && splitMax >= 2 && contentTop + pairH <= contentBottom) {
-      if (!(y + pairH <= contentBottom && current.length + 2 <= splitMax) && current.length > 0) {
+    if (partner && splitMax >= 2 && flowTop + pairH <= flowBottom) {
+      if (!(y + pairH <= flowBottom && current.length + 2 <= splitMax) && current.length > 0) {
         pages.push(current);
         current = [];
-        y = contentTop;
+        y = flowTop;
       }
       current.push(row, partner);
       y += pairH + rowGap;
       i++;
       continue;
     }
-    const fits = y + h <= contentBottom && current.length < splitMax;
+    const fits = y + h <= flowBottom && current.length < splitMax;
     if (!fits && current.length > 0) {
       pages.push(current);
       current = [];
-      y = contentTop;
+      y = flowTop;
     }
     current.push(row);
     y += h + rowGap;
@@ -551,17 +558,17 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
   if (config.fillPage !== false && !explicitRows && rows.length > 0 && !perItem && !lesson) {
     const page = pages[pages.length - 1];
     const cycle = page.slice();
-    y = contentTop + page.reduce((acc, r) => acc + heightOf(r) + rowGap, 0);
+    y = flowTop + page.reduce((acc, r) => acc + heightOf(r) + rowGap, 0);
     let i = 0;
     while (page.length < maxRows && cycle.length) {
       const row = cycle[i % cycle.length];
       const h = heightOf(row);
-      if (y + h > contentBottom) break;
+      if (y + h > flowBottom) break;
       // a word row comes back with its empty row, or not at all
       const partner = !row.blank && cycle.length > 1 && cycle[(i + 1) % cycle.length].blank ? cycle[(i + 1) % cycle.length] : null;
       if (partner) {
         const pairH = h + rowGap + heightOf(partner);
-        if (page.length + 2 > maxRows || y + pairH > contentBottom) break;
+        if (page.length + 2 > maxRows || y + pairH > flowBottom) break;
         page.push(row, partner);
         y += pairH + rowGap;
         i += 2;
@@ -607,13 +614,18 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
       ops.push(...freeAreaOps(layout.rest === 'blank' ? 'blank' : 'lines', contentX, contentX + contentW, split.rest[0], split.rest[1]));
     }
 
+    // on the squares: each row of digits on its grid lines, GAP_ROWS empty grid rows apart (digit-squares.ts)
+    if (grid && squares) {
+      const tops = squareRowTops(grid, pageRows.length);
+      pageRows.forEach((row, i) => buildSquareRow(ops, row.glyphs, grid, tops[i], rowStyle, squares));
+    }
     // rows: spread leftover space evenly (capped) so the page does not look top-heavy
     const usedHeight = pageRows.reduce((acc, r) => acc + heightOf(r), 0) + rowGap * Math.max(0, pageRows.length - 1);
     const leftover = Math.max(0, contentBottom - contentTop - usedHeight);
     const avgRowH = pageRows.length ? usedHeight / pageRows.length : 0;
     const extraGap = pageRows.length > 1 ? Math.min(leftover / (pageRows.length - 1), avgRowH * 0.8) : 0;
     let ry = contentTop;
-    for (const row of pageRows) {
+    for (const row of grid ? [] : pageRows) {
       if (row.title) {
         // „Lecția literei”: the part's heading, small, over its first row
         ops.push({ t: 'text', x: rowX, y: ry + 3.4, text: row.title, size: 3.4, fill: MUTED, weight: 'bold' });

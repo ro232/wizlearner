@@ -20,6 +20,11 @@ interface WorksheetState {
    * the row comes back in the same place with the next name typed. Never stored.
    */
   nameSlot: number | null;
+  /**
+   * „Unde scrie copilul cifrele”: the background the page had before a choice „Pe pătrățele” put the squares there,
+   * put back by „Pe liniatură”. Never stored (after a reload the squares give way to the usual ruling).
+   */
+  squaresBackground: BackgroundPattern | null;
 
   // Actions
   setCategory: (category: ContentCategory) => void;
@@ -54,6 +59,11 @@ interface WorksheetState {
   setLetterSize: (size: LetterSize) => void;
   setVisibility: (value: number) => void;
   setBackgroundPattern: (pattern: BackgroundPattern) => void;
+  /**
+   * „Unde scrie copilul cifrele”: on the squares of the math notebook, one square or two for a digit (the background
+   * becomes „Pătrățele”), or back on the ruling (null: the field is removed, the background the choice replaced comes back).
+   */
+  setDigitSquares: (squares: 1 | 2 | null) => void;
   setGuideColor: (color: GuideColor) => void;
   setRowsPerPage: (rows: number) => void;
   /** „Toate la fel”: the same number of rows for every item (the items' own counts are dropped). */
@@ -132,6 +142,13 @@ export function hasStoredSheet(): boolean {
   return safeStorage.getItem(STORAGE_KEY) !== null;
 }
 
+/** The digits back on their ruling: no `digitSquares`, and the squares the choice put behind them give way to `before`. */
+function offSquares(c: WorksheetConfig, before: BackgroundPattern | null): WorksheetConfig {
+  const { digitSquares: _off, ...config } = c;
+  void _off;
+  return config.backgroundPattern === 'patratele' ? { ...config, backgroundPattern: before ?? DEFAULT_CONFIG.backgroundPattern } : config;
+}
+
 /** A new lesson on the first chosen letter (or group); its words come with the lesson panel. */
 function startLesson(c: WorksheetConfig): WorksheetConfig {
   const counts = { ...(c.script === 'cursive' || c.fontStyle === 'cursive' ? LESSON_DEFAULT_COUNTS_CURSIVE : LESSON_DEFAULT_COUNTS) };
@@ -145,8 +162,13 @@ export const useWorksheetStore = create<WorksheetState>()(persist((set) => ({
   tier: OPEN_ACCESS ? 'full' : 'free',
   language: 'en',
   nameSlot: null,
+  squaresBackground: null,
 
   setCategory: (category) => set((state) => {
+    // „Pe pătrățele” is a choice of the digits: another category gets the background back that the choice replaced
+    if (category !== 'numbers' && state.config.digitSquares) {
+      return { squaresBackground: null, config: pruneRowsByItem({ ...offSquares(state.config, state.squaresBackground), category, selectedItems: [] }) };
+    }
     // an evaluation is a way of printing math or game items: another category starts as an ordinary sheet
     const config = pruneRowsByItem({ ...state.config, category, selectedItems: [] });
     delete config.evaluation;
@@ -307,7 +329,21 @@ export const useWorksheetStore = create<WorksheetState>()(persist((set) => ({
     }),
   setLetterSize: (letterSize) => set((state) => ({ config: { ...state.config, letterSize } })),
   setVisibility: (tracingVisibility) => set((state) => ({ config: { ...state.config, tracingVisibility } })),
-  setBackgroundPattern: (backgroundPattern) => set((state) => ({ config: { ...state.config, backgroundPattern } })),
+  setBackgroundPattern: (backgroundPattern) => set((state) => {
+    if (backgroundPattern === 'patratele' || !state.config.digitSquares) return { config: { ...state.config, backgroundPattern } };
+    // the digits stay on the squares only with the squares behind them: another background puts them back on their ruling
+    const { digitSquares: _off, ...config } = state.config;
+    void _off;
+    return { squaresBackground: null, config: { ...config, backgroundPattern } };
+  }),
+  setDigitSquares: (squares) => set((state) => {
+    const c = state.config;
+    if (!squares) return c.digitSquares ? { squaresBackground: null, config: offSquares(c, state.squaresBackground) } : state;
+    if (c.digitSquares === squares && c.backgroundPattern === 'patratele') return state;
+    // what was behind the digits before the first choice of squares (from one square to two it stays the same)
+    const squaresBackground = c.digitSquares && c.backgroundPattern === 'patratele' ? state.squaresBackground : c.backgroundPattern;
+    return { squaresBackground, config: { ...c, backgroundPattern: 'patratele' as const, digitSquares: squares } };
+  }),
   setGuideColor: (guideColor) => set((state) => ({ config: { ...state.config, guideColor } })),
   setRowsPerPage: (rowsPerPage) => set((state) => ({ config: { ...state.config, rowsPerPage } })),
   setRepetitionsPerItem: (reps) => set((state) => {
@@ -436,7 +472,7 @@ export const useWorksheetStore = create<WorksheetState>()(persist((set) => ({
   }),
   setCustomTitle: (customTitle) => set((state) => ({ config: { ...state.config, customTitle } })),
   setSchoolName: (schoolName) => set((state) => ({ config: { ...state.config, schoolName } })),
-  resetConfig: () => set({ nameSlot: null, config: { ...DEFAULT_CONFIG } }),
+  resetConfig: () => set({ nameSlot: null, squaresBackground: null, config: { ...DEFAULT_CONFIG } }),
   setTier: (tier) => set({ tier: OPEN_ACCESS ? 'full' : tier }),
   setLanguage: (language) => set({ language }),
 }), {
@@ -467,7 +503,7 @@ useWorksheetStore.setState = ((partial: Parameters<typeof rawSetState>[0], repla
   const guarded = (state: WorksheetState) => {
     const next = typeof partial === 'function' ? partial(state) : partial;
     if (!next || typeof next !== 'object' || !('config' in next) || next.config === state.config) return next;
-    return { ...next, nameSlot: null, config: sanitizeConfig(next.config) };
+    return { ...next, nameSlot: null, squaresBackground: null, config: sanitizeConfig(next.config) };
   };
   return (rawSetState as (p: unknown, r?: boolean) => void)(guarded, replace);
 }) as typeof rawSetState;

@@ -179,6 +179,8 @@ export function sanitizeConfig(raw: unknown): WorksheetConfig {
   if (typeof r.pagePerItem === 'boolean') config.pagePerItem = r.pagePerItem;
   if (typeof r.itemWords === 'boolean') config.itemWords = r.itemWords;
   if (r.traceDensity === 'sparse' || r.traceDensity === 'normal' || r.traceDensity === 'dense') config.traceDensity = r.traceDensity;
+  // „Unde scrie copilul cifrele”: one square or two (digit-squares.ts), only with the squares behind them; unset: on the ruling
+  if ((r.digitSquares === 1 || r.digitSquares === 2) && config.backgroundPattern === 'patratele') config.digitSquares = r.digitSquares;
   if (typeof r.mathRange === 'number' && MATH_RANGES.includes(r.mathRange)) config.mathRange = r.mathRange;
   if (typeof r.mathSeed === 'number' && Number.isFinite(r.mathSeed)) config.mathSeed = int(r.mathSeed, 0, 1_000_000_000, 1);
   // „Altă variantă” (worksheet/variant.ts): a whole number in 2…999 999; anything else is the first variant, which is not written
