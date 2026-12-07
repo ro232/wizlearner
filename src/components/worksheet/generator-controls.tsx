@@ -25,12 +25,18 @@ import { MEM_KIND_TITLES, memItems, memShortLabel } from '@/lib/worksheet/mem-pa
 import { M34_KIND_TITLES, m34Items, m34ShortLabel } from '@/lib/worksheet/m34-pages';
 import { R34_KIND_TITLES, r34Items, r34ShortLabel } from '@/lib/worksheet/r34-pages';
 import { en2Items, en2ShortLabel } from '@/lib/worksheet/en2-pages';
+import { moreItems, moreShortLabel } from '@/lib/worksheet/more-pages';
+import { fise2Items, fise2ShortLabel } from '@/lib/worksheet/fise2-pages';
+import { ProblemNamesField } from './problem-names-field';
+import { LIT_GROUP_TITLES, litItems, litShortLabel } from '@/lib/worksheet/lit-pages';
+import { LiteracyFields } from './literacy-fields';
 import { readingSetLevel } from '@/lib/worksheet/reading';
 import { Button } from '@/components/ui/button';
 import { MathPicker } from './math-picker';
 import { AnswerOptions } from './answer-options';
 import { MulSignChoice } from './mul-sign-choice';
 import { TraceStylePicker } from './trace-style-picker';
+import { PageLayoutPanel } from './page-layout-panel';
 import { Lock, RotateCcw, Plus, X, ChevronDown, UserRound } from 'lucide-react';
 import { isCursive } from '@/lib/worksheet/layout';
 import { MAX_WORDS, cleanWord } from '@/stores/sanitize-config';
@@ -213,7 +219,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
       case 'prewrite':
         return [...PATTERN_IDS];
       case 'games':
-        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items()];
+        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items()];
       default:
         return [];
     }
@@ -426,6 +432,17 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
               { sec: 'litere', title: `Sunete și silabe: ${PHONO_KIND_TITLES.first.toLocaleLowerCase('ro')}`, text: 'Sub fiecare imagine, litera cu care începe cuvântul. Seturi diferite de imagini.', items: allItems.filter((i) => i.startsWith('first:')), cols: 'grid-cols-6', show: (i: string) => i.slice(6) },
               { sec: 'litere', title: `Sunete și silabe: ${PHONO_KIND_TITLES.syl.toLocaleLowerCase('ro')}`, text: 'Cuvinte de 1–4 silabe: o bulină colorată pentru fiecare silabă. Seturi diferite de cuvinte.', items: allItems.filter((i) => i.startsWith('syl:')), cols: 'grid-cols-6', show: (i: string) => i.slice(4) },
               { sec: 'litere', title: `Sunete și silabe: ${PHONO_KIND_TITLES.split.toLocaleLowerCase('ro')}`, text: 'Silabele de urmărit, apoi de scris în căsuțe (clasa pregătitoare, clasa I). Seturi diferite de cuvinte.', items: allItems.filter((i) => i.startsWith('split:')), cols: 'grid-cols-6', show: (i: string) => i.slice(6) },
+              // „Vocalele”, „Cu ce sunet începe?”, „Lipește silabele” (lit-pages.ts)
+              ...([
+                ['vowc', 'Cuvinte cu imagini: copilul încercuiește vocalele; sus, vocalele și „â și î: același sunet” (CP = clasa pregătitoare, semestrul al II-lea).'],
+                ['vowm', 'Cuvântul imaginii în căsuțe, fără vocale: copilul le scrie (c_l → cal).'],
+                ['vows', 'Literele (CP, clasa I) sau cuvintele (clasa a II-a, după prima ori ultima literă) de scris în căsuța VOCALE sau CONSOANE.'],
+                ['vown', 'Cuvinte cu imagini: copilul numără vocalele fiecărui cuvânt și scrie numărul în căsuță.'],
+              ] as const).map(([kind, text]) => ({ sec: 'litere', title: LIT_GROUP_TITLES[kind], text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: litShortLabel, tall: true })),
+              { sec: 'litere', title: `${LIT_GROUP_TITLES.ini} Alege litera`, text: 'Imagini și câte trei litere: copilul o încercuiește pe cea cu care începe cuvântul (clasa pregătitoare). „Până la L”: doar literele învățate până la L, în ordinea abecedarului.', items: allItems.filter((i) => i.startsWith('ini:c:')), cols: 'grid-cols-3 sm:grid-cols-4', show: litShortLabel, fold: true },
+              { sec: 'litere', title: `${LIT_GROUP_TITLES.ini} Scrie litera`, text: 'Imagini și un rând de caiet: copilul scrie de mână litera de început (clasa I). „Până la R”: doar literele învățate până la R, în ordinea manualului.', items: allItems.filter((i) => i.startsWith('ini:w:')), cols: 'grid-cols-3 sm:grid-cols-4', show: litShortLabel, fold: true },
+              { sec: 'litere', title: LIT_GROUP_TITLES.sjoin, text: 'ca + să = casă: silabele lipite și cuvântul scris pe rând; două sau trei silabe la clasa pregătitoare, trei sau patru la clasa I.', items: allItems.filter((i) => i.startsWith('sjoin:')), cols: 'grid-cols-2 sm:grid-cols-4', show: litShortLabel, tall: true },
+              { sec: 'litere', title: LIT_GROUP_TITLES.smatch, text: 'Cartonașe cu silabe în coloane, de unit cu o linie, apoi cuvintele scrise lângă imaginile lor (imaginile se pot scoate, mai jos).', items: allItems.filter((i) => i.startsWith('smatch:')), cols: 'grid-cols-2 sm:grid-cols-4', show: litShortLabel, tall: true },
               // Sortare, grupare, orientare în spațiu (sorting-pages.ts)
               { sec: 'sortare', title: SORTING_KIND_TITLES.sort, text: 'Imagini de unit cu grupa lor: după fel, mărime sau formă.', items: allItems.filter((i) => i.startsWith('sort:')), cols: 'grid-cols-2 sm:grid-cols-3', show: sortingShortLabel },
               { sec: 'sortare', title: SORTING_KIND_TITLES.odd, text: 'Rânduri de câte patru imagini: copilul o taie pe cea din altă grupă. Seturile 4–6 sunt mai grele.', items: allItems.filter((i) => i.startsWith('odd:')), cols: 'grid-cols-6', show: sortingShortLabel },
@@ -447,6 +464,11 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 ['anag', 'Literele unui cuvânt amestecate, imaginea lui și rândul pe care copilul scrie cuvântul.'],
                 ['sent', 'Cuvintele unei propoziții amestecate, cu literă mică și fără punct: copilul o scrie cu literă mare și punct.'],
               ] as const).map(([kind, text]) => ({ sec: 'citire', title: `Citire și scriere: ${WORD_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: wordShortLabel, tall: true })),
+              // „Găsește greșeala” (more-pages.ts): letters of many kinds, or one letter after its lesson
+              { sec: 'citire', title: 'Citire și scriere: găsește greșeala', text: 'Fiecare cuvânt are o literă greșită (b/d, m/n, ș/s…): copilul o încercuiește și scrie cuvântul corect pe rând; „unele corecte”: cuvintele bune primesc o bifă (CP = clasa pregătitoare, semestrul al II-lea).', items: allItems.filter((i) => i.startsWith('err:')), cols: 'grid-cols-2 sm:grid-cols-3', show: moreShortLabel, tall: true },
+              { sec: 'citire', title: 'Citire și scriere: găsește greșeala, o literă', text: 'Greșelile doar la litera aleasă, după lecția ei; cuvintele după clasa aleasă sus.', items: allItems.filter((i) => i.startsWith('errl:')), cols: 'grid-cols-2 sm:grid-cols-4', show: moreShortLabel, fold: true },
+              // „Completează textul” (lit-pages.ts): the ready texts and the teacher's own, typed under the picker
+              { sec: 'citire', title: LIT_GROUP_TITLES.cloze, text: 'Un text scurt cu goluri: patru texte gata scrise (CP = clasa pregătitoare) sau „Textul meu”, scris mai jos, cu cuvintele de completat între paranteze drepte.', items: allItems.filter((i) => i.startsWith('cloze:')), cols: 'grid-cols-2 sm:grid-cols-3', show: litShortLabel, tall: true },
               // Fișe distractive (fun-pages.ts)
               ...([
                 ['color', 'Un desen cu numere de la 1 la 5 și culorile lor, cu numele culorii (merge și la imprimarea alb-negru).'],
@@ -507,6 +529,20 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 ['pict', 'Numără, colorează câte o căsuță pentru fiecare, apoi spune din care sunt mai multe (grădiniță).'],
                 ['more', 'Mai repede, mai cald, mai sus, mai întâi: încercuiește imaginea (grădiniță).'],
               ] as const).map(([kind, text]) => ({ sec: 'mem', title: `Matematică și explorare: ${MEM_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: memShortLabel })),
+              // problems with the children's names, even and odd, comparing a sum (more-pages.ts)
+              ...([
+                ['kids', 'Probleme cu numele copiilor', 'Probleme de adunare și scădere (la clasa a II-a și grupe egale) cu numele copiilor scrise mai jos.'],
+                ['kidw', 'Săptămâna lui…', 'O problemă pe zi, de luni până vineri, cu primul copil (sau primii doi) din listă: „O săptămână cu Tudor”.'],
+                ['par', 'Pare și impare', 'Perechi (clasa pregătitoare), șiruri din doi în doi, numere pare de încercuit, numere de sortat.'],
+                ['cmps', 'Compară o sumă', 'Calculează, apoi pune semnul: 3 + 4 ☐ 6; la clasa a II-a, două sume.'],
+              ] as const).map(([kind, title, text]) => ({ sec: 'mem', title: `Matematică și explorare: ${title.toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: moreShortLabel })),
+              // „Socotim cu imagini” (the sets, and one theme chosen for the page), „Compară grupurile”, „Careul de litere”, „Sudoku” (fise2-pages.ts)
+              { sec: 'mem', title: 'Matematică și explorare: socotim cu imagini', text: 'Scene cu imagini: unele se taie, se sparg, se sting sau pleacă (scădere), altele mai vin (adunare). Grădiniță: doar rezultatul; CP: operația, până la 10; clasa I: și semnul, până la 20.', items: allItems.filter((i) => i.startsWith('soc:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel },
+              { sec: 'mem', title: 'Socotim cu imagini: alege tema', text: 'Toată pagina cu tema aleasă; numerele după clasa aleasă sus (grădiniță și CP până la 10, clasa I până la 20).', items: allItems.filter((i) => i.startsWith('soct:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel },
+              { sec: 'mem', title: 'Matematică și explorare: compară grupurile', text: 'Două grupuri cu același fel de imagini: încercuiește-l pe cel mai mare (grădiniță); scrie câte sunt și <, > sau = (clasa pregătitoare).', items: allItems.filter((i) => i.startsWith('cmpg:')), cols: 'grid-cols-2', show: fise2ShortLabel },
+              { sec: 'citire', title: 'Citire și scriere: careul de litere', text: 'Cuvinte ascunse în careu, cu imaginea lor alături: 6 × 6 pe orizontală și verticală (CP, clasa I); 8 × 8 și pe diagonală (clasa a II-a).', items: allItems.filter((i) => i.startsWith('careu:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel, tall: true },
+              { sec: 'citire', title: 'Careul de litere: litera săptămânii', text: 'Cuvinte cu litera aleasă (întâi cele care încep cu ea); careul după clasa aleasă sus.', items: allItems.filter((i) => i.startsWith('careul:')), cols: 'grid-cols-6 sm:grid-cols-8', show: fise2ShortLabel, fold: true },
+              { sec: 'distractive', title: 'Sudoku pentru copii', text: 'Patru sudoku pe pagină, fiecare cu o singură rezolvare: 4 × 4 cu imagini (CP), cu numere (clasa I), 6 × 6 (clasa a II-a); rezolvările, pe pagina de răspunsuri.', items: allItems.filter((i) => i.startsWith('sudoku:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel },
               // „Test de antrenament EN II” (en2-pages.ts): the three tests of clasa a II-a, each with its barem
               { sec: 'en2', title: 'Evaluarea Națională, clasa a II-a', text: 'Teste de antrenament ca la Evaluarea Națională: scris, citit, matematică și explorarea mediului, cu barem și calificative. Altă variantă la fiecare apăsare (planul complet). Fiecare test are mai multe pagini.', items: allItems.filter((i) => i.startsWith('en2:')), cols: 'grid-cols-3', show: en2ShortLabel, many: true },
               // Limba și literatura română, clasa a III-a și a IV-a (r34-pages.ts)
@@ -599,6 +635,10 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 Niciun joc cu acest nume aici. <a href={`/cauta?q=${encodeURIComponent(setFilter.trim())}`} className="font-bold text-blue-700 underline underline-offset-2">Caută în toate fișele</a>
               </p>
             )}
+            {/* „Probleme cu numele copiilor”, „Săptămâna lui…”: the names, kept in this browser only */}
+            <ProblemNamesField />
+            {/* „Completează textul”: the options and the teacher's text; „Lipește silabele”: the pictures (lit-pages.ts) */}
+            <LiteracyFields />
           </div>
         ) : (
         <div className={`grid gap-1.5 p-2 bg-slate-50 rounded-lg border border-slate-200 ${config.category === 'prewrite' || config.category === 'shapes' ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-6 sm:grid-cols-7 lg:grid-cols-8'}`}>
@@ -686,6 +726,8 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
 
       {/* 2b. How many rows each chosen item gets (traced categories only); a lesson counts its rows by part */}
       {traced && (lesson ? <LessonPanel pages={pages} onShowPaywall={onShowPaywall} /> : <ItemRows pages={pages} />)}
+      {/* 2c. „Aranjarea paginii”: the instruction, the columns, how much of the page the exercise takes (compose.ts) */}
+      <PageLayoutPanel onShowPaywall={onShowPaywall} />
       {config.category === 'letters' && !lesson && (
         // the pictures beside the letters (avion, balon…): here, where the letters are chosen, not hidden under „Avansat”
         <label className="flex items-center gap-3 cursor-pointer hover:bg-slate-50 p-2 -mx-2 rounded-lg transition-colors min-h-[44px]">

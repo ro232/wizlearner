@@ -8,7 +8,7 @@ import type { TileArt } from '@/components/home/tile-art-ids';
 /**
  * The big letters and digits on the home page's square tiles, drawn by the very renderer of the
  * sheets (the letters of the PDF, their numbered start dots, arrows and traced copies) on the
- * ruling of a sheet. Static SVGs built once (src/app/miniaturi/[id]/semn.svg); the page loads
+ * ruling of a sheet. Static SVGs built once (src/app/miniaturi/[fisa]/semn.svg); the page loads
  * them as <img>, so the glyphs never reach the browser's scripts.
  *
  * Every picture is cut tight around its letters, top to bottom; the ruling runs far past both

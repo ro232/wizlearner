@@ -87,6 +87,8 @@ interface WorksheetState {
   setCustomTitle: (title: string) => void;
   setSchoolName: (name: string) => void;
   setCurriculumLevel: (level: WorksheetConfig['curriculumLevel'] | null) => void;
+  /** „Aranjarea paginii”: change some of its fields (undefined removes one); nothing left removes the layout (the sheet as always). */
+  setPageLayout: (patch: Partial<NonNullable<WorksheetConfig['pageLayout']>>) => void;
   resetConfig: () => void;
   setTier: (tier: Tier) => void;
   setLanguage: (lang: 'en' | 'ro') => void;
@@ -150,6 +152,22 @@ export const useWorksheetStore = create<WorksheetState>()(persist((set) => ({
     delete config.evaluation;
     delete config.evaluationAnswers;
     delete config.lesson;
+    // the layout is of the sheet that was (its instruction and second exercise belong to another category)
+    delete config.pageLayout;
+    return { config };
+  }),
+  setPageLayout: (patch) => set((state) => {
+    const merged: Record<string, unknown> = { ...state.config.pageLayout, ...patch };
+    for (const k of Object.keys(merged)) if (merged[k] === undefined || merged[k] === '') delete merged[k];
+    // the rest and the second exercise only mean something when the exercise does not take the whole page
+    if (!merged.share) {
+      delete merged.rest;
+      delete merged.second;
+    }
+    if (merged.rest !== 'other') delete merged.second;
+    const config = { ...state.config };
+    if (Object.keys(merged).length) config.pageLayout = merged as WorksheetConfig['pageLayout'];
+    else delete config.pageLayout;
     return { config };
   }),
   setMathRange: (mathRange) => set((state) => ({ config: { ...state.config, mathRange } })),

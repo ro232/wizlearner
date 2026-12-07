@@ -152,8 +152,31 @@ sheet('en2-scris', { category: 'games', selectedItems: ['en2:scris'], curriculum
 sheet('en2-citit-varianta-3', { category: 'games', selectedItems: ['en2:citit'], curriculumLevel: 'II', variantSeed: 3, mathAnswers: true });
 sheet('en2-mate-varianta-2', { category: 'games', selectedItems: ['en2:mate'], curriculumLevel: 'II', variantSeed: 2, childName: 'Ana Popescu', mathAnswers: true });
 sheet('lectia-dictando', { letterMode: 'paired', selectedItems: ['Șș'], backgroundPattern: 'dictando', variantSeed: 2, lesson: { counts: lesson(2, 2, 2, 1), words: ['șal', 'școală', 'șarpe'], sentence: 'Am o șapcă.' } });
+// the sheets of more-pages.ts, with their answers: „Găsește greșeala” (both modes, one letter), the problems with the children's names
+// (typed names, „Săptămâna lui…”), „Pare și impare” (every kind of page), „Compară o sumă” (a sum and a number, two sums)
+sheet('gaseste-greseala', { category: 'games', selectedItems: ['err:1', 'err:4', 'err:6', 'errl:u:M'], curriculumLevel: 'I', mathAnswers: true });
+sheet('probleme-cu-numele-copiilor', { category: 'games', selectedItems: ['kids:1', 'kids:3', 'kids:4', 'kidw:2'], problemNames: ['Tudor', 'Dominic', 'Maria', 'Ana'], curriculumLevel: 'I', mathAnswers: true });
+sheet('pare-si-impare', { category: 'games', selectedItems: ['par:1', 'par:2', 'par:4', 'par:5', 'par:7'], curriculumLevel: 'I', mathAnswers: true });
+sheet('compara-o-suma', { category: 'games', selectedItems: ['cmps:1', 'cmps:3', 'cmps:4', 'cmps:5'], curriculumLevel: 'II', mathAnswers: true });
+// the literacy sheets (lit-pages.ts), with their answers: „Completează textul” (the four ready texts and the teacher's own, with the
+// first letters and the writing rows), „Vocalele” (every kind), „Cu ce sunet începe?” (both modes, all letters and a stage),
+// „Lipește silabele” (pairs, four syllables, the cards in two and three columns and in halves)
+sheet('completeaza-textul', { category: 'games', selectedItems: ['cloze:1', 'cloze:2', 'cloze:3', 'cloze:4', 'cloze:t'], curriculumLevel: 'II', mathAnswers: true, literacy: { clozeText: 'Iarna în parc\nA nins toată [noaptea]. Dimineața, parcul era [alb]. Ana și Radu au ieșit cu [sania].\nLa prânz, mama i-a chemat acasă. Aveau obrajii [roșii] de frig, dar erau [veseli].', clozeFirst: true, clozeLines: true } });
+sheet('vocalele', { category: 'games', selectedItems: ['vowc:1', 'vowc:4', 'vowm:1', 'vowm:3', 'vows:1', 'vows:3', 'vown:1', 'vown:3'], curriculumLevel: 'I', mathAnswers: true });
+sheet('cu-ce-sunet-incepe', { category: 'games', selectedItems: ['ini:c:all', 'ini:c:L', 'ini:w:all', 'ini:w:Ș'], curriculumLevel: 'CP', mathAnswers: true });
+sheet('lipeste-silabele', { category: 'games', selectedItems: ['sjoin:1', 'sjoin:4', 'smatch:1', 'smatch:2', 'smatch:4'], curriculumLevel: 'CP', mathAnswers: true });
 // „Grupuri de litere” chosen like letters
 sheet('grupuri-de-litere', { letterMode: 'lowercase', selectedItems: ['ce', 'ci', 'ge', 'gi', 'che', 'chi', 'ghe', 'ghi'] });
+// „Aranjarea paginii” (compose.ts): the teacher's instruction, two columns of mixed operations; adunări on the top half and
+// compară numerele under them; missing letters on 3/4 of the page with writing lines under them
+sheet('compusa-adunari-scaderi-2-coloane', { category: 'math', selectedItems: ['mix'], mathRange: 20, mathAnswers: true, pageLayout: { instruction: 'Calculează. Atenție la semn: unele sunt adunări, altele scăderi!', cols: 2 } });
+sheet('compusa-adunari-jumatate-compara', { category: 'math', selectedItems: ['add'], mathRange: 10, mathAnswers: true, pageLayout: { share: '1/2', rest: 'other', second: 'cmp' } });
+sheet('compusa-litere-lipsa-3-4-randuri', { category: 'games', selectedItems: ['miss:1'], curriculumLevel: 'CP', pageLayout: { instruction: 'Scrie litera care lipsește. Apoi scrie pe rânduri două cuvinte cu A.', share: '3/4', rest: 'lines' } });
+// „Socotim cu imagini” (a set and a theme chosen by the teacher) and „Compară grupurile”, „Careul de litere” (a theme of each
+// class, the week's letter), „Sudoku pentru copii” (pictures, 4 × 4, 6 × 6), with their answers (fise2-pages.ts)
+sheet('socotim-cu-imagini', { category: 'games', selectedItems: ['soc:3', 'soct:pasari', 'cmpg:2'], curriculumLevel: 'CP', mathAnswers: true });
+sheet('careul-de-litere', { category: 'games', selectedItems: ['careu:1', 'careu:5', 'careul:M'], curriculumLevel: 'I', mathAnswers: true });
+sheet('sudoku-pentru-copii', { category: 'games', selectedItems: ['sudoku:1', 'sudoku:3', 'sudoku:6'], mathAnswers: true });
 SAMPLES['grupa'] = () => buildGroupPages({ names: ['Ana', 'Ștefan'], themeId: THEMES[0].id, letters: ['M'], letterMode: 'uppercase', difficulty: 'beginner', withFindPages: true }).pages;
 SAMPLES['caiet-nume'] = () => buildNameBookPages('Ioana', 'print');
 // the name sheet of /nume and of the home page's demo: the name once in the header („Nume: Maria”), then traced

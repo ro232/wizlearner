@@ -106,8 +106,8 @@ describe('home page', () => {
     expect(launcher).toContain('<Sheet src="/nume/fisa.svg" />');
     expect(launcher).toContain("<Stack src={doorThumbSvg('grupa')} />");
     expect(launcher).toContain("<Sheet src={doorThumbSvg('evaluare')} />");
-    const route = readFileSync('src/app/miniaturi/[id]/semn.svg/route.ts', 'utf8');
-    expect(route).toContain('TILE_ART.map((id) => ({ id }))');
+    const route = readFileSync('src/app/miniaturi/[fisa]/semn.svg/route.ts', 'utf8');
+    expect(route).toContain('TILE_ART.map((fisa) => ({ fisa }))');
     for (const id of TILE_ART) {
       expect(tileArtUrl(id)).toBe(`/miniaturi/${id}/semn.svg`);
       expect(launcher, id).toContain(`<Glyphs id="${id}" />`);
@@ -140,7 +140,7 @@ describe('home page', () => {
     expect(doors).toContain("title: 'Test pentru Evaluarea Națională, clasa a II-a'");
     // the pictures: /nume/fisa.svg (the hero's) and one static SVG per other door
     expect(existsSync('src/app/nume/fisa.svg/route.ts')).toBe(true);
-    const route = readFileSync('src/app/miniaturi/[id]/fisa.svg/route.ts', 'utf8');
+    const route = readFileSync('src/app/miniaturi/[fisa]/fisa.svg/route.ts', 'utf8');
     for (const id of DOOR_THUMBS) {
       expect(doorThumbSvg(id)).toBe(`/miniaturi/${id}/fisa.svg`);
       expect(doors, id).toContain(`doorThumbSvg('${id}')`);

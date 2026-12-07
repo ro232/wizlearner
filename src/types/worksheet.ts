@@ -36,6 +36,39 @@ export interface LessonConfig {
   test?: true;
 }
 
+/** How much of the page the exercise takes; the rest is free space or a second exercise. */
+export type PageShare = 'full' | '3/4' | '1/2';
+/** What fills the rest of the page: writing lines, an empty box, or a second exercise. */
+export type PageRest = 'lines' | 'blank' | 'other';
+
+/** „Aranjarea paginii”: every field optional, unset = the sheet as it always was. */
+export interface PageLayout {
+  /** The teacher's instruction (≤ 200 characters, 1–3 lines); unset or empty: the sheet's own (or none). */
+  instruction?: string;
+  /** Columns of the exercises (1–4), for the sheets made of exercise items; unset: the sheet's own. */
+  cols?: number;
+  /** Unset: the whole page. */
+  share?: Exclude<PageShare, 'full'>;
+  /** What fills the rest of the page when the share is not the whole page; unset: writing lines. */
+  rest?: PageRest;
+  /** The second exercise (an item of the same category) when `rest` is 'other'. */
+  second?: string;
+}
+
+/** The options of the literacy sheets of „Jocuri” (worksheet/lit-*.ts); every field optional, unset = the default. */
+export interface LiteracyOptions {
+  /** „Completează textul”: the teacher's text, the words to fill in between [square brackets] (≤ 650 characters). */
+  clozeText?: string;
+  /** The words of the gaps above the text, shuffled; unset: on. */
+  clozeBank?: boolean;
+  /** Each gap shows the first letter of its word; unset: off. */
+  clozeFirst?: boolean;
+  /** Writing rows under the text, to write it again with the words filled in; unset: off. */
+  clozeLines?: boolean;
+  /** „Lipește silabele”: without the pictures of the words; unset: with them. */
+  noPictures?: true;
+}
+
 export interface WorksheetConfig {
   // Content
   category: ContentCategory;
@@ -126,6 +159,22 @@ export interface WorksheetConfig {
    * the letter, its syllables, words with it, a sentence. Unset (the usual case): the sheet is built as always.
    */
   lesson?: LessonConfig;
+  /**
+   * „Probleme cu numele copiilor” / „Săptămâna lui…” (worksheet/name-problems.ts): the children's names the problems use,
+   * typed by the teacher. Kept only in this browser: saving or sharing a sheet leaves them out (saved.ts configForSaving).
+   */
+  problemNames?: string[];
+  /**
+   * „Aranjarea paginii” (worksheet/compose.ts): the teacher's instruction under the header, the columns of the
+   * exercises, how much of the page the exercise takes and what fills the rest (free space or a second exercise).
+   * Unset (the usual case): every sheet exactly as it always was.
+   */
+  pageLayout?: PageLayout;
+  /**
+   * The literacy sheets of „Jocuri” (worksheet/lit-*.ts): the teacher's text of „Completează textul” and its options, the
+   * pictures of „Lipește silabele”. The text is kept with the sheet; saving it takes the child's name out (saved.ts).
+   */
+  literacy?: LiteracyOptions;
 
   // Header
   childName: string;

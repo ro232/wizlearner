@@ -16,8 +16,9 @@ import { DOOR_THUMBS, type DoorThumb } from '@/components/home/door-thumbs';
 export const dynamic = 'force-static';
 export const dynamicParams = false;
 
+/** The segment is named [fisa] because /miniaturi/[fisa] (the cards of /cauta) shares it; here it is a DoorThumb id. */
 export function generateStaticParams() {
-  return DOOR_THUMBS.map((id) => ({ id }));
+  return DOOR_THUMBS.map((fisa) => ({ fisa }));
 }
 
 const SHEETS: Record<DoorThumb, () => WorksheetConfig> = {
@@ -29,8 +30,8 @@ const SHEETS: Record<DoorThumb, () => WorksheetConfig> = {
 /** Tenths of a millimetre are plenty at this size and make the file about a third smaller. */
 const roundNumbers = (svg: string) => svg.replace(/(\d+\.\d)\d+/g, '$1');
 
-export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
-  const { id } = await props.params;
+export async function GET(_req: Request, props: { params: Promise<{ fisa: string }> }) {
+  const { fisa: id } = await props.params;
   const make = (SHEETS as Record<string, (() => WorksheetConfig) | undefined>)[id];
   if (!make) return new Response('Not found', { status: 404 });
   const [first] = buildWorksheetPages(make(), 'full');

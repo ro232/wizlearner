@@ -11,6 +11,9 @@ import { isFreeM34Item, isM34Item } from '@/lib/worksheet/m34';
 import { isFreeR34Item, isR34Item } from '@/lib/worksheet/r34';
 import { isFreeWordItem, isWordItem } from '@/lib/worksheet/word-sets';
 import { isEn2Item } from '@/lib/worksheet/en2';
+import { isFreeMoreItem, isMoreItem } from '@/lib/worksheet/more-sets';
+import { isFise2Item, isFreeFise2Item } from '@/lib/worksheet/fise2-sets';
+import { isFreeLitItem, isLitItem } from '@/lib/worksheet/lit-sets';
 
 /**
  * One place that decides whether an item is usable on a tier. The item picker,
@@ -47,6 +50,9 @@ export function isItemAllowed(item: string, category: ContentCategory, tier: Tie
     case 'games': {
       // Free: find a free letter, count to 5, connect the dots of the star.
       const [kind, arg = ''] = item.split(':');
+      // „Socotim cu imagini”, „Compară grupurile”, „Careul de litere”, „Sudoku” (fise2-sets.ts): the first set of each class,
+      // the first theme; the letter's word search by its letter
+      if (isFise2Item(item)) return isFreeFise2Item(item, (l) => isItemAllowed(l, 'letters', tier));
       if (kind === 'find') return isItemAllowed(arg, 'letters', tier);
       // „Sunete și silabe”: the sounds A–E and set 1 of each exercise (made of A–E words)
       if (kind === 'sound') return isItemAllowed(arg, 'letters', tier);
@@ -68,6 +74,10 @@ export function isItemAllowed(item: string, category: ContentCategory, tier: Tie
       // „Citire și scriere” ("read:<kind>:<set>"): the first set of each class (CP 1, I 1, II 1) of each kind
       // the word work of „Citire și scriere” (word-sets.ts): the first set of each class of each kind, the same rule
       if (isWordItem(item)) return isFreeWordItem(item);
+      // „Găsește greșeala”, the problems with names, „Pare și impare”, „Compară o sumă” (more-sets.ts): the same rule; „o literă” by its letter
+      if (isMoreItem(item)) return isFreeMoreItem(item, (l) => isItemAllowed(l, 'letters', tier));
+      // „Completează textul”, „Vocalele”, „Cu ce sunet începe?”, „Lipește silabele” (lit-sets.ts): the same rule; the teacher's text is free
+      if (isLitItem(item)) return isFreeLitItem(item);
       if (kind === 'read') {
         const levels = READING_LEVELS[arg as ReadKind];
         const n = Number(item.split(':')[2]);
