@@ -6,6 +6,7 @@ import { CONTENT_UPDATED, absoluteUrl } from '@/lib/seo/site';
 import { HOW_TO_ITEMS, HOW_TO_ROOT, howToPath } from '@/lib/letters/slugs';
 import { isLiveLevel } from '@/lib/features';
 import { EN2_PATH } from '@/lib/en2-page';
+import { GAMES, GAMES_ROOT, gamePath } from '@/lib/games/catalog';
 
 /**
  * Not listed: „Caiet KDP” (/book, the owner's own tool, noindex) and the pages of clasa a III-a and
@@ -34,6 +35,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/saptamana', 0.8, 'weekly'),
     page(EN2_PATH, 0.8),
     page(HOW_TO_ROOT, 0.7),
+    page(GAMES_ROOT, 0.7),
+    ...GAMES.map((g) => page(gamePath(g.slug), 0.5)),
     ...HOW_TO_ITEMS.map((i) => page(howToPath(i.slug), 0.5)),
     page(LANDING_ROOT, 0.8, 'weekly'),
     ...LANDING_CLASSES.filter((c) => isLiveLevel(c.cls.level)).map((c) => page(c.path, 0.7)),

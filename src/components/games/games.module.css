@@ -1,0 +1,46 @@
+/* Calm motion for the games: a soft nudge on a wrong answer, a small pop on a right one. */
+
+.nudge {
+  animation: nudge 420ms ease-in-out;
+}
+
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.pop {
+  animation: pop 320ms ease-out;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.85); }
+  60% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+.fadeIn {
+  animation: fadeIn 260ms ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* the start dot of the stroke to trace breathes slowly */
+.breathe {
+  animation: breathe 1.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.35; }
+  50% { transform: scale(1.35); opacity: 0.12; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nudge, .pop, .fadeIn, .breathe { animation: none; }
+}
