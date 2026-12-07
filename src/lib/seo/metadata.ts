@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { BRAND_NAME } from '@/lib/brand';
+import { OPEN_ACCESS } from '@/lib/open-access';
+import { CLASS_SCOPE } from '@/lib/features';
 
 /**
  * Titles, descriptions and canonical addresses of the pages that cannot export `metadata`
@@ -11,12 +13,12 @@ export const SITE_NAME = BRAND_NAME;
 export const TITLE_MAX = 60;
 export const DESCRIPTION_MAX = 155;
 
-export const DEFAULT_TITLE = 'Fișe de lucru pe programă, de la grădiniță la clasa a IV-a';
+export const DEFAULT_TITLE = `Fișe de lucru pe programă, ${CLASS_SCOPE}`;
 export const DEFAULT_DESCRIPTION =
-  'Fișe PDF de la grădiniță la clasa a IV-a, cu codul competenței pe pagină. Evaluări, planificare și fișe cu numele fiecărui copil.';
+  `Fișe PDF ${CLASS_SCOPE}, cu codul competenței pe pagină. Evaluări, planificare și fișe cu numele fiecărui copil.`;
 
 /** The shared preview image for links sent on WhatsApp, Facebook etc. (src/app/opengraph-image.tsx). */
-export const OG_IMAGE = { url: '/opengraph-image', width: 1200, height: 630, alt: `${BRAND_NAME} – fișe de lucru pe programă, de la grădiniță la clasa a IV-a` };
+export const OG_IMAGE = { url: '/opengraph-image', width: 1200, height: 630, alt: `${BRAND_NAME} – fișe de lucru pe programă, ${CLASS_SCOPE}` };
 
 interface PageMeta {
   /** Full <title> when `absolute`, otherwise the part before „ · <brand>”. */
@@ -69,14 +71,22 @@ export const ROUTE_META = {
     title: 'Planșe, cartonașe și diplome pentru clasă',
     description: 'Alfabetul pentru perete, cartonașe și jetoane de decupat, diplome cu numele copiilor, orarul și panoul „Ziua de azi”. PDF A4 gata de printat.',
   },
+  // the owner's own tool: in no menu, not in the sitemap, not for search engines
   '/book': {
     title: 'Caiet de scris pentru Amazon KDP, cu copertă',
     description: 'Faci un caiet de scris de 60 de pagini pentru Amazon KDP: interior și copertă la dimensiunile cerute, în română sau engleză, ca PDF.',
+    noindex: true,
   },
-  '/preturi': {
-    title: 'Prețuri: gratuit sau varianta completă',
-    description: 'Ce primești gratuit și ce aduce varianta completă: tot alfabetul, fișe pentru toată grupa, orice cuvânt de trasat și caietul KDP fără filigran.',
-  },
+  // the test period (OPEN_ACCESS): everything is free, and the page says so
+  '/preturi': OPEN_ACCESS
+    ? {
+        title: 'Prețuri: acum totul e gratuit',
+        description: 'Acum toate fișele și uneltele sunt gratuite, fără cont și fără card. Un abonament va exista mai târziu, doar pentru cine îl alege.',
+      }
+    : {
+        title: 'Prețuri: gratuit sau varianta completă',
+        description: 'Ce primești gratuit și ce aduce varianta completă: tot alfabetul, fișe pentru toată grupa, orice cuvânt de trasat, planificarea pe tot anul.',
+      },
   // The two dashboards: personal start pages, not for search engines.
   '/panou/cadru': {
     title: 'Panoul cadrului didactic',

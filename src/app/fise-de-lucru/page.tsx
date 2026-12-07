@@ -4,7 +4,8 @@ import { ArrowRight } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { pageMetadata } from '@/lib/seo/metadata';
-import { LANDING_CLASSES, LANDING_INDEX } from '@/lib/seo/landing';
+import { LIVE_LANDING_CLASSES, LANDING_INDEX } from '@/lib/seo/landing';
+import { SOON_LEVELS_NOTE } from '@/lib/features';
 
 export const metadata: Metadata = pageMetadata({ title: LANDING_INDEX.title, absoluteTitle: true, description: LANDING_INDEX.description, path: LANDING_INDEX.path });
 
@@ -27,7 +28,7 @@ export default function LandingIndexPage() {
           </div>
         </section>
 
-        {LANDING_CLASSES.map((c) => (
+        {LIVE_LANDING_CLASSES.map((c) => (
           <section key={c.cls.slug} className="py-10 border-b border-line" aria-labelledby={`clasa-${c.cls.slug}`}>
             <div className="max-w-[1120px] mx-auto px-4 sm:px-6">
               <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
@@ -53,6 +54,7 @@ export default function LandingIndexPage() {
             </div>
           </section>
         ))}
+        <p className="max-w-[1120px] mx-auto px-4 sm:px-6 py-8 text-sm text-slate-600">{SOON_LEVELS_NOTE}.</p>
       </main>
       <Footer />
     </div>

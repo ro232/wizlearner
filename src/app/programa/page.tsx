@@ -5,9 +5,10 @@ import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { CLASS_PAGES, coverageCount, headlineItems } from '@/lib/curriculum/presets';
+import { CLASS_SCOPE, SOON_LEVELS_NOTE, isLiveLevel } from '@/lib/features';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Fișe pe programă: de la grădiniță la clasa a IV-a',
+  title: `Fișe pe programă: ${CLASS_SCOPE}`,
   absoluteTitle: true,
   description: 'Competențele din programa școlară, cu fișele de lucru potrivite pentru fiecare. Codul competenței se tipărește pe fișă, pentru portofoliu și planificare.',
   path: '/programa',
@@ -29,7 +30,7 @@ export default function CurriculumIndexPage() {
         </section>
         <section className="py-12">
           <ul className="max-w-[1120px] mx-auto px-4 sm:px-6 grid gap-4 sm:grid-cols-2">
-            {CLASS_PAGES.map((c) => {
+            {CLASS_PAGES.filter((c) => isLiveLevel(c.level)).map((c) => {
               // limba română and matematică; the other subjects are counted on the class page (HEADLINE_PROGRAMMES)
               const { covered: withSheets, total } = coverageCount(headlineItems(c));
               return (
@@ -50,6 +51,7 @@ export default function CurriculumIndexPage() {
               );
             })}
           </ul>
+          <p className="max-w-[1120px] mx-auto px-4 sm:px-6 mt-6 text-sm text-slate-600">{SOON_LEVELS_NOTE}.</p>
           <p className="max-w-[1120px] mx-auto px-4 sm:px-6 mt-8 text-slate-700">
             Cauți fișele pe teme (adunări, citire, ceasul…)? Vezi{' '}
             <Link href="/fise-de-lucru" className="font-bold underline">fișele de lucru pe clase</Link>.
@@ -60,8 +62,7 @@ export default function CurriculumIndexPage() {
           </p>
           <p className="max-w-[1120px] mx-auto px-4 sm:px-6 mt-4 text-sm text-slate-600">
             Textele competențelor sunt preluate cuvânt cu cuvânt din programele în vigoare în anul școlar 2026–2027: Curriculumul pentru
-            educație timpurie (OMEN nr. 4694/2019), programele pentru clasa pregătitoare, clasa I și clasa a II-a (OMEN nr. 3418/2013) și
-            programele de Limba și literatura română și de Matematică pentru clasele a III-a și a IV-a (OMEN nr. 5003/2014).
+            educație timpurie (OMEN nr. 4694/2019), programele pentru clasa pregătitoare, clasa I și clasa a II-a (OMEN nr. 3418/2013).
           </p>
         </section>
       </main>

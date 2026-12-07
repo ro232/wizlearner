@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { isLiveLevel } from '@/lib/features';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
@@ -23,6 +24,8 @@ export function generateMetadata({ params }: { params: { clasa: string } }): Met
     absoluteTitle: true,
     description: `Toate ${what} ${c.at}, cu fișele de lucru potrivite pentru fiecare. Codul competenței se tipărește pe fișă.`,
     path: `/programa/${c.slug}`,
+    // clasa a III-a and a IV-a are „în lucru” (features.ts): the page opens, search engines leave it out
+    noindex: !isLiveLevel(c.level),
   });
 }
 
@@ -150,7 +153,7 @@ export default function ClassCurriculumPage({ params }: { params: { clasa: strin
             <p>Textele sunt preluate cuvânt cu cuvânt din programa în vigoare în anul școlar 2026–2027 ({order}).</p>
             <p>
               Alte clase:{' '}
-              {CLASS_PAGES.filter((o) => o.slug !== c.slug).map((o, i, all) => (
+              {CLASS_PAGES.filter((o) => o.slug !== c.slug && isLiveLevel(o.level)).map((o, i, all) => (
                 <span key={o.slug}>
                   <Link href={`/programa/${o.slug}`} className="underline">{o.title}</Link>
                   {i < all.length - 1 ? ' · ' : ''}

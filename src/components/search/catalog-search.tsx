@@ -3,12 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ArrowRight, Check, Lock, Search, X } from 'lucide-react';
+import { ArrowRight, Check, Lock, Search, Wrench, X } from 'lucide-react';
 import { track } from '@/lib/analytics';
 import type { SchoolLevel } from '@/lib/curriculum/sheet';
 import { CLASSES, KINDS, SUBJECTS, entryHref, filtersFromQuery, filtersToQuery, openLevel, prepare, resultBand, search, type CatalogEntry, type Filters } from '@/lib/catalog/search';
 import { fise } from '@/components/worksheet/plural';
 import { OPEN_ACCESS } from '@/lib/open-access';
+import { isLiveLevel } from '@/lib/features';
+import { searchTools, type ToolResult } from '@/lib/catalog/tools';
 
 /** The sheet builder is heavy: it is fetched only when a result is on screen (sheet-thumb.tsx). */
 const SheetThumb = dynamic(() => import('./sheet-thumb'), { ssr: false });
@@ -72,6 +74,34 @@ function Thumb({ entry, level }: { entry: CatalogEntry; level: SchoolLevel }) {
   );
 }
 
+/** The classes on offer (features.ts): clasa a III-a and a IV-a are „în lucru”, so they have no chip. */
+const LIVE_CLASSES = CLASSES.filter((c) => isLiveLevel(c.id));
+
+/** A tool of the site that fits the search („cum se scrie m”, „planificare”): a plain link to its page. */
+function ToolCard({ tool }: { tool: ToolResult }) {
+  return (
+    <li>
+      <Link
+        href={tool.href}
+        prefetch={false}
+        data-tool-result={tool.id}
+        onClick={() => track('search_open', { kind: 'unealta' })}
+        className="group flex h-full items-start gap-3 rounded-2xl border border-brand/40 bg-brand-soft/40 p-4 hover:bg-brand-soft"
+      >
+        <span className="shrink-0 w-10 h-10 rounded-xl bg-white text-brand flex items-center justify-center" aria-hidden>
+          <Wrench className="w-5 h-5" />
+        </span>
+        <span className="min-w-0">
+          <span className="flex items-center gap-1 text-[17px] font-bold leading-snug text-ink group-hover:underline decoration-brand/40 underline-offset-2">
+            {tool.title} <ArrowRight className="w-4 h-4 shrink-0" aria-hidden />
+          </span>
+          <span className="mt-0.5 block text-sm leading-snug text-slate-700">{tool.text}</span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
 function Card({ entry, level }: { entry: CatalogEntry; level?: SchoolLevel }) {
   const at = openLevel(entry, level);
   const codes = entry.codes[at];
@@ -112,7 +142,7 @@ function Card({ entry, level }: { entry: CatalogEntry; level?: SchoolLevel }) {
   );
 }
 
-export function CatalogSearch({ entries }: { entries: CatalogEntry[] }) {
+export function CatalogSearch({ entries, totalText }: { entries: CatalogEntry[]; totalText: string }) {
   const prepared = useMemo(() => prepare(entries), [entries]);
   const [filters, setFilters] = useState<Filters>(EMPTY);
   const [shown, setShown] = useState(PAGE);
@@ -129,6 +159,7 @@ export function CatalogSearch({ entries }: { entries: CatalogEntry[] }) {
   }, []);
 
   const results = useMemo(() => search(prepared, filters), [prepared, filters]);
+  const tools = useMemo(() => searchTools(filters.q), [filters.q]);
   const active = !!(filters.q.trim() || filters.level || filters.subject || filters.kind || filters.free || filters.answers);
 
   const change = (next: Partial<Filters>) => {
@@ -175,7 +206,7 @@ export function CatalogSearch({ entries }: { entries: CatalogEntry[] }) {
 
   return (
     <div data-search-ready={ready || undefined}>
-      <form role="search" aria-label="Caută fișe" onSubmit={(e) => { e.preventDefault(); input.current?.blur(); }} className="relative max-w-2xl">
+      <form role="search" aria-label="Caută în fișe gata făcute" onSubmit={(e) => { e.preventDefault(); input.current?.blur(); }} className="relative max-w-2xl">
         <label htmlFor="cauta-q" className="sr-only">Ce fișă cauți?</label>
         <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" aria-hidden />
         <input
@@ -200,7 +231,7 @@ export function CatalogSearch({ entries }: { entries: CatalogEntry[] }) {
 
       <div className="mt-6 space-y-3">
         <ChipRow label="Clasa">
-          {CLASSES.map((c) => <Chip key={c.id} active={filters.level === c.id} onClick={() => toggle('level', c.id)}>{c.short}</Chip>)}
+          {LIVE_CLASSES.map((c) => <Chip key={c.id} active={filters.level === c.id} onClick={() => toggle('level', c.id)}>{c.short}</Chip>)}
         </ChipRow>
         <ChipRow label="Materia">
           {SUBJECTS.map((s) => <Chip key={s.id} active={filters.subject === s.id} onClick={() => toggle('subject', s.id)}>{s.label}</Chip>)}
@@ -214,7 +245,7 @@ export function CatalogSearch({ entries }: { entries: CatalogEntry[] }) {
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-2">
         <p role="status" aria-live="polite" className="text-lg font-bold text-ink" data-count={count}>
-          {count === 0 ? 'Nicio fișă găsită' : active ? `${fise(count)} ${count === 1 ? 'găsită' : 'găsite'}` : `Toate cele ${fise(count)}`}
+          {count === 0 ? (tools.length ? `Nicio fișă, dar ${tools.length === 1 ? 'o unealtă potrivită' : `${tools.length} unelte potrivite`}` : 'Nicio fișă găsită') : active ? `${fise(count)} ${count === 1 ? 'găsită' : 'găsite'}` : `${totalText.charAt(0).toLocaleUpperCase('ro')}${totalText.slice(1)}`}
         </p>
         {active && (
           <button type="button" onClick={reset} className="min-h-10 text-sm font-bold text-brand underline decoration-brand/30 underline-offset-4 hover:text-brand">
@@ -224,7 +255,15 @@ export function CatalogSearch({ entries }: { entries: CatalogEntry[] }) {
       </div>
 
       <div id="cauta-rezultate">
-        {count === 0 ? (
+        {tools.length > 0 && (
+          <section aria-labelledby="cauta-unelte" className="mt-5" data-tools>
+            <h2 id="cauta-unelte" className="text-sm font-bold uppercase tracking-wide text-slate-600">Unelte</h2>
+            <ul className="mt-2 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {tools.map((t) => <ToolCard key={t.id} tool={t} />)}
+            </ul>
+          </section>
+        )}
+        {count === 0 && tools.length > 0 ? null : count === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-line bg-white p-6 sm:p-8">
             <p className="text-lg font-bold text-ink">Nu am găsit nimic pentru căutarea ta.</p>
             <ul className="mt-2 list-disc pl-5 text-slate-700 space-y-1">

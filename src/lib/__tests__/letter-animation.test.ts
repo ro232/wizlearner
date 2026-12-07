@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { FOOTER_LINKS } from '@/components/layout/footer';
 import { getGlyph, ALPHABETS, GLYPH_DEFS } from '@/lib/glyphs/data';
 import { buildAnimationPlan, frameAt, scriptGlyph, strokeArrows, strokeEnd, timingFor, CURSIVE_TIMING, DEFAULT_TIMING, type AnimationPlan } from '@/lib/glyphs/animation';
 import { cursiveGlyph, hasCursive } from '@/lib/glyphs/cursive';
@@ -300,6 +300,6 @@ describe('/cum-se-scrie', () => {
     const urls = sitemap().map((e) => e.url);
     expect(urls.some((u) => u.endsWith('/cum-se-scrie'))).toBe(true);
     for (const i of HOW_TO_ITEMS) expect(urls.some((u) => u.endsWith(howToPath(i.slug))), i.slug).toBe(true);
-    expect(readFileSync('src/components/layout/footer.tsx', 'utf8')).toContain('href="/cum-se-scrie"');
+    expect(FOOTER_LINKS as string[]).toContain('/cum-se-scrie');
   });
 });

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { isLiveLevel } from '@/lib/features';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
@@ -18,7 +19,7 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { clasa: string } }): Metadata {
   const c = landingClass(params.clasa);
   if (!c) return {};
-  return pageMetadata({ title: c.title, absoluteTitle: true, description: c.description, path: c.path });
+  return pageMetadata({ title: c.title, absoluteTitle: true, description: c.description, path: c.path, noindex: !isLiveLevel(c.cls.level) });
 }
 
 const INTRO: Record<string, string> = {
@@ -82,7 +83,7 @@ export default function LandingClassPage({ params }: { params: { clasa: string }
           <div className="max-w-[1120px] mx-auto px-4 sm:px-6 text-sm text-slate-600">
             <p>
               Alte clase:{' '}
-              {LANDING_CLASSES.filter((o) => o.cls.slug !== c.cls.slug).map((o, i, all) => (
+              {LANDING_CLASSES.filter((o) => o.cls.slug !== c.cls.slug && isLiveLevel(o.cls.level)).map((o, i, all) => (
                 <span key={o.cls.slug}>
                   <Link href={o.path} className="underline">{o.cls.title}</Link>
                   {i < all.length - 1 ? ' · ' : ''}

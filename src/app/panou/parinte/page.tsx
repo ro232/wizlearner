@@ -1,10 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { UserRound, Library, CalendarDays, CalendarCheck, Shapes, Check } from 'lucide-react';
+import { UserRound, Library, CalendarDays, CalendarCheck, Shapes, Check, PenLine, ClipboardCheck, Pencil, Search } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { DashCard } from '@/components/dashboard/dash-card';
+import { OtherRoleLink } from '@/components/dashboard/other-role-link';
+import { PAGE_NAMES as N } from '@/components/layout/nav-items';
+import { SOON_LEVELS_NOTE } from '@/lib/features';
 import { CHILD_STAGES, stageLevel, useRoleStore, type ChildStage } from '@/stores/role-store';
 import { STAGE_TOPICS } from '@/lib/role-links';
 import { adventBannerVisible } from '@/lib/advent-season';
@@ -48,6 +51,7 @@ export default function ParentDashboard() {
           <div className={`${wrap} py-9 sm:py-12`}>
             <h1 className="text-[34px] sm:text-5xl font-bold leading-[1.05] text-ink">Fișe pentru copilul tău</h1>
             <p className="mt-3 max-w-2xl text-lg text-slate-700">Alegi vârsta sau clasa, apoi fișa. O printezi acasă în câteva minute, fără cont.</p>
+            <OtherRoleLink to="cadru" />
           </div>
         </section>
 
@@ -70,7 +74,7 @@ export default function ParentDashboard() {
                         </button>
                       ))}
                     </div>
-                    <p className="mt-4 text-sm text-slate-600" data-note="clase-mari">Clasele a III-a și a IV-a: în lucru</p>
+                    <p className="mt-4 text-sm text-slate-600" data-note="clase-mari">{SOON_LEVELS_NOTE}</p>
                   </>
                 ) : (
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-3">
@@ -89,15 +93,21 @@ export default function ParentDashboard() {
                 <section className="mt-8" aria-labelledby="fise-titlu" data-step="fise">
                   <h2 id="fise-titlu" ref={cards} tabIndex={-1} className={`${h2} focus:outline-none`}>Ce printăm azi?</h2>
                   <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-                    <li><DashCard primary href="/nume" icon={UserRound} title="Fișă cu numele copilului" text="Scrii numele și descarci fișa de trasat. Gratuit, fără cont." /></li>
-                    <li><DashCard href="/caiete" icon={Library} title="Caiete de lucru" text="Tot alfabetul sau toate cifrele, câte o pagină pentru fiecare." /></li>
+                    <li><DashCard primary href="/nume" icon={UserRound} title={N['/nume']} text="Scrii numele și descarci fișa de trasat. Gratuit, fără cont." /></li>
+                    <li><DashCard href="/cum-se-scrie" icon={PenLine} title={N['/cum-se-scrie']} text="Vezi cum se scrie fiecare literă și cifră, linie cu linie, înainte de fișă." /></li>
+                    <li><DashCard href="/caiete" icon={Library} title={N['/caiete']} text="Tot alfabetul sau toate cifrele, câte o pagină pentru fiecare." /></li>
                     {advent && (
-                      <li><DashCard href="/advent" icon={CalendarDays} title="Calendar de Advent" text="O fișă pe zi, de la 1 la 24 decembrie, cu numele copilului." /></li>
+                      <li><DashCard href="/advent" icon={CalendarDays} title={N['/advent']} text="O fișă pe zi, de la 1 la 24 decembrie, cu numele copilului." /></li>
                     )}
                     {(level === 'CP' || level === 'I') && (
-                      <li><DashCard href="/saptamana" icon={CalendarCheck} title="Litera săptămânii" text="Ce litere se învață la școală săptămâna aceasta, cu fișele lor." /></li>
+                      <li><DashCard href="/saptamana" icon={CalendarCheck} title={N['/saptamana']} text="Ce litere se învață la școală săptămâna aceasta, cu fișele lor." /></li>
+                    )}
+                    {level === 'II' && (
+                      <li><DashCard href="/evaluare-nationala-clasa-a-2-a" icon={ClipboardCheck} title={N['/evaluare-nationala-clasa-a-2-a']} text="Trei teste de antrenament, ca la evaluarea de la sfârșitul clasei a II-a, cu barem pentru adult." /></li>
                     )}
                     <li><DashCard href={STAGE_TOPICS[level].href} icon={Shapes} title="Fișe pe teme" text={`Litere, numere și jocuri pentru ${STAGE_TOPICS[level].where}, alese pe teme.`} /></li>
+                    <li><DashCard href="/generator" icon={Pencil} title={N['/generator']} text="Alegi literele, cifrele sau jocurile și pui numele copilului." /></li>
+                    <li><DashCard href="/cauta" icon={Search} title={N['/cauta']} text="Caută după un cuvânt: adunări, silabe, ceasul, anotimpuri." /></li>
                   </ul>
                 </section>
               )}
