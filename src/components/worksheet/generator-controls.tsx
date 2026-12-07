@@ -2,7 +2,7 @@
 
 import { SCHOOL_LEVELS, sheetCompetenceLabel } from '@/lib/curriculum/sheet';
 import { ForeignLettersNote } from '@/components/worksheet/foreign-letters-note';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTypedBeforeHydration } from '@/hooks/use-typed-before-hydration';
 import { useWorksheetStore } from '@/stores/worksheet-store';
 import { useRoleStore } from '@/stores/role-store';
@@ -40,6 +40,11 @@ import { WordLists, WordOptions } from './word-lists';
 import dynamic from 'next/dynamic';
 import { groupItems, groupOf } from '@/lib/worksheet/letter-groups';
 import { GROUP_HINTS } from '@/lib/worksheet/lesson-text';
+import { starterItems } from '@/lib/worksheet/starter';
+import type { ContentCategory } from '@/types';
+
+/** The groups of settings opened or closed by hand, remembered in this browser (a convenience only). */
+const GROUPS_KEY = 'liniatura-generator-groups';
 
 // „Lecția literei”: loaded when a lesson is first opened (most sheets are free letters)
 const LessonPanel = dynamic(() => import('./lesson-panel').then((m) => m.LessonPanel), {
@@ -47,8 +52,43 @@ const LessonPanel = dynamic(() => import('./lesson-panel').then((m) => m.LessonP
   loading: () => <p className="text-xs text-slate-500" aria-live="polite">Se încarcă lecția…</p>,
 });
 
-/** The groups of „Jocuri” written for clasa a III-a and a IV-a (r34-pages.ts, m34-pages.ts). */
-const UPPER_GROUP = /^(Limba română|Matematică): /;
+/** One kind of game sheets in the picker of „Jocuri” (one page for each set chosen). */
+interface GameGroup {
+  /** The section of the picker it is shown in (GAME_SECTIONS). */
+  sec: string;
+  title: string;
+  text: string;
+  items: string[];
+  cols: string;
+  show: (item: string) => string;
+  /** a long group: a few sets until „Arată toate” */
+  fold?: boolean;
+  tall?: boolean;
+  /** several pages per set (no „O pagină pentru fiecare.”) */
+  many?: boolean;
+}
+
+/**
+ * „Jocuri” has hundreds of sets: they are shown in sections that open one at a time, by kind and
+ * class, instead of one long wall of buttons. Closed at first, except the section of the class
+ * chosen and the ones that hold a chosen set; a search opens every section that has a match.
+ */
+const GAME_SECTIONS: { id: string; title: string; hint: string }[] = [
+  { id: 'litere', title: 'Litere, sunete și silabe', hint: 'grădiniță, clasa pregătitoare' },
+  { id: 'numere', title: 'Numără și unește punctele', hint: 'grădiniță, clasa pregătitoare' },
+  { id: 'sortare', title: 'Sortare și orientare în spațiu', hint: 'grădiniță, clasa pregătitoare' },
+  { id: 'citire', title: 'Citire și scriere', hint: 'clasa pregătitoare, clasa I, a II-a' },
+  { id: 'distractive', title: 'Fișe distractive', hint: 'colorează, labirint, diferențe, umbre' },
+  { id: 'mediu', title: 'Explorarea mediului', hint: 'plante, animale, anotimpuri, apa' },
+  { id: 'arte', title: 'Arte, dezvoltare personală, engleză', hint: 'simetrie, emoții, igienă, meserii' },
+  { id: 'comunicare', title: 'Comunicare', hint: 'povestea, semne, mesaje, ascultare' },
+  { id: 'mem', title: 'Matematică și explorare', hint: 'grădiniță – clasa a II-a' },
+  { id: 'en2', title: 'Evaluarea Națională, clasa a II-a', hint: 'teste de antrenament, cu barem' },
+  { id: 'r34', title: 'Limba română, clasa a III-a și a IV-a', hint: 'lectură, ortografie, compunere' },
+  { id: 'm34', title: 'Matematică, clasa a III-a și a IV-a', hint: 'numere mari, fracții, probleme' },
+];
+/** The section that opens by itself for each class. */
+const CLASS_SECTION: Record<string, string> = { presc: 'numere', CP: 'litere', I: 'citire', II: 'citire', III: 'r34', IV: 'r34' };
 
 interface GeneratorControlsProps {
   onShowPaywall: () => void;
@@ -119,12 +159,34 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
     toggleFillPage, setChildName, resetConfig, setCurriculumLevel, setLessonMode, setLetterTest, setLessonItem,
   } = useWorksheetStore();
 
-  // The four groups of settings. „Avansat” starts closed; for a parent „Nivel” too (fewer decisions
-  // on the first screen). What the visitor opens or closes by hand wins over these defaults.
+  // The four groups of settings. „Aspect” and „Avansat” start closed (a first visit sees what goes
+  // on the sheet, not 40 switches); for a parent „Nivel” too. What the visitor opens or closes by
+  // hand wins over these defaults, and is remembered in this browser.
   const parent = useRoleStore((s) => s.role) === 'parinte';
   const [toggled, setToggled] = useState<Partial<Record<GroupId, boolean>>>({});
-  const isOpen = (id: GroupId) => toggled[id] ?? (id === 'avansat' ? false : id === 'nivel' ? !parent : true);
-  const toggleGroup = (id: GroupId, open: boolean) => setToggled((t) => (t[id] === open ? t : { ...t, [id]: open }));
+  useEffect(() => {
+    try {
+      const kept = JSON.parse(window.localStorage.getItem(GROUPS_KEY) ?? 'null');
+      if (!kept || typeof kept !== 'object') return;
+      const clean: Partial<Record<GroupId, boolean>> = {};
+      for (const id of ['continut', 'nivel', 'aspect', 'avansat'] as const) if (typeof kept[id] === 'boolean') clean[id] = kept[id];
+      setToggled((t) => ({ ...clean, ...t }));
+    } catch {
+      /* nothing kept, or storage blocked */
+    }
+  }, []);
+  const isOpen = (id: GroupId) => toggled[id] ?? (id === 'avansat' || id === 'aspect' ? false : id === 'nivel' ? !parent : true);
+  const toggleGroup = (id: GroupId, open: boolean) =>
+    setToggled((t) => {
+      if (t[id] === open || (t[id] === undefined && isOpen(id) === open)) return t;
+      const next = { ...t, [id]: open };
+      try {
+        window.localStorage.setItem(GROUPS_KEY, JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
 
   const [wordInput, setWordInput] = useState('');
   // the long groups of sets (citire, mediu, comunicare) show a few sets until „Arată toate” is pressed
@@ -132,6 +194,9 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
   // „Jocuri”: what is typed above the groups keeps only the sets whose name fits (diacritics do not matter)
   const [setFilter, setSetFilter] = useState('');
   const wanted = fold(setFilter).trim();
+  // the sections of „Jocuri” opened or closed by hand (otherwise: the class's section and the ones with a chosen set)
+  const [sectionToggled, setSectionToggled] = useState<Record<string, boolean>>({});
+  const toggleSection = (id: string, open: boolean) => setSectionToggled((t) => ({ ...t, [id]: open }));
   const wordRef = useRef<HTMLInputElement>(null);
   useTypedBeforeHydration(wordRef, setWordInput);
   const alphabet = config.alphabet ?? 'ro';
@@ -163,6 +228,38 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
   const letterTest = lesson && config.lesson?.test === true;
   // „Grupuri de litere”: ce, ci, ge, gi, che, chi, ghe, ghi (Romanian alphabet), in the letter mode of the sheet
   const groups = config.category === 'letters' && alphabet === 'ro' ? groupItems(config.letterMode) : [];
+
+  // Another category starts with a few free items of the class (starter.ts), so the preview and the
+  // download work at once; the teacher changes them from there. The tab already open does nothing.
+  const switchCategory = (category: ContentCategory) => {
+    if (category === config.category && !config.lesson && !config.evaluation) return;
+    setCategory(category);
+    const start = starterItems(category, useWorksheetStore.getState().config, tier);
+    if (start.length) addItems(start);
+  };
+
+  // „Jocuri”: the groups of sets put in their sections, the ones to show open (see GAME_SECTIONS)
+  let gamesFound = false;
+  const gamesSections = (groups: GameGroup[]) => {
+    const classSection = config.curriculumLevel ? CLASS_SECTION[config.curriculumLevel] : undefined;
+    const matches = (g: GameGroup, i: string) => fold(`${g.title} ${g.show(i)} ${activityLabel(i)}`).includes(wanted);
+    const rows = GAME_SECTIONS.map((section) => {
+      const own = groups.filter((g) => g.sec === section.id);
+      const picked = own.reduce((n, g) => n + g.items.filter((i) => config.selectedItems.includes(i)).length, 0);
+      return { section, groups: wanted ? own.filter((g) => g.items.some((i) => matches(g, i))) : own, picked };
+    });
+    const anyPicked = rows.some((r) => r.picked > 0);
+    const shown = rows
+      .filter((r) => r.groups.length > 0)
+      .map((r) => ({
+        ...r,
+        open: wanted ? true : sectionToggled[r.section.id] ?? (r.picked > 0 || r.section.id === classSection || (!classSection && !anyPicked && r.section.id === GAME_SECTIONS[0].id)),
+      }));
+    if (wanted) gamesFound = shown.length > 0;
+    // clasa a III-a / a IV-a chosen: their sections first, the long list of the younger classes after them
+    const top = (id: string) => (upper && (id === 'r34' || id === 'm34') ? 0 : 1);
+    return shown.sort((a, b) => top(a.section.id) - top(b.section.id));
+  };
 
   const handleItemClick = (item: string) => {
     if (!isFree(item)) onShowPaywall();
@@ -217,7 +314,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setCategory(tab.id)}
+                onClick={() => switchCategory(tab.id)}
                 aria-pressed={active}
                 className={`p-2 rounded-lg border transition-all flex flex-col items-center gap-1 ${active ? '' : 'border-slate-200 hover:border-slate-300'}`}
                 style={active ? { borderColor: color, backgroundColor: `${color}15` } : {}}
@@ -228,6 +325,33 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
             );
           })}
         </div>
+      </div>
+
+      {/* The child's name, right under „Ce exersăm”: on a phone it is on the first screen of settings, not three screens down */}
+      <div className="rounded-xl border border-line bg-paper p-4" data-child-name-box>
+        <label htmlFor="child-name" className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
+          <UserRound className="w-3.5 h-3.5" aria-hidden /> Numele copilului
+        </label>
+        <div className="flex gap-2">
+          <input
+            id="child-name"
+            type="text"
+            value={config.childName}
+            onChange={(e) => setChildName(e.target.value)}
+            placeholder="ex. Ștefan"
+            autoComplete="off"
+            className="flex-1 min-w-0 h-11 px-3 border border-slate-300 rounded-lg text-base bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          {wordsFit && (
+            <Button size="sm" variant="outline" className="h-11 text-xs whitespace-nowrap" disabled={!cleanName || nameAdded} onClick={() => addWord(config.childName, true)}>
+              {nameAdded ? 'Adăugat' : 'Trasează-l'}
+            </Button>
+          )}
+        </div>
+        <p className="text-xs text-slate-600 mt-1">
+          {wordsFit ? 'Apare în antetul fișei, la „Nume”. Cu „Trasează-l” devine și rând de scris.' : 'Apare în antetul fișei, la „Nume”.'}
+        </p>
+        <ForeignLettersNote text={config.childName} className="mt-1.5" />
       </div>
 
       {config.category === 'letters' && (
@@ -280,32 +404,33 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
         </div>
       )}
 
-      {/* 2. Which items */}
-      <div>
+      {/* 2. Which items (the download button's „Arată unde” comes here when nothing is chosen) */}
+      <div id="alege" tabIndex={-1} className="scroll-mt-24 outline-none">
         <SectionLabel right={<span className="text-xs text-slate-500">{alese(config.selectedItems.length, pickedGender)}</span>}>{pickTitle}</SectionLabel>
         {config.category === 'math' ? (
           <MathPicker onShowPaywall={onShowPaywall} />
         ) : config.category === 'games' ? (
-          <div className="space-y-4 p-3 bg-slate-50 rounded-lg border border-slate-200">
-            <div>
-              <label htmlFor="set-filter" className="sr-only">Caută un set după nume</label>
-              <input id="set-filter" type="search" value={setFilter} onChange={(e) => setSetFilter(e.target.value.slice(0, 40))} placeholder="Caută un set: silabe, toamnă, labirint…" autoComplete="off"
-                className="w-full h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-500 focus:border-blue-500" />
+          <div className="space-y-2 p-3 bg-slate-50 rounded-lg border border-slate-200" data-games-picker>
+            <div className="pb-1">
+              <label htmlFor="set-filter" className="sr-only">Caută un joc după nume</label>
+              <input id="set-filter" type="search" value={setFilter} onChange={(e) => setSetFilter(e.target.value.slice(0, 40))} placeholder="Caută un joc… (silabe, toamnă, labirint)" autoComplete="off"
+                className="w-full h-11 rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-800 placeholder:text-slate-500 focus:border-blue-500" />
+              <p className="mt-1 text-xs text-slate-600">Jocurile sunt pe grupe. Apasă pe o grupă ca s-o deschizi.</p>
             </div>
-            {[
-              { title: 'Găsește litera', text: 'O grilă de litere: copilul o colorează pe cea cerută.', items: allItems.filter((i) => i.startsWith('find:')), cols: 'grid-cols-8 sm:grid-cols-11', show: (i: string) => i.slice(5) },
-              { title: 'Numără și scrie', text: 'Imagini de numărat și căsuța pentru număr.', items: [...COUNT_RANGES] as string[], cols: 'grid-cols-2', show: (i: string) => `1–${i.slice(6)}` },
-              { title: 'Unește punctele', text: 'Puncte numerotate care se transformă într-un desen.', items: DOT_SHAPES.map((d) => `dots:${d}`), cols: 'grid-cols-3 sm:grid-cols-6', show: (i: string) => DOT_SHAPE_LABELS[i.slice(5) as keyof typeof DOT_SHAPE_LABELS] },
+            {gamesSections([
+              { sec: 'litere', title: 'Găsește litera', text: 'O grilă de litere: copilul o colorează pe cea cerută.', items: allItems.filter((i) => i.startsWith('find:')), cols: 'grid-cols-8 sm:grid-cols-11', show: (i: string) => i.slice(5) },
+              { sec: 'numere', title: 'Numără și scrie', text: 'Imagini de numărat și căsuța pentru număr.', items: [...COUNT_RANGES] as string[], cols: 'grid-cols-2', show: (i: string) => `1–${i.slice(6)}` },
+              { sec: 'numere', title: 'Unește punctele', text: 'Puncte numerotate care se transformă într-un desen.', items: DOT_SHAPES.map((d) => `dots:${d}`), cols: 'grid-cols-3 sm:grid-cols-6', show: (i: string) => DOT_SHAPE_LABELS[i.slice(5) as keyof typeof DOT_SHAPE_LABELS] },
               // „Sunete și silabe” (phonology-pages.ts)
-              { title: `Sunete și silabe: ${PHONO_KIND_TITLES.sound.toLocaleLowerCase('ro')}`, text: 'Imagini de încercuit: cele care încep cu sunetul ales.', items: allItems.filter((i) => i.startsWith('sound:')), cols: 'grid-cols-7', show: (i: string) => i.slice(6) },
-              { title: `Sunete și silabe: ${PHONO_KIND_TITLES.first.toLocaleLowerCase('ro')}`, text: 'Sub fiecare imagine, litera cu care începe cuvântul. Seturi diferite de imagini.', items: allItems.filter((i) => i.startsWith('first:')), cols: 'grid-cols-6', show: (i: string) => i.slice(6) },
-              { title: `Sunete și silabe: ${PHONO_KIND_TITLES.syl.toLocaleLowerCase('ro')}`, text: 'Cuvinte de 1–4 silabe: o bulină colorată pentru fiecare silabă. Seturi diferite de cuvinte.', items: allItems.filter((i) => i.startsWith('syl:')), cols: 'grid-cols-6', show: (i: string) => i.slice(4) },
-              { title: `Sunete și silabe: ${PHONO_KIND_TITLES.split.toLocaleLowerCase('ro')}`, text: 'Silabele de urmărit, apoi de scris în căsuțe (clasa pregătitoare, clasa I). Seturi diferite de cuvinte.', items: allItems.filter((i) => i.startsWith('split:')), cols: 'grid-cols-6', show: (i: string) => i.slice(6) },
+              { sec: 'litere', title: `Sunete și silabe: ${PHONO_KIND_TITLES.sound.toLocaleLowerCase('ro')}`, text: 'Imagini de încercuit: cele care încep cu sunetul ales.', items: allItems.filter((i) => i.startsWith('sound:')), cols: 'grid-cols-7', show: (i: string) => i.slice(6) },
+              { sec: 'litere', title: `Sunete și silabe: ${PHONO_KIND_TITLES.first.toLocaleLowerCase('ro')}`, text: 'Sub fiecare imagine, litera cu care începe cuvântul. Seturi diferite de imagini.', items: allItems.filter((i) => i.startsWith('first:')), cols: 'grid-cols-6', show: (i: string) => i.slice(6) },
+              { sec: 'litere', title: `Sunete și silabe: ${PHONO_KIND_TITLES.syl.toLocaleLowerCase('ro')}`, text: 'Cuvinte de 1–4 silabe: o bulină colorată pentru fiecare silabă. Seturi diferite de cuvinte.', items: allItems.filter((i) => i.startsWith('syl:')), cols: 'grid-cols-6', show: (i: string) => i.slice(4) },
+              { sec: 'litere', title: `Sunete și silabe: ${PHONO_KIND_TITLES.split.toLocaleLowerCase('ro')}`, text: 'Silabele de urmărit, apoi de scris în căsuțe (clasa pregătitoare, clasa I). Seturi diferite de cuvinte.', items: allItems.filter((i) => i.startsWith('split:')), cols: 'grid-cols-6', show: (i: string) => i.slice(6) },
               // Sortare, grupare, orientare în spațiu (sorting-pages.ts)
-              { title: SORTING_KIND_TITLES.sort, text: 'Imagini de unit cu grupa lor: după fel, mărime sau formă.', items: allItems.filter((i) => i.startsWith('sort:')), cols: 'grid-cols-2 sm:grid-cols-3', show: sortingShortLabel },
-              { title: SORTING_KIND_TITLES.odd, text: 'Rânduri de câte patru imagini: copilul o taie pe cea din altă grupă. Seturile 4–6 sunt mai grele.', items: allItems.filter((i) => i.startsWith('odd:')), cols: 'grid-cols-6', show: sortingShortLabel },
-              { title: SORTING_KIND_TITLES.group, text: 'Imagini amestecate (fructe, legume, animale domestice sau sălbatice, transport, jucării): copilul numără fiecare fel și scrie numărul în tabel.', items: allItems.filter((i) => i.startsWith('group:')), cols: 'grid-cols-2 sm:grid-cols-3', show: sortingShortLabel },
-              { title: SORTING_KIND_TITLES.pos, text: 'Pe, sub, deasupra, în, stânga, dreapta: o scenă cu masa și cutia, o grilă de 3 × 3 cu întrebări, ori desene după indicații.', items: allItems.filter((i) => i.startsWith('pos:')), cols: 'grid-cols-2 sm:grid-cols-3', show: sortingShortLabel },
+              { sec: 'sortare', title: SORTING_KIND_TITLES.sort, text: 'Imagini de unit cu grupa lor: după fel, mărime sau formă.', items: allItems.filter((i) => i.startsWith('sort:')), cols: 'grid-cols-2 sm:grid-cols-3', show: sortingShortLabel },
+              { sec: 'sortare', title: SORTING_KIND_TITLES.odd, text: 'Rânduri de câte patru imagini: copilul o taie pe cea din altă grupă. Seturile 4–6 sunt mai grele.', items: allItems.filter((i) => i.startsWith('odd:')), cols: 'grid-cols-6', show: sortingShortLabel },
+              { sec: 'sortare', title: SORTING_KIND_TITLES.group, text: 'Imagini amestecate (fructe, legume, animale domestice sau sălbatice, transport, jucării): copilul numără fiecare fel și scrie numărul în tabel.', items: allItems.filter((i) => i.startsWith('group:')), cols: 'grid-cols-2 sm:grid-cols-3', show: sortingShortLabel },
+              { sec: 'sortare', title: SORTING_KIND_TITLES.pos, text: 'Pe, sub, deasupra, în, stânga, dreapta: o scenă cu masa și cutia, o grilă de 3 × 3 cu întrebări, ori desene după indicații.', items: allItems.filter((i) => i.startsWith('pos:')), cols: 'grid-cols-2 sm:grid-cols-3', show: sortingShortLabel },
               // „Citire și scriere” (reading-pages.ts): the sets of each class, CP = clasa pregătitoare
               ...([
                 ['match', 'Șase cuvinte și șase imagini: copilul le unește cu o linie (CP = clasa pregătitoare).'],
@@ -315,13 +440,13 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 ['order', 'Cuvintele unei propoziții amestecate, apoi rândul pe care o scrie (clasa I, a II-a).'],
                 ['copy', 'Cuvinte de tipar (CP = clasa pregătitoare) sau propoziții de scris de mână, pe liniatura caietului.'],
                 ['text', 'Un text scurt și întrebări cu răspuns de încercuit (clasa I, a II-a).'],
-              ] as const).map(([kind, text]) => ({ title: `Citire și scriere: ${READ_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`read:${kind}:`)), cols: 'grid-cols-3 sm:grid-cols-6', show: readingShortLabel, fold: true })),
+              ] as const).map(([kind, text]) => ({ sec: 'citire', title: `Citire și scriere: ${READ_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`read:${kind}:`)), cols: 'grid-cols-3 sm:grid-cols-6', show: readingShortLabel, fold: true })),
               // … and the word work (words-pages.ts)
               ...([
                 ['miss', 'Cuvântul imaginii în căsuțe, cu una, două sau trei litere lipsă ori un grup (ce, ci, ge, gi, che, chi, ghe, ghi); la clasa pregătitoare, literele de ales sus.'],
                 ['anag', 'Literele unui cuvânt amestecate, imaginea lui și rândul pe care copilul scrie cuvântul.'],
                 ['sent', 'Cuvintele unei propoziții amestecate, cu literă mică și fără punct: copilul o scrie cu literă mare și punct.'],
-              ] as const).map(([kind, text]) => ({ title: `Citire și scriere: ${WORD_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: wordShortLabel, tall: true })),
+              ] as const).map(([kind, text]) => ({ sec: 'citire', title: `Citire și scriere: ${WORD_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: wordShortLabel, tall: true })),
               // Fișe distractive (fun-pages.ts)
               ...([
                 ['color', 'Un desen cu numere de la 1 la 5 și culorile lor, cu numele culorii (merge și la imprimarea alb-negru).'],
@@ -330,7 +455,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 ['diff', 'Aceeași imagine de două ori, a doua cu 3–5 diferențe, și câte un cerc de colorat pentru fiecare.'],
                 ['trace', 'Linii punctate de urmărit de la o imagine la alta: drepte, valuri, zigzag, cupe și castel, bucle.'],
                 ['shadow', 'Șase imagini și umbrele lor, amestecate: copilul le unește.'],
-              ] as const).map(([kind, text]) => ({ title: FUN_KIND_TITLES[kind], text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: funShortLabel })),
+              ] as const).map(([kind, text]) => ({ sec: 'distractive', title: FUN_KIND_TITLES[kind], text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: funShortLabel })),
               // „Explorarea mediului” (explore-pages.ts)
               ...([
                 ['corpul și plantele', 'Părțile plantei, ale copacului și ale lalelei, ale corpului și ale feței (cuvinte de scris sau de lipit), organele, simțurile, hrana sănătoasă.', ['plant:', 'body:', 'senses:', 'food:']],
@@ -341,7 +466,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 ['materiale și reciclare', 'Lemn, metal, plastic sau sticlă; unde aruncăm fiecare lucru; cum avem grijă de natură.', ['mat:', 'recycle:']],
                 ['ziua, noaptea și spațiul', 'Ziua sau noaptea, părțile zilei; Pământul, Soarele și Luna; planetele.', ['day:', 'space:']],
                 ['observ și notez', 'Calendarul vremii pe o săptămână sau pe o lună și jurnalul unei plante: de completat zi de zi, fără răspunsuri.', ['obs:']],
-              ] as const).map(([title, text, kinds]) => ({ title: `Explorarea mediului: ${title}`, text, items: allItems.filter((i) => kinds.some((k) => i.startsWith(k))), cols: 'grid-cols-2 sm:grid-cols-3', show: exploreShortLabel, fold: true })),
+              ] as const).map(([title, text, kinds]) => ({ sec: 'mediu', title: `Explorarea mediului: ${title}`, text, items: allItems.filter((i) => kinds.some((k) => i.startsWith(k))), cols: 'grid-cols-2 sm:grid-cols-3', show: exploreShortLabel, fold: true })),
               // Arte vizuale și abilități practice, Dezvoltare personală, limba engleză (subjects-pages.ts)
               ...([
                 ['Arte vizuale', 'sym', 'Jumătate de desen pe pătrățele, cealaltă jumătate de colorat ca în oglindă; desenul complet, pe pagina de răspunsuri.'],
@@ -356,7 +481,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 ['Dezvoltare personală', 'jobuse', 'Meseria și ce face pentru ceilalți, de unit (clasa a II-a).'],
                 ['Dezvoltare personală', 'rules', 'Reguli de comunicare în clasă: e bine sau nu e bine? (clasa pregătitoare).'],
                 ['Limba engleză', 'en', 'Imaginea și cuvântul în limba engleză, de unit: animals, colours, numbers.'],
-              ] as const).map(([subject, kind, text]) => ({ title: `${subject}: ${SUBJECT_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: subjectShortLabel })),
+              ] as const).map(([subject, kind, text]) => ({ sec: 'arte', title: `${subject}: ${SUBJECT_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: subjectShortLabel })),
               // Comunicare: povestea, semne, mesaje (clr-pages.ts)
               ...([
                 ['story', 'Patru imagini în altă ordine: copilul scrie 1, 2, 3, 4, încercuiește titlul, desenează sfârșitul (clasa pregătitoare).'],
@@ -366,7 +491,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 ['listen', 'Adultul citește povestea de pe pagina lui; copilul încercuiește imaginea (clasa pregătitoare) sau răspunsul a, b, c (clasa I, a II-a). Două pagini.'],
                 ['book', 'Fișa cărții citite și jurnalul de lectură: titlul, personajele, desenul, părerea (CP = clasa pregătitoare).'],
                 ['written', 'Cartonașe cu litere și cartonașe cu desene sau forme: copilul le încercuiește pe cele scrise (grădiniță).'],
-              ] as const).map(([kind, text]) => ({ title: `Comunicare: ${CLR_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: clrShortLabel, fold: true })),
+              ] as const).map(([kind, text]) => ({ sec: 'comunicare', title: `Comunicare: ${CLR_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: clrShortLabel, fold: true })),
               // Matematică și explorare: termeni, numere, figuri, regularități, date, experimente (mem-pages.ts)
               ...([
                 ['terms', 'Sumă, diferență, total, semnele; la clasa I termenii; la clasa a II-a descăzut, scăzător, produs, cât.'],
@@ -381,9 +506,9 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 ['around', 'Ce formă au obiectele din jur: cerc, pătrat, triunghi, dreptunghi.'],
                 ['pict', 'Numără, colorează câte o căsuță pentru fiecare, apoi spune din care sunt mai multe (grădiniță).'],
                 ['more', 'Mai repede, mai cald, mai sus, mai întâi: încercuiește imaginea (grădiniță).'],
-              ] as const).map(([kind, text]) => ({ title: `Matematică și explorare: ${MEM_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: memShortLabel })),
+              ] as const).map(([kind, text]) => ({ sec: 'mem', title: `Matematică și explorare: ${MEM_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: memShortLabel })),
               // „Test de antrenament EN II” (en2-pages.ts): the three tests of clasa a II-a, each with its barem
-              { title: 'Evaluarea Națională, clasa a II-a', text: 'Teste de antrenament ca la Evaluarea Națională: scris, citit, matematică și explorarea mediului, cu barem și calificative. Altă variantă la fiecare apăsare (planul complet). Fiecare test are mai multe pagini.', items: allItems.filter((i) => i.startsWith('en2:')), cols: 'grid-cols-3', show: en2ShortLabel, many: true },
+              { sec: 'en2', title: 'Evaluarea Națională, clasa a II-a', text: 'Teste de antrenament ca la Evaluarea Națională: scris, citit, matematică și explorarea mediului, cu barem și calificative. Altă variantă la fiecare apăsare (planul complet). Fiecare test are mai multe pagini.', items: allItems.filter((i) => i.startsWith('en2:')), cols: 'grid-cols-3', show: en2ShortLabel, many: true },
               // Limba și literatura română, clasa a III-a și a IV-a (r34-pages.ts)
               ...([
                 ['lect', 'Un text scris pentru fișă (poveste sau text informativ) și întrebări pe două pagini: detalii, adevărat/fals, ordinea, părerea ta.'],
@@ -396,7 +521,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 ['func', 'Invitația, afișul, scrisoarea, anunțul și biletul, de completat pe formular.'],
                 ['dict', 'Propoziții cu goluri pentru cuvintele dictate și rânduri pentru propozițiile întregi.'],
                 ['carte', 'Fișa cărții citite și jurnalul de lectură.'],
-              ] as const).map(([kind, text]) => ({ title: `Limba română: ${R34_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: r34ShortLabel })),
+              ] as const).map(([kind, text]) => ({ sec: 'r34', title: `Limba română: ${R34_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: r34ShortLabel })),
               // Matematică, clasa a III-a și a IV-a (m34-pages.ts)
               ...([
                 ['nr', 'Numere până la 10 000 și până la 1 000 000: cu cifre și litere, compară, ordonează.'],
@@ -411,11 +536,23 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 ['mas', 'Unități de măsură: alegere, calcule, transformări; timpul și banii (lei, euro).'],
                 ['date', 'Tabelul și graficul cu bare de desenat; grafice cu bare și liniare de citit.'],
                 ['sir', 'Șiruri după o regulă: continuă, găsește regula, inventează una.'],
-              ] as const).map(([kind, text]) => ({ title: `Matematică: ${M34_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: m34ShortLabel })),
-            ]
-              // clasa a III-a / a IV-a chosen: their sheets first, the long list of the younger classes after them
-              .sort((a, b) => (upper ? Number(UPPER_GROUP.test(b.title)) - Number(UPPER_GROUP.test(a.title)) : 0))
-              .map((group) => {
+              ] as const).map(([kind, text]) => ({ sec: 'm34', title: `Matematică: ${M34_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: m34ShortLabel })),
+            ]).map(({ section, groups: sectionGroups, open: sectionOpen, picked }) => (
+              <div key={section.id} data-games-section={section.id} className="rounded-lg border border-slate-200 bg-white">
+                <button type="button" aria-expanded={sectionOpen} onClick={() => toggleSection(section.id, !sectionOpen)}
+                  className="flex w-full min-h-12 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left hover:bg-slate-50">
+                  <span className="min-w-0">
+                    <span className="block font-bold text-ink">{section.title}</span>
+                    <span className="block text-xs text-slate-600">{section.hint}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-2">
+                    {picked > 0 && <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-bold text-blue-700">{alese(picked, 'n')}</span>}
+                    <ChevronDown className={`h-4 w-4 text-slate-700 transition-transform ${sectionOpen ? 'rotate-180' : ''}`} aria-hidden />
+                  </span>
+                </button>
+                {sectionOpen && (
+                <div className="space-y-4 px-3 pb-3 pt-1">
+              {sectionGroups.map((group) => {
                 // a long group: the free sets and the chosen ones stay in sight, with the first sets, six in all; the rest after „Arată toate”
                 // typed in the box above: only the sets whose name fits, all of them in sight
                 const found = wanted ? group.items.filter((i) => fold(`${group.title} ${group.show(i)} ${activityLabel(i)}`).includes(wanted)) : null;
@@ -453,10 +590,13 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
               </div>
                 );
               })}
-            {/* nothing fits: this line is then the second child, right after the box (the groups above render nothing) */}
-            {wanted && (
-              <p data-no-sets className="hidden [&:nth-child(2)]:block text-sm text-slate-700">
-                Niciun set cu acest nume aici. <a href={`/cauta?q=${encodeURIComponent(setFilter.trim())}`} className="font-bold text-blue-700 underline underline-offset-2">Caută în toate fișele</a>
+                </div>
+                )}
+              </div>
+            ))}
+            {wanted && !gamesFound && (
+              <p data-no-sets className="text-sm text-slate-700">
+                Niciun joc cu acest nume aici. <a href={`/cauta?q=${encodeURIComponent(setFilter.trim())}`} className="font-bold text-blue-700 underline underline-offset-2">Caută în toate fișele</a>
               </p>
             )}
           </div>
@@ -554,35 +694,9 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
         </label>
       )}
 
-      {/* 3. Child's name and words */}
-      <div className="rounded-xl border border-line bg-paper p-4 space-y-3">
+      {/* 3. Words to trace. Games draw their own page, a lesson has its own words: no extra words to trace there. */}
+      <div className={wordsFit ? 'rounded-xl border border-line bg-paper p-4 space-y-3' : 'hidden'}>
         <div>
-          <label htmlFor="child-name" className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-            <UserRound className="w-3.5 h-3.5" aria-hidden /> Numele copilului
-          </label>
-          <div className="flex gap-2">
-            <input
-              id="child-name"
-              type="text"
-              value={config.childName}
-              onChange={(e) => setChildName(e.target.value)}
-              placeholder="ex. Ștefan"
-              autoComplete="off"
-              className="flex-1 min-w-0 px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-            {wordsFit && (
-              <Button size="sm" variant="outline" className="h-10 text-xs whitespace-nowrap" disabled={!cleanName || nameAdded} onClick={() => addWord(config.childName, true)}>
-                {nameAdded ? 'Adăugat' : 'Trasează-l'}
-              </Button>
-            )}
-          </div>
-          <p className="text-[11px] text-slate-500 mt-1">
-            {wordsFit ? 'Apare în antetul fișei. Cu „Trasează-l” devine și rând de scris.' : 'Apare în antetul fișei.'}
-          </p>
-          <ForeignLettersNote text={config.childName} className="mt-1.5" />
-        </div>
-        {/* Games draw their own page, a lesson has its own words: no extra words to trace there. */}
-        <div className={wordsFit ? undefined : 'hidden'}>
           <label htmlFor="custom-word" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Cuvinte de trasat</label>
           <div className="flex gap-2">
             <input
@@ -649,6 +763,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
         <div>
           {/* a parent chooses the child's class; the school words (the competence, the programme) are for teachers */}
           <SectionLabel>{parent ? 'Clasa copilului' : 'Competența din programă'}</SectionLabel>
+          {!parent && <p className="-mt-1 mb-2 text-xs text-slate-600" data-competence-hint>Pe scurt: alegi clasa, iar jos, pe fiecare pagină, scrie ce exersează copilul, după programa școlară.</p>}
           <label htmlFor="curriculum-level" className="sr-only">{parent ? 'Clasa pentru care este fișa' : 'Clasa pentru care se tipărește competența'}</label>
           <select id="curriculum-level" value={config.curriculumLevel ?? ''}
             onChange={(e) => setCurriculumLevel((e.target.value || null) as typeof config.curriculumLevel | null)}
@@ -691,12 +806,15 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
             ))}
           </div>
         </div>
-        <Slider label="Cât de vizibil e modelul" value={config.tracingVisibility} min={1} max={10} onChange={setVisibility} left="abia se vede" right="foarte clar" />
+        <Slider label="Cât de închisă e litera de trasat" value={config.tracingVisibility} min={1} max={10} onChange={setVisibility} left="foarte deschisă" right="foarte închisă" />
         <div>
-          <SectionLabel>Fundal</SectionLabel>
+          <SectionLabel>Fundalul paginii</SectionLabel>
           <div className="grid grid-cols-3 gap-2">
-            {([['guides', 'Liniatură'], ['dictando', 'Dictando'], ['patratele', 'Pătrățele'], ['lines', 'Linii'], ['grid', 'Grilă'], ['blank', 'Alb']] as const).map(([v, l]) => (
-              <Choice key={v} active={config.backgroundPattern === v} onClick={() => setBackgroundPattern(v)}><span className="text-xs">{l}</span></Choice>
+            {([['guides', 'Liniatură', 'doar rândurile'], ['dictando', 'Dictando', 'ca în caiet'], ['patratele', 'Pătrățele', 'caiet de mate'], ['lines', 'Linii', 'linii subțiri'], ['grid', 'Grilă', 'pătrățele fine'], ['blank', 'Alb', 'fără nimic']] as const).map(([v, l, sub]) => (
+              <Choice key={v} active={config.backgroundPattern === v} onClick={() => setBackgroundPattern(v)}>
+                <span className="block text-xs font-semibold">{l}</span>
+                <span className="block text-[11px] text-slate-500">{sub}</span>
+              </Choice>
             ))}
           </div>
         </div>
@@ -712,19 +830,19 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
       </SettingsGroup>
 
       {/* Avansat: rows per page and the switches; closed until asked for (the rows of each item are under the picker) */}
-      <SettingsGroup id="avansat" title="Avansat" hint="rânduri, săgeți, antet, stângaci" open={isOpen('avansat')} onToggle={toggleGroup}>
+      <SettingsGroup id="avansat" title="Avansat" hint="rânduri, săgeți, titlul de sus, stângaci" open={isOpen('avansat')} onToggle={toggleGroup}>
         <Slider label="Rânduri pe pagină" value={config.rowsPerPage} min={3} max={8} onChange={setRowsPerPage} left="3" right="8" />
         <div className="space-y-1 pt-3 border-t border-slate-200">
           {([
-            ['Săgeți de direcție', config.showDirectionalArrows, toggleArrows],
-            ['Puncte de start numerotate', config.showStartDots !== false, toggleStartDots],
-            ['Liniatură', config.showGuideLines, toggleGuideLines],
-            ['Umple pagina cu repetiții', config.fillPage !== false, toggleFillPage],
-            [config.evaluation ? 'Rândul de autoevaluare' : 'Stelele de recompensă', config.showRewardSection, toggleReward],
-            ['Fără antet (doar rânduri)', config.fullPageMode, toggleFullPage],
+            ['Săgeți care arată cum se scrie litera', config.showDirectionalArrows, toggleArrows],
+            ['Puncte cu cifre: de unde începe litera', config.showStartDots !== false, toggleStartDots],
+            ['Liniatura rândurilor', config.showGuideLines, toggleGuideLines],
+            ['Umple pagina: repetă rândurile până jos', config.fillPage !== false, toggleFillPage],
+            [config.evaluation ? 'Rândul de autoevaluare' : 'Stelele „Bravo!” de jos', config.showRewardSection, toggleReward],
+            ['Fără titlu, nume și dată sus (doar rânduri)', config.fullPageMode, toggleFullPage],
             ['Pentru stângaci', config.leftHandedMode, toggleLeftHanded],
           ] as [string, boolean, () => void][]).map(([label, checked, onChange]) => (
-            <label key={label} className="flex items-center gap-3 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
+            <label key={label} className="flex items-center gap-3 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors min-h-[44px]">
               <input type="checkbox" checked={checked} onChange={onChange} className="w-4 h-4 rounded border-slate-300 cursor-pointer" />
               <span className="text-sm text-slate-700">{label}</span>
             </label>

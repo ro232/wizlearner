@@ -11,6 +11,7 @@ import { SheetContentBar } from '@/components/worksheet/sheet-content-bar';
 import { QuickStart } from '@/components/worksheet/quick-start';
 import { LockedNotice } from '@/components/worksheet/locked-notice';
 import { DownloadError } from '@/components/worksheet/download-error';
+import { EmptyReason } from '@/components/worksheet/empty-reason';
 import { SharePdfButton } from '@/components/worksheet/share-pdf-button';
 import { worksheetPdfFile } from '@/lib/share-pdf';
 import { pagini } from '@/components/worksheet/plural';
@@ -41,10 +42,11 @@ import { packItemTitle } from '@/lib/pack/title';
 import { fise } from '@/components/worksheet/plural';
 
 /**
- * The sheet a first visit starts with, instead of an empty page: three free letters, at the first
- * level. Free content only, so it downloads without an account.
+ * The sheet a first visit starts with, instead of an empty page: four free letters, at the first
+ * level, one row each — the four rows of the page, so no letter comes back to fill it and the page
+ * looks even. Free content only, so it downloads without an account.
  */
-const EXAMPLE_CONFIG: WorksheetConfig = { ...DEFAULT_CONFIG, selectedItems: ['A', 'B', 'C'] };
+const EXAMPLE_CONFIG: WorksheetConfig = { ...DEFAULT_CONFIG, selectedItems: ['A', 'B', 'C', 'D'] };
 /** Offered once per page load, also where the browser keeps nothing (private windows). */
 let exampleOffered = false;
 
@@ -489,6 +491,7 @@ export default function GeneratorPage() {
             <div className="hidden lg:block space-y-1.5 lg:sticky lg:bottom-0 lg:z-10 lg:bg-paper lg:pt-1 lg:pb-2">
               <DownloadError message={error} />
               {hint}
+              {empty && <EmptyReason config={config} />}
               {actions}
               <div className="flex gap-2">
                 {packButtons('flex-1 min-w-0')}
@@ -515,6 +518,7 @@ export default function GeneratorPage() {
         <PreviewThumb ref={thumbRef} shown={thumbShown} updating={updating} changed={changed} onOpen={openZoom} />
         <DownloadError message={error} className="mb-2" />
         {hint && <div className="mb-2">{hint}</div>}
+        {empty && <EmptyReason config={config} className="mb-1" />}
         {actions}
       </div>
 

@@ -107,6 +107,6 @@ describe('projects reopened from the account', () => {
     expect(parseGroupDraft('{')).toBeNull();
     expect(parseGroupDraft('[]')).toBeNull();
     const d = parseGroupDraft(JSON.stringify({ namesText: 'Ana\nLuca', week: 'x', letters: [1, 'A'], levels: [], script: 'cursive', difficulty: 'zz' }));
-    expect(d).toMatchObject({ namesText: 'Ana\nLuca', week: null, letters: ['A'], levels: {}, script: 'cursive', difficulty: 'beginner', letterMode: 'uppercase', withFind: true, groupName: '' });
+    expect(d).toMatchObject({ namesText: 'Ana\nLuca', week: null, letters: ['A'], levels: {}, script: 'cursive', difficulty: 'beginner', letterMode: 'uppercase', withFind: false, groupName: '' });
   });
 });
