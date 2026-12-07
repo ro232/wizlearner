@@ -37,6 +37,8 @@ import { AnswerOptions } from './answer-options';
 import { MulSignChoice } from './mul-sign-choice';
 import { TraceStylePicker } from './trace-style-picker';
 import { PageLayoutPanel } from './page-layout-panel';
+import { DigitSquaresChoice } from './digit-squares-choice';
+import { digitSquaresOf } from '@/lib/worksheet/digit-squares';
 import { Lock, RotateCcw, Plus, X, ChevronDown, UserRound } from 'lucide-react';
 import { isCursive } from '@/lib/worksheet/layout';
 import { MAX_WORDS, cleanWord } from '@/stores/sanitize-config';
@@ -124,12 +126,14 @@ function Choice({ active, onClick, children }: { active: boolean; onClick: () =>
   );
 }
 
-function Slider({ label, value, min, max, onChange, left, right }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void; left: string; right: string }) {
+function Slider({ label, value, min, max, onChange, left, right, disabled, note }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void; left: string; right: string; disabled?: boolean; note?: string }) {
   return (
     <div>
       <SectionLabel right={<span className="text-xs font-semibold text-slate-600 bg-slate-100 rounded px-2 py-0.5">{value}</span>}>{label}</SectionLabel>
-      <input type="range" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} aria-label={label} className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer" />
+      <input type="range" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} aria-label={label} disabled={disabled}
+        className={`w-full h-2 bg-slate-200 rounded-lg appearance-none ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`} />
       <div className="flex justify-between text-xs text-slate-500"><span>{left}</span><span>{right}</span></div>
+      {note && <p className="mt-1 text-xs text-slate-600">{note}</p>}
     </div>
   );
 }
@@ -207,6 +211,8 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
   useTypedBeforeHydration(wordRef, setWordInput);
   const alphabet = config.alphabet ?? 'ro';
   const cursive = isCursive(config);
+  // „Unde scrie copilul cifrele”: on the squares the grid decides the size of the digits and the rows of the page
+  const onSquares = digitSquaresOf(config) !== null;
 
   const allItems: string[] = (() => {
     switch (config.category) {
@@ -724,6 +730,8 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
         )}
       </div>
 
+      {/* 2a. Digits: on their ruling or on the squares of the math notebook (digit-squares.ts) */}
+      {config.category === 'numbers' && <DigitSquaresChoice />}
       {/* 2b. How many rows each chosen item gets (traced categories only); a lesson counts its rows by part */}
       {traced && (lesson ? <LessonPanel pages={pages} onShowPaywall={onShowPaywall} /> : <ItemRows pages={pages} />)}
       {/* 2c. „Aranjarea paginii”: the instruction, the columns, how much of the page the exercise takes (compose.ts) */}
@@ -848,6 +856,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
               </Choice>
             ))}
           </div>
+          {onSquares && <p className="mt-1 text-xs text-slate-600" data-squares-size-note>Pe pătrățele, cifrele au mărimea pătrățelelor (o pătrățică sau două, la „Unde scrie copilul cifrele”).</p>}
         </div>
         <Slider label="Cât de închisă e litera de trasat" value={config.tracingVisibility} min={1} max={10} onChange={setVisibility} left="foarte deschisă" right="foarte închisă" />
         <div>
@@ -874,7 +883,8 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
 
       {/* Avansat: rows per page and the switches; closed until asked for (the rows of each item are under the picker) */}
       <SettingsGroup id="avansat" title="Avansat" hint="rânduri, săgeți, titlul de sus, stângaci" open={isOpen('avansat')} onToggle={toggleGroup}>
-        <Slider label="Rânduri pe pagină" value={config.rowsPerPage} min={3} max={8} onChange={setRowsPerPage} left="3" right="8" />
+        <Slider label="Rânduri pe pagină" value={config.rowsPerPage} min={3} max={8} onChange={setRowsPerPage} left="3" right="8"
+          disabled={onSquares} note={onSquares ? 'Pe pătrățele, pagina se umple ca în caiet: un rând de cifre, apoi două rânduri libere.' : undefined} />
         <div className="space-y-1 pt-3 border-t border-slate-200">
           {([
             ['Săgeți care arată cum se scrie litera', config.showDirectionalArrows, toggleArrows],
