@@ -165,6 +165,11 @@ sheet('grupuri-de-litere', { letterMode: 'lowercase', selectedItems: ['ce', 'ci'
 sheet('compusa-adunari-scaderi-2-coloane', { category: 'math', selectedItems: ['mix'], mathRange: 20, mathAnswers: true, pageLayout: { instruction: 'Calculează. Atenție la semn: unele sunt adunări, altele scăderi!', cols: 2 } });
 sheet('compusa-adunari-jumatate-compara', { category: 'math', selectedItems: ['add'], mathRange: 10, mathAnswers: true, pageLayout: { share: '1/2', rest: 'other', second: 'cmp' } });
 sheet('compusa-litere-lipsa-3-4-randuri', { category: 'games', selectedItems: ['miss:1'], curriculumLevel: 'CP', pageLayout: { instruction: 'Scrie litera care lipsește. Apoi scrie pe rânduri două cuvinte cu A.', share: '3/4', rest: 'lines' } });
+// „Socotim cu imagini” (a set and a theme chosen by the teacher) and „Compară grupurile”, „Careul de litere” (a theme of each
+// class, the week's letter), „Sudoku pentru copii” (pictures, 4 × 4, 6 × 6), with their answers (fise2-pages.ts)
+sheet('socotim-cu-imagini', { category: 'games', selectedItems: ['soc:3', 'soct:pasari', 'cmpg:2'], curriculumLevel: 'CP', mathAnswers: true });
+sheet('careul-de-litere', { category: 'games', selectedItems: ['careu:1', 'careu:5', 'careul:M'], curriculumLevel: 'I', mathAnswers: true });
+sheet('sudoku-pentru-copii', { category: 'games', selectedItems: ['sudoku:1', 'sudoku:3', 'sudoku:6'], mathAnswers: true });
 SAMPLES['grupa'] = () => buildGroupPages({ names: ['Ana', 'Ștefan'], themeId: THEMES[0].id, letters: ['M'], letterMode: 'uppercase', difficulty: 'beginner', withFindPages: true }).pages;
 SAMPLES['caiet-nume'] = () => buildNameBookPages('Ioana', 'print');
 // the name sheet of /nume and of the home page's demo: the name once in the header („Nume: Maria”), then traced

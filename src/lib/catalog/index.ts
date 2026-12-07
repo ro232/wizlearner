@@ -50,6 +50,7 @@ import { en2Items } from '@/lib/worksheet/en2-pages';
 import { en2KindOf, isEn2Item } from '@/lib/worksheet/en2';
 import { moreItems } from '@/lib/worksheet/more-pages';
 import { isMoreItem, moreKindOf, moreSetLevel } from '@/lib/worksheet/more-sets';
+import { fise2Items, fise2KindOf, fise2SetLevel, isFise2Item } from '@/lib/worksheet/fise2-sets';
 import { itemConfig, itemParam, type ItemRef } from './item-link';
 import { entryConfig } from './entry-config';
 import { fold, words, type CatalogEntry, type SubjectId } from './search';
@@ -62,6 +63,7 @@ export function gameItems(): string[] {
   return [
     ...ALPHABETS.ro.map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`),
     ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(),
+    ...fise2Items(),
   ];
 }
 
@@ -105,6 +107,8 @@ export function familyOf(ref: ItemRef): Family {
   if (isM34Item(item)) return { family: 'Matematică, clasele III–IV', subject: 'matematica' };
   if (isEn2Item(item)) return { family: 'Evaluarea Națională, clasa a II-a', subject: en2KindOf(item) === 'mate' ? 'matematica' : 'romana' };
   if (isMoreItem(item)) return moreKindOf(item)?.startsWith('err') ? { family: 'Citire și scriere', subject: 'romana' } : { family: 'Matematică și explorarea mediului', subject: 'matematica' };
+  // „Careul de litere” with the reading sheets, „Sudoku” with the fun ones, the picture sums with mathematics (fise2-sets.ts)
+  if (isFise2Item(item)) return fise2KindOf(item)?.startsWith('careu') ? { family: 'Citire și scriere', subject: 'romana' } : fise2KindOf(item) === 'sudoku' ? { family: 'Fișe distractive', subject: 'jocuri' } : { family: 'Matematică și explorarea mediului', subject: 'matematica' };
   if (kind === 'find') return { family: 'Găsește litera', subject: 'romana' };
   if (kind === 'count') return { family: 'Numără și scrie', subject: 'matematica' };
   return { family: 'Unește punctele', subject: 'jocuri' };
@@ -148,6 +152,8 @@ function ownLevel(item: string): SchoolLevel | null {
   if (isEn2Item(item)) return 'II';
   // „Găsește greșeala”, the problems with names, „Pare și impare”, „Compară o sumă”: the class of the set („o literă”: none)
   if (isMoreItem(item)) return moreSetLevel(item);
+  // „Socotim cu imagini”, „Compară grupurile”, „Careul de litere”, „Sudoku”: the class of the set (a theme or a letter: none)
+  if (isFise2Item(item)) return fise2SetLevel(item);
   return readingSetLevel(item) ?? wordSetLevel(item) ?? clrSetLevel(item) ?? (isMemItem(item) ? memSetLevel(item) : null) ?? (isM34Item(item) ? m34SetLevel(item) : null) ?? (isR34Item(item) ? r34SetLevel(item) : null);
 }
 

@@ -12,6 +12,7 @@ import { isFreeR34Item, isR34Item } from '@/lib/worksheet/r34';
 import { isFreeWordItem, isWordItem } from '@/lib/worksheet/word-sets';
 import { isEn2Item } from '@/lib/worksheet/en2';
 import { isFreeMoreItem, isMoreItem } from '@/lib/worksheet/more-sets';
+import { isFise2Item, isFreeFise2Item } from '@/lib/worksheet/fise2-sets';
 
 /**
  * One place that decides whether an item is usable on a tier. The item picker,
@@ -48,6 +49,9 @@ export function isItemAllowed(item: string, category: ContentCategory, tier: Tie
     case 'games': {
       // Free: find a free letter, count to 5, connect the dots of the star.
       const [kind, arg = ''] = item.split(':');
+      // „Socotim cu imagini”, „Compară grupurile”, „Careul de litere”, „Sudoku” (fise2-sets.ts): the first set of each class,
+      // the first theme; the letter's word search by its letter
+      if (isFise2Item(item)) return isFreeFise2Item(item, (l) => isItemAllowed(l, 'letters', tier));
       if (kind === 'find') return isItemAllowed(arg, 'letters', tier);
       // „Sunete și silabe”: the sounds A–E and set 1 of each exercise (made of A–E words)
       if (kind === 'sound') return isItemAllowed(arg, 'letters', tier);

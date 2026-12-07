@@ -26,6 +26,7 @@ import { M34_KIND_TITLES, m34Items, m34ShortLabel } from '@/lib/worksheet/m34-pa
 import { R34_KIND_TITLES, r34Items, r34ShortLabel } from '@/lib/worksheet/r34-pages';
 import { en2Items, en2ShortLabel } from '@/lib/worksheet/en2-pages';
 import { moreItems, moreShortLabel } from '@/lib/worksheet/more-pages';
+import { fise2Items, fise2ShortLabel } from '@/lib/worksheet/fise2-pages';
 import { ProblemNamesField } from './problem-names-field';
 import { readingSetLevel } from '@/lib/worksheet/reading';
 import { Button } from '@/components/ui/button';
@@ -216,7 +217,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
       case 'prewrite':
         return [...PATTERN_IDS];
       case 'games':
-        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems()];
+        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...fise2Items()];
       default:
         return [];
     }
@@ -520,6 +521,13 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 ['par', 'Pare și impare', 'Perechi (clasa pregătitoare), șiruri din doi în doi, numere pare de încercuit, numere de sortat.'],
                 ['cmps', 'Compară o sumă', 'Calculează, apoi pune semnul: 3 + 4 ☐ 6; la clasa a II-a, două sume.'],
               ] as const).map(([kind, title, text]) => ({ sec: 'mem', title: `Matematică și explorare: ${title.toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: moreShortLabel })),
+              // „Socotim cu imagini” (the sets, and one theme chosen for the page), „Compară grupurile”, „Careul de litere”, „Sudoku” (fise2-pages.ts)
+              { sec: 'mem', title: 'Matematică și explorare: socotim cu imagini', text: 'Scene cu imagini: unele se taie, se sparg, se sting sau pleacă (scădere), altele mai vin (adunare). Grădiniță: doar rezultatul; CP: operația, până la 10; clasa I: și semnul, până la 20.', items: allItems.filter((i) => i.startsWith('soc:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel },
+              { sec: 'mem', title: 'Socotim cu imagini: alege tema', text: 'Toată pagina cu tema aleasă; numerele după clasa aleasă sus (grădiniță și CP până la 10, clasa I până la 20).', items: allItems.filter((i) => i.startsWith('soct:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel },
+              { sec: 'mem', title: 'Matematică și explorare: compară grupurile', text: 'Două grupuri cu același fel de imagini: încercuiește-l pe cel mai mare (grădiniță); scrie câte sunt și <, > sau = (clasa pregătitoare).', items: allItems.filter((i) => i.startsWith('cmpg:')), cols: 'grid-cols-2', show: fise2ShortLabel },
+              { sec: 'citire', title: 'Citire și scriere: careul de litere', text: 'Cuvinte ascunse în careu, cu imaginea lor alături: 6 × 6 pe orizontală și verticală (CP, clasa I); 8 × 8 și pe diagonală (clasa a II-a).', items: allItems.filter((i) => i.startsWith('careu:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel, tall: true },
+              { sec: 'citire', title: 'Careul de litere: litera săptămânii', text: 'Cuvinte cu litera aleasă (întâi cele care încep cu ea); careul după clasa aleasă sus.', items: allItems.filter((i) => i.startsWith('careul:')), cols: 'grid-cols-6 sm:grid-cols-8', show: fise2ShortLabel, fold: true },
+              { sec: 'distractive', title: 'Sudoku pentru copii', text: 'Patru sudoku pe pagină, fiecare cu o singură rezolvare: 4 × 4 cu imagini (CP), cu numere (clasa I), 6 × 6 (clasa a II-a); rezolvările, pe pagina de răspunsuri.', items: allItems.filter((i) => i.startsWith('sudoku:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel },
               // „Test de antrenament EN II” (en2-pages.ts): the three tests of clasa a II-a, each with its barem
               { sec: 'en2', title: 'Evaluarea Națională, clasa a II-a', text: 'Teste de antrenament ca la Evaluarea Națională: scris, citit, matematică și explorarea mediului, cu barem și calificative. Altă variantă la fiecare apăsare (planul complet). Fiecare test are mai multe pagini.', items: allItems.filter((i) => i.startsWith('en2:')), cols: 'grid-cols-3', show: en2ShortLabel, many: true },
               // Limba și literatura română, clasa a III-a și a IV-a (r34-pages.ts)

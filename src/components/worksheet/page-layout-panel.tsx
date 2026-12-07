@@ -9,6 +9,8 @@ import { GRID_MATH_TYPES, MAX_INSTRUCTION, instructionSuggestion, isComposableIt
 import { INSTRUCTIONS, MATH_LABELS, grid, isMathType, mathRangeOf, typeRange } from '@/lib/worksheet/math';
 import { missAutoCols, missInstruction, wordItems, wordShortLabel } from '@/lib/worksheet/words-pages';
 import { pageLayoutProblem } from '@/lib/worksheet/layout';
+import { fise2Items, isPicMathItem } from '@/lib/worksheet/fise2-sets';
+import { picMathInstruction, picMathShortLabel } from '@/lib/worksheet/socotim-pages';
 
 /**
  * „Aranjarea paginii” (worksheet/compose.ts), in the generator under the chosen exercises: the teacher's instruction,
@@ -34,6 +36,7 @@ function defaultColsOf(config: WorksheetConfig) {
   return (item: string) => {
     if (config.category === 'math' && isMathType(item)) return grid(item, typeRange(item, mathRangeOf(config))).cols;
     if (config.category === 'games' && /^miss:/.test(item)) return missAutoCols(missN(item));
+    // the scenes of „Socotim cu imagini” and the rows of „Compară grupurile”: one column
     return 1;
   };
 }
@@ -43,6 +46,7 @@ function ownInstruction(config: WorksheetConfig) {
   return (item: string): string | undefined => {
     if (config.category === 'math' && isMathType(item)) return INSTRUCTIONS[item];
     if (config.category === 'games' && /^miss:[1-6]$/.test(item)) return missInstruction(missN(item));
+    if (config.category === 'games' && isPicMathItem(item)) return picMathInstruction(config, item);
     return undefined;
   };
 }
@@ -50,6 +54,9 @@ function ownInstruction(config: WorksheetConfig) {
 /** The exercises that can fill the rest of the page, with their names: the math grids, or the sets of missing letters. */
 function secondChoices(config: WorksheetConfig): { item: string; label: string }[] {
   if (config.category === 'math') return GRID_MATH_TYPES.filter(isMathType).map((t) => ({ item: t, label: MATH_LABELS[t].title }));
+  // scenes under scenes („Socotim cu imagini”, „Compară grupurile”), missing letters under missing letters
+  const first = config.selectedItems.find((i) => isComposableItem(config.category, i));
+  if (config.category === 'games' && first && isPicMathItem(first)) return fise2Items().filter(isPicMathItem).map((i) => ({ item: i, label: picMathShortLabel(i) }));
   if (config.category === 'games') return wordItems().filter((i) => isComposableItem('games', i)).map((i) => ({ item: i, label: wordShortLabel(i) }));
   return [];
 }
