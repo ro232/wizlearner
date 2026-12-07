@@ -8,7 +8,7 @@ import { TOOLS } from '@/lib/catalog/tools';
 import { HOMEWORK_ENABLED } from '@/lib/features';
 import sitemap from '@/app/sitemap';
 import { CHILD_STAGES } from '@/stores/role-store';
-import { HEAVY_ROUTES, STAGE_TOPICS, linkPrefetch } from '@/lib/role-links';
+import { HEAVY_ROUTES, NO_PREFETCH_ROUTES, STAGE_TOPICS, linkPrefetch } from '@/lib/role-links';
 import { LANDING_CLASSES } from '@/lib/seo/landing';
 import { ROUTE_META } from '@/lib/seo/metadata';
 
@@ -154,6 +154,15 @@ describe('dashboards', () => {
     // the dashboards and the home page cards go through linkPrefetch or say prefetch={false} themselves
     const teacher = readFileSync('src/app/panou/cadru/page.tsx', 'utf8');
     for (const m of teacher.matchAll(/<Link href="(\/(?:generator|grupa|book|advent))"([^>]*)>/g)) expect(m[2], m[1]).toContain('prefetch={false}');
+  });
+
+  it('links to /preturi (revalidated hourly) are not fetched ahead of the click', () => {
+    expect([...NO_PREFETCH_ROUTES]).toEqual(['/preturi']);
+    expect(linkPrefetch('/preturi')).toBe(false);
+    expect(linkPrefetch('/preturi?plata=anulata')).toBe(false);
+    for (const file of ['src/components/planning/planning-tool.tsx', 'src/components/worksheet/paywall-modal.tsx', 'src/components/worksheet/locked-notice.tsx', 'src/components/layout/navbar.tsx', 'src/app/panou/cadru/page.tsx', 'src/app/cont/page.tsx']) {
+      for (const m of readFileSync(file, 'utf8').matchAll(/<Link href="\/preturi"([^>]*)>/g)) expect(m[1], file).toContain('prefetch={false}');
+    }
   });
 
   it('the dashboards, the menu and the home page cards do not import the sheet engine', () => {

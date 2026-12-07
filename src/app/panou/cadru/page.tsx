@@ -146,7 +146,7 @@ export default function TeacherDashboard() {
               <p className="mt-1 text-sm">
                 {summary ? summary.text : tier === 'free' ? (user ? 'Ai varianta gratuită.' : 'Folosești varianta gratuită, fără cont.') : 'Ai acces la toate fișele și uneltele.'}
                 {tier === 'free' && (
-                  <> <Link href="/preturi" className={textLink}>Vezi ce aduce varianta completă</Link></>
+                  <> <Link href="/preturi" prefetch={false} className={textLink}>Vezi ce aduce varianta completă</Link></>
                 )}
                 {user && tier !== 'free' && (
                   <> <Link href="/cont" className={textLink}>Contul tău</Link></>

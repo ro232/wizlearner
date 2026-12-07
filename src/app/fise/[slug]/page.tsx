@@ -16,7 +16,8 @@ export function generateStaticParams() {
   return SEO_SHEETS.map((s) => ({ slug: s.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const s = seoSheetBySlug(params.slug);
   if (!s) return {};
   return pageMetadata({ title: s.title, absoluteTitle: true, description: s.description, path: `/fise/${s.slug}`, type: 'article' });
@@ -24,7 +25,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 
 const PERKS = ['Liniatură ca în caietul de școală', 'Ordinea liniilor, puncte de start și săgeți', 'O pagină A4, gata de printat'];
 
-export default function SeoSheetPage({ params }: { params: { slug: string } }) {
+export default async function SeoSheetPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const s = seoSheetBySlug(params.slug);
   if (!s) notFound();
   const related = relatedSheets(s.slug);

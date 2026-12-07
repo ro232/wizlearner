@@ -15,7 +15,8 @@ export function generateStaticParams() {
   return CLASS_PAGES.map((c) => ({ clasa: c.slug }));
 }
 
-export function generateMetadata({ params }: { params: { clasa: string } }): Metadata {
+export async function generateMetadata(props: { params: Promise<{ clasa: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const c = classPage(params.clasa);
   if (!c) return {};
   const what = c.level === 'presc' ? 'comportamentele din curriculum' : 'competențele specifice din programă';
@@ -29,7 +30,8 @@ export function generateMetadata({ params }: { params: { clasa: string } }): Met
   });
 }
 
-export default function ClassCurriculumPage({ params }: { params: { clasa: string } }) {
+export default async function ClassCurriculumPage(props: { params: Promise<{ clasa: string }> }) {
+  const params = await props.params;
   const c = classPage(params.clasa);
   if (!c) notFound();
   const groups = classCoverage(c);

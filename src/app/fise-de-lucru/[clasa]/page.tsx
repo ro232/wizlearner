@@ -16,7 +16,8 @@ export function generateStaticParams() {
   return LANDING_CLASSES.map((c) => ({ clasa: c.cls.slug }));
 }
 
-export function generateMetadata({ params }: { params: { clasa: string } }): Metadata {
+export async function generateMetadata(props: { params: Promise<{ clasa: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const c = landingClass(params.clasa);
   if (!c) return {};
   return pageMetadata({ title: c.title, absoluteTitle: true, description: c.description, path: c.path, noindex: !isLiveLevel(c.cls.level) });
@@ -32,7 +33,8 @@ const INTRO: Record<string, string> = {
   IV: 'Fișe pe teme pentru clasa a IV-a: lectură cu întrebări de înțelegere, părțile de vorbire, scrisoarea și anunțul, numere până la 1 000 000, ordinea operațiilor, fracții, transformări de unități și perimetre. Pe fiecare fișă se tipărește competența specifică.',
 };
 
-export default function LandingClassPage({ params }: { params: { clasa: string } }) {
+export default async function LandingClassPage(props: { params: Promise<{ clasa: string }> }) {
+  const params = await props.params;
   const c = landingClass(params.clasa);
   if (!c) notFound();
   const school = c.cls.level !== 'presc';

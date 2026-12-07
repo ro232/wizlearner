@@ -9,7 +9,7 @@ import { useEffect, type RefObject } from 'react';
  * what the person has just typed wins over the old draft.
  */
 export function useTypedBeforeHydration(
-  ref: RefObject<HTMLInputElement | HTMLTextAreaElement>,
+  ref: RefObject<HTMLInputElement | HTMLTextAreaElement | null>,
   setValue: (value: string) => void,
 ): void {
   useEffect(() => {

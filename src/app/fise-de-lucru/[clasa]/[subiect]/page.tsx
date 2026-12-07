@@ -15,7 +15,8 @@ export function generateStaticParams() {
   return LANDING_PAGES.map((p) => ({ clasa: p.cls.slug, subiect: p.topic.slug }));
 }
 
-export function generateMetadata({ params }: { params: { clasa: string; subiect: string } }): Metadata {
+export async function generateMetadata(props: { params: Promise<{ clasa: string; subiect: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const p = landingPage(params.clasa, params.subiect);
   if (!p) return {};
   return pageMetadata({ title: p.title, absoluteTitle: true, description: p.description, path: p.path, type: 'article', noindex: !isLiveLevel(p.cls.level) });
@@ -23,7 +24,8 @@ export function generateMetadata({ params }: { params: { clasa: string; subiect:
 
 const chip = 'inline-flex items-center min-h-10 rounded-lg border border-line-strong bg-white px-3 text-sm font-semibold text-ink hover:bg-pencil';
 
-export default function LandingTopicPage({ params }: { params: { clasa: string; subiect: string } }) {
+export default async function LandingTopicPage(props: { params: Promise<{ clasa: string; subiect: string }> }) {
+  const params = await props.params;
   const p = landingPage(params.clasa, params.subiect);
   if (!p) notFound();
   const sameClass = sameClassPages(p);

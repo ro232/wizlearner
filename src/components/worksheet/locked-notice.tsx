@@ -40,7 +40,7 @@ export function LockedNotice() {
       <p className="flex items-center gap-2 font-bold"><Lock className="w-4 h-4" aria-hidden /> Nu apar pe fișă: {list}</p>
       <p className="mt-1">Fac parte din varianta completă. Gratuit poți folosi literele A–E, cifrele 0–5, matematica până la 10 și numele copilului.</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Link href="/preturi" className="inline-flex items-center h-10 px-4 rounded-xl bg-brand text-white font-bold">Vezi varianta completă</Link>
+        <Link href="/preturi" prefetch={false} className="inline-flex items-center h-10 px-4 rounded-xl bg-brand text-white font-bold">Vezi varianta completă</Link>
         <button type="button" onClick={removeLocked} className="h-10 px-4 rounded-xl border border-amber-400 bg-white font-bold">Scoate-le de pe fișă</button>
       </div>
     </div>

@@ -17,7 +17,8 @@ export function generateStaticParams() {
   return HOW_TO_ITEMS.map((i) => ({ litera: i.slug }));
 }
 
-export function generateMetadata({ params }: { params: { litera: string } }): Metadata {
+export async function generateMetadata(props: { params: Promise<{ litera: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const item = howToBySlug(params.litera);
   if (!item) return {};
   const { title, description } = howToMeta(item);
@@ -37,7 +38,8 @@ function sheetLink(item: HowToItem): { href: string; label: string } | null {
   return { href: weekLetterHref('lectia-literei', 'CP', [item.char]), label: `Fișă pentru litera ${item.char}` };
 }
 
-export default function HowToWritePage({ params }: { params: { litera: string } }) {
+export default async function HowToWritePage(props: { params: Promise<{ litera: string }> }) {
+  const params = await props.params;
   const item = howToBySlug(params.litera);
   if (!item) notFound();
   const at = HOW_TO_ITEMS.indexOf(item);

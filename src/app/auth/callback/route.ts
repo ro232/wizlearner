@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   const next = safeNextPath(searchParams.get('next'));
 
   if (code) {
-    const supabase = createServerSupabase();
+    const supabase = await createServerSupabase();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       // Google and the e-mail link: the Terms were ticked on the sign-in page before leaving it.

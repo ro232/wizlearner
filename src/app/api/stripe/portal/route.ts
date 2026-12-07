@@ -6,7 +6,7 @@ export const runtime = 'nodejs';
 
 /** Stripe's own page for changing card, downloading invoices or cancelling. */
 export async function POST(request: Request) {
-  const supabase = createServerSupabase();
+  const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Intră în cont.' }, { status: 401 });
 

@@ -315,7 +315,7 @@ export function Navbar() {
             )}
             <ul className="sm:col-span-2 mt-3 pt-3 border-t border-line grid grid-cols-2 gap-2">
               <li>
-                <Link href="/preturi" onClick={closeAll} className="flex items-center gap-2 rounded-xl px-3 min-h-12 text-[15px] font-semibold text-ink hover:bg-paper"><Crown className="w-4 h-4" aria-hidden /> {PAGE_NAMES['/preturi']}</Link>
+                <Link href="/preturi" prefetch={false} onClick={closeAll} className="flex items-center gap-2 rounded-xl px-3 min-h-12 text-[15px] font-semibold text-ink hover:bg-paper"><Crown className="w-4 h-4" aria-hidden /> {PAGE_NAMES['/preturi']}</Link>
               </li>
               <li>
                 <Link href={user ? '/cont' : '/auth/login'} onClick={closeAll} className="flex items-center gap-2 rounded-xl px-3 min-h-12 text-[15px] font-semibold text-ink hover:bg-paper">
