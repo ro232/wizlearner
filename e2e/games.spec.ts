@@ -266,22 +266,32 @@ test.describe('Jocuri pe ecran', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Sudoku cu imagini: filling the empty cells completes the square', async ({ page }) => {
+  test('Sudoku cu imagini: the 3 × 3 square first, then a 4 × 4 one; filling the empty cells completes each', async ({ page }) => {
     const errors = watchErrors(page);
+    const play = async (size: number, holes: number) => {
+      const game = page.locator('[data-sudoku-game]');
+      await expect(game).toBeVisible();
+      await expect(page.locator('[data-grid]')).toHaveAttribute('data-size', String(size));
+      await expectNoSidewaysScroll(page);
+      const solution = (await game.getAttribute('data-solution'))!.split('').map(Number);
+      const empty = await page.locator('[data-cell][data-given="0"]').evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-cell'))));
+      expect(empty).toHaveLength(holes);
+      await expect(page.locator('[data-pick]')).toHaveCount(size);
+      for (const i of empty) {
+        await page.locator(`[data-cell="${i}"]`).click();
+        await page.locator(`[data-pick="${solution[i]}"]`).click();
+      }
+      await page.locator('[data-next]').click();
+      await expect(page.getByRole('heading', { level: 1, name: 'Gata! Careul e complet' })).toBeVisible();
+      await expect(page.getByText(`${holes} din ${holes} căsuțe la prima încercare.`)).toBeVisible();
+    };
+    // a new player starts at the easiest level: 3 × 3, three pictures
     await start(page, '/joaca/sudoku');
-    const game = page.locator('[data-sudoku-game]');
-    await expect(game).toBeVisible();
-    await expectNoSidewaysScroll(page);
-    const solution = (await game.getAttribute('data-solution'))!.split('').map(Number);
-    const empty = await page.locator('[data-cell][data-given="0"]').evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-cell'))));
-    expect(empty).toHaveLength(8);
-    for (const i of empty) {
-      await page.locator(`[data-cell="${i}"]`).click();
-      await page.locator(`[data-pick="${solution[i]}"]`).click();
-    }
-    await page.locator('[data-next]').click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Gata! Careul e complet' })).toBeVisible();
-    await expect(page.getByText('8 din 8 căsuțe la prima încercare.')).toBeVisible();
+    await play(3, 4);
+    await page.getByRole('button', { name: 'Alt nivel' }).click();
+    await page.getByText('2. Patru imagini, 4 × 4').click();
+    await page.locator('[data-start]').click();
+    await play(4, 8);
     expect(errors).toEqual([]);
   });
 });

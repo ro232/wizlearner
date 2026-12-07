@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { clsx } from 'clsx';
-import { GAMES_ROOT, gameBySlug, type GameSlug, type Level, type RoundResult } from '@/lib/games/catalog';
+import { GAMES_ROOT, gameBySlug, levelsOf, type GameLevel, type GameSlug, type Level, type RoundResult } from '@/lib/games/catalog';
 import { freshSeed } from '@/lib/games/rng';
 import { isLevel, loadGame, saveGame } from '@/lib/games/storage';
 import { loadPictures } from './pictures';
@@ -59,7 +59,9 @@ function defaultOptions(slug: GameSlug): Record<string, unknown> {
 export function GameShell({ slug }: { slug: GameSlug }) {
   const game = gameBySlug(slug)!;
   const Engine = ENGINES[slug];
-  const [level, setLevel] = useState<Level>(1);
+  // the levels in the picker's order; a new player starts at the first (sudoku: 3 × 3)
+  const levels = useMemo(() => levelsOf(game), [game]);
+  const [level, setLevel] = useState<GameLevel>(levels[0]);
   const [options, setOptions] = useState<Record<string, unknown>>(() => defaultOptions(slug));
   const [last, setLast] = useState<RoundResult | undefined>();
   const [phase, setPhase] = useState<Phase>({ name: 'setup' });
@@ -69,7 +71,8 @@ export function GameShell({ slug }: { slug: GameSlug }) {
   useEffect(() => {
     const m = loadGame(slug);
     /* eslint-disable react-hooks/set-state-in-effect -- read once from the device after hydration */
-    if (isLevel(m.level)) setLevel(m.level);
+    // a saved 1–3 is the same level as before (sudoku's 3 × 3 came as level 0); anything else: the first level
+    if (isLevel(m.level, levelsOf(gameBySlug(slug)!))) setLevel(m.level);
     const base = defaultOptions(slug);
     if (slug === 'vocale') base.still = prefersReducedMotion();
     setOptions({ ...base, ...(m.options ?? {}) });
@@ -129,8 +132,8 @@ export function GameShell({ slug }: { slug: GameSlug }) {
 
             <fieldset className="mt-6">
               <legend className="text-sm font-bold uppercase tracking-[0.08em] text-slate-600">Nivelul (îl alege adultul)</legend>
-              <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                {([1, 2, 3] as const).map((l) => (
+              <div className={clsx('mt-2 grid gap-2', levels.length === 4 ? 'sm:grid-cols-2' : 'sm:grid-cols-3')}>
+                {levels.map((l, k) => (
                   <label
                     key={l}
                     className={clsx(
@@ -140,9 +143,9 @@ export function GameShell({ slug }: { slug: GameSlug }) {
                   >
                     <input type="radio" name="nivel" value={l} checked={level === l} onChange={() => setLevel(l)} className="sr-only" />
                     <span className="text-[15px] font-bold text-ink">
-                      {l}. {game.levels[l].label}
+                      {k + 1}. {game.levels[l]?.label}
                     </span>
-                    <span className="text-sm text-slate-600">{game.levels[l].text}</span>
+                    <span className="text-sm text-slate-600">{game.levels[l]?.text}</span>
                   </label>
                 ))}
               </div>
@@ -167,9 +170,10 @@ export function GameShell({ slug }: { slug: GameSlug }) {
         {phase.name === 'play' && (
           <section className="flex flex-1 flex-col" aria-labelledby="joc-joaca">
             <h1 id="joc-joaca" ref={headingRef} tabIndex={-1} className="outline-none sr-only">
-              {game.title}, nivelul {level}
+              {game.title}, nivelul {levels.indexOf(level) + 1}
             </h1>
-            <Engine key={phase.seed} level={level} seed={phase.seed} options={options} onFinish={finish} />
+            {/* level 0 only where the game lists it (sudoku), whose engine takes it */}
+            <Engine key={phase.seed} level={level as Level} seed={phase.seed} options={options} onFinish={finish} />
           </section>
         )}
 

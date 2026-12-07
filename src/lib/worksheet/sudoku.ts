@@ -6,25 +6,35 @@ import { FISE2_LEVELS, type Fise2Level } from './fise2-sets';
  * „Sudoku pentru copii” (fise2-sets.ts): small sudoku with one solution each, made by a seeded generator (the set, the
  * puzzle's place on the page and the variant of the sheet):
  *
+ * - 3 × 3 with pictures, no boxes (a Latin square: each picture once on every row and every column), in grădiniță
+ *   (fruits, more givens) and clasa pregătitoare (animals);
  * - 4 × 4, boxes of 2 × 2: with pictures in clasa pregătitoare (fruits, animals), with the numbers 1–4 in clasa I;
  * - 6 × 6, boxes of 2 rows × 3 columns, with the numbers 1–6, in clasa a II-a.
  *
  * A full grid is drawn first (backtracking with the candidates in a seeded order), then cells are emptied one by one in a
  * seeded order, each only if the puzzle keeps exactly one solution (the solver counts up to two), until the set's number
- * of givens: more givens, an easier puzzle. Four different puzzles a page.
+ * of givens: more givens, an easier puzzle. Four different puzzles a page. In a 3 × 3 square every row and every column
+ * also keeps at least one picture, so the child always has a place to start; there, every puzzle with one solution is
+ * filled by looking at one cell at a time (its row and its column leave one picture), a test checks it.
  */
 
+export type SudokuSize = 3 | 4 | 6;
+
 export interface SudokuSpec {
-  size: 4 | 6;
+  size: SudokuSize;
   /** The cells written in at the start. */
   givens: number;
-  /** The pictures instead of the numbers 1…4 (clasa pregătitoare). */
+  /** The pictures instead of the numbers 1…size (grădiniță, clasa pregătitoare). */
   pictures?: string[];
   /** The names of the pictures, for the answers page. */
   names?: string[];
 }
 
-/** The sets (the class of each: FISE2_LEVELS.sudoku). */
+/**
+ * The sets (the class of each: FISE2_LEVELS.sudoku; the picker's order: SUDOKU_ORDER). The 3 × 3 ones, for 5–6 years:
+ * three pictures to draw in each square with the fruits (grădiniță), four with the animals (clasa pregătitoare); their
+ * pictures are those of the 4 × 4 sets of the same kind, less the last one.
+ */
 export const SUDOKU_SPECS: SudokuSpec[] = [
   { size: 4, givens: 10, pictures: ['🍎', '🍌', '🍇', '🍓'], names: ['măr', 'banană', 'struguri', 'căpșună'] },
   { size: 4, givens: 8, pictures: ['🐱', '🐶', '🐰', '🐻'], names: ['pisică', 'câine', 'iepure', 'urs'] },
@@ -32,14 +42,16 @@ export const SUDOKU_SPECS: SudokuSpec[] = [
   { size: 4, givens: 6 },
   { size: 6, givens: 20 },
   { size: 6, givens: 14 },
+  { size: 3, givens: 6, pictures: ['🍎', '🍌', '🍇'], names: ['măr', 'banană', 'struguri'] },
+  { size: 3, givens: 5, pictures: ['🐱', '🐶', '🐰'], names: ['pisică', 'câine', 'iepure'] },
 ];
 
 export const SUDOKU_PER_PAGE = 4;
 
 export interface Sudoku {
-  size: 4 | 6;
-  /** The rows and columns of a box. */
-  box: [number, number];
+  size: SudokuSize;
+  /** The rows and columns of a box; null for 3 × 3, which has none. */
+  box: Box;
   /** The solution, row after row, values 1…size. */
   solution: number[];
   /** Which cells are written in at the start. */
@@ -47,31 +59,36 @@ export interface Sudoku {
 }
 
 export interface SudokuSheet {
-  level: Exclude<Fise2Level, 'presc'>;
+  level: Fise2Level;
   spec: SudokuSpec;
   puzzles: Sudoku[];
 }
 
-export const boxOf = (size: 4 | 6): [number, number] => (size === 4 ? [2, 2] : [2, 3]);
+/** The rows and columns of a box, or null: no boxes (3 × 3). */
+export type Box = [number, number] | null;
 
-/** The cells that see cell i: its row, its column, its box. */
-function peers(size: number, box: [number, number]): number[][] {
+export const boxOf = (size: SudokuSize): Box => (size === 3 ? null : size === 4 ? [2, 2] : [2, 3]);
+
+/** The cells that see cell i: its row, its column, its box (if there are boxes). */
+function peers(size: number, box: Box): number[][] {
   return Array.from({ length: size * size }, (_, i) => {
     const r = Math.floor(i / size), c = i % size;
-    const br = Math.floor(r / box[0]) * box[0], bc = Math.floor(c / box[1]) * box[1];
     const out = new Set<number>();
     for (let k = 0; k < size; k++) {
       out.add(r * size + k);
       out.add(k * size + c);
     }
-    for (let y = br; y < br + box[0]; y++) for (let x = bc; x < bc + box[1]; x++) out.add(y * size + x);
+    if (box) {
+      const br = Math.floor(r / box[0]) * box[0], bc = Math.floor(c / box[1]) * box[1];
+      for (let y = br; y < br + box[0]; y++) for (let x = bc; x < bc + box[1]; x++) out.add(y * size + x);
+    }
     out.delete(i);
     return [...out];
   });
 }
 
 /** How many solutions a grid has (0 for an empty cell), counted up to `limit`. */
-export function countSolutions(cells: number[], size: number, box: [number, number], limit = 2): number {
+export function countSolutions(cells: number[], size: number, box: Box, limit = 2): number {
   const p = peers(size, box);
   const grid = [...cells];
   let found = 0;
@@ -105,14 +122,14 @@ export function countSolutions(cells: number[], size: number, box: [number, numb
   return found;
 }
 
-/** Whether a full grid keeps the rules: every value once in every row, column and box. */
-export function isValidSolution(solution: number[], size: number, box: [number, number]): boolean {
+/** Whether a full grid keeps the rules: every value once in every row, column and box (if there are boxes). */
+export function isValidSolution(solution: number[], size: number, box: Box): boolean {
   const p = peers(size, box);
   return solution.length === size * size && solution.every((v, i) => v >= 1 && v <= size && p[i].every((j) => solution[j] !== v));
 }
 
 /** A full grid, the candidates tried in a seeded order. */
-function fullGrid(size: 4 | 6, box: [number, number], rand: () => number): number[] {
+function fullGrid(size: SudokuSize, box: Box, rand: () => number): number[] {
   const p = peers(size, box);
   const grid: number[] = Array(size * size).fill(0);
   const go = (i: number): boolean => {
@@ -130,14 +147,24 @@ function fullGrid(size: 4 | 6, box: [number, number], rand: () => number): numbe
   return grid;
 }
 
-/** One puzzle with exactly one solution and (as near as it can) the number of givens asked for. */
-export function makeSudoku(size: 4 | 6, givens: number, rand: () => number): Sudoku {
+/**
+ * One puzzle with exactly one solution and (as near as it can) the number of givens asked for. In a 3 × 3 square a cell
+ * stays when it is the last given of its row or of its column.
+ */
+export function makeSudoku(size: SudokuSize, givens: number, rand: () => number): Sudoku {
   const box = boxOf(size);
   const solution = fullGrid(size, box, rand);
   const cells = [...solution];
   let left = cells.length;
+  const lastOfLine = (i: number) => {
+    const r = Math.floor(i / size), c = i % size;
+    const inRow = cells.slice(r * size, (r + 1) * size).filter(Boolean).length;
+    const inCol = cells.filter((v, j) => v && j % size === c).length;
+    return inRow <= 1 || inCol <= 1;
+  };
   for (const i of shuffle(Array.from({ length: cells.length }, (_, k) => k), rand)) {
     if (left <= givens) break;
+    if (size === 3 && lastOfLine(i)) continue;
     const v = cells[i];
     cells[i] = 0;
     if (countSolutions(cells, size, box) === 1) left--;
@@ -149,7 +176,7 @@ export function makeSudoku(size: 4 | 6, givens: number, rand: () => number): Sud
 /** The four puzzles of a set's page: different from each other. */
 export function sudokuSheet(n: number, variant = currentVariant()): SudokuSheet {
   const spec = SUDOKU_SPECS[n - 1];
-  const level = FISE2_LEVELS.sudoku[n - 1] as SudokuSheet['level'];
+  const level: Fise2Level = FISE2_LEVELS.sudoku[n - 1];
   const rand = rng(seedOf(vkey(`sudoku:${n}`, variant)));
   const puzzles: Sudoku[] = [];
   const seen = new Set<string>();

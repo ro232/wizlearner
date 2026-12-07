@@ -1,12 +1,12 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import type { Level, RoundResult } from '@/lib/games/catalog';
+import type { GameLevel, Level, RoundResult } from '@/lib/games/catalog';
 import { clsx as cn } from 'clsx';
 
-/** What every game receives from the shell. */
-export interface GameProps {
-  level: Level;
+/** What every game receives from the shell; a game with the easier level 0 (sudoku) takes GameProps<GameLevel>. */
+export interface GameProps<L extends GameLevel = Level> {
+  level: L;
   seed: number;
   options: Record<string, unknown>;
   onFinish: (result: RoundResult) => void;

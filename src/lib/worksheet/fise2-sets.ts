@@ -12,7 +12,9 @@
  * - "careu:<set>"    Careul de litere — a word search on a theme, the words with their pictures at the side: 6 × 6, across
  *                    and down (CP, clasa I); 8 × 8, also on the diagonal (clasa a II-a);
  * - "careul:<L>"     the same with words of one letter (the week's letter); the class comes from the sheet's class;
- * - "sudoku:<set>"   Sudoku pentru copii — 4 × 4 with pictures (CP), 4 × 4 with numbers (clasa I), 6 × 6 (clasa a II-a).
+ * - "sudoku:<set>"   Sudoku pentru copii — 3 × 3 with pictures (grădiniță, CP), 4 × 4 with pictures (CP), 4 × 4 with
+ *                    numbers (clasa I), 6 × 6 (clasa a II-a). The 3 × 3 sets came last: they are sets 7 and 8 (the numbers
+ *                    of saved sheets and links keep their meaning), listed first (SUDOKU_ORDER).
  */
 export type Fise2Kind = 'soc' | 'soct' | 'cmpg' | 'careu' | 'careul' | 'sudoku';
 export type Fise2Level = 'presc' | 'CP' | 'I' | 'II';
@@ -22,9 +24,12 @@ export const FISE2_LEVELS = {
   soc: ['presc', 'presc', 'CP', 'CP', 'CP', 'I'],
   cmpg: ['presc', 'CP'],
   careu: ['CP', 'CP', 'I', 'I', 'II', 'II'],
-  sudoku: ['CP', 'CP', 'I', 'I', 'II', 'II'],
+  sudoku: ['CP', 'CP', 'I', 'I', 'II', 'II', 'presc', 'CP'],
 } satisfies Record<'soc' | 'cmpg' | 'careu' | 'sudoku', Fise2Level[]>;
 type SetKind = keyof typeof FISE2_LEVELS;
+
+/** The sudoku sets in picker order, by size and difficulty: 3 × 3 (sets 7, 8), 4 × 4 with pictures, with numbers, 6 × 6. */
+export const SUDOKU_ORDER = [7, 8, 1, 2, 3, 4, 5, 6] as const;
 
 /** The themes of „Socotim cu imagini”, in picker order: the free one first. */
 export const SOC_THEMES = ['pasari', 'baloane', 'pesti', 'prajituri', 'rate', 'lumanari', 'mere', 'iarna', 'primavara', 'toamna'] as const;
@@ -107,6 +112,6 @@ export function fise2Items(): string[] {
     ...FISE2_LEVELS.cmpg.map((_, i) => `cmpg:${i + 1}`),
     ...FISE2_LEVELS.careu.map((_, i) => `careu:${i + 1}`),
     ...CAREU_LETTERS.map((l) => `careul:${l}`),
-    ...FISE2_LEVELS.sudoku.map((_, i) => `sudoku:${i + 1}`),
+    ...SUDOKU_ORDER.map((n) => `sudoku:${n}`),
   ];
 }
