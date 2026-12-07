@@ -5,6 +5,7 @@ import { SHAPES } from '@/lib/constants';
 import { ROWS_MAX, ROWS_MIN, isRowCategory } from '@/lib/worksheet/item-rows';
 import { isGroupItem } from '@/lib/worksheet/letter-groups';
 import { sanitizeLesson } from '@/lib/worksheet/lesson';
+import { sanitizePageLayout } from '@/lib/worksheet/compose';
 
 /**
  * A sheet configuration that comes from outside the running page — the browser's storage,
@@ -206,6 +207,9 @@ export function sanitizeConfig(raw: unknown): WorksheetConfig {
       .map(([item, n]) => [item, int(n, ROWS_MIN, ROWS_MAX, ROWS_MIN)] as const);
     if (pairs.length) config.rowsByItem = Object.fromEntries(pairs);
   }
+  // „Aranjarea paginii” (compose.ts): the instruction, the columns, the share and the second exercise, known values only
+  const pageLayout = sanitizePageLayout(r.pageLayout, category, (item) => itemFitsCategory(item, category));
+  if (pageLayout) config.pageLayout = pageLayout;
   // „Lecția literei”: Romanian letters only, one letter or group (the first chosen); the rows are counted by the lesson
   if (category === 'letters' && alphabet === 'ro' && r.lesson && typeof r.lesson === 'object' && !Array.isArray(r.lesson)) {
     config.lesson = sanitizeLesson(r.lesson);

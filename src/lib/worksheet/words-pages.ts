@@ -152,19 +152,33 @@ function bankBox(ops: DrawOp[], top: number, label: string, items: string[]): nu
   return h;
 }
 
-function missPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
-  const ops: DrawOp[] = [];
+/** The instruction of a set of „Completează literele care lipsesc”. */
+export function missInstruction(n: number): string {
+  const spec = MISS_SPECS[n - 1];
+  return spec.mode === 'group' ? 'Scrie în căsuță grupul de litere care lipsește.' : spec.gaps > 1 ? 'Scrie în căsuțele goale literele care lipsesc.' : 'Scrie în căsuța goală litera care lipsește.';
+}
+
+/** The columns of the cards of a set when none are chosen: two when the longest word fits in half the width at its usual size. */
+export function missAutoCols(n: number): number {
+  const level = WORD_LEVELS.miss[n - 1];
+  const longest = Math.max(...missLayout(n).map((it) => [...it.word].length));
+  const twoW = (W - 2 * M - 6) / 2;
+  return (twoW - 26 - 16) / longest >= MISS_CELL[level] * 0.9 ? 2 : 1;
+}
+
+/** The smallest card of a word (mm above its box): the box and a little air. */
+const MISS_MIN_AIR = 3;
+
+/**
+ * The bank and the eight word cards of a set, between `top` and `bottom` (the full page: under the header, down to
+ * the note for the adult). `cols` (compose.ts): one or two columns of cards as the teacher chose; unset, two when
+ * the longest word fits in half the width. Returns whether the cards fit at their smallest size.
+ */
+export function missBlock(ops: DrawOp[], config: WorksheetConfig, n: number, top: number, bottom: number, colsAsked?: number): boolean {
   const level = WORD_LEVELS.miss[n - 1];
   const spec = MISS_SPECS[n - 1];
   const group = spec.mode === 'group';
   const rc = (t: string) => readCase(config, level, t);
-  const top = frame(
-    ops, config, WORD_KIND_TITLES.miss,
-    group ? 'Scrie în căsuță grupul de litere care lipsește.' : spec.gaps > 1 ? 'Scrie în căsuțele goale literele care lipsesc.' : 'Scrie în căsuța goală litera care lipsește.',
-    spec.bank
-      ? 'Spune numele imaginii și alege litera din chenar; taie litera folosită. Primul cuvânt este exemplul.'
-      : 'Spune numele imaginii, apoi completează cuvântul. Primul cuvânt este exemplul.',
-  );
   const items = missLayout(n);
   let gy = top + 1;
   if (spec.bank) gy += bankBox(ops, gy, 'Literele:', missBank(n).map(rc)) + 4;
@@ -174,14 +188,14 @@ function missPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const gapX = 6;
   const twoW = (W - 2 * M - gapX) / 2;
   const roomOf = (cardW: number, pic: number) => cardW - pic - 16;
-  const cols = roomOf(twoW, 26) / longest >= MISS_CELL[level] * 0.9 ? 2 : 1;
+  const cols = colsAsked === 1 || colsAsked === 2 ? colsAsked : missAutoCols(n);
   const rows = Math.ceil(items.length / cols);
   const cardW = cols === 2 ? twoW : W - 2 * M;
   const rowGap = cols === 2 ? 4 : 2.5;
-  const cardH = (BOTTOM - gy) / rows - rowGap;
+  const cardH = (bottom - gy) / rows - rowGap;
   const pic = Math.min(26, cardH - 4);
   const room = roomOf(cardW, pic);
-  const cell = Math.min(MISS_CELL[level], room / longest);
+  const cell = Math.min(MISS_CELL[level], room / longest, (cardH - MISS_MIN_AIR) / 1.18);
   items.forEach((it, i) => {
     const x = M + (i % cols) * (cardW + gapX);
     const y = gy + Math.floor(i / cols) * (cardH + rowGap);
@@ -194,7 +208,31 @@ function missPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
     boxedWord(ops, letters, it, bx, cy, cell, i === 0);
     if (i === 0) exampleTag(ops, x + cardW - 3, y + cardH - 2.5, 'right');
   });
-  adultNote(ops, `Imaginile, în ordine: ${items.map((it) => it.word).join(', ')}.`);
+  // the letter boxes stay at least 80 % of their usual size (a child writes in them), the pictures at least 10 mm
+  return cell >= MISS_CELL[level] * 0.8 - 1e-9 && pic >= 10;
+}
+
+/** The whole room of the cards on a page: under the header with its help line, down to the note for the adult. */
+export const MISS_TOP = M + 39;
+export const MISS_BOTTOM = BOTTOM;
+
+/** The help line under the instruction of a set. */
+export function missHelp(n: number): string {
+  return MISS_SPECS[n - 1].bank
+    ? 'Spune numele imaginii și alege litera din chenar; taie litera folosită. Primul cuvânt este exemplul.'
+    : 'Spune numele imaginii, apoi completează cuvântul. Primul cuvânt este exemplul.';
+}
+
+/** The pictures of a set, in order, for the note to the adult. */
+export function missWords(n: number): string[] {
+  return missLayout(n).map((it) => it.word);
+}
+
+function missPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
+  const ops: DrawOp[] = [];
+  const top = frame(ops, config, WORD_KIND_TITLES.miss, missInstruction(n), missHelp(n));
+  missBlock(ops, config, n, top, BOTTOM);
+  adultNote(ops, `Imaginile, în ordine: ${missWords(n).join(', ')}.`);
   footer(ops, tier);
   return { width: W, height: H, ops };
 }
