@@ -146,6 +146,11 @@ export interface WorksheetConfig {
    */
   lesson?: LessonConfig;
   /**
+   * „Probleme cu numele copiilor” / „Săptămâna lui…” (worksheet/name-problems.ts): the children's names the problems use,
+   * typed by the teacher. Kept only in this browser: saving or sharing a sheet leaves them out (saved.ts configForSaving).
+   */
+  problemNames?: string[];
+  /**
    * „Aranjarea paginii” (worksheet/compose.ts): the teacher's instruction under the header, the columns of the
    * exercises, how much of the page the exercise takes and what fills the rest (free space or a second exercise).
    * Unset (the usual case): every sheet exactly as it always was.

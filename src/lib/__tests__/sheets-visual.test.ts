@@ -152,6 +152,12 @@ sheet('en2-scris', { category: 'games', selectedItems: ['en2:scris'], curriculum
 sheet('en2-citit-varianta-3', { category: 'games', selectedItems: ['en2:citit'], curriculumLevel: 'II', variantSeed: 3, mathAnswers: true });
 sheet('en2-mate-varianta-2', { category: 'games', selectedItems: ['en2:mate'], curriculumLevel: 'II', variantSeed: 2, childName: 'Ana Popescu', mathAnswers: true });
 sheet('lectia-dictando', { letterMode: 'paired', selectedItems: ['Șș'], backgroundPattern: 'dictando', variantSeed: 2, lesson: { counts: lesson(2, 2, 2, 1), words: ['șal', 'școală', 'șarpe'], sentence: 'Am o șapcă.' } });
+// the sheets of more-pages.ts, with their answers: „Găsește greșeala” (both modes, one letter), the problems with the children's names
+// (typed names, „Săptămâna lui…”), „Pare și impare” (every kind of page), „Compară o sumă” (a sum and a number, two sums)
+sheet('gaseste-greseala', { category: 'games', selectedItems: ['err:1', 'err:4', 'err:6', 'errl:u:M'], curriculumLevel: 'I', mathAnswers: true });
+sheet('probleme-cu-numele-copiilor', { category: 'games', selectedItems: ['kids:1', 'kids:3', 'kids:4', 'kidw:2'], problemNames: ['Tudor', 'Dominic', 'Maria', 'Ana'], curriculumLevel: 'I', mathAnswers: true });
+sheet('pare-si-impare', { category: 'games', selectedItems: ['par:1', 'par:2', 'par:4', 'par:5', 'par:7'], curriculumLevel: 'I', mathAnswers: true });
+sheet('compara-o-suma', { category: 'games', selectedItems: ['cmps:1', 'cmps:3', 'cmps:4', 'cmps:5'], curriculumLevel: 'II', mathAnswers: true });
 // „Grupuri de litere” chosen like letters
 sheet('grupuri-de-litere', { letterMode: 'lowercase', selectedItems: ['ce', 'ci', 'ge', 'gi', 'che', 'chi', 'ghe', 'ghi'] });
 // „Aranjarea paginii” (compose.ts): the teacher's instruction, two columns of mixed operations; adunări on the top half and
