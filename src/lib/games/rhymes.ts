@@ -17,7 +17,9 @@ import { makeRng, sample, shuffle } from './rng';
  * Every picture was looked at one by one. Left out for that: pian (🎹 in the set is drawn as a
  * xylophone), cocoș (the 🐓 drawing reads as a hen), ceață (🌫️ reads as clouds), mască (🎭 is two
  * masks), and with them coș and broască, left without a rhyme; supă has the bowl with a spoon (🥣),
- * which reads as soup better than the pot (🍲).
+ * which reads as soup better than the pot (🍲). These are in the list the sheets share with the
+ * games (hints/picture-words.ts MISREAD, CLEARER_PICTURE); gărgăriță and val, whose pictures have a
+ * second name, stay here, where their name is written under them.
  */
 
 // one group per rhyme: the words, stress-marked, with their picture

@@ -5,7 +5,7 @@ import { INK, PAPER, ACCENT, MUTED } from './rows';
 import { BOTTOM, CELL_STROKE, M, SOFT, W, H, adultNote, exampleRing, exampleTag, fitSize, footer, frame, textRoom } from './page-kit';
 import { cursiveLine, readCase, rulingOps, textW } from './reading-pages';
 import { glyphText, glyphTextWidth } from './phonology-pages';
-import { READ_PICTURES } from './reading';
+import { namingPicture } from './reading';
 import type { KeySection } from './answer-key';
 import { ERR_LETTERS, MORE_LEVELS, isMoreItem, letterItemParts, moreItems, moreKindOf, type MoreKind, type MoreLevel } from './more-sets';
 import { ERR_COUNT, errLayout, errLetterLayout, letterLevel, type ErrItem } from './spot-error';
@@ -191,7 +191,7 @@ function errPage(config: WorksheetConfig, title: string, items: ErrItem[], level
   }
   const s = RULE_S[level];
   const box = allWrong ? 0 : 7;
-  const picW = items.some((it) => READ_PICTURES[it.word]) ? ERR_PIC[level] : 0;
+  const picW = items.some((it) => namingPicture(it.word)) ? ERR_PIC[level] : 0;
   const room = ERR_COL - picW - 4;
   // two columns, always: the words to search a little smaller when a long one would not fit (their models fit, see the tests)
   const size = Math.min(ERR_SIZE[level], ...items.map((it) => (ERR_SIZE[level] * (room - box - 4)) / Math.max(1, spacedWidth(rc(it.shown), ERR_SIZE[level]))));
@@ -209,7 +209,7 @@ function errPage(config: WorksheetConfig, title: string, items: ErrItem[], level
     const y0 = y + (rowH - block) / 2;
     const wordBase = y0 + size * 0.75;
     const baseline = wordBase + gap + 100 * s;
-    const pic = READ_PICTURES[it.word];
+    const pic = namingPicture(it.word);
     const x0 = x + picW + (picW ? 3 : 1);
     if (pic) ops.push(...iconOps(pic, x + picW / 2 + 1, y0 + block / 2, Math.min(picW, rowH - 6)));
     const shown = rc(it.shown);
@@ -235,7 +235,7 @@ function errPage(config: WorksheetConfig, title: string, items: ErrItem[], level
 }
 
 function errNote(items: ErrItem[]): string {
-  const pictured = items.filter((it) => READ_PICTURES[it.word]).map((it) => it.word);
+  const pictured = items.filter((it) => namingPicture(it.word)).map((it) => it.word);
   return pictured.length ? `Imaginile: ${pictured.join(', ')}. Literele schimbate sunt dintre cele care se confundă des (b/d, p/b, m/n, u/n, a/o, ș/s, ț/t, ă/a, î/i).` : 'Literele schimbate sunt dintre cele care se confundă des (b/d, p/b, m/n, u/n, a/o, ș/s, ț/t, ă/a, î/i).';
 }
 

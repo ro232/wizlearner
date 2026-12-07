@@ -109,7 +109,7 @@ exports[`how every kind of sheet looks > caiet-nume 1`] = `
 exports[`how every kind of sheet looks > careul-de-litere 1`] = `
 [
   "2f958bf65c0a8f15",
-  "c07095531ff09fe9",
+  "8b75d569a9683b42",
   "5bc0f824241c0afc",
   "ef3bd7341542d90b",
   "31c7a8da2ed2373a",
@@ -127,7 +127,7 @@ exports[`how every kind of sheet looks > cartonase-buline 1`] = `
 
 exports[`how every kind of sheet looks > cartonase-imagini 1`] = `
 [
-  "339f894ef8c09fbd",
+  "fa3a7896a1786a72",
   "915d979e9eb37405",
   "dee88190350a7606",
   "d5c6b5b059c01909",
@@ -199,7 +199,7 @@ exports[`how every kind of sheet looks > cifre 1`] = `
 exports[`how every kind of sheet looks > citire-1 1`] = `
 [
   "954b987472b82c55",
-  "62de4b799015e80c",
+  "cf5553536f3775cc",
   "bca8602033e885e3",
   "5a6f36c52e43494e",
   "a6f4b4c21190c054",
@@ -211,12 +211,12 @@ exports[`how every kind of sheet looks > citire-1 1`] = `
 
 exports[`how every kind of sheet looks > citire-2 1`] = `
 [
-  "2204e7c9a584d2d5",
+  "3ca7cf8ad324847e",
   "f6af4d5cc91b27eb",
   "f785f05ecf0d4d64",
   "42bccfc652c2d79b",
   "0fc5564d89d2c554",
-  "f28a3ad358c6ec67",
+  "ef947e1cfe38b506",
 ]
 `;
 
@@ -264,7 +264,7 @@ exports[`how every kind of sheet looks > citire-noi-cp 1`] = `
   "804fd2234822330b",
   "ce2f252f4d2db1ad",
   "afe10c548fac6077",
-  "01d3728ca8a1eb15",
+  "d5dab6bac5635ce4",
   "d21b0daf79f93629",
 ]
 `;
@@ -363,11 +363,11 @@ exports[`how every kind of sheet looks > coperta-kdp-mana 1`] = `
 
 exports[`how every kind of sheet looks > cu-ce-sunet-incepe 1`] = `
 [
-  "69048acde12ecc02",
+  "3a730457fb3ae807",
   "dae04af0c471b3ac",
-  "e2320a73c32916ec",
-  "caef41a25ae5b3b0",
-  "d7c3ad76663ce565",
+  "dd51ccef8f2076fc",
+  "38fcacd984c9194f",
+  "866c368e8dda6f11",
 ]
 `;
 
@@ -393,10 +393,10 @@ exports[`how every kind of sheet looks > cuvinte-cp-litere-mici 1`] = `
 exports[`how every kind of sheet looks > cuvinte-litere-lipsa-1-2 1`] = `
 [
   "8e14905407798948",
-  "29a1eb15d10140db",
+  "5061e645ef3ed5ff",
   "7e40c8964b57bd7d",
-  "0340952ec4f1b010",
-  "37a3cdb137609135",
+  "65c215ff7ce75789",
+  "687a6478cd4679b5",
 ]
 `;
 
@@ -412,9 +412,9 @@ exports[`how every kind of sheet looks > cuvinte-ordoneaza-literele 1`] = `
 [
   "9a63c8b0d57c6799",
   "a61951014525eb4a",
-  "3cbda1c593871259",
+  "539694b4715225e3",
   "6ea8883cec4a00d6",
-  "40c425de39dcc777",
+  "fd3d72bde30b100d",
 ]
 `;
 
@@ -442,11 +442,11 @@ exports[`how every kind of sheet looks > cuvinte-rand-liber-umple-tipar 1`] = `
 
 exports[`how every kind of sheet looks > cuvinte-varianta-5 1`] = `
 [
-  "ba5b202e4ef4a14a",
+  "3dbf601b5d69fc75",
   "28febf67bcd272e4",
-  "84a4a4b8182d362b",
+  "1ccbb01d8b2deff1",
   "9d2f209255ed65eb",
-  "807a8d877df4822c",
+  "06ce0ed9eeda477b",
 ]
 `;
 
@@ -536,30 +536,30 @@ exports[`how every kind of sheet looks > evaluare-citire-I 1`] = `
 
 exports[`how every kind of sheet looks > evaluare-citire-II 1`] = `
 [
-  "84b0e3df4882f8d7",
+  "bd0ee9c2cb2f7271",
   "2373d9084373134a",
-  "d99a3181b7768b1b",
+  "0e4ded8f68ff151e",
 ]
 `;
 
 exports[`how every kind of sheet looks > evaluare-clr-CP 1`] = `
 [
-  "d846e3b41c1d2000",
-  "e59d0aae8c598c9d",
+  "0a2a840a15bb482d",
+  "40ddccbfde8a82ce",
 ]
 `;
 
 exports[`how every kind of sheet looks > evaluare-clr-I 1`] = `
 [
-  "9bdc9a5c1491dbfc",
-  "e691f1192f91b9c8",
+  "17a124cc86270eaf",
+  "d4d023f1a6f589da",
 ]
 `;
 
 exports[`how every kind of sheet looks > evaluare-gradinita-presc 1`] = `
 [
-  "c52801465fa95ef4",
-  "db07cfa961d16e30",
+  "528632055ed4c26f",
+  "b5a42c8720547773",
 ]
 `;
 
@@ -738,11 +738,11 @@ exports[`how every kind of sheet looks > fun-linii-umbre 1`] = `
 
 exports[`how every kind of sheet looks > gaseste-greseala 1`] = `
 [
-  "4170f60194600e00",
-  "d67540b53860dccc",
-  "e23805888f7e182a",
+  "aaf4a48b1c9141e4",
+  "25f753335c16b37b",
+  "00e11b3feb268ab8",
   "cbe0f45338f21bf5",
-  "ea3979254fcf1fda",
+  "88a32e04b0a18cf8",
 ]
 `;
 
@@ -804,8 +804,8 @@ exports[`how every kind of sheet looks > jocuri-raspunsuri 1`] = `
 [
   "db7c23349dcb9c58",
   "133f0b48f99b9ea1",
-  "664c747e17623373",
-  "9074bdae873f5371",
+  "e4b7140ab7505b55",
+  "5e7f13708583ba1d",
   "18affa00e2c24452",
   "9831fb8404a5d58d",
   "5fbf05112242e82e",
@@ -814,7 +814,7 @@ exports[`how every kind of sheet looks > jocuri-raspunsuri 1`] = `
   "caacc6a7ad59607b",
   "dbc65c42195d06ba",
   "1d4674ab99b8b765",
-  "3aca9b17fae82d45",
+  "248a851f3a81c0d5",
   "c14cb4ceeaedc6ea",
 ]
 `;
@@ -859,11 +859,11 @@ exports[`how every kind of sheet looks > limba-engleza 1`] = `
 exports[`how every kind of sheet looks > lipeste-silabele 1`] = `
 [
   "7f9fef2dd030d90e",
-  "b03acf22569a6f10",
+  "459d93db1e4340e2",
   "799d2f162c26127b",
-  "e700206f337b1c53",
+  "34ecc6d1c3dd60fe",
   "4b89f09ae7e10aae",
-  "f695f1a873532c73",
+  "9a6ed43eb6cf6160",
 ]
 `;
 
@@ -1507,8 +1507,8 @@ exports[`how every kind of sheet looks > sudoku-pentru-copii 1`] = `
 
 exports[`how every kind of sheet looks > sunete-silabe 1`] = `
 [
-  "4efa0e034e4c9a14",
-  "71230072bc4d1f6f",
+  "69c0204595f4abee",
+  "085ec7b9ac189efb",
   "fd7d5140e95135a8",
   "6a2e958fed4c3737",
 ]
@@ -1592,9 +1592,9 @@ exports[`how every kind of sheet looks > varianta-7-gradinita 1`] = `
 exports[`how every kind of sheet looks > varianta-12-scoala 1`] = `
 [
   "8d87025e5c84aa85",
-  "6b62ff8e761667a8",
-  "f387d31dcfcb352f",
-  "3abffc5820395cd2",
+  "54f84b0e18122384",
+  "91776cb4a0511394",
+  "a02c79f1d1067554",
   "dcf17d486c63c33f",
   "c1b917cac8de7f17",
   "dc49145b375e6daf",
@@ -1604,7 +1604,7 @@ exports[`how every kind of sheet looks > varianta-12-scoala 1`] = `
   "fd9e3f997c485f33",
   "5cbffc9f50d904fc",
   "d7794ca638810796",
-  "e9f6c6845d278030",
+  "6e19ab886784bafc",
   "0cef22e0592f4ed3",
   "87b0008cafe24235",
 ]
@@ -1612,15 +1612,15 @@ exports[`how every kind of sheet looks > varianta-12-scoala 1`] = `
 
 exports[`how every kind of sheet looks > vocalele 1`] = `
 [
-  "d742fd308d7ac28d",
+  "c4ed1e86018f4dc8",
   "08d56bad77e2353e",
   "e9f99756eb56dcd0",
   "1694c07ad79d532d",
   "20441caef995735e",
-  "bfaf19f93af875fd",
+  "0e739b5318dcd356",
   "41b97692c9dbf459",
-  "17d35fb6147b7a58",
-  "6b95dd4c1434824c",
+  "4faad6cf389b0f81",
+  "59a123a0d96790b0",
 ]
 `;
 
