@@ -635,6 +635,12 @@ exports[`how every kind of sheet looks > fisa-cartii 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > fisa-nume 1`] = `
+[
+  "a647da1c4a428018",
+]
+`;
+
 exports[`how every kind of sheet looks > forme 1`] = `
 [
   "d47210766ae6d623",

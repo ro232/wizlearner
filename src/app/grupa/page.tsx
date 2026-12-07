@@ -52,7 +52,8 @@ export default function GroupPage() {
   const [letterMode, setLetterMode] = useState<LetterMode>('uppercase');
   const [script, setScript] = useState<Script>('print');
   const [difficulty, setDifficulty] = useState<Difficulty>('beginner');
-  const [withFind, setWithFind] = useState(true);
+  // „Pachetul săptămânii” is an extra: by default one sheet per child, as on the home page
+  const [withFind, setWithFind] = useState(false);
   // „Altă variantă” of the „Găsește litera” pages (1: the first)
   const [variantSeed, setVariantSeed] = useState(1);
   const [curriculumLevel, setCurriculumLevel] = useState<SchoolLevel | undefined>(undefined);
@@ -256,13 +257,14 @@ export default function GroupPage() {
               <span className={`${label} flex items-center gap-1.5 whitespace-nowrap`}>
                 <CalendarDays className="w-4 h-4" aria-hidden /> Săptămâna din plan
               </span>
-              <div className="flex items-center gap-1 min-w-0">
+              {/* the whole label of the week fits („Săpt. 15 · 7–11 decembrie”): the row takes the full width when it has to */}
+              <div className="flex items-center gap-1.5 min-w-0 w-full sm:w-auto">
                 <button type="button" aria-label="Săptămâna anterioară" disabled={!week || week <= 1} onClick={() => week && applyWeek(week - 1)}
-                  className="w-9 h-9 rounded-lg border border-line flex items-center justify-center disabled:opacity-40">
-                  <ChevronLeft className="w-4 h-4" aria-hidden />
+                  className="w-11 h-11 shrink-0 rounded-lg border border-line flex items-center justify-center disabled:opacity-40">
+                  <ChevronLeft className="w-5 h-5" aria-hidden />
                 </button>
                 <select aria-label="Alege săptămâna" value={week ?? ''} onChange={(e) => e.target.value && applyWeek(Number(e.target.value))}
-                  className="h-9 min-w-0 w-full max-w-[220px] rounded-lg border border-line-strong bg-white px-2 font-semibold text-ink">
+                  className="h-11 min-w-0 flex-1 sm:flex-none sm:w-[300px] rounded-lg border border-line-strong bg-white px-1.5 text-sm sm:text-base font-semibold text-ink">
                   <option value="">alege…</option>
                   {SCHOOL_YEAR.map((w) => (
                     <option key={w.week} value={w.week}>
@@ -271,13 +273,15 @@ export default function GroupPage() {
                   ))}
                 </select>
                 <button type="button" aria-label="Săptămâna următoare" disabled={!!week && week >= WEEKS_IN_YEAR} onClick={() => applyWeek(week ? week + 1 : 1)}
-                  className="w-9 h-9 rounded-lg border border-line flex items-center justify-center disabled:opacity-40">
-                  <ChevronRight className="w-4 h-4" aria-hidden />
+                  className="w-11 h-11 shrink-0 rounded-lg border border-line flex items-center justify-center disabled:opacity-40">
+                  <ChevronRight className="w-5 h-5" aria-hidden />
                 </button>
               </div>
             </div>
             {plan ? (
               <p className="mt-3 text-slate-800">
+                {/* the whole week, wrapped when it is long: the select on a phone is too narrow for „28 septembrie–2 octombrie” */}
+                <span className="block text-sm font-semibold text-slate-700 mb-0.5" data-week-label>Săptămâna {week}: {weekLabel(week!)}</span>
                 <b>{planTheme?.title}</b>
                 {plan.letters.length ? <> · literele <b>{plan.letters.join(', ')}</b></> : ' · numele și primele exerciții'}
                 <span className="block text-xs text-slate-600 mt-1">Plan sugerat pentru anul școlar 2026–2027. Poți schimba tema sau literele mai jos.</span>
@@ -392,7 +396,7 @@ export default function GroupPage() {
               </div>
               <div className="grid grid-cols-8 sm:grid-cols-11 gap-1">
                 {ALPHABETS.ro.map((l) => (
-                  <button key={l} type="button" onClick={() => toggleLetter(l)} aria-pressed={letters.includes(l)} className={`h-9 text-sm ${pill(letters.includes(l))}`}>
+                  <button key={l} type="button" onClick={() => toggleLetter(l)} aria-pressed={letters.includes(l)} className={`h-11 text-sm ${pill(letters.includes(l))}`}>
                     {l}
                   </button>
                 ))}
@@ -401,7 +405,7 @@ export default function GroupPage() {
               {(letterPlanFor(curriculumLevel) === 'I' || letters.some((l) => groupOf(l))) && (
                 <div className="mt-1 grid grid-cols-4 sm:grid-cols-8 gap-1" aria-label="Grupuri de litere">
                   {LETTER_GROUPS.map((g) => (
-                    <button key={g} type="button" onClick={() => toggleLetter(g)} aria-pressed={letters.includes(g)} className={`h-9 text-sm ${pill(letters.includes(g))}`}>
+                    <button key={g} type="button" onClick={() => toggleLetter(g)} aria-pressed={letters.includes(g)} className={`h-11 text-sm ${pill(letters.includes(g))}`}>
                       {g}
                     </button>
                   ))}
@@ -474,6 +478,17 @@ export default function GroupPage() {
               </div>
             )}
 
+            {/* how many pages come out, before the button is pressed (the printer, the paper) */}
+            {names.length > 0 && (
+              <p data-group-page-count className="rounded-xl bg-paper border border-line px-3 py-2 text-sm text-slate-800" aria-live="polite">
+                <b>{pages.length === 1 ? 'Iese o pagină' : `Ies ${pagini(pages.length)}`}</b>
+                {previewNames.length > 1 && (() => {
+                  const per = pages.length / previewNames.length;
+                  return Number.isInteger(per) ? `: ${per === 1 ? 'câte o pagină' : `câte ${pagini(per)}`} pentru fiecare din ${copii(previewNames.length)}.` : ` pentru ${copii(previewNames.length)}.`;
+                })()}
+                {withFind && letters.length > 0 && ' Cu „Pachetul săptămânii”, fiecare copil primește și jocul.'}
+              </p>
+            )}
             <DownloadError message={error} />
             <button type="button" onClick={download} disabled={busy || names.length === 0} data-btn="primary"
               className="w-full min-min-h-12 py-2 px-3 rounded-xl text-base inline-flex items-center justify-center gap-2 disabled:opacity-50">

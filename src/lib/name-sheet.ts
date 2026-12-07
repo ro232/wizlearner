@@ -27,7 +27,8 @@ export function nameSheetConfig({ name, mode, script, withLetters }: NameSheetOp
     selectedItems: letters.slice(0, 4),
     customWords: clean ? [clean] : [],
     childName: clean,
-    customTitle: clean ? `Numele meu: ${clean}` : 'Numele meu',
+    // the name is printed once in the header, on the „Nume:” line; the title does not repeat it
+    customTitle: 'Numele meu',
     rowsPerPage: 7,
     showLetterIcons: false,
     fillPage: true,

@@ -166,17 +166,17 @@ export default function PrintablesPage() {
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">{s.kind === 'cards' && s.cardSet === 'syllables' ? 'Literele învățate' : 'Literele'}</span>
-                  <span className="flex flex-wrap gap-3 text-xs font-bold">
-                    <button type="button" onClick={() => set({ letters: [...ALPHABETS.ro] })} className="underline underline-offset-2 text-ink hover:text-brand">Toate</button>
-                    <button type="button" onClick={() => set({ letters: [...FREE_LETTERS] })} className="underline underline-offset-2 text-ink hover:text-brand">A–E{tier === 'free' ? ' (gratuit)' : ''}</button>
+                  <span className="flex flex-wrap gap-x-1 text-sm font-bold">
+                    <button type="button" onClick={() => set({ letters: [...ALPHABETS.ro] })} className="inline-flex items-center min-h-11 min-w-11 justify-center px-2 underline underline-offset-2 text-ink hover:text-brand">Toate</button>
+                    <button type="button" onClick={() => set({ letters: [...FREE_LETTERS] })} className="inline-flex items-center min-h-11 min-w-11 justify-center px-2 underline underline-offset-2 text-ink hover:text-brand">A–E{tier === 'free' ? ' (gratuit)' : ''}</button>
                     {s.kind === 'cards' && s.cardSet === 'syllables' && (
-                      <button type="button" onClick={() => set({ letters: [] })} className="underline underline-offset-2 text-ink hover:text-brand">Cele mai folosite silabe</button>
+                      <button type="button" onClick={() => set({ letters: [] })} className="inline-flex items-center min-h-11 min-w-11 justify-center px-2 underline underline-offset-2 text-ink hover:text-brand">Cele mai folosite silabe</button>
                     )}
                   </span>
                 </div>
                 <div className="grid grid-cols-8 sm:grid-cols-11 gap-1">
                   {ALPHABETS.ro.map((l) => (
-                    <button key={l} type="button" onClick={() => toggleLetter(l)} aria-pressed={s.letters.includes(l)} className={`h-9 text-sm rounded-lg border font-bold ${s.letters.includes(l) ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white text-ink hover:border-brand'}`}>{l}</button>
+                    <button key={l} type="button" onClick={() => toggleLetter(l)} aria-pressed={s.letters.includes(l)} className={`h-11 text-sm rounded-lg border font-bold ${s.letters.includes(l) ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white text-ink hover:border-brand'}`}>{l}</button>
                   ))}
                 </div>
                 <p className="mt-1.5 text-xs text-slate-600">

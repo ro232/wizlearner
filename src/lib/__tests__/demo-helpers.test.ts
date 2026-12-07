@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PREFILL_MAX, namePrefillHref, readNamePrefill, sanitizePrefillName } from '@/lib/name-prefill';
 import { debounce } from '@/lib/debounce';
 import { demoNameSheet, nameSheetConfig } from '@/lib/name-sheet';
+import { buildWorksheetPages } from '@/lib/worksheet/layout';
 import { FREE_GROUP_LIMIT, groupSheetCount } from '@/lib/access';
 
 describe('name prefill (home demo → /nume)', () => {
@@ -77,6 +78,13 @@ describe('the demo makes the sheets of /nume and /grupa', () => {
     expect(nameSheetConfig({ name: 'Ana', mode: 'uppercase', script: 'print', withLetters: true }).selectedItems).toEqual(['A', 'N']);
   });
 
+  it('the name is printed once in the header: on the „Nume:” line, not again in the title', () => {
+    const [page] = buildWorksheetPages(demoNameSheet('Maria'), 'full');
+    const header = page.ops.flatMap((o) => (o.t === 'text' && o.y < 30 ? [o.text] : []));
+    expect(header.filter((t) => t.includes('Maria'))).toEqual(['Nume: Maria     Data: ____________']);
+    expect(header).toContain('Numele meu');
+  });
+
   it('the group follows the free limit of /grupa', () => {
     expect(groupSheetCount('free', 10)).toBe(FREE_GROUP_LIMIT);
     expect(groupSheetCount('free', 2)).toBe(2);
@@ -89,7 +97,7 @@ describe('the demo hands its list to /grupa as the page’s own draft', () => {
   it('without a draft: a first visit’s defaults with the names', async () => {
     const { draftWithNames, parseGroupDraft } = await import('@/lib/saved-groups');
     const d = draftWithNames(null, 'Ana\nȘtefan\nMaria');
-    expect(d).toMatchObject({ namesText: 'Ana\nȘtefan\nMaria', groupId: '', week: null, writtenInWeek: null, withFind: true, letterMode: 'uppercase' });
+    expect(d).toMatchObject({ namesText: 'Ana\nȘtefan\nMaria', groupId: '', week: null, writtenInWeek: null, withFind: false, letterMode: 'uppercase' });
     // what /grupa reads back is the same
     expect(parseGroupDraft(JSON.stringify(d))).toEqual(d);
   });
@@ -97,8 +105,9 @@ describe('the demo hands its list to /grupa as the page’s own draft', () => {
   it('keeps the settings of a draft already there, as a new unsaved list', async () => {
     const { draftWithNames } = await import('@/lib/saved-groups');
     const old = draftWithNames(null, 'Vechi');
-    const mine = { ...old, groupId: 'g1', groupName: 'Grupa mare', levels: { Vechi: 'advanced' as const }, script: 'cursive' as const, week: 12, writtenInWeek: 14 };
+    const mine = { ...old, groupId: 'g1', groupName: 'Grupa mare', levels: { Vechi: 'advanced' as const }, script: 'cursive' as const, week: 12, writtenInWeek: 14, withFind: true };
     const d = draftWithNames(mine, 'Ana\nLuca');
-    expect(d).toMatchObject({ namesText: 'Ana\nLuca', groupId: '', groupName: '', levels: {}, script: 'cursive', week: 12, writtenInWeek: 14 });
+    // the same pages as the demo: one sheet per child, without the extra game pages
+    expect(d).toMatchObject({ namesText: 'Ana\nLuca', groupId: '', groupName: '', levels: {}, script: 'cursive', week: 12, writtenInWeek: 14, withFind: false });
   });
 });

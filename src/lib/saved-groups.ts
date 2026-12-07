@@ -100,7 +100,7 @@ export function parseGroupDraft(raw: string | null): GroupDraft | null {
       letterMode: r.letterMode === 'paired' ? 'paired' : 'uppercase',
       script: r.script === 'cursive' ? 'cursive' : 'print',
       difficulty: isDifficulty(r.difficulty) ? r.difficulty : 'beginner',
-      withFind: r.withFind !== false,
+      withFind: r.withFind === true,
       ...(r.curriculumLevel === 'presc' || r.curriculumLevel === 'CP' || r.curriculumLevel === 'I' || r.curriculumLevel === 'II' || r.curriculumLevel === 'III' || r.curriculumLevel === 'IV'
         ? { curriculumLevel: r.curriculumLevel }
         : {}),
@@ -144,9 +144,10 @@ export function clearGroupDraft(): void {
 export function draftWithNames(existing: GroupDraft | null, namesText: string): GroupDraft {
   const base: GroupDraft = existing ?? {
     namesText: '', groupName: '', groupId: '', levels: {}, week: null, writtenInWeek: null,
-    letters: [], letterMode: 'uppercase', script: 'print', difficulty: 'beginner', withFind: true,
+    letters: [], letterMode: 'uppercase', script: 'print', difficulty: 'beginner', withFind: false,
   };
-  return { ...base, namesText: namesText.slice(0, 20_000), groupName: '', groupId: '', levels: {} };
+  // one sheet per child, as the demo showed it: „Pachetul săptămânii” (the extra game pages) stays off
+  return { ...base, withFind: false, namesText: namesText.slice(0, 20_000), groupName: '', groupId: '', levels: {} };
 }
 
 /** Hand the demo's list to /grupa (this browser's storage only; nothing is sent anywhere). */

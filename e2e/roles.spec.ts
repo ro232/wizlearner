@@ -241,9 +241,9 @@ test.describe('generator by role', () => {
     await expect(page.locator('[data-quick-start="example"]')).toBeVisible();
     await expect(page.getByText('Fișa e goală')).toHaveCount(0);
     await expectPdfDownload(page, () => page.getByRole('button', { name: /^Descarcă PDF/ }).last().click());
-    // the settings come in four groups; „Avansat” starts closed
-    for (const id of ['continut', 'nivel', 'aspect']) await expect(group(page, id)).toHaveAttribute('open', '');
-    await expect(group(page, 'avansat')).not.toHaveAttribute('open', '');
+    // the settings come in four groups; „Aspect” and „Avansat” start closed (fewer controls on a first visit)
+    for (const id of ['continut', 'nivel']) await expect(group(page, id)).toHaveAttribute('open', '');
+    for (const id of ['aspect', 'avansat']) await expect(group(page, id)).not.toHaveAttribute('open', '');
     await group(page, 'avansat').locator('summary').click();
     await expect(page.getByLabel('Pentru stângaci')).toBeVisible();
     await expectNoSidewaysScroll(page);
@@ -284,7 +284,7 @@ test.describe('generator by role', () => {
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
     await expect(group(page, 'continut')).toHaveAttribute('open', '');
-    await expect(group(page, 'aspect')).toHaveAttribute('open', '');
+    await expect(group(page, 'aspect')).not.toHaveAttribute('open', '');
     await expect(group(page, 'nivel')).not.toHaveAttribute('open', '');
     await expect(group(page, 'avansat')).not.toHaveAttribute('open', '');
     await group(page, 'nivel').locator('summary').click();

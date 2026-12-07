@@ -1,6 +1,7 @@
 import type { WorksheetConfig } from '@/types';
 import { normalizeKey } from '@/lib/glyphs/data';
-import { PATTERN_LABELS, isPatternId } from '@/lib/glyphs/patterns';
+import { PATTERN_IDS, PATTERN_LABELS, isPatternId } from '@/lib/glyphs/patterns';
+import { SHAPES, SHAPE_LABELS } from '@/lib/constants';
 import { MATH_LABELS, isMathType } from './math';
 import { activityLabel, isActivityItem } from './activities';
 
@@ -96,7 +97,37 @@ export function defaultSheetName(config: WorksheetConfig): string {
     safe.category === 'math' && isMathType(i) ? MATH_LABELS[i].title
     : safe.category === 'games' && isActivityItem(i) ? activityLabel(i)
     : safe.category === 'prewrite' && isPatternId(i) ? PATTERN_LABELS.ro[i]
+    : safe.category === 'shapes' ? SHAPE_LABELS[i] ?? i
     : i;
-  const items = [...(safe.selectedItems ?? []).map(label), ...words].slice(0, 5).join(', ');
+  const items = summarizeItems([...naturalOrder(safe.selectedItems ?? [], safe.category).map(label), ...words], safe.category);
   return items ? `${kind}: ${items}` : kind;
+}
+
+const collator = new Intl.Collator('ro', { numeric: true, sensitivity: 'base' });
+
+/**
+ * The chosen items in the order a teacher reads them, not in the order they were clicked:
+ * letters as in the Romanian alphabet (A, Ă, Â, B … I, Î … S, Ș, T, Ț), digits by value
+ * (2 before 10), shapes and patterns as the picker shows them. Math and game items keep the
+ * order they were chosen in (that is the order of their pages).
+ */
+export function naturalOrder(items: readonly string[], category: WorksheetConfig['category']): string[] {
+  if (category === 'numbers') return [...items].sort((a, b) => Number(a) - Number(b) || collator.compare(a, b));
+  if (category === 'letters') return [...items].sort((a, b) => collator.compare(normalizeKey(a), normalizeKey(b)) || a.localeCompare(b));
+  if (category === 'shapes') return [...items].sort((a, b) => SHAPES.indexOf(a) - SHAPES.indexOf(b));
+  if (category === 'prewrite') return [...items].sort((a, b) => (PATTERN_IDS as readonly string[]).indexOf(a) - (PATTERN_IDS as readonly string[]).indexOf(b));
+  return [...items];
+}
+
+/**
+ * A short list for a title: all of them up to five („A, B, C, D, E”), a run of numbers as a range
+ * („1–7”), otherwise the first three and how many there are („A, B, C … (7)”), never cut silently.
+ */
+export function summarizeItems(items: readonly string[], category?: WorksheetConfig['category']): string {
+  if (category === 'numbers' && items.length >= 3 && items.every((i) => /^\d+$/.test(i))) {
+    const n = items.map(Number);
+    if (n.every((v, i) => i === 0 || v === n[i - 1] + 1)) return `${n[0]}–${n[n.length - 1]}`;
+  }
+  if (items.length <= 5) return items.join(', ');
+  return `${items.slice(0, 3).join(', ')} … (${items.length})`;
 }

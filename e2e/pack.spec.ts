@@ -28,6 +28,8 @@ test('a letters sheet and a math sheet in one pack: reorder, a name, one PDF; th
   await expect(page.getByText('Fișa aceasta e deja în pachet.')).toBeVisible();
 
   await page.getByRole('button', { name: /Matematică/ }).first().click();
+  // a category starts with a few example exercises: from zero, then only additions
+  await page.getByRole('button', { name: 'Golește', exact: true }).click();
   await page.getByRole('button', { name: /^Adunări 3/ }).click();
   await addToPack(page).click();
   await expect(page.locator('[data-pack-count] >> visible=true')).toHaveText('2');

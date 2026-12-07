@@ -4,6 +4,7 @@ import { DEFAULT_CONFIG, type WorksheetConfig } from '@/types';
 import { buildWorksheetPages } from '@/lib/worksheet/layout';
 import { buildGroupPages } from '@/lib/worksheet/group';
 import { buildNameBookPages } from '@/lib/worksheet/name-book';
+import { nameSheetConfig } from '@/lib/name-sheet';
 import { buildBookPages, DEFAULT_BOOK_CONFIG } from '@/lib/book/interior';
 import { buildCoverPage } from '@/lib/book/cover';
 import { pageToSvg } from '@/lib/glyphs/backends/svg';
@@ -155,6 +156,8 @@ sheet('lectia-dictando', { letterMode: 'paired', selectedItems: ['Șș'], backgr
 sheet('grupuri-de-litere', { letterMode: 'lowercase', selectedItems: ['ce', 'ci', 'ge', 'gi', 'che', 'chi', 'ghe', 'ghi'] });
 SAMPLES['grupa'] = () => buildGroupPages({ names: ['Ana', 'Ștefan'], themeId: THEMES[0].id, letters: ['M'], letterMode: 'uppercase', difficulty: 'beginner', withFindPages: true }).pages;
 SAMPLES['caiet-nume'] = () => buildNameBookPages('Ioana', 'print');
+// the name sheet of /nume and of the home page's demo: the name once in the header („Nume: Maria”), then traced
+SAMPLES['fisa-nume'] = () => buildWorksheetPages(nameSheetConfig({ name: 'Maria', mode: 'paired', script: 'print', withLetters: true }), 'full');
 SAMPLES['caiet-kdp'] = () => buildBookPages(DEFAULT_BOOK_CONFIG).filter((_, i) => i % 7 === 0);
 SAMPLES['coperta-kdp-mana'] = () => [buildCoverPage({ ...DEFAULT_BOOK_CONFIG, script: 'cursive' }, 60) as PageOps];
 // „Planșe pentru clasă”: posters, cards, tokens, diplomas, the timetable and „Ziua de azi”

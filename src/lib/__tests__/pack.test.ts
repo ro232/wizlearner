@@ -163,4 +163,23 @@ describe('pack assembly', () => {
     expect(packItemTitle(game)).toMatch(/^Joc: /);
     expect(packItemTitle({ ...letters, customWords: ['Ana'], childName: 'Ana' })).not.toContain('Ana');
   });
+
+  it('a title never cuts the list silently: a run of digits is a range, a long list says how many', () => {
+    const digits = (items: string[]) => packItemTitle({ ...DEFAULT_CONFIG, category: 'numbers', selectedItems: items });
+    // seven digits chosen in any order: the range, not „1, 2, 3, 4, 5”
+    expect(digits(['3', '1', '2', '7', '5', '4', '6'])).toBe('Cifre: 1–7');
+    expect(digits(['10', '2', '9'])).toBe('Cifre: 2, 9, 10');
+    expect(digits(['0', '2', '4', '6', '8', '10', '12'])).toBe('Cifre: 0, 2, 4 … (7)');
+    expect(digits(['5', '3'])).toBe('Cifre: 3, 5');
+    // letters in the order of the Romanian alphabet, whatever the order they were clicked in
+    const abc = (items: string[], extra: Partial<WorksheetConfig> = {}) => packItemTitle({ ...DEFAULT_CONFIG, selectedItems: items, ...extra });
+    expect(abc(['C', 'A', 'B'])).toBe('Litere: A, B, C — tipar');
+    expect(abc(['Ș', 'S', 'T', 'Ț', 'Â'])).toBe('Litere: Â, S, Ș, T, Ț — tipar');
+    expect(abc(['B', 'Ă', 'A', 'Î', 'I', 'Â', 'C'])).toBe('Litere: A, Ă, Â … (7) — tipar');
+    expect(abc(['ț', 'ș', 'î', 'â', 'ă', 'a'], { letterMode: 'lowercase' })).toBe('Litere: a, ă, â … (6) — tipar');
+    // the words come after the letters, in their own order
+    expect(abc(['B', 'A'], { customWords: ['MAMA'] })).toBe('Litere: A, B, MAMA — tipar');
+    // shapes by name, in the order of the picker
+    expect(packItemTitle({ ...DEFAULT_CONFIG, category: 'shapes', selectedItems: ['triangle', 'circle'] })).toBe('Forme: cerc, triunghi');
+  });
 });
