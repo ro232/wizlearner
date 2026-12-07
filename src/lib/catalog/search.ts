@@ -4,6 +4,7 @@
  * browser, and every keystroke is answered there, without a server call.
  */
 import type { SchoolLevel } from '@/lib/curriculum/sheet';
+import { SEASON_ITEMS, isSeasonId, type SeasonId } from './seasons';
 
 export const SUBJECTS = [
   { id: 'romana', label: 'Limba română' },
@@ -15,6 +16,43 @@ export const SUBJECTS = [
   { id: 'jocuri', label: 'Jocuri' },
 ] as const;
 export type SubjectId = (typeof SUBJECTS)[number]['id'];
+
+/**
+ * The shelves of the library („Materia” on /cauta): how a teacher looks for a sheet, a little wider
+ * than the subjects of the programme (an evaluation sits in „Evaluări” and in its subject; the
+ * graphic exercises have a shelf of their own; arts, personal development and English share one).
+ */
+export const SHELVES = [
+  { id: 'romana', label: 'Limba română / Comunicare' },
+  { id: 'matematica', label: 'Matematică' },
+  { id: 'mediu', label: 'Explorarea mediului' },
+  { id: 'grafisme', label: 'Grafisme' },
+  { id: 'jocuri', label: 'Jocuri' },
+  { id: 'evaluari', label: 'Evaluări' },
+  { id: 'alte', label: 'Alte materii' },
+] as const;
+export type ShelfId = (typeof SHELVES)[number]['id'];
+
+const GRAPHIC = 'Exerciții grafice';
+
+/** Whether a sheet is on a shelf. */
+export function onShelf(entry: Pick<CatalogEntry, 'id' | 'family' | 'subject' | 'kind'>, shelf: ShelfId): boolean {
+  const graphic = entry.family === GRAPHIC || entry.id.startsWith('games:trace:');
+  switch (shelf) {
+    case 'romana':
+      return entry.subject === 'romana' && !graphic;
+    case 'grafisme':
+      return graphic;
+    case 'jocuri':
+      return entry.subject === 'jocuri' && !graphic;
+    case 'evaluari':
+      return entry.kind === 'evaluare';
+    case 'alte':
+      return entry.subject === 'arte' || entry.subject === 'dezvoltare' || entry.subject === 'engleza';
+    default:
+      return entry.subject === shelf;
+  }
+}
 
 export const KINDS = [
   { id: 'fisa', label: 'Fișă' },
@@ -60,6 +98,10 @@ export interface CatalogEntry {
   via?: Partial<Record<SchoolLevel, string>>;
   /** More words to find it by (other names, words printed on the sheet), already folded. */
   words?: string;
+  /** A free sheet with its own page (/fise/<seo>, seo/catalog.ts): opened, downloaded and changed from there. */
+  seo?: string;
+  /** Its page on the site, per class, where it has one (/fise-de-lucru/…, /fise/…): the card links there. */
+  detail?: Partial<Record<SchoolLevel, string>>;
 }
 
 export interface Filters {
@@ -69,6 +111,10 @@ export interface Filters {
   kind?: KindId;
   free?: boolean;
   answers?: boolean;
+  /** A shelf of the library („Materia”). */
+  shelf?: ShelfId;
+  /** A season („De sezon”, seasons.ts). */
+  season?: SeasonId;
 }
 
 /** Lowercase, without diacritics: „Școală”, „şcoală” and „scoala” are the same word. */
@@ -169,6 +215,8 @@ export function matchesFilters(entry: CatalogEntry, f: Omit<Filters, 'q'>): bool
   if (f.kind && entry.kind !== f.kind) return false;
   if (f.free && !entry.free) return false;
   if (f.answers && !entry.answers) return false;
+  if (f.shelf && !onShelf(entry, f.shelf)) return false;
+  if (f.season && !SEASON_ITEMS[f.season].has(entry.id)) return false;
   return true;
 }
 
@@ -199,18 +247,53 @@ export function openLevel(entry: CatalogEntry, level?: SchoolLevel): SchoolLevel
   return level && entry.levels.includes(level) ? level : entry.levels[0];
 }
 
-/** The generator link of a result (the same addresses as presetHref and itemHref). */
+/** The generator link of a result (the same addresses as presetHref and itemHref): „Personalizează”. */
 export function entryHref(entry: CatalogEntry, level?: SchoolLevel): string {
+  if (entry.seo) return `/fise/${entry.seo}?editeaza=1`;
   const clasa = openLevel(entry, level);
   const preset = entry.preset ?? entry.via?.[clasa];
   return preset ? `/generator?fisa=${encodeURIComponent(preset)}&clasa=${clasa}` : `/generator?item=${encodeURIComponent(entry.item ?? '')}&clasa=${clasa}`;
+}
+
+/**
+ * „Descarcă”: the same sheet, downloaded as it opens (the generator's &descarca=1, with the plan's
+ * usual rules; a free sheet with its own page downloads there).
+ */
+export function downloadHref(entry: CatalogEntry, level?: SchoolLevel): string {
+  return entry.seo ? `/fise/${entry.seo}?descarca=1` : `${entryHref(entry, level)}&descarca=1`;
+}
+
+/** Where the card itself leads: the sheet's own page when it has one, else the generator. */
+export function cardHref(entry: CatalogEntry, level?: SchoolLevel): string {
+  if (entry.seo) return `/fise/${entry.seo}`;
+  return entry.detail?.[openLevel(entry, level)] ?? entryHref(entry, level);
+}
+
+/**
+ * The file name of the small picture of a sheet in a class (/miniaturi/<name>, built with the site:
+ * app/miniaturi). „games:read:copy:13” in clasa I → „games.read.copy.13.I.svg”; any other character
+ * than a letter, a digit or „-” is written as „_” and its code („letters:Ș” → „letters._218.CP.svg”).
+ */
+export function thumbName(id: string, level: SchoolLevel): string {
+  const safe = Array.from(id)
+    .map((ch) => (ch === ':' ? '.' : /[A-Za-z0-9-]/.test(ch) ? ch : `_${ch.codePointAt(0)!.toString(16)}`))
+    .join('');
+  return `${safe}.${level}.svg`;
+}
+
+/** The small picture of a card; a free sheet with its own page has one picture, under its first class. */
+export function thumbSrc(entry: Pick<CatalogEntry, 'id' | 'seo' | 'levels'>, level: SchoolLevel): string {
+  return `/miniaturi/${thumbName(entry.id, entry.seo ? entry.levels[0] : level)}`;
 }
 
 // ───────────────────────── the address of a search ─────────────────────────
 
 const has = <T extends { id: string }>(list: readonly T[], id: string | null): boolean => !!id && list.some((x) => x.id === id);
 
-/** /cauta?q=silabe&clasa=I&materie=romana&tip=fisa&gratuite=1&raspunsuri=1 → filters (unknown values are ignored). */
+/**
+ * /cauta?q=silabe&clasa=I&raft=romana&sezon=iarna&materie=romana&tip=fisa&gratuite=1&raspunsuri=1 → filters (unknown values are
+ * ignored). „raft” is the library's „Materia”; „materie” and „tip” (the programme's subject, sheet or evaluation) still work in links.
+ */
 export function filtersFromQuery(params: URLSearchParams): Filters {
   const clasa = params.get('clasa');
   const level = CLASSES.find((c) => c.id.toLowerCase() === clasa?.toLowerCase())?.id;
@@ -223,6 +306,8 @@ export function filtersFromQuery(params: URLSearchParams): Filters {
     ...(has(KINDS, tip) ? { kind: tip as KindId } : {}),
     ...(params.get('gratuite') === '1' ? { free: true } : {}),
     ...(params.get('raspunsuri') === '1' ? { answers: true } : {}),
+    ...(has(SHELVES, params.get('raft')) ? { shelf: params.get('raft') as ShelfId } : {}),
+    ...(isSeasonId(params.get('sezon')) ? { season: params.get('sezon') as SeasonId } : {}),
   };
 }
 
@@ -234,6 +319,8 @@ export function filtersToQuery(f: Filters): string {
   if (f.kind) params.set('tip', f.kind);
   if (f.free) params.set('gratuite', '1');
   if (f.answers) params.set('raspunsuri', '1');
+  if (f.shelf) params.set('raft', f.shelf);
+  if (f.season) params.set('sezon', f.season);
   return params.toString();
 }
 

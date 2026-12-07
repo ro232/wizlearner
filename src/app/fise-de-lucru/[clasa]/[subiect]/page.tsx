@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import { isLiveLevel } from '@/lib/features';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check, Download, PencilLine } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { LandingCrumbs } from '@/components/seo/landing-crumbs';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { relatedToLanding } from '@/lib/catalog/library';
+import { CardGrid, LibraryCard } from '@/components/search/library-card';
 import { CLASS_NAME, LANDING_PAGES, LANDING_ROOT, areaTitle, landingJsonLd, landingPage, sameClassPages, sameTopicPages } from '@/lib/seo/landing';
 
 export const dynamicParams = false;
@@ -31,6 +33,7 @@ export default async function LandingTopicPage(props: { params: Promise<{ clasa:
   const sameClass = sameClassPages(p);
   const sameTopic = sameTopicPages(p);
   const [practise, ...rest] = p.body;
+  const similar = relatedToLanding(p);
   const school = p.level !== 'presc';
 
   return (
@@ -51,9 +54,13 @@ export default async function LandingTopicPage(props: { params: Promise<{ clasa:
                 <span className={p.level === 'I' || p.level === 'II' || p.level === 'III' || p.level === 'IV' ? 'whitespace-nowrap' : undefined}>{CLASS_NAME[p.level]}</span>
               </h1>
               <p className="text-lg sm:text-xl leading-relaxed text-slate-700 max-w-xl">{p.lead}</p>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
-                <Link href={p.cta.href} prefetch={false} data-btn="primary" className="inline-flex items-center justify-center gap-2 min-h-12 px-7 rounded-xl text-lg">
-                  Deschide fișa în generator <ArrowRight className="w-5 h-5" aria-hidden />
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-1">
+                {/* the generator opens the sheet and downloads it (&descarca=1), with the plan's usual rules */}
+                <Link href={`${p.cta.href}&descarca=1`} prefetch={false} data-btn="primary" data-action="descarca" className="inline-flex items-center justify-center gap-2 min-h-12 px-7 rounded-xl text-lg">
+                  <Download className="w-5 h-5" aria-hidden /> Descarcă
+                </Link>
+                <Link href={p.cta.href} prefetch={false} data-action="personalizeaza" className="inline-flex items-center justify-center gap-2 min-h-12 px-6 rounded-xl border border-line-strong bg-white text-lg font-semibold text-ink hover:bg-paper">
+                  <PencilLine className="w-5 h-5" aria-hidden /> Personalizează
                 </Link>
                 <span className="text-sm font-bold text-slate-700">{p.cta.free.badge}{p.cta.free.kind !== 'free' ? '' : ', fără cont'}</span>
               </div>
@@ -153,6 +160,21 @@ export default async function LandingTopicPage(props: { params: Promise<{ clasa:
                   </li>
                 ))}
               </ul>
+            </div>
+          </section>
+        )}
+
+        {similar.length > 0 && (
+          <section className="py-12 border-b border-line" aria-labelledby="asemanatoare">
+            <div className="max-w-[1120px] mx-auto px-4 sm:px-6">
+              <h2 id="asemanatoare" className="text-2xl sm:text-3xl font-bold text-ink">Fișe asemănătoare</h2>
+              <p className="mt-1 text-slate-700">Alte fișe gata făcute pentru {CLASS_NAME[p.level]}, din aceeași temă.</p>
+              <CardGrid className="mt-5">
+                {similar.map((e) => <LibraryCard key={e.id} entry={e} level={p.level} />)}
+              </CardGrid>
+              <Link href={`/cauta?clasa=${p.level}`} className="mt-5 inline-flex min-h-11 items-center font-bold text-brand underline decoration-brand/30 underline-offset-4">
+                Toate fișele gata făcute pentru {CLASS_NAME[p.level]} <ArrowRight className="w-4 h-4 ml-1" aria-hidden />
+              </Link>
             </div>
           </section>
         )}
