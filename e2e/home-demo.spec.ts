@@ -54,8 +54,29 @@ test.describe('home demo', () => {
     await page.waitForFunction(() => Math.abs(document.getElementById('fisa-cu-numele')!.getBoundingClientRect().top) < 120);
     const strip = page.locator('[data-demo-preview]');
     const field = page.getByLabel('Numele copilului', { exact: true });
-    const button = demo(page).locator('[data-demo-download]');
-    const [f, s, b] = [await field.boundingBox(), await strip.boundingBox(), await button.boundingBox()];
+    // the glide is smooth: measure only once the page has stopped moving, and all three boxes in the same frame
+    const [f, s, b] = await page.evaluate(
+      () =>
+        new Promise<{ y: number; height: number }[]>((done) => {
+          let last = window.scrollY;
+          let still = 0;
+          const tick = () => {
+            if (window.scrollY === last) still++;
+            else {
+              still = 0;
+              last = window.scrollY;
+            }
+            if (still < 6) return requestAnimationFrame(tick);
+            const box = (el: Element | null) => {
+              const r = el!.getBoundingClientRect();
+              return { y: r.top, height: r.height };
+            };
+            const home = document.querySelector('[data-home-demo]');
+            done([box(document.getElementById('demo-nume')), box(document.querySelector('[data-demo-preview]')), box(home!.querySelector('[data-demo-download]'))]);
+          };
+          requestAnimationFrame(tick);
+        }),
+    );
     expect(s!.y).toBeGreaterThanOrEqual(f!.y + f!.height);
     expect(b!.y).toBeGreaterThanOrEqual(s!.y + s!.height);
     expect(b!.y + b!.height, 'the download button is on the same screen').toBeLessThanOrEqual(page.viewportSize()!.height);

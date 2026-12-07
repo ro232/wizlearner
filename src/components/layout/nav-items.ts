@@ -48,7 +48,8 @@ export const PAGE_NAMES = {
 export type NamedPage = keyof typeof PAGE_NAMES;
 
 /**
- * The main menu: the same four entries for everyone, whatever role was chosen (the role only
+ * The main menu: the same five entries for everyone (the on-screen games have their own entry,
+ * for the child at home), whatever role was chosen (the role only
  * picks the dashboard). The other catalogue pages (/fise, /fise-de-lucru, /programa, /caiete,
  * /nume) are linked from inside „Fișe gata făcute” and from the footer. „Caiet KDP” (/book) is the
  * owner's own tool: in no menu, not in the sitemap, not indexed.
@@ -66,11 +67,11 @@ export const NAV_ITEMS: NavItem[] = [
       { href: '/planificare', label: PAGE_NAMES['/planificare'], text: 'Planificarea calendaristică 2026–2027', icon: CalendarRange },
       { href: '/evaluare-nationala-clasa-a-2-a', label: PAGE_NAMES['/evaluare-nationala-clasa-a-2-a'], text: 'Trei teste de antrenament, cu barem', icon: ClipboardCheck },
       { href: '/planse', label: PAGE_NAMES['/planse'], text: 'Alfabetul pentru perete, cartonașe, diplome', icon: LayoutGrid },
-      { href: '/joaca', label: PAGE_NAMES['/joaca'], text: 'Jocuri calme pe telefon sau tabletă', icon: Puzzle },
       ...(HOMEWORK_ENABLED ? [{ href: '/#tema', label: 'Temă pentru părinți', text: 'Link și cod QR, gratuit pentru părinți', icon: QrCode }] : []),
     ],
   },
   { kind: 'link', href: '/cum-se-scrie', label: PAGE_NAMES['/cum-se-scrie'], icon: PenLine },
+  { kind: 'link', href: '/joaca', label: PAGE_NAMES['/joaca'], text: 'Jocuri calme pe telefon sau tabletă', icon: Puzzle },
 ];
 
 /** Every address the menu can open. */

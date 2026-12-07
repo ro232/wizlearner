@@ -188,11 +188,11 @@ describe('home page', () => {
 describe('main menu', () => {
   const exists = (href: string) => existsSync(`src/app${href.split('#')[0].replace(/\/$/, '')}/page.tsx`);
 
-  it('has four stable entries, the same for everyone, and every link opens a page that exists', () => {
-    expect(NAV_ITEMS.map((i) => i.label)).toEqual(['Fă o fișă', 'Fișe gata făcute', 'Pentru clasă', 'Cum se scriu literele']);
+  it('has five stable entries, the same for everyone, and every link opens a page that exists', () => {
+    expect(NAV_ITEMS.map((i) => i.label)).toEqual(['Fă o fișă', 'Fișe gata făcute', 'Pentru clasă', 'Cum se scriu literele', 'Jocuri pe ecran']);
     for (const href of navHrefs()) expect(exists(href), href).toBe(true);
     const group = NAV_ITEMS.find((i) => i.kind === 'group');
-    expect(group && group.kind === 'group' && group.links.map((l) => l.href)).toEqual(['/grupa', '/saptamana', '/planificare', '/evaluare-nationala-clasa-a-2-a', '/planse', '/joaca']);
+    expect(group && group.kind === 'group' && group.links.map((l) => l.href)).toEqual(['/grupa', '/saptamana', '/planificare', '/evaluare-nationala-clasa-a-2-a', '/planse']);
     // no menu by role any more: the navbar reads no role
     const navbar = readFileSync('src/components/layout/navbar.tsx', 'utf8');
     expect(navbar).not.toMatch(/useRoleStore|navItemsFor|role-store/);
