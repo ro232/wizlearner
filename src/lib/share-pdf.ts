@@ -1,5 +1,4 @@
 import type { Tier, WorksheetConfig } from '@/types';
-import type { PageOps } from '@/lib/glyphs/types';
 
 /**
  * „Trimite fișa”: the PDF handed to the phone's share sheet (Web Share API with a file), so a
@@ -33,13 +32,6 @@ export async function worksheetPdfFile(config: WorksheetConfig, tier: Tier): Pro
   const pdf = await sheet();
   const fonts = await pdf.loadEmbeddedFonts();
   return toFile(pdf.createWorksheetPdf(config, tier, fonts).output('blob'), pdf.safeFilename(pdf.worksheetFilename(config)));
-}
-
-/** A list of pages (e.g. a group's sheets) as one PDF file. */
-export async function pagesPdfFile(pages: PageOps[], filename: string): Promise<File> {
-  const pdf = await sheet();
-  const fonts = await pdf.loadEmbeddedFonts();
-  return toFile(pdf.createPagesPdf(pages, fonts).output('blob'), pdf.safeFilename(filename));
 }
 
 export type ShareResult = 'shared' | 'cancelled' | 'needs-tap';
