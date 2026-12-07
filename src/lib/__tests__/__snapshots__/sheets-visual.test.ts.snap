@@ -259,6 +259,26 @@ exports[`how every kind of sheet looks > citire-noi-cp 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > compusa-adunari-jumatate-compara 1`] = `
+[
+  "253659736f4b7ffc",
+  "1141ecfbc5da7447",
+]
+`;
+
+exports[`how every kind of sheet looks > compusa-adunari-scaderi-2-coloane 1`] = `
+[
+  "2d5a2cd9295709b4",
+  "7427a49ef4e7cc75",
+]
+`;
+
+exports[`how every kind of sheet looks > compusa-litere-lipsa-3-4-randuri 1`] = `
+[
+  "4beb679615c61d97",
+]
+`;
+
 exports[`how every kind of sheet looks > comunicare-2 1`] = `
 [
   "ccea3214a0037ba9",
@@ -955,15 +975,15 @@ exports[`how every kind of sheet looks > mate-termeni 1`] = `
 
 exports[`how every kind of sheet looks > matematica-10 1`] = `
 [
-  "48b28359a0221b52",
+  "97c44d8a0699e1d4",
   "fc5c7606c0c76b62",
-  "bcf0479055e87e8e",
-  "fea9d9f5f51ef25f",
+  "d39f9beb785f05a5",
+  "93b3fa2b69f31e55",
   "5a49f0297b5a0371",
-  "b6fdb0bcb8bc5b30",
-  "87e9f108806d46c8",
+  "3fed3c711ac53197",
+  "92cf651b4ca4195f",
   "94453fdf439583f3",
-  "ad1ee4ae267a2ab6",
+  "1c38577cb91152b1",
 ]
 `;
 
@@ -971,66 +991,66 @@ exports[`how every kind of sheet looks > matematica-20-cu-trecere 1`] = `
 [
   "86de99b28486a947",
   "5e77fa00b9b9f3cd",
-  "97645e0cc5fde173",
-  "7bf6c1ea3dc3fc16",
-  "37895cd168ded8f2",
+  "0ddd43805880ea5f",
+  "c5523b7d09f04ca7",
+  "7f3047952e610056",
 ]
 `;
 
 exports[`how every kind of sheet looks > matematica-31 1`] = `
 [
-  "f7795d4a8b7219ac",
-  "4158c1579f3dab48",
-  "5264f1bf6c6cedc9",
-  "4637a3c51a7a0ad4",
+  "7b98bc51bf38cc1a",
+  "892f6a6dd781de93",
+  "4ac0afe5ba04d281",
+  "52df609920fec37e",
   "364c637a459847a8",
-  "e516e0facc0ece85",
-  "e6c134c07f1e5d61",
-  "8618254307a34884",
+  "5fcf75a6082577f4",
+  "9d52a00660e9167f",
+  "9279c37b965587ff",
   "a31a501beeaaf950",
-  "ce138817ae0bd57a",
+  "799b21202e29f3eb",
   "6e2b0ba5db9da125",
 ]
 `;
 
 exports[`how every kind of sheet looks > matematica-31-fara-trecere 1`] = `
 [
-  "1a3432fdbec02c6c",
+  "5eed95a082fd3d97",
   "5831b3026be25f68",
 ]
 `;
 
 exports[`how every kind of sheet looks > matematica-100 1`] = `
 [
-  "df013be2de9353d3",
-  "ed31a515c074fd4c",
-  "9994f029afd177d3",
+  "d438d102d961da1d",
+  "a07cea883564cbb5",
+  "ee17e3d04685d71e",
 ]
 `;
 
 exports[`how every kind of sheet looks > matematica-100-amestecat 1`] = `
 [
-  "6a9be90be9293bf9",
+  "d3262482a998ed20",
 ]
 `;
 
 exports[`how every kind of sheet looks > matematica-100-cu-trecere 1`] = `
 [
-  "068169eee0965d1a",
-  "df09724150fa5b9f",
-  "eb7974c740c4c909",
-  "f99630167a10216d",
-  "021fdd8250bb658c",
+  "7efce25e23f0bfa1",
+  "c109c3df3deb1bd8",
+  "d1b2fd2a262e5bee",
+  "0dc446f33f0d670d",
+  "0b4811e8f2535dfb",
 ]
 `;
 
 exports[`how every kind of sheet looks > matematica-1000 1`] = `
 [
-  "de844cb16a2f1676",
-  "1ba4817275c3c3e4",
-  "e3d74eb564f919f0",
-  "49c6aed02edbad95",
-  "09e97ee32671b477",
+  "a7cbc5c07ef6d522",
+  "fff93c5b72556419",
+  "6f73ddb64aaace04",
+  "26fe5d67f3c41bf4",
+  "2f5ad0ad11b2263a",
   "699e537aac91828e",
   "8f97f9431b322a64",
 ]
@@ -1038,21 +1058,21 @@ exports[`how every kind of sheet looks > matematica-1000 1`] = `
 
 exports[`how every kind of sheet looks > matematica-1000-cu-trecere 1`] = `
 [
-  "ccf225e65a2f5dab",
-  "1c775ab29779d646",
-  "6085722296061b36",
-  "3ca556f8dbd6178e",
-  "1cd790592de819a5",
+  "e445edb8807c7679",
+  "fda4f3a2996b2a44",
+  "b71056c32348a4b8",
+  "e313ffcef21e383e",
+  "0f5a2363ee6d5a54",
 ]
 `;
 
 exports[`how every kind of sheet looks > matematica-10000 1`] = `
 [
   "986f6c7249d8c7fc",
-  "e3b59cfbd69b3c2c",
-  "4fdb1b10bc66d811",
-  "9b3e4974269a4162",
-  "60e73d0ab460f2f6",
+  "c87f0675259493bc",
+  "5e09b73385002c75",
+  "69da13ee582533e6",
+  "ad88105b7e06b36a",
   "f4011da04a604be1",
   "c272d86fd1a3c22a",
 ]
@@ -1061,11 +1081,11 @@ exports[`how every kind of sheet looks > matematica-10000 1`] = `
 exports[`how every kind of sheet looks > matematica-1000000 1`] = `
 [
   "dc7c814b3b899ee7",
-  "e2335fad5b54b12a",
-  "460c8fa834ca212c",
-  "790579cd1f1e330b",
+  "86736667d633b5f1",
+  "ec0736f6e841c3e2",
+  "82e90845366d9cb4",
   "7f97ea692f629cf9",
-  "2362b1f4ad5960e7",
+  "42fc0749bc15f41f",
 ]
 `;
 
@@ -1112,9 +1132,9 @@ exports[`how every kind of sheet looks > matematica-grupe-10 1`] = `
 exports[`how every kind of sheet looks > matematica-inmultire 1`] = `
 [
   "29bcaa7cb4b8120e",
-  "d16c40b9b1d5a1aa",
-  "db453cebf1a9c70c",
-  "964724167cc2f0f4",
+  "eef5bf8034b0142c",
+  "c75c4a05c40a588d",
+  "c405bb4c9fda7aa4",
   "2c0013acdfc12155",
 ]
 `;
@@ -1122,8 +1142,8 @@ exports[`how every kind of sheet looks > matematica-inmultire 1`] = `
 exports[`how every kind of sheet looks > matematica-inmultire-cruce 1`] = `
 [
   "a06725f7d287f30f",
-  "b48ede188d06bcff",
-  "9e06e4e15029d720",
+  "f8b3b678978ee886",
+  "de34cbf67029dbbd",
   "029e641dc5438de8",
 ]
 `;
@@ -1140,26 +1160,26 @@ exports[`how every kind of sheet looks > matematica-masurari 1`] = `
 
 exports[`how every kind of sheet looks > matematica-raspunsuri-clasa 1`] = `
 [
-  "9aac0c92a88a814e",
+  "73f3bd22e157a71c",
   "6603f199c43bb27a",
-  "3cf6377f80fa4ecb",
-  "36b0a9ee727491c4",
+  "c40d4c0f13f63a65",
+  "d1edff94960a6bb9",
   "b61e91eb6faa3b23",
-  "5bf01188cf057abb",
-  "042acef8aad72d85",
+  "346512b9ced1de18",
+  "c34a4ba0b86b2258",
   "b716041b608042f1",
   "9eacd6efe8e260b1",
   "687f5085389d44e2",
-  "9a1e388b6563a8a7",
+  "3433566c8eeabef8",
   "efb97bc4d89b40fa",
 ]
 `;
 
 exports[`how every kind of sheet looks > matematica-tabla-7 1`] = `
 [
-  "59c7f056c7256304",
-  "3539f1c714b0ac6d",
-  "3214f78bc0baff8a",
+  "5f5a1a625306123a",
+  "be43242d998d5ea6",
+  "ed9472d662e69f13",
 ]
 `;
 
