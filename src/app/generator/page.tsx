@@ -55,7 +55,7 @@ export default function GeneratorPage() {
   const { busy, error, run: runDownload } = useDownload<'download' | 'print'>();
   const config = useWorksheetStore((s) => s.config);
   const tier = useWorksheetStore((s) => s.tier);
-  const { user } = useAuth();
+  const { user, profile, loading: authLoading, profileError } = useAuth();
   const { saveWorksheet } = useWorksheets(user?.id);
   const router = useRouter();
   const toast = useToast();
@@ -129,6 +129,7 @@ export default function GeneratorPage() {
       const apply = () => {
         const { childName } = useWorksheetStore.getState().config;
         useWorksheetStore.setState({ nameSlot: null, config: sanitizeConfig({ ...opened, childName }) });
+        if (params.get('descarca') === '1') setAutoDownload(true);
         window.history.replaceState(null, '', '/generator');
         if (preset) track('curriculum_preset', { preset: preset.id, level: level.toLowerCase() });
         else track('catalog_item', { category: opened.category, level: level.toLowerCase() });
@@ -150,6 +151,16 @@ export default function GeneratorPage() {
       stop?.();
     };
   }, []);
+
+  // „Descarcă” on the cards of „Fișe gata făcute” (/cauta): &descarca=1 downloads the sheet the address opened,
+  // once it is in place and the plan is known, exactly as the button would (a locked sheet shows why instead).
+  const [autoDownload, setAutoDownload] = useState(false);
+  const planKnown = !authLoading && (!user || !!profile || profileError);
+  useEffect(() => {
+    if (!autoDownload || !planKnown) return;
+    setAutoDownload(false);
+    run('download');
+  }, [autoDownload, planKnown, run]);
 
   // A first visit starts with a filled example sheet. Only when nothing is kept in this browser
   // (a sheet made earlier, even one emptied on purpose, is never replaced), nothing was handed over

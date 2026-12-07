@@ -608,7 +608,7 @@ describe('curriculum codes of the topics', () => {
     // II CLR 3.1, 3.3, MEM 1.1, 1.6, 2.1, 2.2, 3.1, 4.1, 4.2
     // and listening and the book card (goluri.test.ts): CLR 1.1, 1.2, 3.4 in each class
     expect([cp.n, cp.of, i.n, i.of, ii.n, ii.of]).toEqual([25, 32, 26, 33, 26, 33]);
-    expect(cp.codes('1.5')).toEqual(['mate-grupe']);
+    expect(cp.codes('1.5')).toEqual(['mate-grupe', 'perechi']);
     expect(cp.codes('6.1')).toEqual(['mate-lungimi']);
     expect(cp.codes('6.2')).toEqual(['mate-saptamana']);
     expect(i.codes('6.2')).toEqual(['mate-ceas', 'mate-ceas-acele', 'mate-saptamana', 'mate-luni']);
