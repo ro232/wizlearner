@@ -145,10 +145,24 @@ function modelWord(level: LitLevel, text: string, x: number, baseline: number, s
   let cx = x;
   text.split(' ').forEach((word, i) => {
     if (i) cx += 60 * s;
-    ops.push(glyphText(word, cx, baseline - 100 * s, s, { color: PRINT_MODEL, strokeWidth: 9 }));
-    cx += glyphTextWidth(word, s);
+    const m = printModel(word, cx, baseline, s);
+    ops.push(m.op);
+    cx += m.width;
   });
   return { ops, width: cx - x };
+}
+
+/** The pen of the print model (glyph units). */
+const PRINT_STROKE = 9;
+
+/**
+ * A word in print letters on a print writing row, as a child writes it: the ink of a capital from the top line down to the
+ * baseline (the glyphs a little smaller than the row, by the width of the pen), the accents above it as in writing.
+ */
+function printModel(word: string, x: number, baseline: number, s: number): { op: DrawOp; width: number } {
+  const ps = (s * 100) / (100 + PRINT_STROKE);
+  const capY = baseline - (100 + PRINT_STROKE / 2) * ps;
+  return { op: glyphText(word, x + (PRINT_STROKE / 2) * ps, capY, ps, { color: PRINT_MODEL, strokeWidth: PRINT_STROKE }), width: glyphTextWidth(word, ps) + PRINT_STROKE * ps };
 }
 
 /** The width a text takes written on the rows of a class (print glyphs, or joined handwriting), mm. */
@@ -574,7 +588,7 @@ function vowsPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
     // the example: the first letter traced in its box
     const bx = boxes.x[firstVowel ? 0 : 1] + 8;
     const b = boxes.baselines[0];
-    ops.push(glyphText(rc(first), bx, b - 100 * boxes.s, boxes.s, { color: PRINT_MODEL, strokeWidth: 9 }));
+    ops.push(printModel(rc(first), bx, b, boxes.s).op);
     exampleTag(ops, boxes.x[firstVowel ? 0 : 1] + boxes.w - 4, b - 1, 'right');
     adultNote(ops, AI_NOTE);
   } else {
