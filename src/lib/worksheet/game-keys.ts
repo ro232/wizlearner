@@ -17,6 +17,7 @@ import { m34KeySection } from './m34-pages';
 import { r34KeySection } from './r34-pages';
 import { moreKeySection } from './more-pages';
 import { fise2KeyExtras, fise2KeySection } from './fise2-pages';
+import { litKeySection } from './lit-pages';
 import { variantOf, withVariant } from './variant';
 import { mulSignOf, withMulSign } from './mul-sign';
 
@@ -100,7 +101,7 @@ function keySection(config: WorksheetConfig, item: string): KeySection | null {
     // the fun preschool sheets and „Explorarea mediului”: nothing for „Urmărește linia”
     default:
       // and the sheets that fill the gaps of the programme: nothing for the messages the child writes (note:1–3)
-      return wordKeySection(config, item) ?? funKeySection(item) ?? exploreKeySection(item) ?? clrKeySection(item) ?? memKeySection(item) ?? subjectKeySection(item) ?? m34KeySection(item) ?? r34KeySection(item) ?? moreKeySection(config, item);
+      return wordKeySection(config, item) ?? funKeySection(item) ?? exploreKeySection(item) ?? clrKeySection(item) ?? memKeySection(item) ?? subjectKeySection(item) ?? m34KeySection(item) ?? r34KeySection(item) ?? moreKeySection(config, item) ?? litKeySection(config, item);
   }
 }
 

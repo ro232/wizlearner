@@ -55,6 +55,20 @@ export interface PageLayout {
   second?: string;
 }
 
+/** The options of the literacy sheets of „Jocuri” (worksheet/lit-*.ts); every field optional, unset = the default. */
+export interface LiteracyOptions {
+  /** „Completează textul”: the teacher's text, the words to fill in between [square brackets] (≤ 650 characters). */
+  clozeText?: string;
+  /** The words of the gaps above the text, shuffled; unset: on. */
+  clozeBank?: boolean;
+  /** Each gap shows the first letter of its word; unset: off. */
+  clozeFirst?: boolean;
+  /** Writing rows under the text, to write it again with the words filled in; unset: off. */
+  clozeLines?: boolean;
+  /** „Lipește silabele”: without the pictures of the words; unset: with them. */
+  noPictures?: true;
+}
+
 export interface WorksheetConfig {
   // Content
   category: ContentCategory;
@@ -156,6 +170,11 @@ export interface WorksheetConfig {
    * Unset (the usual case): every sheet exactly as it always was.
    */
   pageLayout?: PageLayout;
+  /**
+   * The literacy sheets of „Jocuri” (worksheet/lit-*.ts): the teacher's text of „Completează textul” and its options, the
+   * pictures of „Lipește silabele”. The text is kept with the sheet; saving it takes the child's name out (saved.ts).
+   */
+  literacy?: LiteracyOptions;
 
   // Header
   childName: string;
