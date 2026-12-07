@@ -28,6 +28,7 @@ export default function PrivacyPage() {
       <ul>
         <li><strong>Fără cont:</strong> fișele se generează direct în browserul tău. Numele copilului și cuvintele pe care le scrii nu ne sunt trimise și nu sunt salvate de noi.</li>
         <li><strong>Cu cont:</strong> adresa de e-mail, numele afișat și, dacă intri cu Google, numele din contul Google. Le folosim ca să te autentificăm și să știm ce variantă ai (gratuită sau completă).</li>
+        <li><strong>Acordul tău:</strong> data la care ai bifat că accepți Termenii și această politică și versiunea lor, ca să putem arăta că ți-ai dat acordul.</li>
         <li><strong>Coduri de acces:</strong> când activezi un cod, păstrăm codul și data activării, legate de contul tău.</li>
         <li><strong>Abonament și facturi:</strong> plata se face prin Stripe. Datele cardului ajung doar la Stripe, nu la noi. Noi păstrăm identificatorul de client Stripe, starea abonamentului și data reînnoirii. Pentru factură folosim numele și adresa de facturare pe care le dai la plată (și codul fiscal, dacă plătești pe firmă).</li>
         <li><strong>Fișe și caiete salvate:</strong> dacă salvezi o fișă sau un caiet în cont, păstrăm setările lui (literele, cuvintele, nivelul), fără numele copilului. Excepție: caietul cu numele, pe care îl salvezi tocmai cu numele scris pe el.</li>
@@ -71,7 +72,7 @@ export default function PrivacyPage() {
       <h2>Cât timp păstrăm datele</h2>
       <ul>
         <li>Datele contului, fișele salvate și prenumele: cât timp ai cont sau până le ștergi tu.</li>
-        <li>Dacă ne ceri ștergerea contului, ștergem datele în cel mult 30 de zile, cu excepția celor pe care legea ne obligă să le păstrăm.</li>
+        <li>Când îți ștergi contul din pagina contului, datele se șterg pe loc, cu excepția celor pe care legea ne obligă să le păstrăm (facturile). Dacă ne ceri ștergerea pe e-mail, o facem în cel mult 30 de zile.</li>
         <li>Facturile: atât cât cere legislația contabilă și fiscală.</li>
         <li>Ce rămâne în browserul tău (vezi mai jos): până îl ștergi tu.</li>
       </ul>
@@ -116,9 +117,11 @@ export default function PrivacyPage() {
         legitim, cum sunt statisticile de folosire.
       </p>
       <p>
-        Prenumele de la „Copiii mei”, fișele salvate și istoricul descărcărilor le ștergi singur, oricând, din cont. Ștergerea
-        întregului cont și copia datelor se fac deocamdată la cerere: ne scrii <Contact />, de pe adresa contului, și rezolvăm
-        în cel mult 30 de zile.
+        Prenumele de la „Copiii mei”, fișele salvate și istoricul descărcărilor le ștergi singur, oricând, din cont. Tot de
+        acolo îți ștergi singur întregul cont: „Contul tău” → „Șterge contul”. Se șterg contul, adresa de e-mail, fișele
+        salvate, copiii salvați și istoricul, iar un abonament activ este anulat înainte; facturile se păstrează cât cere
+        legea. Copia datelor (portabilitatea) se face deocamdată la cerere: ne scrii <Contact />, de pe adresa contului, și
+        rezolvăm în cel mult 30 de zile.
       </p>
       <p>
         Dacă crezi că îți folosim datele greșit, poți depune plângere la Autoritatea Națională de Supraveghere a Prelucrării

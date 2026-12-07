@@ -7,11 +7,16 @@ import { useWorksheetStore } from '@/stores/worksheet-store';
 import { cleanRole, useRoleStore, type Role } from '@/stores/role-store';
 import { safeNextPath } from '@/lib/safe-redirect';
 import type { Tier } from '@/types';
+import { TERMS_VERSION, termsMetadata } from '@/lib/terms';
 
-/** Where to land after an email or Google sign-in: the page in ?next=, if it is on this site. */
-function callbackUrl(): string {
+/**
+ * Where to land after an email or Google sign-in: the page in ?next=, if it is on this site.
+ * With `terms`, the callback also records the acceptance of the Terms (ticked on the sign-in page)
+ * for an account that does not have it yet, e.g. one created right now by Google.
+ */
+function callbackUrl(terms = false): string {
   const next = safeNextPath(new URLSearchParams(window.location.search).get('next'));
-  return `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+  return `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}${terms ? `&terms=${TERMS_VERSION}` : ''}`;
 }
 
 export interface UserProfile {
@@ -185,10 +190,11 @@ export function useAuth() {
   useEffect(() => start(), []);
   const supabase = createClient();
 
+  /** Google creates the account on the first sign-in, so the sign-in page asks for the Terms first. */
   const signInWithGoogle = async () => {
     await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: callbackUrl() },
+      options: { redirectTo: callbackUrl(true) },
     });
   };
 
@@ -202,15 +208,28 @@ export function useAuth() {
       password,
       options: {
         emailRedirectTo: callbackUrl(),
+        // the Terms were ticked on the form: recorded on the new account itself
+        data: termsMetadata(),
       },
     });
   };
 
+  /** The e-mail link also creates an account for a new address, so it carries the acceptance too. */
   const signInWithMagicLink = async (email: string) => {
     return await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: callbackUrl() },
+      options: { emailRedirectTo: callbackUrl(true), data: termsMetadata() },
     });
+  };
+
+  /** An account made before the Terms checkbox: accepted later, from the banner on /cont. */
+  const acceptTerms = async (): Promise<boolean> => {
+    try {
+      const { error } = await supabase.auth.updateUser({ data: termsMetadata() });
+      return !error;
+    } catch {
+      return false;
+    }
   };
 
   const signOut = async () => {
@@ -246,5 +265,6 @@ export function useAuth() {
     signInWithMagicLink,
     signOut,
     redeemAccessCode,
+    acceptTerms,
   };
 }

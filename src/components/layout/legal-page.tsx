@@ -22,4 +22,4 @@ export function LegalPage({ title, updated, children }: { title: string; updated
 }
 
 /** Date shown at the top of both legal pages. */
-export const LEGAL_UPDATED = '13 noiembrie 2026';
+export const LEGAL_UPDATED = '7 decembrie 2026';

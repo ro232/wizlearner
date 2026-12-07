@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { LegalPage, LEGAL_UPDATED } from '@/components/layout/legal-page';
 import { OPERATOR, operatorSentence } from '@/lib/legal';
@@ -14,6 +15,14 @@ export default function TermsPage() {
   return (
     <LegalPage title="Termeni și condiții" updated={LEGAL_UPDATED}>
       <p>{operatorSentence()} Folosind {BRAND_NAME}, accepți termenii de mai jos.</p>
+
+      <h2>Contul tău</h2>
+      <ul>
+        <li>Fișele gratuite merg și fără cont. Contul e nevoie doar ca să salvezi fișe, copii și abonamentul.</li>
+        <li>Când îți faci cont (cu e-mail și parolă, cu linkul primit pe e-mail sau cu Google), bifezi că ai citit și accepți acești termeni și <Link href="/confidentialitate">Politica de confidențialitate</Link>. Păstrăm data acceptării și versiunea termenilor acceptați.</li>
+        <li>Dacă schimbăm termenii în mod important, îți cerem din nou acordul, în pagina contului.</li>
+        <li>Îți poți șterge singur contul oricând, din pagina „Contul tău” → „Șterge contul”. Se șterg contul, adresa de e-mail, fișele salvate, copiii salvați și istoricul descărcărilor, iar un abonament activ este anulat înainte. Ștergerea nu poate fi anulată. Facturile se păstrează cât cere legea.</li>
+      </ul>
 
       <h2>Ce poți face cu fișele</h2>
       <ul>
