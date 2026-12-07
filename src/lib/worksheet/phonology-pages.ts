@@ -3,6 +3,7 @@ import type { Tier, WorksheetConfig } from '@/types';
 import { getGlyph } from '@/lib/glyphs/data';
 import { glyphBounds } from '@/lib/glyphs/render';
 import { iconOps } from '@/lib/hints/icons';
+import { namedAlone } from '@/lib/hints/picture-words';
 import { madeWith, BRAND_NAME } from '@/lib/brand';
 import { textWidthMm } from '@/lib/book/text';
 import { INK, ACCENT, PAPER, MUTED, itemOps, itemWidth } from './rows';
@@ -21,6 +22,8 @@ import { currentVariant, vkey } from './variant';
  * Set 1 of each kind (and the sounds A–E) uses only words starting with the free letters A–E.
  * Layouts are seeded by the item and the variant of the sheet („Altă variantă”, variant.ts), so the
  * preview and the PDF are the same sheet every time; every variant draws from the same words by the same rules.
+ * The child names every picture, so a draw skips the words a child names otherwise (hints/picture-words.ts):
+ * it runs over the whole list, then drops them, and a sheet that never showed one stays as it was.
  */
 
 /** Sounds with enough pictures (at least four) for a page. */
@@ -86,6 +89,9 @@ function shuffle<T>(xs: T[], rand: () => number): T[] {
   return a;
 }
 
+/** The words of a draw, in their order, without those whose picture a child names otherwise. */
+const clear = (drawn: PhonoWord[]): PhonoWord[] => drawn.filter((w) => namedAlone(w.word));
+
 /** Words taken in turn from each initial, so a set mixes many sounds. */
 function roundRobin(words: PhonoWord[], seed: string): PhonoWord[] {
   const rand = rng(seedOf(seed));
@@ -100,22 +106,22 @@ function roundRobin(words: PhonoWord[], seed: string): PhonoWord[] {
 /** The pictures of a sound page: up to five that start with the sound, the rest with other sounds. */
 export function soundSet(letter: string, variant = currentVariant()): { words: PhonoWord[]; targets: number } {
   const rand = rng(seedOf(vkey(`sound:${letter}`, variant)));
-  const targets = shuffle(PHONO_WORDS.filter((w) => w.initial === letter), rand).slice(0, 5);
-  const others = shuffle(PHONO_WORDS.filter((w) => w.initial !== letter), rand).slice(0, 12 - targets.length);
+  const targets = clear(shuffle(PHONO_WORDS.filter((w) => w.initial === letter), rand)).slice(0, 5);
+  const others = clear(shuffle(PHONO_WORDS.filter((w) => w.initial !== letter), rand)).slice(0, 12 - targets.length);
   return { words: shuffle([...targets, ...others], rand), targets: targets.length };
 }
 
 /** Twelve pictures for „Primul sunet”: set 1 from A–E, the others from the other sounds. */
 export function firstSet(n: number, variant = currentVariant()): PhonoWord[] {
-  if (n === 1) return roundRobin(PHONO_WORDS.filter(isFreeWord), vkey('first', variant)).slice(0, 12);
-  const pool = roundRobin(PHONO_WORDS.filter((w) => !isFreeWord(w)), vkey('first', variant));
+  if (n === 1) return clear(roundRobin(PHONO_WORDS.filter(isFreeWord), vkey('first', variant))).slice(0, 12);
+  const pool = clear(roundRobin(PHONO_WORDS.filter((w) => !isFreeWord(w)), vkey('first', variant)));
   return Array.from({ length: 12 }, (_, i) => pool[((n - 2) * 12 + i) % pool.length]);
 }
 
 /** Pick `per` words of the given pool for set n (set 1 = A–E words, later sets the rest, cycling). */
 function pick(pool: PhonoWord[], n: number, per: number, seed: string): PhonoWord[] {
-  const free = shuffle(pool.filter(isFreeWord), rng(seedOf(`${seed}:free`)));
-  const rest = shuffle(pool.filter((w) => !isFreeWord(w)), rng(seedOf(`${seed}:rest`)));
+  const free = clear(shuffle(pool.filter(isFreeWord), rng(seedOf(`${seed}:free`))));
+  const rest = clear(shuffle(pool.filter((w) => !isFreeWord(w)), rng(seedOf(`${seed}:rest`))));
   if (n === 1) return free.slice(0, per);
   return Array.from({ length: per }, (_, i) => rest[((n - 2) * per + i) % rest.length]);
 }

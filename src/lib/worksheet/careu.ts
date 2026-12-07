@@ -1,4 +1,5 @@
 import { hasIcon } from '@/lib/hints/icons';
+import { shownWithWord } from '@/lib/hints/picture-words';
 import { READ_PICTURES } from './reading';
 import { PHONO_WORDS } from './phonology';
 import { currentVariant, vkey } from './variant';
@@ -46,11 +47,15 @@ export interface Careu {
   dirs: CareuDir[];
 }
 
-/** Pictured words: the reading sheets' pictures and the phonology words, all drawn by hints/icons. */
+/**
+ * Pictured words: the reading sheets' pictures and the phonology words, all drawn by hints/icons. The word is printed next
+ * to its picture, so a picture with a second name (cadă / baie) is kept; one that shows something else is not
+ * (hints/picture-words.ts).
+ */
 const POOL: Map<string, string> = (() => {
   const m = new Map<string, string>();
-  for (const [w, e] of Object.entries(READ_PICTURES)) if (hasIcon(e)) m.set(w, e);
-  for (const w of PHONO_WORDS) if (hasIcon(w.picture)) m.set(w.word, w.picture);
+  for (const [w, e] of Object.entries(READ_PICTURES)) if (hasIcon(e) && shownWithWord(w)) m.set(w, e);
+  for (const w of PHONO_WORDS) if (hasIcon(w.picture) && shownWithWord(w.word)) m.set(w.word, w.picture);
   return m;
 })();
 
@@ -68,7 +73,7 @@ interface CareuTheme {
 export const CAREU_THEMES: CareuTheme[] = [
   { title: 'animale', words: ['pisică', 'câine', 'vacă', 'oaie', 'capră', 'rață', 'porc', 'cal', 'urs', 'lup', 'leu', 'melc', 'vulpe', 'iepure', 'zebră', 'tigru', 'girafă', 'găină', 'focă', 'panda', 'arici'] },
   { title: 'fructe și legume', words: ['măr', 'pară', 'banană', 'lămâie', 'roșie', 'ceapă', 'cartof', 'morcov', 'pepene', 'cireșe', 'porumb', 'vânătă', 'ananas'] },
-  { title: 'acasă și la școală', words: ['carte', 'creion', 'riglă', 'casă', 'ușă', 'pat', 'cadă', 'ceas', 'săpun', 'scară', 'plic', 'lupă', 'bec', 'minge', 'robot', 'tobă', 'pian'] },
+  { title: 'acasă și la școală', words: ['carte', 'creion', 'riglă', 'casă', 'ușă', 'pat', 'cadă', 'ceas', 'săpun', 'scară', 'plic', 'lupă', 'bec', 'minge', 'robot', 'tobă', 'mătură'] },
   { title: 'vremea și natura', words: ['fulg', 'sanie', 'fular', 'brad', 'soare', 'nor', 'lună', 'stea', 'fulger', 'munte', 'val', 'pom', 'frunză', 'floare'] },
   { title: 'animale sălbatice', words: ['elefant', 'crocodil', 'girafă', 'maimuță', 'pinguin', 'rinocer', 'leopard', 'cangur', 'cămilă', 'veveriță', 'broască', 'bufniță', 'țestoasă', 'papagal', 'delfin', 'rechin', 'balenă', 'tigru', 'vulpe', 'zebră'] },
   { title: 'transport și jucării', words: ['mașină', 'autobuz', 'tractor', 'avion', 'vapor', 'barcă', 'tren', 'rachetă', 'sanie', 'minge', 'tobogan', 'robot', 'ursuleț', 'zmeu', 'parașută', 'trompetă', 'chitară', 'vioară'] },

@@ -7,7 +7,7 @@
  * The words: clasa pregătitoare reads short words without diphthongs, hiatus or letter groups (as on the
  * word work, words.ts CP_WORDS) — the sheet is for its second semester, when all the letters are known;
  * clasa I words of up to seven letters, clasa a II-a longer ones. A picture goes with every word that has
- * one (reading.ts READ_PICTURES), so the child knows which word is meant.
+ * one (reading.ts namingPicture), so the child knows which word is meant.
  *
  * The wrong word is never a word: not one of the app's words (words.ts KNOWN_WORDS), nor one of the
  * everyday words listed below (REAL_WORDS: „peste” from „pește”, „scoală” from „școală”, „cocos” from
@@ -19,7 +19,7 @@
  * Checked by src/lib/__tests__/more-sets.test.ts.
  */
 import { LETTER_LISTS, THEME_LISTS, GROUP_LISTS } from '@/lib/curriculum/data/cuvinte';
-import { READ_PICTURES } from './reading';
+import { namingPicture } from './reading';
 import { CP_WORDS, I_WORDS, II_WORDS, KNOWN_WORDS } from './words';
 import { rng, seedOf, shuffle } from './page-kit';
 import { currentVariant, vkey } from './variant';
@@ -171,7 +171,7 @@ function errDraw(key: string, level: MoreLevel, allWrong: boolean, letter: strin
   const words: string[] = [];
   for (const tier of tiers) {
     const fresh = tier.filter((w) => !words.includes(w));
-    for (const w of [...shuffle(fresh.filter((x) => READ_PICTURES[x]), rand), ...shuffle(fresh.filter((x) => !READ_PICTURES[x]), rand)]) {
+    for (const w of [...shuffle(fresh.filter((x) => namingPicture(x)), rand), ...shuffle(fresh.filter((x) => !namingPicture(x)), rand)]) {
       if (words.length < count) words.push(w);
     }
   }
