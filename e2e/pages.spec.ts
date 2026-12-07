@@ -19,8 +19,8 @@ test('an unknown page answers 404', async ({ page }) => {
   expect(res?.status()).toBe(404);
 });
 
-// The same four entries for everyone; „Pentru clasă” opens the class tools.
-const TOP = ['Fă o fișă', 'Fișe gata făcute', 'Cum se scriu literele'];
+// The same five entries for everyone; „Pentru clasă” opens the class tools.
+const TOP = ['Fă o fișă', 'Fișe gata făcute', 'Cum se scriu literele', 'Jocuri pe ecran'];
 const CLASS_TOOLS = ['Fișe pentru grupă cu nume', 'Litera săptămânii', 'Planificare', 'Evaluarea Națională II', 'Planșe și diplome'];
 
 test('menu reaches every tool', async ({ page }) => {
