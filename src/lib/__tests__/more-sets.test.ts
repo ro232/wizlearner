@@ -14,7 +14,7 @@ import { KNOWN_WORDS } from '@/lib/worksheet/words';
 import { configForSaving } from '@/lib/worksheet/saved';
 import { itemFitsCategory, sanitizeConfig } from '@/stores/sanitize-config';
 import { ERR_LETTERS, MORE_LEVELS, cleanProblemNames, isFreeMoreItem, isMoreItem, moreSetLevel, parseProblemNames } from '@/lib/worksheet/more-sets';
-import { buildMorePage, moreItems, moreKeySection, moreLabel, moreShortLabel } from '@/lib/worksheet/more-pages';
+import { buildMorePage, errModelWidth, errRoom, moreItems, moreKeySection, moreLabel, moreShortLabel } from '@/lib/worksheet/more-pages';
 import { CONFUSED, ERR_COUNT, ERR_RIGHT, REAL_WORDS, applyMistake, errLayout, errLetterLayout, isRealWord, levelWords, mistakesOf, type ErrItem } from '@/lib/worksheet/spot-error';
 import { DEFAULT_NAMES, NAME_SPECS, NAME_TEMPLATES, WEEKDAYS, nameProblems, weekHeroes, weekTitle } from '@/lib/worksheet/name-problems';
 import { PARITY_SPECS, circleNumbers, countGroups, isEven, pairRows, paritySeqs, sortNumbers } from '@/lib/worksheet/parity';
@@ -194,6 +194,14 @@ describe('Găsește greșeala', () => {
       }
       expect(seen.size, `err:${n}`).toBeGreaterThan(30);
     }
+  });
+
+  it('the model of every word fits its writing row in a column of two, in every class (print in capitals or small letters)', () => {
+    const fits = (level: (typeof LEVELS)[number], word: string) => {
+      for (const w of level === 'CP' ? [word.toLocaleUpperCase('ro'), word] : [word]) expect(errModelWidth(level, w) + 6, `${level} ${w}`).toBeLessThanOrEqual(errRoom(level));
+    };
+    for (let n = 1; n <= 6; n++) for (const seed of SEEDS) for (const it of errLayout(n, seed)) fits(MORE_LEVELS.err[n - 1] as (typeof LEVELS)[number], it.word);
+    for (const letter of ERR_LETTERS) for (const level of LEVELS) for (const all of [true, false]) for (const seed of [1, 2, 3, 9]) for (const it of errLetterLayout(letter, all, level, seed)) fits(level, it.word);
   });
 
   it('„o literă”: every letter in every class has a full page, the mistakes only on that letter', () => {

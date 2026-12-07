@@ -137,11 +137,11 @@ export interface ErrItem {
   shown: string;
 }
 
-/** Words per page: six in clasa pregătitoare, eight from clasa I. */
-export const ERR_COUNT: Record<MoreLevel, number> = { CP: 6, I: 8, II: 8 };
+/** Words per page: eight in clasa pregătitoare (four rows of two), ten from clasa I (five rows). */
+export const ERR_COUNT: Record<MoreLevel, number> = { CP: 8, I: 10, II: 10 };
 
 /** With „doar unele”: how many words are right (never the first, which is the example). */
-export const ERR_RIGHT: Record<MoreLevel, number> = { CP: 2, I: 3, II: 3 };
+export const ERR_RIGHT: Record<MoreLevel, number> = { CP: 3, I: 4, II: 4 };
 
 /** The class of „o literă” on a sheet: the sheet's class (grădiniță counts as clasa pregătitoare), clasa I when none. */
 export function letterLevel(curriculumLevel: string | undefined): MoreLevel {
@@ -163,7 +163,8 @@ function errDraw(key: string, level: MoreLevel, allWrong: boolean, letter: strin
   const fits = (w: string) => options(w).length > 0;
   // the words in tiers, pictured words first in each: „o literă” takes the words where the letter itself is changed, then the
   // ones where its pair becomes the letter, then the same from the other classes (up to 9 letters) when the class has too few
-  const short = ALL_WORDS.filter((w) => letters(w) <= 9);
+  // the other classes' words: up to 7 letters in clasa pregătitoare (print letters take more room), else up to 9
+  const short = ALL_WORDS.filter((w) => letters(w) <= (level === 'CP' ? 7 : 9));
   const tiers = letter
     ? [own.filter((w) => direct(w) && fits(w)), own.filter((w) => !direct(w) && fits(w)), short.filter((w) => direct(w) && fits(w)), short.filter((w) => !direct(w) && fits(w))]
     : [own.filter(fits)];

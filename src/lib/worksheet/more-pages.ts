@@ -112,19 +112,26 @@ function emptyBox(ops: DrawOp[], x: number, y: number, w: number, h: number, das
 
 // ───────────────────────── Găsește greșeala ─────────────────────────
 
-const ERR_SIZE: Record<MoreLevel, number> = { CP: 8.5, I: 6.8, II: 6.2 };
+const ERR_SIZE: Record<MoreLevel, number> = { CP: 9.5, I: 6.8, II: 6.2 };
+/** The space between the word to search and its writing row, mm. */
+const ERR_GAP: Record<MoreLevel, number> = { CP: 6.5, I: 4.5, II: 4.5 };
 /** The space between the letters of a word to search, mm (room for a ring round one of them). */
-const LETTER_GAP = 1.4;
+const LETTER_GAP = 2.8;
+/** The two columns of words and the room of a word (and of its model) in one, next to its picture. */
+const ERR_GAP_X = 6;
+const ERR_COL = (W - 2 * M - ERR_GAP_X) / 2;
+const ERR_PIC: Record<MoreLevel, number> = { CP: 20, I: 17, II: 17 };
+export const errRoom = (level: MoreLevel) => ERR_COL - ERR_PIC[level] - 4;
 
 /** The word's letters one by one, a little apart; returns the box of each letter. */
-function spacedWord(ops: DrawOp[], text: string, x: number, baseline: number, size: number): { x: number; w: number }[] {
-  const boxes: { x: number; w: number }[] = [];
+function spacedWord(ops: DrawOp[], text: string, x: number, baseline: number, size: number): { x: number; w: number; ch: string }[] {
+  const boxes: { x: number; w: number; ch: string }[] = [];
   let cx = x;
   for (const ch of text) {
     // the measured width of each letter (Nunito Bold), so the gaps between the letters are even
     const w = textW(ch, size);
     ops.push({ t: 'text', x: cx, y: baseline, text: ch, size, fill: INK, weight: 'bold' });
-    boxes.push({ x: cx, w });
+    boxes.push({ x: cx, w, ch });
     cx += w + LETTER_GAP;
   }
   return boxes;
@@ -132,9 +139,34 @@ function spacedWord(ops: DrawOp[], text: string, x: number, baseline: number, si
 
 const spacedWidth = (text: string, size: number) => [...text].reduce((a, ch) => a + textW(ch, size) + LETTER_GAP, -LETTER_GAP);
 
+/** The ink of a letter of Nunito above and below its baseline, in em: capitals, ascenders, marks, tails. */
+function letterInk(ch: string): { top: number; bottom: number } {
+  const bottom = /[gjpqyșțȘȚ]/.test(ch) ? -0.21 : 0;
+  if (/[ĂÂÎ]/.test(ch)) return { top: 0.93, bottom };
+  if (/[A-ZȘȚ]/.test(ch)) return { top: 0.71, bottom };
+  if (/[bdfhklîăâ]/.test(ch)) return { top: 0.74, bottom };
+  if (/[ijtț]/.test(ch)) return { top: 0.68, bottom };
+  return { top: 0.49, bottom };
+}
+
 /** The width of the model of a word on its writing row. */
-function modelWidth(level: MoreLevel, text: string, s: number): number {
-  return level === 'CP' ? glyphTextWidth(text, s) : cursiveLine(text, 0, 0, s).width;
+export function errModelWidth(level: MoreLevel, text: string): number {
+  return level === 'CP' ? glyphTextWidth(text, RULE_S.CP) : cursiveLine(text, 0, 0, RULE_S[level]).width;
+}
+
+/** The pen of the print model, in glyph units: the letters are scaled so their ink goes from the top line to the baseline. */
+const PRINT_PEN = 8;
+
+/**
+ * The model of the example, as a child writes it on the row: print letters between the top line and the baseline
+ * (clasa pregătitoare), joined handwriting on the tip I / tip II lines (cap line, body, baseline) from clasa I.
+ */
+function errModel(level: MoreLevel, word: string, x: number, baseline: number): DrawOp[] {
+  const s = RULE_S[level];
+  if (level !== 'CP') return cursiveLine(word, x, baseline, s, TRACE, true).ops;
+  // the glyphs are 100 units from cap line to baseline plus half a pen above and below: scaled down by the pen, so the ink fits the lines
+  const k = (s * 100) / (100 + PRINT_PEN);
+  return [glyphText(word, x, baseline - 100 * s + (PRINT_PEN / 2) * k, k, { color: PRINT_MODEL, strokeWidth: PRINT_PEN })];
 }
 
 function errPage(config: WorksheetConfig, title: string, items: ErrItem[], level: MoreLevel, allWrong: boolean, note: string, tier: Tier): PageOps {
@@ -158,45 +190,43 @@ function errPage(config: WorksheetConfig, title: string, items: ErrItem[], level
     }
   }
   const s = RULE_S[level];
-  const size = ERR_SIZE[level];
   const box = allWrong ? 0 : 7;
-  const gapX = 6;
-  const twoW = (W - 2 * M - gapX) / 2;
-  const hasPics = items.some((it) => READ_PICTURES[it.word]);
-  const picW = hasPics ? 17 : 0;
-  // two columns when every word and its model fit in half the page, else one word a row
-  const widest = Math.max(...items.map((it) => Math.max(spacedWidth(rc(it.shown), size) + box + 4, modelWidth(level, rc(it.word), s) + 8)));
-  const cols = widest <= twoW - picW - 4 ? 2 : 1;
-  const colW = cols === 2 ? twoW : W - 2 * M;
-  const rows = Math.ceil(items.length / cols);
+  const picW = items.some((it) => READ_PICTURES[it.word]) ? ERR_PIC[level] : 0;
+  const room = ERR_COL - picW - 4;
+  // two columns, always: the words to search a little smaller when a long one would not fit (their models fit, see the tests)
+  const size = Math.min(ERR_SIZE[level], ...items.map((it) => (ERR_SIZE[level] * (room - box - 4)) / Math.max(1, spacedWidth(rc(it.shown), ERR_SIZE[level]))));
+  const rows = Math.ceil(items.length / 2);
   const gy = top + 2;
   const rowH = (BOTTOM - gy) / rows;
   const below = level === 'CP' ? 0 : 50 * s;
+  const gap = ERR_GAP[level];
+  // the word and its writing row as one block, in the middle of its row: the same space above and below every block
+  const block = size * 0.75 + gap + 100 * s + below;
   items.forEach((it, i) => {
-    const x = M + (i % cols) * (colW + gapX);
-    const y = gy + Math.floor(i / cols) * rowH;
-    if (i >= cols) ops.push({ t: 'line', x1: x, y1: y, x2: x + colW, y2: y, stroke: CELL_STROKE, strokeWidth: 0.4 });
-    // the word near the top of the row, the writing row under it, both as one block in the middle
-    const block = size + 4 + 100 * s + below;
-    const y0 = y + Math.max(2, (rowH - block) / 2);
-    const wordBase = y0 + size * 0.8;
-    const baseline = wordBase + 4 + 100 * s + (level === 'CP' ? 1 : 0);
+    const x = M + (i % 2) * (ERR_COL + ERR_GAP_X);
+    const y = gy + Math.floor(i / 2) * rowH;
+    if (i >= 2) ops.push({ t: 'line', x1: x, y1: y, x2: x + ERR_COL, y2: y, stroke: CELL_STROKE, strokeWidth: 0.4 });
+    const y0 = y + (rowH - block) / 2;
+    const wordBase = y0 + size * 0.75;
+    const baseline = wordBase + gap + 100 * s;
     const pic = READ_PICTURES[it.word];
     const x0 = x + picW + (picW ? 3 : 1);
-    if (pic) ops.push(...iconOps(pic, x + picW / 2 + 1, (y0 + baseline + below) / 2, Math.min(picW, rowH - 6)));
+    if (pic) ops.push(...iconOps(pic, x + picW / 2 + 1, y0 + block / 2, Math.min(picW, rowH - 6)));
     const shown = rc(it.shown);
     const letters = spacedWord(ops, shown, x0 + 1, wordBase, size);
-    if (box) emptyBox(ops, x0 + 1 + spacedWidth(shown, size) + 4, wordBase - size * 0.72, box - 1.4, box - 1.4);
-    ops.push(...rulingOps(level, x0, x + colW - x0, baseline, s));
+    if (box) emptyBox(ops, x0 + 1 + spacedWidth(shown, size) + 4.6, wordBase - size * 0.72, box - 1.4, box - 1.4);
+    ops.push(...rulingOps(level, x0, x + ERR_COL - x0, baseline, s));
     if (i === 0) {
       if (it.mistake) {
+        // a round ring, a little larger than the letter's ink (its mark and tail too)
         const b = letters[it.mistake.at];
-        ops.push(exampleRing(b.x - 1, wordBase - size * 0.86, b.w + 2, size * 1.12));
+        const ink = letterInk(b.ch);
+        const r = Math.max(b.w / 2 + 1, (size * (ink.top - ink.bottom)) / 2 + 0.7);
+        const cy = wordBase - (size * (ink.top + ink.bottom)) / 2;
+        ops.push(exampleRing(b.x + b.w / 2 - r, cy - r, 2 * r, 2 * r));
       }
-      const word = rc(it.word);
-      if (level === 'CP') ops.push(glyphText(word, x0 + 3, baseline - 100 * s, s, { color: PRINT_MODEL, strokeWidth: 9 }));
-      else ops.push(...cursiveLine(word, x0 + 3, baseline, s, TRACE, true).ops);
-      exampleTag(ops, x + colW, wordBase, 'right');
+      ops.push(...errModel(level, rc(it.word), x0 + 3, baseline));
+      exampleTag(ops, x + ERR_COL, wordBase, 'right');
     }
   });
   adultNote(ops, note);
