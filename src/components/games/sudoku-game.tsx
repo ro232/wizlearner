@@ -2,24 +2,24 @@
 
 import { useMemo, useState } from 'react';
 import { clsx } from 'clsx';
-import { PEERS, clashes, sudokuPuzzle } from '@/lib/games/sudoku';
+import type { GameLevel } from '@/lib/games/catalog';
+import { clashes, peersOf, sudokuPuzzle } from '@/lib/games/sudoku';
 import { Picture, usePictures } from './pictures';
 import { Feedback, Tick, primaryButton, type GameProps } from './ui';
 import styles from './games.module.css';
 
 /**
- * „Sudoku cu imagini”: a 4 × 4 square with pictures. The child taps an empty cell (the first one is
- * chosen already), then one of the four pictures below. Every picture is checked as it is placed: a
- * wrong one does not stay, and if the same picture is already in that row, column or box, those cells
- * are ringed in soft yellow. After two wrong tries on a cell the right picture glows. Done well = a
- * cell filled at the first try.
+ * „Sudoku cu imagini”: a square with pictures, 3 × 3 with three pictures (level 0) or 4 × 4 with four.
+ * The child taps an empty cell (the first one is chosen already), then one of the pictures below.
+ * Every picture is checked as it is placed: a wrong one does not stay, and if the same picture is
+ * already in that row, column or box, those cells are ringed in soft yellow. After two wrong tries on
+ * a cell the right picture glows. Done well = a cell filled at the first try.
  */
 
-const rowOf = (i: number) => Math.floor(i / 4);
-const colOf = (i: number) => i % 4;
-
-export default function SudokuGame({ level, seed, onFinish }: GameProps) {
-  const { puzzle, solution, pictures: set } = useMemo(() => sudokuPuzzle(level, seed), [level, seed]);
+export default function SudokuGame({ level, seed, onFinish }: GameProps<GameLevel>) {
+  const { size, puzzle, solution, pictures: set } = useMemo(() => sudokuPuzzle(level, seed), [level, seed]);
+  // 4 × 4 has 2 × 2 boxes too; 3 × 3 only rows and columns
+  const boxes = size === 4;
   const pictures = usePictures();
   const [grid, setGrid] = useState<number[]>(puzzle);
   const [selected, setSelected] = useState<number | null>(() => puzzle.indexOf(-1));
@@ -45,7 +45,7 @@ export default function SudokuGame({ level, seed, onFinish }: GameProps) {
       setWrong(null);
       setLastFilled(i);
       // on to the next empty cell, in reading order
-      const after = [...Array.from({ length: 16 }, (_, k) => (i + 1 + k) % 16)].find((k) => next[k] < 0);
+      const after = Array.from({ length: next.length }, (_, k) => (i + 1 + k) % next.length).find((k) => next[k] < 0);
       setSelected(after ?? null);
     } else {
       const c = clashes(grid, i, v);
@@ -63,7 +63,7 @@ export default function SudokuGame({ level, seed, onFinish }: GameProps) {
   const hint = selected !== null && (misses[selected] ?? 0) >= 2 ? solution[selected] : null;
   const filledCount = grid.filter((v, i) => v >= 0 && puzzle[i] < 0).length;
   const feedback = complete
-    ? { tone: 'ok' as const, text: 'Careul e complet: pe fiecare rând, coloană și pătrat, fiecare poză o dată!' }
+    ? { tone: 'ok' as const, text: boxes ? 'Careul e complet: pe fiecare rând, coloană și pătrat, fiecare poză o dată!' : 'Careul e complet: pe fiecare rând și pe fiecare coloană, fiecare poză o dată!' }
     : wrong
       ? {
           tone: 'retry' as const,
@@ -71,19 +71,23 @@ export default function SudokuGame({ level, seed, onFinish }: GameProps) {
             ? `${wrong.where === 'rând' ? 'Pe acest rând' : wrong.where === 'coloană' ? 'Pe această coloană' : 'În acest pătrat'} există deja ${set[wrong.value][2]}.`
             : hint !== null
               ? 'Uite poza potrivită: e luminată.'
-              : 'Aici nu se potrivește. Ce lipsește din rând, din coloană și din pătrat?',
+              : boxes
+                ? 'Aici nu se potrivește. Ce lipsește din rând, din coloană și din pătrat?'
+                : 'Aici nu se potrivește. Ce lipsește din rând și din coloană?',
         }
       : lastFilled !== null && filledCount > 0
         ? { tone: 'ok' as const, text: 'Bine! Acum căsuța următoare.' }
-        : { tone: 'info' as const, text: 'Ce poză lipsește din căsuța aleasă? Fiecare poză o dată pe rând, pe coloană și în pătrat.' };
+        : { tone: 'info' as const, text: boxes ? 'Ce poză lipsește din căsuța aleasă? Fiecare poză o dată pe rând, pe coloană și în pătrat.' : 'Ce poză lipsește din căsuța aleasă? Fiecare poză o dată pe rând și pe coloană.' };
 
-  const peers = selected !== null ? new Set(PEERS[selected]) : new Set<number>();
+  const peers = selected !== null ? new Set(peersOf(size)[selected]) : new Set<number>();
+  const rowOf = (i: number) => Math.floor(i / size);
+  const colOf = (i: number) => i % size;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-3 pb-5 pt-3 sm:px-5" data-sudoku-game data-solution={solution.join('')}>
       <div className="flex flex-1 flex-col items-center justify-center gap-5 py-2 landscape:flex-row landscape:gap-10">
-        {/* the square: thick lines between the 2 × 2 boxes */}
-        <div className="relative grid grid-cols-4 gap-px overflow-hidden rounded-2xl border-[3px] border-ink bg-slate-300" style={{ width: 'min(340px, calc(100vw - 32px))' }} role="grid" aria-label="Careul" data-grid>
+        {/* the square: 4 × 4 with thick lines between the 2 × 2 boxes, 3 × 3 without boxes */}
+        <div className={clsx('relative grid overflow-hidden rounded-2xl border-[3px] border-ink', boxes ? 'grid-cols-4 gap-px bg-slate-300' : 'grid-cols-3 gap-[2px] bg-slate-400')} style={{ width: 'min(340px, calc(100vw - 32px))' }} role="grid" aria-label={`Careul de ${size} × ${size}`} data-grid data-size={size}>
           {grid.map((v, i) => {
             const given = puzzle[i] >= 0;
             const isSel = selected === i;
@@ -120,13 +124,17 @@ export default function SudokuGame({ level, seed, onFinish }: GameProps) {
             );
           })}
           {/* the thick lines between the 2 × 2 boxes */}
-          <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-[3px] -translate-x-1/2 bg-ink" />
-          <span aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 z-20 h-[3px] -translate-y-1/2 bg-ink" />
+          {boxes && (
+            <>
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-[3px] -translate-x-1/2 bg-ink" />
+              <span aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 z-20 h-[3px] -translate-y-1/2 bg-ink" />
+            </>
+          )}
         </div>
 
-        {/* the four pictures to choose from */}
+        {/* the pictures to choose from: four, or three for 3 × 3 */}
         <div className="flex w-full max-w-[340px] flex-col items-center gap-3 landscape:w-auto">
-          <div className="grid w-full grid-cols-4 gap-2.5 landscape:grid-cols-2 landscape:gap-3" role="group" aria-label="Pozele" data-pictures>
+          <div className={clsx('grid w-full gap-2.5 landscape:gap-3', boxes ? 'grid-cols-4 landscape:grid-cols-2' : 'grid-cols-3 landscape:grid-cols-1')} role="group" aria-label="Pozele" data-pictures>
             {set.map(([emoji, label], v) => (
               <button
                 key={v}

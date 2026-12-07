@@ -561,7 +561,8 @@ const RULES: Record<string, Rule> = {
   'careu:4': { I: school(CLR, 'I', '3.1') },
   careul: { CP: school(CLR, 'CP', '3.1'), I: school(CLR, 'I', '3.1') },
   // „Sudoku pentru copii”: a logic puzzle; no specific competence of the programme describes it plainly (MEM 3.1 is about
-  // regularities of the near environment): no code, the sets keep their class (fise2-sets.ts)
+  // regularities of the near environment): no code, the sets keep their class (fise2-sets.ts), the 3 × 3 ones of
+  // grădiniță too
 };
 
 // ── The „Comunicare” sets added later (clr.ts): each set is written for one class and prints its code only there.
