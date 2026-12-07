@@ -14,6 +14,7 @@ import { CALENDAR_TITLES, calendarAnswers, calendarOps, calmonthSheet, monthsShe
 import { UNIT_NAMES, lengthAnswers, lengthOps, lengthSheet, lengthSheetII, massAnswers, massAnswersII, massItems, massOps, massOpsII, massSheetII, rulerAnswers, rulerSheet, rulerSheetOps, unitsAnswers, unitsOps, unitsSheet } from './measure';
 import { fracAnswers, fracOps, fracSheet } from './fractions';
 import { figuresAnswers, figuresOps, figuresSheet } from './figures';
+import { GRID_MATH_TYPES, composeOf, dividerOp, freeAreaOps, instructionOps, secondHeadingOps, splitRoom, type ComposeSettings } from './compose';
 import { FREE_TABLE_NUMBER, hiddenCount, hiddenRows, rowText, tableName, tablePages, tableRows, tablesInstruction, tablesOf, tablesPageOps, tablesTitle, type NumberTable, type TablesConfig } from './number-tables';
 
 /**
@@ -536,11 +537,18 @@ export function mathExercises(type: MathType, range: MathRange, seed: number, co
   const out: Exercise[] = [];
   const seen = new Set<string>();
   const key = (e: Exercise) => e.cells.join(' ');
+  // „Adunări și scăderi”: exactly as many additions as subtractions (one more addition when the count is odd), in a random order
+  const adds = Math.ceil(count / 2);
+  let nAdd = 0;
+  let nSub = 0;
   for (let tries = 0; out.length < count && tries < count * 40; tries++) {
-    const e = makeExercise(type, rand, range, carry);
+    const mixOp = type === 'mix' ? (nAdd >= adds ? 'sub' : nSub >= count - adds ? 'add' : rand() < 0.5 ? 'add' : 'sub') : null;
+    const e = makeExercise(mixOp ?? type, rand, range, carry);
     if (seen.has(key(e))) continue;
     seen.add(key(e));
     out.push(e);
+    if (mixOp === 'add') nAdd++;
+    else if (mixOp === 'sub') nSub++;
   }
   const pool = out.slice();
   while (out.length < count && pool.length) {
@@ -630,7 +638,10 @@ function frame(ops: DrawOp[], config: WorksheetConfig, title: string, instructio
   ops.push({ t: 'text', x: M, y: M + 14.5, text: `Nume: ${config.childName?.trim() || '______________'}     Data: ____________`, size: 3.6, fill: '#334155' });
   ops.push({ t: 'text', x: W - M, y: M + 6, text: BRAND_NAME, size: 3.2, fill: MUTED, weight: 'bold', align: 'right' });
   ops.push({ t: 'line', x1: M, y1: M + 18.5, x2: W - M, y2: M + 18.5, stroke: ACCENT, strokeWidth: 0.6 });
-  ops.push({ t: 'text', x: M, y: M + 28, text: instruction, size: 4.6, fill: INK, weight: 'bold' });
+  // „Aranjarea paginii”: the teacher's own instruction in its place, in up to three lines (compose.ts)
+  const own = composeOf(config).instruction;
+  if (own) ops.push(...instructionOps(own, M, M + 28, W - 2 * M));
+  else ops.push({ t: 'text', x: M, y: M + 28, text: instruction, size: 4.6, fill: INK, weight: 'bold' });
   return M + 34;
 }
 
@@ -650,32 +661,85 @@ function footer(ops: DrawOp[], tier: Tier, pageNo: number, pages: number): void 
   if (tier === 'free') ops.push({ t: 'text', x: W - M, y: H - M + 2, text: madeWith('ro'), size: 2.6, fill: '#94a3b8', align: 'right' });
 }
 
-/**
- * One exercise as a line of cells (numbers, signs, boxes), left aligned at x, centred on cy.
- * `wide` (0–1000): the boxes for a number are wider, room for three handwritten digits.
- */
-export function exerciseOps(e: Exercise, x: number, cy: number, size: number, maxW: number, wide = false, boxChars = 0): DrawOp[] {
-  const ops: DrawOp[] = [];
+/** The width of each cell of an exercise and the gap between them (mm), as exerciseOps draws them. */
+function cellGeometry(e: Exercise, size: number, wide: boolean, boxChars: number): { widths: number[]; gap: number; box: number; boxW: number } {
   const box = size * 1.55;
   // `boxChars` (0–10 000, 0–1 000 000): a box as wide as the longest number of the exercise, room to write it by hand
   const boxW = boxChars && /\d/.test(e.answer) ? Math.max(box, size * 0.62 * boxChars + size * 0.9) : wide && /\d/.test(e.answer) ? size * 2.4 : box;
   // a sequence of three-digit numbers needs more air between them (621  620  619)
   const gap = size * (wide && e.cells.length > 5 ? 0.7 : 0.35);
   const widthOf = (c: string | null) => (c === null ? boxW : c.length > 1 && /\d/.test(c) ? size * 0.62 * c.length : size * 0.75);
-  const total = e.cells.reduce((a, c) => a + widthOf(c) + gap, -gap);
-  const scale = Math.min(1, maxW / total);
+  return { widths: e.cells.map(widthOf), gap, box, boxW };
+}
+
+/**
+ * The cells of the exercises of one column, one slot per cell, as wide as its widest cell in the column: the
+ * numbers right-aligned in their slot (units under units), the signs, „=” and the boxes exactly under each other
+ * from row to row. Null when the exercises do not have the same cells (then each is laid out on its own).
+ */
+export interface ColumnSlots {
+  slots: number[];
+  gap: number;
+  /** The scale of the whole column (≤ 1), so its widest row fits. */
+  scale: number;
+}
+
+export function columnSlots(exercises: readonly Exercise[], size: number, maxW: number, wide = false, big = false): ColumnSlots | null {
+  if (!exercises.length) return null;
+  const n = exercises[0].cells.length;
+  if (exercises.some((e) => e.cells.length !== n)) return null;
+  const geo = exercises.map((e) => cellGeometry(e, size, wide, big ? bigBoxChars(e) : 0));
+  const slots = Array.from({ length: n }, (_, k) => Math.max(...geo.map((g) => g.widths[k])));
+  const gap = geo[0].gap;
+  const total = slots.reduce((a, w) => a + w + gap, -gap);
+  return { slots, gap, scale: Math.min(1, maxW / total) };
+}
+
+/** The natural width of a column of these exercises at size 1 (mm per mm of font size): how wide they need to be. */
+export function columnWidthPerSize(exercises: readonly Exercise[], wide = false, big = false): number {
+  const c = columnSlots(exercises, 1, Infinity, wide, big);
+  if (c) return c.slots.reduce((a, w) => a + w + c.gap, -c.gap);
+  return Math.max(...exercises.map((e) => {
+    const g = cellGeometry(e, 1, wide, big ? bigBoxChars(e) : 0);
+    return g.widths.reduce((a, w) => a + w + g.gap, -g.gap);
+  }));
+}
+
+/**
+ * One exercise as a line of cells (numbers, signs, boxes), left aligned at x, centred on cy.
+ * `wide` (0–1000): the boxes for a number are wider, room for three handwritten digits.
+ * `column`: the slots of its column (columnSlots), so its cells line up with the rows above and under it.
+ * Returns the ops and where each cell starts (mm).
+ */
+export function exerciseOps(e: Exercise, x: number, cy: number, size: number, maxW: number, wide = false, boxChars = 0, column: ColumnSlots | null = null): DrawOp[] {
+  return exerciseCells(e, x, cy, size, maxW, wide, boxChars, column).ops;
+}
+
+function exerciseCells(e: Exercise, x: number, cy: number, size: number, maxW: number, wide: boolean, boxChars: number, column: ColumnSlots | null): { ops: DrawOp[]; starts: number[] } {
+  const ops: DrawOp[] = [];
+  const starts: number[] = [];
+  const { widths, gap, box, boxW } = cellGeometry(e, size, wide, boxChars);
+  const total = widths.reduce((a, w) => a + w + gap, -gap);
+  const scale = column ? column.scale : Math.min(1, maxW / total);
   let cx = x;
-  for (const c of e.cells) {
-    const w = widthOf(c) * scale;
+  e.cells.forEach((c, k) => {
+    const w = widths[k] * scale;
+    // the slot of this cell in its column: as wide as the widest cell under it (the cell's own width alone)
+    const slot = column ? column.slots[k] * scale : w;
+    const off = slot - w;
+    starts.push(cx);
     if (c === null) {
       const b = box * scale;
-      ops.push({ t: 'rect', x: cx, y: cy - b / 2, w: boxW * scale, h: b, rx: 1.6, fill: '#FFFFFF', stroke: INK, strokeWidth: 0.5 });
+      // a box right-aligned in its slot, as the numbers (the units of a written answer under the units above)
+      ops.push({ t: 'rect', x: off > 1e-9 ? cx + off : cx, y: cy - b / 2, w: boxW * scale, h: b, rx: 1.6, fill: '#FFFFFF', stroke: INK, strokeWidth: 0.5 });
     } else {
-      ops.push({ t: 'text', x: cx + w / 2, y: cy + size * 0.36 * scale, text: c, size: size * scale, fill: INK, weight: 'bold', align: 'center' });
+      // a number right-aligned in its slot; a sign („+”, „=”, „<”) centred in it
+      const centre = off <= 1e-9 ? cx + w / 2 : /\d/.test(c) ? cx + off + w / 2 : cx + slot / 2;
+      ops.push({ t: 'text', x: centre, y: cy + size * 0.36 * scale, text: c, size: size * scale, fill: INK, weight: 'bold', align: 'center' });
     }
-    cx += w + gap * scale;
-  }
-  return ops;
+    cx += slot + gap * scale;
+  });
+  return { ops, starts };
 }
 
 export function picturesOps(n: number, emoji: string, x: number, cy: number, size: number): DrawOp[] {
@@ -714,26 +778,214 @@ function exercisePage(config: WorksheetConfig, type: MathType, range: MathRange,
       ops.push(...exerciseOps(e, M + 5 + 2 * groupW + 22, cy, 9, W - 2 * M - (2 * groupW + 30)));
     });
   } else {
-    const big = isBigRange(range) && BIG_TYPES.includes(type);
-    const size = big ? (range === 10000 ? 7.5 : 8) : isMulType(type) ? 9 : type === 'seq' ? 9 : range === 1000 ? 8 : range === 100 ? 8.5 : 9.5;
-    exercises.forEach((e, i) => {
-      const col = Math.floor(i / rows);
-      const row = i % rows;
-      const x = M + col * colW + 4;
-      const cy = top + row * rowH + rowH / 2;
-      // a light number before each exercise, to talk about them ("la 5 ai greșit")
-      ops.push({ t: 'text', x, y: cy + 1.4, text: `${i + 1}.`, size: 3.6, fill: MUTED, weight: 'bold' });
-      ops.push(...exerciseOps(e, x + 8, cy, size, colW - 16, range === 1000 && !isMulType(type), big ? bigBoxChars(e) : 0));
-      if (type === 'cmp' && range <= 5) {
-        // small ranges: dots under the numbers, so the child can count
-        const [a, , b] = e.cells;
-        ops.push(...countDots(Number(a), x + 8, cy + size, size));
-        ops.push(...countDots(Number(b), x + 8 + size * 0.75 + size * 0.35 + size * 1.55 + size * 0.35, cy + size, size));
-      }
-    });
+    gridOps(ops, type, range, exercises, { x0: M, x1: W - M, top, bottom, cols, size: gridSize(type, range) });
   }
   rewardBox(ops, Math.min(10, cols === 2 ? rows : exercises.length));
   return ops;
+}
+
+// ───────────────────────── „Aranjarea paginii” (compose.ts) ─────────────────────────
+
+/** The smallest numbers of a grid (mm, about 17 pt): with more columns the numbers get smaller, never under this. */
+export const MIN_GRID_SIZE = 6;
+
+/** The room of the „1.” label and the air at each side of a column (mm): less in narrow columns. */
+function gridSpacing(cols: number): { label: number; pad: number } {
+  return cols >= 4 ? { label: 6, pad: 2 } : cols === 3 ? { label: 7, pad: 3 } : { label: 8, pad: 4 };
+}
+
+/** How a grid of exercises fits in a box: its columns, rows, number size and how many exercises that makes. */
+export interface GridFit {
+  ok: boolean;
+  cols: number;
+  rows: number;
+  size: number;
+  count: number;
+  label: number;
+  pad: number;
+  /** The most columns these exercises take at their smallest size. */
+  maxCols: number;
+}
+
+/** The exercises measured to size a grid: more than a page holds, so the widest of them is among them. */
+function probeExercises(type: MathType, range: MathRange, seed: number, carry: MathCarry, table: number): Exercise[] {
+  return mathExercises(type, range, seed, 40, carry, table);
+}
+
+/**
+ * How a grid of `type` fits in a box `height` mm tall, the page wide, in `cols` columns: the numbers as large as on
+ * the full page, smaller when the columns are narrow (never under MIN_GRID_SIZE), the rows as tall as on the full
+ * page for that number size (never under the box and its air), as many rows as fit. Not ok when the columns are
+ * too narrow for the numbers or not one row fits.
+ */
+export function gridFit(type: MathType, range: MathRange, cols: number, height: number, probe: readonly Exercise[], width = W - 2 * M): GridFit {
+  const base = gridSize(type, range);
+  const big = isBigRange(range) && BIG_TYPES.includes(type);
+  const wide = range === 1000 && !isMulType(type);
+  const k = columnWidthPerSize(probe, wide, big);
+  const sizeFor = (c: number) => {
+    const { label, pad } = gridSpacing(c);
+    return { label, size: Math.min(base, (width / c - 2 * pad - label) / k) };
+  };
+  let maxCols = 1;
+  for (let c = 1; c <= 4; c++) if (sizeFor(c).size >= MIN_GRID_SIZE - 1e-9) maxCols = c;
+  const { label, size } = sizeFor(cols);
+  const pad = gridSpacing(cols).pad;
+  const def = grid(type, range);
+  const defaultRowH = (H - M - 24 - (M + 34)) / Math.ceil(def.count / def.cols);
+  const minRowH = size * 1.55 * 1.25 + (type === 'cmp' && range <= 5 ? size * 0.9 : 0);
+  const rowH = Math.max(minRowH, (defaultRowH * size) / base);
+  const rows = Math.floor(height / rowH + 1e-6);
+  const ok = size >= MIN_GRID_SIZE - 1e-9 && rows >= 1;
+  return { ok, cols, rows: Math.max(rows, 0), size, count: Math.max(rows, 0) * cols, label, pad, maxCols };
+}
+
+/** The fit to draw with: the columns asked for, or the most that fit when they are too many (the controls say so). */
+function usableFit(type: MathType, range: MathRange, cols: number, height: number, probe: readonly Exercise[]): GridFit {
+  const fit = gridFit(type, range, cols, height, probe);
+  if (fit.ok || cols <= 1) return fit.rows >= 1 ? fit : { ...fit, rows: 1, count: cols };
+  return usableFit(type, range, Math.min(cols - 1, fit.maxCols), height, probe);
+}
+
+/** One block of a composed page: its exercises and the title of its answers. */
+interface ComposedBlock {
+  type: MathType;
+  exercises: Exercise[];
+  title: string;
+}
+
+/** Whether a page of `type` is drawn as composed (columns or a share asked for, other than what the page always had). */
+function isComposedGrid(type: MathType, range: MathRange, c: ComposeSettings): boolean {
+  if (!GRID_MATH_TYPES.includes(type)) return false;
+  return c.share < 1 || (c.cols !== null && c.cols !== grid(type, typeRange(type, range)).cols);
+}
+
+/** The second exercise of a page, when it is one this tier and category draw. */
+function secondType(c: ComposeSettings, tier: Tier): MathType | null {
+  const t = c.second;
+  return t && isMathType(t) && GRID_MATH_TYPES.includes(t) && isMathTypeAllowed(t, tier) ? t : null;
+}
+
+/**
+ * A composed math page (compose.ts): the grid of `type` in its share of the page, in the columns asked for; under
+ * it a second grid with its own instruction, writing lines or an empty box. Each block takes as many rows as fit.
+ */
+function composedGridPage(config: WorksheetConfig, tier: Tier, type: MathType, range: MathRange, carry: MathCarry, table: number, seed: number, page: number): { ops: DrawOp[]; blocks: ComposedBlock[] } {
+  const c = composeOf(config);
+  const ops: DrawOp[] = [];
+  const top = frame(ops, config, mathTitle(type, range, carry, { table }), INSTRUCTIONS[type]);
+  const bottom = H - M - 24;
+  const second = secondType(c, tier);
+  const split = c.share < 1 ? splitRoom(top, bottom, c.share) : null;
+  const [t1, b1] = split ? split.first : [top, bottom];
+  const blocks: ComposedBlock[] = [];
+  let stars = 0;
+  const block = (t: MathType, y0: number, y1: number, blockSeed: number, first: boolean) => {
+    const r = typeRange(t, range);
+    const cols = c.cols ?? grid(t, r).cols;
+    const fit = usableFit(t, r, cols, y1 - y0, probeExercises(t, r, blockSeed, carry, table));
+    const exercises = mathExercises(t, r, blockSeed, fit.count, carry, table);
+    gridOps(ops, t, r, exercises, { x0: M, x1: W - M, top: y0, bottom: y1, cols: fit.cols, size: fit.size, label: fit.label, pad: fit.pad });
+    blocks.push({ type: t, exercises, title: first ? mathTitle(t, r, carry, { table }) : `${mathTitle(t, r, carry, { table })} (partea de jos)` });
+    stars += fit.rows;
+  };
+  block(type, t1, b1, seed, true);
+  if (split) {
+    ops.push(dividerOp(M, W - M, split.line));
+    const [t2, b2] = split.rest;
+    if (second) {
+      const heading = secondHeadingOps(INSTRUCTIONS[second], M, t2, W - 2 * M);
+      ops.push(...heading.ops);
+      // the same exercise twice on a page: another draw for the second block; on each page of the sheet another draw
+      block(second, t2 + heading.height, b2, seed + 7919 * (page + (second === type ? 1 : 0)), false);
+    } else ops.push(...freeAreaOps(c.rest, M, W - M, t2, b2));
+  }
+  rewardBox(ops, Math.min(10, Math.max(1, stars)));
+  return { ops, blocks };
+}
+
+/**
+ * „Aranjarea paginii”: what goes wrong with the columns asked for, in words for the controls (null: they fit).
+ * The page then has the most columns that fit.
+ */
+export function mathLayoutProblem(config: WorksheetConfig, tier: Tier): string | null {
+  const c = composeOf(config);
+  if (c.cols === null && c.share === 1) return null;
+  let range = mathRangeOf(config);
+  if (tier === 'free' && range > FREE_MATH_RANGE) range = FREE_MATH_RANGE;
+  const carry = mathCarryOf({ ...config, mathRange: range });
+  const { table } = topicOptions(config, tier);
+  const seed = config.mathSeed ?? 1;
+  const top = M + 34;
+  const bottom = H - M - 24;
+  const height = c.share < 1 ? splitRoom(top, bottom, c.share).first[1] - top : bottom - top;
+  const types = [...config.selectedItems, ...(secondType(c, tier) ? [c.second!] : [])].filter(isMathType).filter((t) => GRID_MATH_TYPES.includes(t));
+  for (const t of types) {
+    const r = typeRange(t, range);
+    const cols = c.cols ?? grid(t, r).cols;
+    const fit = gridFit(t, r, cols, height, probeExercises(t, r, seed, carry, table));
+    if (!fit.ok && fit.size < MIN_GRID_SIZE) {
+      const n = fit.maxCols;
+      return `„${MATH_LABELS[t].title}” nu încape pe ${cols} coloane fără să se micșoreze prea mult. Alege ${n === 1 ? 'o coloană' : `${n} coloane sau mai puține`}; până atunci, fișa are ${n === 1 ? 'o coloană' : `${n} coloane`}.`;
+    }
+  }
+  return null;
+}
+
+/** The size of the numbers of a grid of exercises (mm), as the full page has them. */
+export function gridSize(type: MathType, range: MathRange): number {
+  const big = isBigRange(range) && BIG_TYPES.includes(type);
+  return big ? (range === 10000 ? 7.5 : 8) : isMulType(type) ? 9 : type === 'seq' ? 9 : range === 1000 ? 8 : range === 100 ? 8.5 : 9.5;
+}
+
+/** Where a grid of exercises goes: its box on the page, its columns, the size of its numbers, the room for the „1.” labels. */
+interface GridArea {
+  x0: number;
+  x1: number;
+  top: number;
+  bottom: number;
+  cols: number;
+  size: number;
+  /** Room for the light number before each exercise (mm); 8 on the usual page. */
+  label?: number;
+  /** The number of the first exercise („1.”). */
+  first?: number;
+  /** The air at each side of a column (mm); 4 on the usual page. */
+  pad?: number;
+}
+
+/**
+ * A grid of exercises in its box, column after column (1–10 down the first column, then the next), each row a
+ * light number and the exercise. The cells of a column line up: numbers right-aligned, „=” and the boxes under
+ * each other (columnSlots).
+ */
+function gridOps(ops: DrawOp[], type: MathType, range: MathRange, exercises: Exercise[], area: GridArea): void {
+  const { x0, x1, top, bottom, cols, size } = area;
+  const label = area.label ?? 8;
+  const pad = area.pad ?? 4;
+  const rows = Math.ceil(exercises.length / cols);
+  const rowH = (bottom - top) / rows;
+  const colW = (x1 - x0) / cols;
+  const big = isBigRange(range) && BIG_TYPES.includes(type);
+  const wide = range === 1000 && !isMulType(type);
+  const maxW = colW - 2 * pad - label;
+  const columns = Array.from({ length: cols }, (_, c) => columnSlots(exercises.slice(c * rows, (c + 1) * rows), size, maxW, wide, big));
+  exercises.forEach((e, i) => {
+    const col = Math.floor(i / rows);
+    const row = i % rows;
+    const x = x0 + col * colW + pad;
+    const cy = top + row * rowH + rowH / 2;
+    // a light number before each exercise, to talk about them ("la 5 ai greșit")
+    ops.push({ t: 'text', x, y: cy + 1.4, text: `${(area.first ?? 1) + i}.`, size: label < 8 ? 3 : 3.6, fill: MUTED, weight: 'bold' });
+    const { ops: cells, starts } = exerciseCells(e, x + label, cy, size, maxW, wide, big ? bigBoxChars(e) : 0, columns[col]);
+    ops.push(...cells);
+    if (type === 'cmp' && range <= 5) {
+      // small ranges: dots under the numbers, so the child can count
+      const [a, , b] = e.cells;
+      ops.push(...countDots(Number(a), starts[0], cy + size, size));
+      ops.push(...countDots(Number(b), starts[2], cy + size, size));
+    }
+  });
 }
 
 /** The longest number of an exercise (the box is drawn that wide): „456 789” is 7 characters. */
@@ -942,7 +1194,15 @@ export function buildMathPages(config: WorksheetConfig, tier: Tier): SheetPage[]
         : mathExercises(type, range, seed, grid(type, range).count, carry, opts.table),
     };
   });
-  const pages: DrawOp[][] = sets.flatMap(({ type, exercises }) => {
+  // „Aranjarea paginii” (compose.ts): the grids in other columns, in a share of the page, with a second exercise under them
+  const layout = composeOf(config);
+  const composed = new Map<number, ReturnType<typeof composedGridPage>>();
+  sets.forEach(({ type }, i) => {
+    if (isComposedGrid(type, range, layout)) composed.set(i, composedGridPage(config, tier, type, range, carry, opts.table, seed, i));
+  });
+  const pages: DrawOp[][] = sets.flatMap(({ type, exercises }, i) => {
+    const own = composed.get(i);
+    if (own) return [own.ops];
     // the tables: one page for every three of them
     if (type === 'tables' && tables) return tablesSheetPages(config, tables.settings, tables.tables);
     const topic = topics.get(type);
@@ -950,7 +1210,11 @@ export function buildMathPages(config: WorksheetConfig, tier: Tier): SheetPage[]
     return [type === 'money' ? moneyPage(config, small, money) : type === 'problems' ? problemsPage(config, small, problems) : exercisePage(config, type, range, exercises, carry, opts.table)];
   });
   const sheets = pages.length;
-  const sections = sets.flatMap((set) => (set.type === 'tables' ? (tables ? tablesSections(tables.tables) : []) : answerSections(range, [set], carry)));
+  const sections = sets.flatMap((set, i) => {
+    const own = composed.get(i);
+    if (own) return answerSections(range, own.blocks, carry);
+    return set.type === 'tables' ? (tables ? tablesSections(tables.tables) : []) : answerSections(range, [set], carry);
+  });
   if (config.mathAnswers && sections.length) pages.push(...answerKeyPages(config, sections));
   return pages.map((ops, i): SheetPage => {
     footer(ops, tier, i + 1, pages.length);
