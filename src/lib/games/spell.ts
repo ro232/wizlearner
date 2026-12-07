@@ -1,6 +1,7 @@
-import { PHONO_WORDS, type PhonoWord } from '@/lib/worksheet/phonology';
+import type { PhonoWord } from '@/lib/worksheet/phonology';
 import type { Level } from './catalog';
 import { makeRng, sample, shuffle, type Rng } from './rng';
+import { GAME_WORDS } from './words';
 
 /**
  * „Scrie cuvântul”: a picture, one box per letter and a small keyboard of the word's letters with a
@@ -49,9 +50,9 @@ const MARKED = ['ă', 'â', 'î', 'ș', 'ț'];
 const length = (w: PhonoWord) => [...w.word].length;
 
 export const SPELL_WORDS: Record<Level, PhonoWord[]> = {
-  1: PHONO_WORDS.filter((w) => length(w) >= SPELL_LEVELS[1].min && length(w) <= SPELL_LEVELS[1].max),
-  2: PHONO_WORDS.filter((w) => length(w) >= SPELL_LEVELS[2].min && length(w) <= SPELL_LEVELS[2].max),
-  3: PHONO_WORDS.filter((w) => length(w) >= SPELL_LEVELS[3].min && length(w) <= SPELL_LEVELS[3].max),
+  1: GAME_WORDS.filter((w) => length(w) >= SPELL_LEVELS[1].min && length(w) <= SPELL_LEVELS[1].max),
+  2: GAME_WORDS.filter((w) => length(w) >= SPELL_LEVELS[2].min && length(w) <= SPELL_LEVELS[2].max),
+  3: GAME_WORDS.filter((w) => length(w) >= SPELL_LEVELS[3].min && length(w) <= SPELL_LEVELS[3].max),
 };
 
 function distractorsFor(letters: string[], s: SpellSettings, rng: Rng): string[] {

@@ -1,6 +1,7 @@
-import { PHONO_WORDS, type PhonoWord } from '@/lib/worksheet/phonology';
+import type { PhonoWord } from '@/lib/worksheet/phonology';
 import type { Level } from './catalog';
 import { makeRng, sample } from './rng';
+import { GAME_WORDS } from './words';
 
 /**
  * „Desparte în silabe”: a picture and its word; the child taps between letters to place the breaks.
@@ -25,9 +26,9 @@ export function splitLevel(w: PhonoWord): Level | null {
 }
 
 export const SPLIT_WORDS: Record<Level, PhonoWord[]> = {
-  1: PHONO_WORDS.filter((w) => splitLevel(w) === 1),
-  2: PHONO_WORDS.filter((w) => splitLevel(w) === 2),
-  3: PHONO_WORDS.filter((w) => splitLevel(w) === 3),
+  1: GAME_WORDS.filter((w) => splitLevel(w) === 1),
+  2: GAME_WORDS.filter((w) => splitLevel(w) === 2),
+  3: GAME_WORDS.filter((w) => splitLevel(w) === 3),
 };
 
 export const SPLIT_ROUND = 6;
@@ -63,6 +64,45 @@ export function checkSplit(item: SplitItem, placed: Iterable<number>): SplitChec
   const wrong = [...set].filter((b) => !right.has(b)).sort((a, b) => a - b);
   const missing = item.breaks.filter((b) => !set.has(b)).length;
   return { ok: wrong.length === 0 && missing === 0, wrong, missing };
+}
+
+// ───────────────────────── Layout ─────────────────────────
+
+/** The smallest tap area between two letters, in CSS px (WCAG 2.5.5 target size). */
+export const SPLIT_TAP = 44;
+/** The widest letter box on a large screen. */
+export const SPLIT_CELL_MAX = 64;
+/** Room after the last letter of a line that goes on, for the break already shown there. */
+export const SPLIT_LINE_END = 14;
+
+export interface SplitLayout {
+  /** How many letters on each line, in order: one line, or two when the word does not fit. */
+  rows: number[];
+  /** The width of one letter box, px: also the width of the tap area of each break. */
+  cell: number;
+  /** The break at the end of the first line, already placed for the child (none on one line). */
+  given: number[];
+}
+
+/**
+ * How the letters of a word are laid out in `width` px. Each break is tapped in an area one letter
+ * box wide (from the middle of one letter to the middle of the next), so a box is never narrower
+ * than SPLIT_TAP. When letters × box does not fit (a long word on a phone), the word goes on two
+ * lines the way it would in a notebook: only where it splits, at the break that makes the lines most
+ * even, and that break is shown already placed (as the first letter is written in „Scrie
+ * cuvântul”); the child finds the others. A line never breaks where the word does not split, so the
+ * screen never shows a wrong split. `breaks` are the right breaks (breaksOf).
+ */
+export function splitLayout(letters: number, width: number, breaks: readonly number[]): SplitLayout {
+  const fit = (n: number, room: number) => Math.min(SPLIT_CELL_MAX, Math.floor(room / n));
+  const one = fit(letters, width);
+  if (one >= SPLIT_TAP || !breaks.length) return { rows: [letters], cell: one, given: [] };
+  let best: SplitLayout | null = null;
+  for (const b of breaks) {
+    const cell = Math.min(fit(b, width - SPLIT_LINE_END), fit(letters - b, width));
+    if (!best || cell > best.cell) best = { rows: [b, letters - b], cell, given: [b] };
+  }
+  return best!;
 }
 
 export function splitRound(level: Level, seed: number, size = SPLIT_ROUND): SplitItem[] {

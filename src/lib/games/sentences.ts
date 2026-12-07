@@ -37,6 +37,15 @@ export function splitSentence(sentence: string): { words: string[]; end: string 
   return { words: body.split(' '), end: m ? m[2] : '' };
 }
 
+/**
+ * The width of every empty box of a sentence, in `ch` of the box's own font: the same for all the
+ * boxes, so a box never tells how long its word is (a short „o” and a long „grădiniță” wait in equal
+ * boxes). Wide enough for the longest word of that sentence, and at least 3ch so a box reads as one.
+ */
+export function slotChars(words: readonly string[]): number {
+  return Math.max(3, ...words.map((w) => [...w].length));
+}
+
 function scramble(words: string[], rng: Rng): string[] {
   for (let i = 0; i < 20; i++) {
     const t = shuffle(words, rng);

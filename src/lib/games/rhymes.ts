@@ -6,13 +6,18 @@ import { makeRng, sample, shuffle } from './rng';
  *
  * Every word is written with a mark (') before its stressed vowel, and a group holds words whose
  * ending from that vowel on is the same: pis'ică / furn'ică → „ică”. In oa and ea the vowel that
- * carries the stress is the a (vi-oa-ră rhymes with pa-ră, broas-că with mas-că, ghea-ță with
+ * carries the stress is the a (vi-oa-ră rhymes with pa-ră, floa-re with soa-re, ghea-ță with
  * ra-ță); a rhyme that is a single open vowel (st'ea / lal'ea) keeps the letter before it too.
  * Checked by hand (stress as in DOOM 3 / dexonline) and by src/lib/__tests__/games-more.test.ts.
  *
  * Only words a child of 4–8 knows, each with a picture of the bundled Twemoji set
  * (src/lib/hints/icons.json) that the name under it makes unmistakable. No two groups share their
  * rhyme, so on a board exactly one card rhymes with another.
+ *
+ * Every picture was looked at one by one. Left out for that: pian (🎹 in the set is drawn as a
+ * xylophone), cocoș (the 🐓 drawing reads as a hen), ceață (🌫️ reads as clouds), mască (🎭 is two
+ * masks), and with them coș and broască, left without a rhyme; supă has the bowl with a spoon (🥣),
+ * which reads as soup better than the pot (🍲).
  */
 
 // one group per rhyme: the words, stress-marked, with their picture
@@ -22,13 +27,12 @@ const RAW: [string, string][][] = [
   [["t'ort", '🎂'], ["c'ort", '⛺']],
   [["p'ară", '🍐'], ["sc'ară", '🪜'], ["chit'ară", '🎸'], ["vio'ară", '🎻']],
   [["flo'are", '🌼'], ["so'are", '☀️']],
-  [["l'upă", '🔍'], ["c'upă", '🏆'], ["s'upă", '🍲']],
+  [["l'upă", '🔍'], ["c'upă", '🏆'], ["s'upă", '🥣']],
   [["vever'iță", '🐿️'], ["gărgăr'iță", '🐞']],
   [["maim'uță", '🐒'], ["peri'uță", '🪥']],
   [["delf'in", '🐬'], ["rech'in", '🦈'], ["pingu'in", '🐧']],
   [["alb'ină", '🐝'], ["gă'ină", '🐔'], ["maș'ină", '🚗']],
   [["l'eu", '🦁'], ["zm'eu", '🪁'], ["curcub'eu", '🌈']],
-  [["c'oș", '🧺'], ["coc'oș", '🐓']],
   [["c'al", '🐴'], ["v'al", '🌊'], ["papag'al", '🦜']],
   [["z'ar", '🎲'], ["ful'ar", '🧣']],
   [["bal'on", '🎈'], ["avi'on", '✈️'], ["telef'on", '📱'], ["microf'on", '🎤'], ["crei'on", '✏️']],
@@ -37,12 +41,11 @@ const RAW: [string, string][][] = [
   [["'ac", '🪡'], ["dovle'ac", '🎃'], ["cop'ac", '🌳']],
   [["n'as", '👃'], ["anan'as", '🍍'], ["ce'as", '🕒']],
   [["pălăr'ie", '🎩'], ["cut'ie", '📦']],
-  [["r'ață", '🦆'], ["ghe'ață", '🧊'], ["ce'ață", '🌫️']],
-  [["bro'ască", '🐸'], ["m'ască", '🎭']],
+  [["r'ață", '🦆'], ["ghe'ață", '🧊']],
   [["l'ună", '🌙'], ["căpș'ună", '🍓']],
   [["m'ână", '✋'], ["fânt'ână", '⛲']],
   [["ste'a", '⭐'], ["lale'a", '🌷']],
-  [["ghiozd'an", '🎒'], ["pi'an", '🎹']],
+  [["ghiozd'an", '🎒'], ["vulc'an", '🌋']],
 ];
 
 export interface RhymeWord {

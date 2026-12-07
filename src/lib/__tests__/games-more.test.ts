@@ -12,6 +12,7 @@ import { CLOCK_MINUTES, clockRound, clockWords, handsWords, sheetWords, type Clo
 import { SUDOKU_HOLES, SUDOKU_PICTURES, SUDOKU_SETS, clashes, countSolutions, fullGrid, solvesBySingles, sudokuPuzzle } from '@/lib/games/sudoku';
 import { makeRng } from '@/lib/games/rng';
 import { GAMES } from '@/lib/games/catalog';
+import { GAME_WORDS } from '@/lib/games/words';
 
 const LEVELS = [1, 2, 3] as const;
 const SEEDS = Array.from({ length: 60 }, (_, i) => i * 7919 + 13);
@@ -123,7 +124,6 @@ const STRESS: [string, string, string][] = [
   ['delfin', 'del-FIN', 'in'], ['rechin', 're-CHIN', 'in'], ['pinguin', 'pin-GUIN', 'in'],
   ['albină', 'al-BI-nă', 'ină'], ['găină', 'gă-I-nă', 'ină'], ['mașină', 'ma-ȘI-nă', 'ină'],
   ['leu', 'LEU', 'eu'], ['zmeu', 'ZMEU', 'eu'], ['curcubeu', 'cur-cu-BEU', 'eu'],
-  ['coș', 'COȘ', 'oș'], ['cocoș', 'co-COȘ', 'oș'],
   ['cal', 'CAL', 'al'], ['val', 'VAL', 'al'], ['papagal', 'pa-pa-GAL', 'al'],
   ['zar', 'ZAR', 'ar'], ['fular', 'fu-LAR', 'ar'],
   ['balon', 'ba-LON', 'on'], ['avion', 'a-vi-ON', 'on'], ['telefon', 'te-le-FON', 'on'], ['microfon', 'mi-cro-FON', 'on'], ['creion', 'cre-ION', 'on'],
@@ -132,12 +132,11 @@ const STRESS: [string, string, string][] = [
   ['ac', 'AC', 'ac'], ['dovleac', 'do-VLEAC', 'ac'], ['copac', 'co-PAC', 'ac'],
   ['nas', 'NAS', 'as'], ['ananas', 'a-na-NAS', 'as'], ['ceas', 'CEAS', 'as'],
   ['pălărie', 'pă-lă-RI-e', 'ie'], ['cutie', 'cu-TI-e', 'ie'],
-  ['rață', 'RA-ță', 'ață'], ['gheață', 'GHEA-ță', 'ață'], ['ceață', 'CEA-ță', 'ață'],
-  ['broască', 'BROAS-că', 'ască'], ['mască', 'MAS-că', 'ască'],
+  ['rață', 'RA-ță', 'ață'], ['gheață', 'GHEA-ță', 'ață'],
   ['lună', 'LU-nă', 'ună'], ['căpșună', 'căp-ȘU-nă', 'ună'],
   ['mână', 'MÂ-nă', 'ână'], ['fântână', 'fân-TÂ-nă', 'ână'],
   ['stea', 'STEA', 'ea'], ['lalea', 'la-LEA', 'ea'],
-  ['ghiozdan', 'ghioz-DAN', 'an'], ['pian', 'pi-AN', 'an'],
+  ['ghiozdan', 'ghioz-DAN', 'an'], ['vulcan', 'vul-CAN', 'an'],
 ];
 
 describe('Perechi care rimează', () => {
@@ -373,7 +372,7 @@ describe('the new games', () => {
   it('/joaca/poze.json carries every picture the games show', async () => {
     const { GET } = await import('@/app/joaca/poze.json/route');
     const body = (await GET().json()) as { icons: Record<string, unknown> };
-    for (const e of [...PHONO_WORDS.map((w) => w.picture), ...RHYME_PICTURES, ...SUDOKU_PICTURES]) expect(body.icons[e], e).toBeDefined();
+    for (const e of [...GAME_WORDS.map((w) => w.picture), ...RHYME_PICTURES, ...SUDOKU_PICTURES]) expect(body.icons[e], e).toBeDefined();
     expect(GAMES.filter((g) => g.pictures).map((g) => g.slug).sort()).toEqual(['desparte', 'intrusul', 'memorie', 'rime', 'scrie', 'silabe', 'sudoku']);
   });
 });

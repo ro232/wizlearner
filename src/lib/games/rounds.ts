@@ -1,12 +1,14 @@
-import { PHONO_WORDS, type PhonoWord } from '@/lib/worksheet/phonology';
+import type { PhonoWord } from '@/lib/worksheet/phonology';
 import type { Level } from './catalog';
 import { makeRng, pick, sample, shuffle, type Rng } from './rng';
+import { GAME_WORDS } from './words';
 
 /**
  * The rounds of the games, decided by a seed (the same seed, the same round). The words and pictures
- * are those of the phonological sheets (worksheet/phonology.ts): concrete nouns whose picture has
- * one name, split into syllables by hand after DOOM 3 and checked against the dictionaries — never
- * computed here. Pure, no DOM.
+ * are those of the phonological sheets (worksheet/phonology.ts), less the few whose picture a child
+ * could name otherwise (games/words.ts): concrete nouns whose picture has one name, split into
+ * syllables by hand after DOOM 3 and checked against the dictionaries — never computed here. Pure,
+ * no DOM.
  */
 
 // ───────────────────────── Pune silabele în ordine ─────────────────────────
@@ -28,9 +30,9 @@ export function syllableLevel(w: PhonoWord): Level | null {
 }
 
 export const SYLLABLE_WORDS: Record<Level, PhonoWord[]> = {
-  1: PHONO_WORDS.filter((w) => syllableLevel(w) === 1),
-  2: PHONO_WORDS.filter((w) => syllableLevel(w) === 2),
-  3: PHONO_WORDS.filter((w) => syllableLevel(w) === 3),
+  1: GAME_WORDS.filter((w) => syllableLevel(w) === 1),
+  2: GAME_WORDS.filter((w) => syllableLevel(w) === 2),
+  3: GAME_WORDS.filter((w) => syllableLevel(w) === 3),
 };
 
 export const SYLLABLE_ROUND = 6;
@@ -136,7 +138,7 @@ export const CLOSE_SOUNDS: Record<string, string[]> = {
 };
 
 const byInitial = new Map<string, PhonoWord[]>();
-for (const w of PHONO_WORDS) byInitial.set(w.initial, [...(byInitial.get(w.initial) ?? []), w]);
+for (const w of GAME_WORDS) byInitial.set(w.initial, [...(byInitial.get(w.initial) ?? []), w]);
 
 /** Sounds with at least three pictures (they can be the shared sound). */
 export const ODD_GROUPS = [...byInitial.entries()].filter(([, ws]) => ws.length >= 3).map(([k]) => k);

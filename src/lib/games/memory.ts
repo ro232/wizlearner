@@ -1,6 +1,7 @@
-import { PHONO_WORDS, type PhonoWord } from '@/lib/worksheet/phonology';
+import type { PhonoWord } from '@/lib/worksheet/phonology';
 import type { Level } from './catalog';
 import { makeRng, shuffle } from './rng';
+import { GAME_WORDS } from './words';
 
 /**
  * „Memorie literă–imagine”: face-down cards, a pair is a letter and a picture that starts with it.
@@ -31,7 +32,7 @@ export function memoryRound(level: Level, seed: number): MemoryCard[] {
   const n = MEMORY_PAIRS[level];
   const words: PhonoWord[] = [];
   const families = new Set<string>();
-  for (const w of shuffle(PHONO_WORDS, rng)) {
+  for (const w of shuffle(GAME_WORDS, rng)) {
     if (words.length === n) break;
     if (families.has(family(w.initial))) continue;
     families.add(family(w.initial));

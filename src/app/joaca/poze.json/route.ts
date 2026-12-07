@@ -1,5 +1,5 @@
 import data from '@/lib/hints/icons.json';
-import { PHONO_WORDS } from '@/lib/worksheet/phonology';
+import { GAME_WORDS } from '@/lib/games/words';
 import { RHYME_PICTURES } from '@/lib/games/rhymes';
 import { SUDOKU_PICTURES } from '@/lib/games/sudoku';
 
@@ -17,7 +17,7 @@ const tenths = (d: string) => d.replace(/(\d+\.\d)\d+/g, '$1');
 export function GET() {
   const all = data as { size: number; icons: Record<string, { f: string; d: string }[]> };
   const icons: Record<string, [string, string][]> = {};
-  for (const emoji of new Set([...PHONO_WORDS.map((w) => w.picture), ...RHYME_PICTURES, ...SUDOKU_PICTURES])) {
+  for (const emoji of new Set([...GAME_WORDS.map((w) => w.picture), ...RHYME_PICTURES, ...SUDOKU_PICTURES])) {
     const shapes = all.icons[emoji];
     if (shapes) icons[emoji] = shapes.map((s) => [s.f, tenths(s.d)]);
   }
