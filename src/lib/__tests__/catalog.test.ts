@@ -307,10 +307,10 @@ describe('/cauta on the site', () => {
   it('result pages with a search in the address are not indexed; the page itself is', () => {
     const config = readFileSync('next.config.mjs', 'utf8');
     const rule = config.split('\n').find((l) => l.includes("source: '/cauta'")) ?? '';
-    for (const key of ['q', 'clasa', 'materie', 'tip', 'gratuite', 'raspunsuri']) expect(rule, key).toContain(`'${key}'`);
+    for (const key of ['q', 'clasa', 'materie', 'tip', 'gratuite', 'raspunsuri', 'raft', 'sezon']) expect(rule, key).toContain(`'${key}'`);
     expect(rule).toContain("value: 'noindex, follow'");
     // … and those are all the parameters a search can put in the address
-    expect(Array.from(new URLSearchParams(filtersToQuery({ q: 'x', level: 'I', subject: 'romana', kind: 'fisa', free: true, answers: true })).keys())).toEqual(['q', 'clasa', 'materie', 'tip', 'gratuite', 'raspunsuri']);
+    expect(Array.from(new URLSearchParams(filtersToQuery({ q: 'x', level: 'I', subject: 'romana', kind: 'fisa', free: true, answers: true, shelf: 'grafisme', season: 'craciun' })).keys())).toEqual(['q', 'clasa', 'materie', 'tip', 'gratuite', 'raspunsuri', 'raft', 'sezon']);
     const page = readFileSync('src/app/cauta/page.tsx', 'utf8');
     expect(page).toContain("path: '/cauta'");
     expect(page).not.toContain('noindex: true');
