@@ -59,23 +59,24 @@ export function LibraryCard({ entry, level, classes = false, hideOnPhone = false
           <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-1.5 py-0.5 text-amber-900"><Lock className="w-3 h-3" aria-hidden /> Completă</span>
         )}
       </div>
-      <div className="mt-auto grid gap-1.5 p-2.5 sm:p-3 pt-3 sm:pt-3">
+      {/* the narrowest phones (320 px): no icons, so „Personalizează” fits a card of half the screen */}
+      <div className="mt-auto grid grid-cols-[minmax(0,1fr)] gap-1.5 p-2.5 sm:p-3 pt-3 sm:pt-3">
         <Link
           href={downloadHref(entry, level)}
           prefetch={false}
           data-action="descarca"
           data-btn="primary"
-          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-sm"
+          className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl px-1 min-[380px]:px-2 text-[13px] min-[380px]:text-sm"
         >
-          <Download className="w-4 h-4 shrink-0" aria-hidden /> Descarcă<span className="sr-only"> „{entry.title}”</span>
+          <Download className="hidden min-[380px]:block w-4 h-4 shrink-0" aria-hidden /> Descarcă<span className="sr-only"> „{entry.title}”</span>
         </Link>
         <Link
           href={entryHref(entry, level)}
           prefetch={false}
           data-action="personalizeaza"
-          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-white px-2 text-sm font-bold text-ink hover:bg-paper"
+          className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-white px-1 min-[380px]:px-2 text-[13px] min-[380px]:text-sm font-bold text-ink hover:bg-paper"
         >
-          <PencilLine className="w-4 h-4 shrink-0" aria-hidden /> Personalizează<span className="sr-only"> „{entry.title}”</span>
+          <PencilLine className="hidden min-[380px]:block w-4 h-4 shrink-0" aria-hidden /> Personalizează<span className="sr-only"> „{entry.title}”</span>
         </Link>
       </div>
     </li>
