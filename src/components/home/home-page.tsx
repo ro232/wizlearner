@@ -8,17 +8,13 @@ import { TrustBand } from './trust-band';
 import { DashboardLinks } from './dashboard-links';
 import { homeWeekData } from './home-week-data';
 import { HomeDemo } from './home-demo';
-import { NameRow } from './name-row';
-import { Launcher, type HomeVariant } from './launcher';
+import { Launcher } from './launcher';
 import { POPULAR_SHEETS, sheetPage, sheetSvg } from './home-sheets';
 import { HOMEWORK_ENABLED } from '@/lib/features';
 
 /**
- * The home page, in the two variants of the prototype (switched by the address: /?v=b is rewritten
- * to /acasa-b in next.config.mjs, so both stay static pages):
- *   a „Pătrate”         a short question, the eight square tiles, then the name demo the first tile scrolls to
- *   b „Pătrate + nume”  the same question, one slim name row, then the eight tiles; no demo further down
- * Then, in both: Advent (in season), „Cum funcționează”, „Fișe folosite des”.
+ * The home page: a short question and the eight square tiles (launcher.tsx), then the name demo the
+ * first tile scrolls to, Advent (in season), „Cum funcționează” and „Fișe folosite des”.
  */
 const wrap = 'max-w-[1120px] mx-auto px-4 sm:px-6';
 const h2 = 'text-[26px] sm:text-[32px] font-bold leading-tight tracking-[-0.02em] text-ink';
@@ -34,7 +30,7 @@ function Intro() {
   );
 }
 
-function Top({ variant }: { variant: HomeVariant }) {
+function Top() {
   const week = homeWeekData();
   // one grid: on a computer the two dashboards sit to the right of the question; on a phone, under the tiles
   return (
@@ -42,30 +38,20 @@ function Top({ variant }: { variant: HomeVariant }) {
       <div className="min-w-0">
         <Intro />
       </div>
-      {variant === 'b' && (
-        <div className="mt-5 sm:mt-6 lg:col-span-2">
-          <NameRow />
-        </div>
-      )}
-      <div className={`lg:col-span-2 ${variant === 'b' ? 'mt-5 sm:mt-6' : 'mt-5 sm:mt-7'}`}>
-        <Launcher variant={variant} week={week} />
+      <div className="mt-5 sm:mt-7 lg:col-span-2">
+        <Launcher week={week} />
       </div>
-      {variant === 'b' && (
-        <div className="mt-6 lg:col-span-2">
-          <TrustBand />
-        </div>
-      )}
       <DashboardLinks className="order-last lg:order-none lg:col-start-2 lg:row-start-1 lg:mt-0 lg:flex-col lg:items-end lg:gap-0 lg:text-right [&>span:first-child]:lg:py-0" />
     </section>
   );
 }
 
-/** Variant „a”: the demo of the old hero, under the tiles; the first tile scrolls here. */
+/** The name demo, under the tiles: the first tile scrolls here and puts the cursor in its field. */
 function NameDemo() {
   return (
     <section id="fisa-cu-numele" className="scroll-mt-11 border-y border-line bg-white sm:scroll-mt-10" aria-labelledby="nume-titlu">
       <div className={`${wrap} py-10 sm:py-12`}>
-        <HomeDemo trust={<TrustBand />} compact>
+        <HomeDemo trust={<TrustBand />}>
           <h2 id="nume-titlu" className={`${h2} [text-wrap:balance]`}>Fișa cu numele copilului</h2>
           <p className="mt-2 max-w-[520px] text-base leading-relaxed text-slate-600 sm:text-lg">Scrie numele și vezi fișa pe loc, gata de printat.</p>
         </HomeDemo>
@@ -126,14 +112,14 @@ function PopularSheets() {
   );
 }
 
-export function HomePage({ variant }: { variant: HomeVariant }) {
+export function HomePage() {
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
       <main>
         <AccountDeletedNotice />
-        <Top variant={variant} />
-        {variant === 'a' && <NameDemo />}
+        <Top />
+        <NameDemo />
         {/* SEZONIER: Calendarul de Advent, se ascunde singur din 26.12.2026; de scos după Crăciun */}
         <AdventBanner />
         <HowItWorks />

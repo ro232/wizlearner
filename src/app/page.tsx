@@ -4,7 +4,7 @@ import { routeMetadata } from '@/lib/seo/metadata';
 
 export const metadata: Metadata = routeMetadata('/');
 
-/** The home page (prototype, variant „a”: the square tiles, then the name demo). /?v=b shows variant „b” (next.config.mjs). */
+/** The home page: the eight square tiles, then the name demo the first tile leads to (components/home/home-page.tsx). */
 export default function Home() {
-  return <HomePage variant="a" />;
+  return <HomePage />;
 }

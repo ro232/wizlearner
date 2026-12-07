@@ -134,24 +134,3 @@ export function clearGroupDraft(): void {
     /* nothing to clear */
   }
 }
-
-/**
- * The list typed in the home page's demo, as the draft of „Pentru grupă”: /grupa restores its draft
- * by itself, so the names are there when „Mai multe opțiuni →” opens it. The settings of a draft
- * already in this browser are kept; it becomes a new, unsaved list (not a saved group being edited).
- * Without a draft: the defaults of a first visit (this week's plan is applied by /grupa).
- */
-export function draftWithNames(existing: GroupDraft | null, namesText: string): GroupDraft {
-  const base: GroupDraft = existing ?? {
-    namesText: '', groupName: '', groupId: '', levels: {}, week: null, writtenInWeek: null,
-    letters: [], letterMode: 'uppercase', script: 'print', difficulty: 'beginner', withFind: false,
-  };
-  // one sheet per child, as the demo showed it: „Pachetul săptămânii” (the extra game pages) stays off
-  return { ...base, withFind: false, namesText: namesText.slice(0, 20_000), groupName: '', groupId: '', levels: {} };
-}
-
-/** Hand the demo's list to /grupa (this browser's storage only; nothing is sent anywhere). */
-export function handNamesToGroupPage(namesText: string): void {
-  if (!namesText.trim()) return;
-  storeGroupDraft(draftWithNames(loadGroupDraft(), namesText));
-}

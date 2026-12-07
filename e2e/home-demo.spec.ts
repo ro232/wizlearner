@@ -2,15 +2,13 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoSidewaysScroll, expectPdfDownload, isPhone, watchErrors } from './helpers';
 
 /**
- * The home page (prototype with two variants). Variant „a” (/): eight square tiles, the first one
- * scrolls to the instant demo under them (a name typed → the real sheet next to it → the PDF).
- * Variant „b” (/?v=b): a slim name row above the tiles; the sheet appears under it once a name is
- * typed. The engine is loaded on demand; `data-ready` says it is there.
+ * The home page: eight square tiles, the first one scrolls to the instant demo under them (a name
+ * typed → the real sheet next to it → the PDF). The engine is loaded on demand; `data-ready` says
+ * it is there.
  */
 const demo = (page: Page) => page.locator('[data-home-demo]');
-const row = (page: Page) => page.locator('[data-name-row]');
 
-/** Variant „a”: the first tile glides to the demo and puts the cursor in the field. */
+/** The first tile glides to the demo and puts the cursor in the field. */
 async function toDemo(page: Page) {
   await page.locator('[data-tile="nume"]').click();
   await expect(page.getByLabel('Numele copilului', { exact: true })).toBeFocused();
@@ -114,34 +112,6 @@ test.describe('home demo', () => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('[data-demo-mode]')).toHaveCount(0);
     await expect(page.locator('[data-tile="grupa"]')).toHaveAttribute('href', '/grupa');
-  });
-
-  test('variant „b”: the name row, the sheet under it once a name is typed, and the PDF', async ({ page }) => {
-    const errors = watchErrors(page);
-    await page.goto('/?v=b', { waitUntil: 'networkidle' });
-    await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('[data-home-demo]')).toHaveCount(0);
-    const field = page.getByLabel('Scrie numele copilului');
-    await expect(field).toBeInViewport();
-    await expect(row(page).locator('[data-name-row-download]')).toBeInViewport();
-    // nothing typed: no sheet yet, and the button points to the field
-    await expect(row(page).locator('[data-name-strip]')).toHaveCount(0);
-    await row(page).locator('[data-name-row-download]').click();
-    await expect(field).toBeFocused();
-    await expect(page.locator('#rand-nume-stare')).toContainText('Scrie întâi numele copilului');
-    // a name: the top of its sheet opens under the row
-    await field.fill('Ștefan');
-    await expect(row(page)).toHaveAttribute('data-ready', '');
-    await expect(row(page).locator('[data-name-strip] canvas')).toBeVisible();
-    const download = await expectPdfDownload(page, () => row(page).locator('[data-name-row-download]').click());
-    expect(download.suggestedFilename()).toMatch(/Stefan/);
-    await expect(row(page).getByRole('link', { name: /^Mai multe opțiuni/ })).toHaveAttribute('href', '/nume#nume=%C8%98tefan');
-    // the first and the last tile change: ready-made sheets by class, and the year's planning
-    await expect(page.locator('[data-tile="clase"]')).toHaveAttribute('href', '/fise-de-lucru');
-    await expect(page.locator('[data-tile="planificare"]')).toHaveAttribute('href', '/planificare');
-    await expect(page.locator('[data-tile]')).toHaveCount(8);
-    await expectNoSidewaysScroll(page);
-    expect(errors).toEqual([]);
   });
 
   test('a name typed before the page’s scripts ran is kept', async ({ page }) => {

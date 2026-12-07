@@ -3,7 +3,7 @@ import { expectNoSidewaysScroll, expectPdfDownload, watchErrors } from './helper
 
 /**
  * Two journeys on the same site: a teacher („cadru”) and a parent („părinte”). The role is chosen
- * on the home page (the two dashboard links under the four doors), kept in this browser and picks
+ * on the home page (the two dashboard links by the square tiles), kept in this browser and picks
  * the dashboard; the menu is the same for everyone.
  */
 const teacherLink = (page: Page) => page.getByRole('main').getByRole('link', { name: /^Panoul pentru cadre didactice/ });

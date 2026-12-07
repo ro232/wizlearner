@@ -6,11 +6,10 @@ import { pageToSvg } from '@/lib/glyphs/backends/svg';
 import { DOOR_THUMBS, type DoorThumb } from '@/components/home/door-thumbs';
 
 /**
- * The small sheets on the home page's „Ce vrei să faci?” cards: page 1 of a real sheet of each kind,
- * as a static SVG drawn by the same engine as the PDF (built once, at build time; the home page
- * loads them as <img>, lazily). The first card uses /nume/fisa.svg, which the hero has loaded already.
+ * The small sheets on the home page's square tiles: page 1 of a real sheet of each kind, as a static
+ * SVG drawn by the same engine as the PDF (built once, at build time; the home page loads them as
+ * <img>, lazily). The first tile uses /nume/fisa.svg, the demo's own sample.
  *   grupa     one child's sheet of „Fișe pentru toată grupa” (/grupa), with fixed letters and theme
- *   litera    „Lecția literei”, as /saptamana opens it at clasa pregătitoare
  *   evaluare  the mathematics test of „Evaluarea Națională II”
  */
 export const dynamic = 'force-static';
@@ -23,7 +22,6 @@ export function generateStaticParams() {
 
 const SHEETS: Record<DoorThumb, () => WorksheetConfig> = {
   grupa: () => childSheetConfig('Andrei', { themeId: 'animale-domestice', letters: ['A', 'M'], letterMode: 'uppercase', script: 'print', difficulty: 'beginner' }),
-  litera: () => presetConfig(presetById('lectia-literei')!, 'CP'),
   evaluare: () => presetConfig(presetById('test-en2-matematica')!, 'II'),
 };
 

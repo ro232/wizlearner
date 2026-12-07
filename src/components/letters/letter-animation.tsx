@@ -136,12 +136,10 @@ export interface LetterAnimationProps {
   height?: number;
   /** Play once on first sight (default true). */
   autoplay?: boolean;
-  /** The buttons under the picture: all of them (default), or only a quiet „Arată din nou” (the home page). */
-  controls?: 'all' | 'replay';
   className?: string;
 }
 
-export function LetterAnimation({ char, script = 'print', height = 220, autoplay = true, controls = 'all', className }: LetterAnimationProps) {
+export function LetterAnimation({ char, script = 'print', height = 220, autoplay = true, className }: LetterAnimationProps) {
   const chars = useMemo(() => (Array.isArray(char) ? char : [char]), [char]);
   const charsKey = chars.join('|');
   const items = useMemo<Item[]>(() => {
@@ -409,15 +407,13 @@ export function LetterAnimation({ char, script = 'print', height = 220, autoplay
           <button
             type="button"
             onClick={replay}
-            className={`inline-flex min-h-12 items-center gap-2 rounded-xl px-5 text-base font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
-              controls === 'replay' ? 'border border-line-strong bg-white text-ink hover:bg-paper' : 'bg-brand text-white hover:bg-brand-hover'
-            }`}
+            className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand px-5 text-base font-bold text-white hover:bg-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             data-replay
           >
             {playing ? <RotateCcw className="h-5 w-5" aria-hidden /> : <Play className="h-5 w-5" aria-hidden />} Arată din nou
           </button>
         )}
-        {!reduced && controls === 'all' && (
+        {!reduced && (
           <div role="group" aria-label="Viteza" className="inline-flex rounded-xl border border-line-strong bg-white p-1">
             {[
               { v: true, label: 'Încet' },
@@ -435,7 +431,6 @@ export function LetterAnimation({ char, script = 'print', height = 220, autoplay
             ))}
           </div>
         )}
-        {controls === 'all' && (
         <button
           type="button"
           aria-pressed={stepMode}
@@ -445,7 +440,6 @@ export function LetterAnimation({ char, script = 'print', height = 220, autoplay
         >
           <Footprints className="h-4 w-4" aria-hidden /> Pas cu pas
         </button>
-        )}
       </div>
       {stepMode && (
         <div className="mt-3 flex justify-center">

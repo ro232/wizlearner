@@ -2,7 +2,7 @@ import { BookOpenCheck, Gift, LockKeyhole, UserRoundX, type LucideIcon } from 'l
 import { OPEN_ACCESS } from '@/lib/open-access';
 
 /**
- * Four short facts right under the hero's button. Each one is true of the site as it is built:
+ * Four short facts right under the demo's button. Each one is true of the site as it is built:
  *   - „După programa școlară”: the sheets follow the school programmes (/programa lists them by competence).
  *   - „Fără cont”: the demo, /nume and the generator make and download a sheet without an account.
  *   - „Numele copilului rămâne pe dispozitivul tău”: the demo draws the sheet and builds the PDF in the
