@@ -20,6 +20,9 @@ import { isLesson, isLetterTest } from './lesson';
 import { buildLetterTestPages } from './letter-test-pages';
 import { GROUP_HINTS, lessonCase, lessonSyllables, lessonTitle } from './lesson-text';
 import { clrTeacherPages } from './clr-pages';
+import { composeOf, dividerOp, freeAreaOps, instructionLayout, instructionHeight, replaceInstruction, splitRoom, layoutOptions } from './compose';
+import { composedGamePages, gameAnswerItems, gamesLayoutProblem } from './compose-games';
+import { mathLayoutProblem } from './math';
 import type { SheetPage } from './answer-key';
 import { textWidthMm } from '@/lib/book/text';
 import {
@@ -388,11 +391,16 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
     if (pages.length) return pages;
   }
   if (config.category === 'games') {
-    const pages: SheetPage[] = buildActivityPages(config, tier, (item) => isItemAllowed(item, 'games', tier));
+    // „Aranjarea paginii” (compose.ts, compose-games.ts): the sets laid out as asked, the teacher's instruction in place of the sheet's own
+    const layout = composeOf(config);
+    const pupils = composedGamePages(config, tier);
+    const pages: SheetPage[] = layout.instruction ? pupils.map((p) => ({ ...p, ops: replaceInstruction(p.ops, layout.instruction) })) : pupils;
     // „Ascultă și răspunde”: the texts the adult reads aloud, after the pupils' pages (clr-pages.ts)
     if (pages.length) pages.push(...clrTeacherPages(config, tier, (item) => isItemAllowed(item, 'games', tier)));
-    // „Pagină cu răspunsuri”: the answers of the games that have some (game-keys.ts)
-    if (pages.length && config.mathAnswers) for (const ops of gameAnswerPages(config, tier)) pages.push({ width: 210, height: 297, ops, answerKey: true });
+    // „Pagină cu răspunsuri”: the answers of the games that have some (game-keys.ts), with the second set of a composed page
+    const answered = gameAnswerItems(config, tier);
+    const keyConfig = answered === config.selectedItems ? config : { ...config, selectedItems: answered };
+    if (pages.length && config.mathAnswers) for (const ops of gameAnswerPages(keyConfig, tier)) pages.push({ width: 210, height: 297, ops, answerKey: true });
     if (pages.length) return pages;
   }
   const size = PAGE_SIZES_MM[config.pageSize] ?? PAGE_SIZES_MM.a4;
@@ -418,8 +426,14 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
   const marginGap = config.backgroundPattern === 'dictando' ? 9 : 0;
   const rowX = contentX + marginGap;
   const rowW = contentW - marginGap;
-  const contentTop = margin + headerH;
-  const contentBottom = H - margin - rewardH - footerH;
+  // „Aranjarea paginii” (compose.ts): the teacher's instruction under the header, the rows in a share of the page
+  const layout = composeOf(config);
+  const offered = layoutOptions(config);
+  const instruction = offered.instruction ? layout.instruction : '';
+  const contentTop = margin + headerH + (instruction ? instructionHeight(instruction, contentW) : 0);
+  const share = offered.share ? layout.share : 1;
+  const split = share < 1 ? splitRoom(contentTop, H - margin - rewardH - footerH, share) : null;
+  const contentBottom = split ? split.first[1] : H - margin - rewardH - footerH;
 
   const rows = rowItems(config, tier);
   const lesson = isLesson(config);
@@ -579,8 +593,19 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
       ops.push({ t: 'line', x1: margin, y1: margin + 18.5, x2: W - margin, y2: margin + 18.5, stroke: ACCENT, strokeWidth: 0.6 });
     }
 
+    // the teacher's instruction, bold, under the header (compose.ts)
+    if (instruction) {
+      const { lines, size } = instructionLayout(instruction, contentW);
+      lines.forEach((text, i) => ops.push({ t: 'text', x: margin, y: margin + headerH + size * (0.95 + i * 1.18), text, size, fill: INK, weight: 'bold' }));
+    }
+
     // background pattern (under everything)
     ops.push(...backgroundOps(config.backgroundPattern, contentX, contentTop - 2, contentW, contentBottom - contentTop + 2));
+    // the rest of the page: free writing lines or an empty box (a second exercise is for the sheets of exercise items)
+    if (split) {
+      ops.push(dividerOp(contentX, contentX + contentW, split.line));
+      ops.push(...freeAreaOps(layout.rest === 'blank' ? 'blank' : 'lines', contentX, contentX + contentW, split.rest[0], split.rest[1]));
+    }
 
     // rows: spread leftover space evenly (capped) so the page does not look top-heavy
     const usedHeight = pageRows.reduce((acc, r) => acc + heightOf(r), 0) + rowGap * Math.max(0, pageRows.length - 1);
@@ -643,6 +668,17 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
 
     return { width: W, height: H, ops };
   });
+}
+
+/**
+ * „Aranjarea paginii”: what goes wrong with the columns or the share asked for, in words for the controls (null:
+ * the page is as asked). The page itself always comes out drawable (with fewer columns when they are too many).
+ */
+export function pageLayoutProblem(config: WorksheetConfig, tier: Tier): string | null {
+  if (config.evaluation) return null;
+  if (config.category === 'math') return mathLayoutProblem(config, tier);
+  if (config.category === 'games') return gamesLayoutProblem(config, tier);
+  return null;
 }
 
 export function countWorksheetPages(config: WorksheetConfig, tier: Tier): number {

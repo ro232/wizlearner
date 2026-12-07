@@ -62,6 +62,13 @@ export function configForSaving(config: WorksheetConfig): WorksheetConfig {
   if (config.wordPictures) {
     out.wordPictures = Object.fromEntries(Object.entries(config.wordPictures).filter(([w]) => !isChildName(w, name)));
   }
+  if (config.pageLayout?.instruction && mentionsName(config.pageLayout.instruction, name)) {
+    // „Aranjarea paginii”: an instruction that names the child („Ana, scrie…”) is not stored; the rest of the layout is
+    const { instruction: _named, ...layout } = config.pageLayout;
+    void _named;
+    if (Object.keys(layout).length) out.pageLayout = layout;
+    else delete out.pageLayout;
+  }
   if (config.lesson) {
     // „Lecția literei”: neither a word nor the sentence may carry the name („Ana are mere.”)
     const { sentence, words, ...lesson } = config.lesson;

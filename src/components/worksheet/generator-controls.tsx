@@ -33,6 +33,7 @@ import { MathPicker } from './math-picker';
 import { AnswerOptions } from './answer-options';
 import { MulSignChoice } from './mul-sign-choice';
 import { TraceStylePicker } from './trace-style-picker';
+import { PageLayoutPanel } from './page-layout-panel';
 import { Lock, RotateCcw, Plus, X, ChevronDown, UserRound } from 'lucide-react';
 import { isCursive } from '@/lib/worksheet/layout';
 import { MAX_WORDS, cleanWord } from '@/stores/sanitize-config';
@@ -700,6 +701,8 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
 
       {/* 2b. How many rows each chosen item gets (traced categories only); a lesson counts its rows by part */}
       {traced && (lesson ? <LessonPanel pages={pages} onShowPaywall={onShowPaywall} /> : <ItemRows pages={pages} />)}
+      {/* 2c. „Aranjarea paginii”: the instruction, the columns, how much of the page the exercise takes (compose.ts) */}
+      <PageLayoutPanel onShowPaywall={onShowPaywall} />
       {config.category === 'letters' && !lesson && (
         // the pictures beside the letters (avion, balon…): here, where the letters are chosen, not hidden under „Avansat”
         <label className="flex items-center gap-3 cursor-pointer hover:bg-slate-50 p-2 -mx-2 rounded-lg transition-colors min-h-[44px]">

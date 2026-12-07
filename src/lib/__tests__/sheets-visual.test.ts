@@ -160,6 +160,11 @@ sheet('pare-si-impare', { category: 'games', selectedItems: ['par:1', 'par:2', '
 sheet('compara-o-suma', { category: 'games', selectedItems: ['cmps:1', 'cmps:3', 'cmps:4', 'cmps:5'], curriculumLevel: 'II', mathAnswers: true });
 // „Grupuri de litere” chosen like letters
 sheet('grupuri-de-litere', { letterMode: 'lowercase', selectedItems: ['ce', 'ci', 'ge', 'gi', 'che', 'chi', 'ghe', 'ghi'] });
+// „Aranjarea paginii” (compose.ts): the teacher's instruction, two columns of mixed operations; adunări on the top half and
+// compară numerele under them; missing letters on 3/4 of the page with writing lines under them
+sheet('compusa-adunari-scaderi-2-coloane', { category: 'math', selectedItems: ['mix'], mathRange: 20, mathAnswers: true, pageLayout: { instruction: 'Calculează. Atenție la semn: unele sunt adunări, altele scăderi!', cols: 2 } });
+sheet('compusa-adunari-jumatate-compara', { category: 'math', selectedItems: ['add'], mathRange: 10, mathAnswers: true, pageLayout: { share: '1/2', rest: 'other', second: 'cmp' } });
+sheet('compusa-litere-lipsa-3-4-randuri', { category: 'games', selectedItems: ['miss:1'], curriculumLevel: 'CP', pageLayout: { instruction: 'Scrie litera care lipsește. Apoi scrie pe rânduri două cuvinte cu A.', share: '3/4', rest: 'lines' } });
 SAMPLES['grupa'] = () => buildGroupPages({ names: ['Ana', 'Ștefan'], themeId: THEMES[0].id, letters: ['M'], letterMode: 'uppercase', difficulty: 'beginner', withFindPages: true }).pages;
 SAMPLES['caiet-nume'] = () => buildNameBookPages('Ioana', 'print');
 // the name sheet of /nume and of the home page's demo: the name once in the header („Nume: Maria”), then traced
