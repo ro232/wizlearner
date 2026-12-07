@@ -26,7 +26,7 @@ import {
   oneVowelPerSound, sortKey, sortSet, vowcWords, vowelsOf, vowmWords, vownWords,
 } from '@/lib/worksheet/lit-words';
 import { LIT_KIND_TITLES, buildLitPage, clozeBank, clozeOf, litLabel, litShortLabel } from '@/lib/worksheet/lit-pages';
-import { opsOutside } from './bounds';
+import { opBox, opsOutside } from './bounds';
 import { texts, type TextOp } from './drawn';
 
 const games = (items: string[], extra: Partial<WorksheetConfig> = {}): WorksheetConfig => ({ ...DEFAULT_CONFIG, category: 'games', selectedItems: items, ...extra });
@@ -245,18 +245,18 @@ describe('the words of the sheets', () => {
         for (const w of m) expect(isVowel([...w.word].pop()!), w.word).toBe(false);
         expect(new Set(m.map((w) => w.word)).size).toBe(8);
         const c = vowcWords(n, v);
-        expect(c).toHaveLength(10);
-        expect(new Set(c.map((w) => w.word)).size).toBe(10);
+        expect(c).toHaveLength(8);
+        expect(new Set(c.map((w) => w.word)).size).toBe(8);
       }
       for (let n = 1; n <= 3; n++) {
         const c = vownWords(n, v);
-        expect(c).toHaveLength(10);
-        expect(new Set(c.map((w) => w.word)).size).toBe(10);
+        expect(c).toHaveLength(8);
+        expect(new Set(c.map((w) => w.word)).size).toBe(8);
         // the counting sheet mixes lengths
         expect(new Set(c.map((w) => w.syllables.length)).size).toBeGreaterThan(1);
       }
     }
-    for (const pools of [VOWC_POOLS, VOWM_POOLS, VOWN_POOLS]) for (const p of pools) expect(p.words.length).toBeGreaterThanOrEqual(10);
+    for (const pools of [VOWC_POOLS, VOWM_POOLS, VOWN_POOLS]) for (const p of pools) expect(p.words.length).toBeGreaterThanOrEqual(8);
   });
 
   it('the sorting sets: half vowels, letters of the alphabet, words that start or end as the box says', () => {
@@ -267,16 +267,16 @@ describe('the words of the sheets', () => {
       expect(sortSet(2, v).things.filter(isVowel)).toHaveLength(6);
       for (const n of [3, 4]) {
         const s = sortSet(n, v);
-        expect(s.things).toHaveLength(10);
-        expect(new Set(s.things).size).toBe(10);
-        expect(s.things.filter((t) => isVowel(sortKey(s, t)))).toHaveLength(5);
+        expect(s.things).toHaveLength(8);
+        expect(new Set(s.things).size).toBe(8);
+        expect(s.things.filter((t) => isVowel(sortKey(s, t)))).toHaveLength(4);
         for (const t of s.things) expect(VOWEL_WORDS.map((w) => w.word)).toContain(t);
       }
       for (const t of [...a.things, ...sortSet(2, v).things]) expect(t).toMatch(/^[a-zăâîșț]$/);
     }
   });
 
-  it('„Cu ce sunet începe?”: twelve different pictures, every first letter taught, three different letters to choose from', () => {
+  it('„Cu ce sunet începe?”: eight different pictures, every first letter taught, three different letters to choose from', () => {
     for (const mode of ['c', 'w'] as const)
       for (const stage of ['all', ...INI_STAGES[mode]])
         for (const v of [1, 2, 7, 23]) {
@@ -457,21 +457,26 @@ describe('the pages', () => {
   it('the activity fills the page: nothing drawn stops more than 45 mm above the note for the adult', () => {
     for (const c of CONFIGS.slice(0, 4))
       for (const p of buildWorksheetPages(games(ITEMS, c), 'full')) {
-        const bottom = Math.max(...flattenOps(p.ops).filter((o) => o.t === 'rect' || o.t === 'line' || o.t === 'group').map((o) => (o.t === 'rect' ? o.y + o.h : o.t === 'line' ? Math.max(o.y1, o.y2) : o.ty)));
+        const bottom = Math.max(...flattenOps(p.ops).filter((o) => o.t !== 'text').map((o) => opBox(o)?.maxY ?? 0));
         expect(bottom, JSON.stringify(c)).toBeGreaterThan(297 - 12 - 20 - 45);
       }
   });
 
   it('the letters and words printed are those of the draw, in the letter mode of clasa pregătitoare', () => {
     const printed = (i: string, c: Partial<WorksheetConfig> = {}) => texts(buildLitPage(games([i], c), i, 'full')!).map((t) => t.text);
-    for (const w of vowcWords(1)) for (const ch of w.word.toLocaleUpperCase('ro')) expect(printed('vowc:1')).toContain(ch);
-    for (const w of vowcWords(1)) for (const ch of w.word) expect(printed('vowc:1', { letterMode: 'lowercase' })).toContain(ch);
-    for (const w of vowcWords(3)) for (const ch of w.word) expect(printed('vowc:3')).toContain(ch);
-    // the missing vowels are not printed, except in the example
+    // the words spaced out letter by letter (two no-break spaces), in capitals in CP unless the sheet is in small letters
+    const spaced = (w: string) => [...w].join('\u00A0\u00A0');
+    for (const w of vowcWords(1)) expect(printed('vowc:1')).toContain(spaced(w.word.toLocaleUpperCase('ro')));
+    for (const w of vowcWords(1)) expect(printed('vowc:1', { letterMode: 'lowercase' })).toContain(spaced(w.word));
+    for (const w of vowcWords(3)) expect(printed('vowc:3')).toContain(spaced(w.word));
+    for (const w of vownWords(2)) expect(printed('vown:2')).toContain(spaced(w.word));
+    // the missing vowels are not printed, except in the example: the consonants between them are
     const m = printed('vowm:2');
-    for (const w of vowmWords(2).slice(1)) for (const ch of w.word) if (!isVowel(ch)) expect(m).toContain(ch);
+    for (const w of vowmWords(2).slice(1)) for (const run of w.word.split(/[aăâeiîou]+/).filter(Boolean)) expect(m, w.word).toContain(run);
     expect(m.filter((t) => isVowel(t))).toHaveLength(vowelsOf(vowmWords(2)[0].word).length + 8);
-    for (const c of iniCards('c', 'L')) for (const l of c.choices) expect(printed('ini:c:L')).toContain(l);
+    // the three letters of each card, in order, on one text
+    const choices = printed('ini:c:L');
+    for (const c of iniCards('c', 'L')) expect(choices.some((t) => new RegExp(`^${c.choices.join('\u2009+')}$`).test(t)), c.choices.join(' ')).toBe(true);
     for (const w of joinWords(1)) for (const s of w.syllables) expect(printed('sjoin:1')).toContain(s.toLocaleUpperCase('ro'));
     for (const col of matchLayout(4).columns) for (const t of col) expect(printed('smatch:4')).toContain(t);
     // the cloze: the words of the bank, the text without the answers

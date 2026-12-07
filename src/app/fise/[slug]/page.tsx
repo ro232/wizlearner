@@ -8,6 +8,8 @@ import { WorksheetPreview } from '@/components/worksheet/worksheet-preview';
 import { SheetActions } from '@/components/seo/sheet-actions';
 import { KIND_TITLES, SEO_SHEETS, relatedSheets, seoSheetBySlug } from '@/lib/seo/catalog';
 import { absoluteUrl } from '@/lib/seo/site';
+import { seoEntry } from '@/lib/catalog/library';
+import { CardGrid, LibraryCard } from '@/components/search/library-card';
 import { pageMetadata } from '@/lib/seo/metadata';
 
 export const dynamicParams = false;
@@ -29,7 +31,7 @@ export default async function SeoSheetPage(props: { params: Promise<{ slug: stri
   const params = await props.params;
   const s = seoSheetBySlug(params.slug);
   if (!s) notFound();
-  const related = relatedSheets(s.slug);
+  const related = relatedSheets(s.slug, 8);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -76,16 +78,10 @@ export default async function SeoSheetPage(props: { params: Promise<{ slug: stri
 
         <section className="py-14">
           <div className="max-w-[1120px] mx-auto px-4 sm:px-6">
-            <h2 className="text-3xl font-bold text-ink">Alte fișe gratuite</h2>
-            <ul className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              {related.map((r) => (
-                <li key={r.slug}>
-                  <Link href={`/fise/${r.slug}`} prefetch={false} className="block h-full rounded-xl bg-white border border-line px-4 py-3 font-bold text-ink hover:-translate-y-0.5 hover:shadow-md transition-transform">
-                    {r.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <h2 className="text-3xl font-bold text-ink">Fișe asemănătoare</h2>
+            <CardGrid className="mt-6">
+              {related.map((r) => <LibraryCard key={r.slug} entry={seoEntry(r)} classes />)}
+            </CardGrid>
             <Link href="/fise" className="mt-6 inline-flex items-center font-bold text-brand underline decoration-brand/30 underline-offset-4 hover:text-brand">
               Toate fișele <ArrowRight className="w-4 h-4 ml-1" aria-hidden />
             </Link>

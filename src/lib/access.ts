@@ -11,6 +11,7 @@ import { isFreeM34Item, isM34Item } from '@/lib/worksheet/m34';
 import { isFreeR34Item, isR34Item } from '@/lib/worksheet/r34';
 import { isFreeWordItem, isWordItem } from '@/lib/worksheet/word-sets';
 import { isEn2Item } from '@/lib/worksheet/en2';
+import { isFreeMoreItem, isMoreItem } from '@/lib/worksheet/more-sets';
 import { isFreeLitItem, isLitItem } from '@/lib/worksheet/lit-sets';
 
 /**
@@ -69,6 +70,8 @@ export function isItemAllowed(item: string, category: ContentCategory, tier: Tie
       // „Citire și scriere” ("read:<kind>:<set>"): the first set of each class (CP 1, I 1, II 1) of each kind
       // the word work of „Citire și scriere” (word-sets.ts): the first set of each class of each kind, the same rule
       if (isWordItem(item)) return isFreeWordItem(item);
+      // „Găsește greșeala”, the problems with names, „Pare și impare”, „Compară o sumă” (more-sets.ts): the same rule; „o literă” by its letter
+      if (isMoreItem(item)) return isFreeMoreItem(item, (l) => isItemAllowed(l, 'letters', tier));
       // „Completează textul”, „Vocalele”, „Cu ce sunet începe?”, „Lipește silabele” (lit-sets.ts): the same rule; the teacher's text is free
       if (isLitItem(item)) return isFreeLitItem(item);
       if (kind === 'read') {

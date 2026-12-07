@@ -58,6 +58,8 @@ export function configForSaving(config: WorksheetConfig): WorksheetConfig {
     customWords,
     customTitle: mentionsName(config.customTitle ?? '', name) ? '' : config.customTitle ?? '',
   };
+  // the children's names of the problems (name-problems.ts) stay in this browser
+  delete out.problemNames;
   if (config.wordPictures) {
     out.wordPictures = Object.fromEntries(Object.entries(config.wordPictures).filter(([w]) => !isChildName(w, name)));
   }

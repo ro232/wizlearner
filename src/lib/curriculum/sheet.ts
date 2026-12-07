@@ -207,6 +207,45 @@ const RULES: Record<string, Rule> = {
   'sent:2': { I: school(CLR, 'I', '4.2') },
   'sent:3': { I: school(CLR, 'I', '4.2') },
   'sent:4': { II: school(CLR, 'II', '4.2') },
+  // „Găsește greșeala” (more-pages.ts, spot-error.ts): the word read letter by letter, the wrong letter found, the word written
+  // right on the row. CP 3.1 „Recunoașterea unor cuvinte uzuale, din universul apropiat, scrise cu litere mari și mici de tipar”;
+  // I 3.1 „Citirea unor cuvinte și propoziții scurte, scrise cu litere de tipar sau de mână” and 4.1 „Scrierea literelor de mână”
+  // (the word rewritten in handwriting); II 4.1 „Scrierea unor mesaje, în diverse contexte de comunicare” (contents: „Scrierea
+  // corectă a cuvintelor”). „O literă” (errl) follows the sheet's class.
+  'err:1': { CP: school(CLR, 'CP', '3.1') },
+  'err:2': { CP: school(CLR, 'CP', '3.1') },
+  'err:3': { I: [school(CLR, 'I', '3.1'), school(CLR, 'I', '4.1')] },
+  'err:4': { I: [school(CLR, 'I', '3.1'), school(CLR, 'I', '4.1')] },
+  'err:5': { II: school(CLR, 'II', '4.1') },
+  'err:6': { II: school(CLR, 'II', '4.1') },
+  errl: { CP: school(CLR, 'CP', '3.1'), I: [school(CLR, 'I', '3.1'), school(CLR, 'I', '4.1')], II: school(CLR, 'II', '4.1') },
+  // „Probleme cu numele copiilor”, „Săptămâna lui…” (name-problems.ts): 5.2 in each class, as „Probleme cu imagini” —
+  // CP adds or takes away 2–5 in 0–10 („…cu 1-5 unități în concentrul 0-31”), I 0–20 / 0–100, II a ± b and a · b, a : b in 0–100
+  'kids:1': { CP: school(MEM, 'CP', '5.2') },
+  'kids:2': { I: school(MEM, 'I', '5.2') },
+  'kids:3': { I: school(MEM, 'I', '5.2') },
+  'kids:4': { II: school(MEM, 'II', '5.2') },
+  'kidw:1': { CP: school(MEM, 'CP', '5.2') },
+  'kidw:2': { I: school(MEM, 'I', '5.2') },
+  'kidw:3': { I: school(MEM, 'I', '5.2') },
+  'kidw:4': { II: school(MEM, 'II', '5.2') },
+  // „Pare și impare” (parity.ts): the pairs of clasa pregătitoare are counting two by two with objects, CP 1.5 „Efectuarea de adunări
+  // repetate/ scăderi repetate prin numărare și reprezentări obiectuale în concentrul 0-31”; the even and odd numbers of clasa I and
+  // a II-a go with the order of the numbers, I 1.3 „Ordonarea numerelor în concentrul 0-100…”, II 1.3 „…în concentrul 0-1000…”
+  'par:1': { CP: school(MEM, 'CP', '1.5') },
+  'par:2': { I: school(MEM, 'I', '1.3') },
+  'par:3': { I: school(MEM, 'I', '1.3') },
+  'par:4': { I: school(MEM, 'I', '1.3') },
+  'par:5': { I: school(MEM, 'I', '1.3') },
+  'par:6': { II: school(MEM, 'II', '1.3') },
+  'par:7': { II: school(MEM, 'II', '1.3') },
+  'par:8': { II: school(MEM, 'II', '1.3') },
+  // „Compară o sumă cu un număr / două sume” (compare-sums.ts): comparing (1.2) after adding or subtracting (1.4), in the class's range
+  'cmps:1': { CP: [school(MEM, 'CP', '1.2'), school(MEM, 'CP', '1.4')] },
+  'cmps:2': { I: [school(MEM, 'I', '1.2'), school(MEM, 'I', '1.4')] },
+  'cmps:3': { I: [school(MEM, 'I', '1.2'), school(MEM, 'I', '1.4')] },
+  'cmps:4': { II: [school(MEM, 'II', '1.2'), school(MEM, 'II', '1.4')] },
+  'cmps:5': { II: [school(MEM, 'II', '1.2'), school(MEM, 'II', '1.4')] },
   // ── the other math topics (multiply.ts, clock.ts, calendar-pages.ts, measure.ts, fractions.ts, figures.ts)
   // „Grupe egale”: CP 1.5 „Efectuarea de adunări repetate/ scăderi repetate prin numărare și reprezentări
   // obiectuale în concentrul 0-31”, I 1.5 the same „…în concentrul 0-100”; in 0–1000 the sheet also writes the

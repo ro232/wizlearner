@@ -135,11 +135,12 @@ function numberDisc(ops: DrawOp[], cx: number, cy: number, n: number): void {
 }
 
 /**
- * A word on a writing row: print letters in clasa pregătitoare (glyphs, as on the letter sheets), joined handwriting
- * from clasa I. `dashed`: the light model to trace. Returns the ops and the width.
+ * The light model of a word on a writing row, to write over: print letters in clasa pregătitoare (glyphs, as on the
+ * letter sheets), joined handwriting from clasa I (solid and light: a dashed handwriting is many small pieces, heavy in
+ * the small pictures of the cards and no clearer on paper). Returns the ops and the width.
  */
-function modelWord(level: LitLevel, text: string, x: number, baseline: number, s: number, dashed: boolean): { ops: DrawOp[]; width: number } {
-  if (level !== 'CP') return cursiveLine(text, x, baseline, s, TRACE, dashed);
+function modelWord(level: LitLevel, text: string, x: number, baseline: number, s: number): { ops: DrawOp[]; width: number } {
+  if (level !== 'CP') return cursiveLine(text, x, baseline, s, TRACE);
   const ops: DrawOp[] = [];
   let cx = x;
   text.split(' ').forEach((word, i) => {
@@ -152,12 +153,33 @@ function modelWord(level: LitLevel, text: string, x: number, baseline: number, s
 
 /** The width a text takes written on the rows of a class (print glyphs, or joined handwriting), mm. */
 function writtenWidth(level: LitLevel, text: string, s: number): number {
-  return modelWord(level, text, 0, 0, s, false).width;
+  return modelWord(level, text, 0, 0, s).width;
 }
 
-/** A box with a word in each of its letters: the text centred in a cell of width `cell` per letter. */
-function spacedLetters(ops: DrawOp[], letters: string[], x: number, baseline: number, cell: number, size: number, color = INK): void {
-  letters.forEach((ch, i) => ops.push({ t: 'text', x: x + i * cell + cell / 2, y: baseline, text: ch, size, fill: color, weight: 'bold', align: 'center' }));
+/** Between the letters of a word spaced out for circling: two no-break spaces (never folded by the SVG preview). */
+const LETTER_GAP = '\u00A0\u00A0';
+/** The width of a no-break space of Nunito, per mm of font size (as the space). */
+const NBSP_EM = 0.271;
+/** The width of a thin space (U+2009) of Nunito Bold, per mm of font size. */
+const THIN_EM = 0.2;
+
+/** The width of a word spaced out letter by letter, mm. */
+const spacedWidth = (letters: string[], size: number) => letters.reduce((a, ch) => a + textW(ch, size), 0) + (letters.length - 1) * 2 * NBSP_EM * size;
+
+/**
+ * A word spaced out letter by letter, as one text (two no-break spaces between the letters), from `x`; returns the centre
+ * of each letter (for the rings of the example).
+ */
+function spacedWord(ops: DrawOp[], letters: string[], x: number, baseline: number, size: number): number[] {
+  ops.push({ t: 'text', x, y: baseline, text: letters.join(LETTER_GAP), size, fill: INK, weight: 'bold' });
+  const centres: number[] = [];
+  let cx = x;
+  for (const ch of letters) {
+    const w = textW(ch, size);
+    centres.push(cx + w / 2);
+    cx += w + 2 * NBSP_EM * size;
+  }
+  return centres;
 }
 
 /**
@@ -388,32 +410,33 @@ function vowcPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const top = frame(ops, config, LIT_KIND_TITLES.vowc, litInstruction(config, `vowc:${n}`), 'Citește cuvântul, apoi trage un cerc în jurul fiecărei vocale. Primul cuvânt este exemplul.');
   const gy = top + 1 + vowelStrip(ops, config, level, top + 1) + 4;
   const words = vowcWords(n);
-  const longest = Math.max(...words.map((w) => [...w.word].length));
+  const shown = words.map((w) => [...rc(w.word)]);
+  const widest = Math.max(...shown.map((l) => spacedWidth(l, 1)));
   const gapX = 6;
   // two columns while the letters stay large enough to circle, else one card a row
-  const cols = ((W - 2 * M - gapX) / 2 - 24 - 14) / longest >= 6.4 ? 2 : 1;
+  const cols = ((W - 2 * M - gapX) / 2 - 24 - 14) / widest >= 6.6 ? 2 : 1;
   const rows = Math.ceil(words.length / cols);
   const cardW = (W - 2 * M - gapX * (cols - 1)) / cols;
   const rowGap = cols === 2 ? 3.5 : 2.2;
   const cardH = (BOTTOM - gy) / rows - rowGap;
-  const pic = Math.min(24, cardH - 3);
+  const pic = Math.min(26, cardH - 3);
   const room = cardW - pic - 14;
-  const cell = Math.min(10, room / longest, cardH * 0.62);
-  const size = Math.min(8.4, cell * 0.95);
+  const size = Math.min(9, room / widest, cardH * 0.5);
   words.forEach((w, i) => {
     const x = M + (i % cols) * (cardW + gapX);
     const y = gy + Math.floor(i / cols) * (cardH + rowGap);
     const cy = y + cardH / 2;
     ops.push({ t: 'rect', x, y, w: cardW, h: cardH, rx: 3, fill: PAPER, stroke: CELL_STROKE, strokeWidth: 0.5 });
     ops.push(...iconOps(w.picture, x + 4 + pic / 2, cy, pic));
-    const letters = [...rc(w.word)];
+    const letters = shown[i];
     // centred in a card of two columns; from the same left edge, one under the other, in a card a row
-    const lx = x + pic + 9 + (cols === 2 ? (room - letters.length * cell) / 2 : 2);
-    const base = cy + size * 0.36;
-    spacedLetters(ops, letters, lx, base, cell, size);
+    const lx = x + pic + 9 + (cols === 2 ? (room - spacedWidth(letters, size)) / 2 : 2);
+    const centres = spacedWord(ops, letters, lx, cy + size * 0.36, size);
     if (i === 0) {
       letters.forEach((ch, k) => {
-        if (isVowel(ch)) ops.push(exampleRing(lx + k * cell + cell / 2 - Math.min(cell, size * 1.05) / 2, cy - size * 0.62, Math.min(cell, size * 1.05), size * 1.24));
+        // as wide as the letter and a little air, within the spaces around it
+        const ring = Math.max(textW(ch, size) + size * 0.42, size * 0.62);
+        if (isVowel(ch)) ops.push(exampleRing(centres[k] - ring / 2, cy - size * 0.62, ring, size * 1.24));
       });
       exampleTag(ops, x + cardW - 3, y + cardH - 2.2, 'right');
     }
@@ -423,6 +446,35 @@ function vowcPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   return { width: W, height: H, ops };
 }
 
+/**
+ * A word with its vowels as empty boxes: the consonants between them as written (one text for each run, so the word
+ * reads as a word), a box for each vowel. Returns its pieces from x = 0 and its width.
+ */
+function vowelGapWord(letters: string[], fs: number): { width: number; parts: { x: number; text: string; box: boolean; w: number }[] } {
+  const parts: { x: number; text: string; box: boolean; w: number }[] = [];
+  const bw = fs * 0.95;
+  const pad = fs * 0.28;
+  let x = 0;
+  let run = '';
+  const flush = () => {
+    if (!run) return;
+    parts.push({ x, text: run, box: false, w: textW(run, fs) });
+    x += textW(run, fs);
+    run = '';
+  };
+  for (const ch of letters) {
+    if (!isVowel(ch)) {
+      run += ch;
+      continue;
+    }
+    flush();
+    parts.push({ x: x + pad, text: ch, box: true, w: bw });
+    x += bw + 2 * pad;
+  }
+  flush();
+  return { width: x, parts };
+}
+
 function vowmPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
   const level = LIT_LEVELS.vowm[n - 1];
@@ -430,34 +482,36 @@ function vowmPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const top = frame(ops, config, LIT_KIND_TITLES.vowm, litInstruction(config, `vowm:${n}`), 'Spune numele imaginii și completează cuvântul cu vocalele lui. Primul cuvânt este exemplul.');
   const gy = top + 1 + vowelStrip(ops, config, level, top + 1) + 4;
   const words = vowmWords(n);
-  const longest = Math.max(...words.map((w) => [...w.word].length));
+  const shown = words.map((w) => [...rc(w.word)]);
+  const widest = Math.max(...shown.map((l) => vowelGapWord(l, 1).width));
   const gapX = 6;
   const twoW = (W - 2 * M - gapX) / 2;
-  // two columns while the boxes stay large, else one card a row
-  const cols = (twoW - 22 - 12) / longest >= 7.6 ? 2 : 1;
+  // two columns while the letters stay large, else one card a row
+  const cols = (twoW - 22 - 12) / widest >= 7.4 ? 2 : 1;
   const rows = Math.ceil(words.length / cols);
   const cardW = cols === 2 ? twoW : W - 2 * M;
   const rowGap = cols === 2 ? 4 : 2.5;
   const cardH = (BOTTOM - gy) / rows - rowGap;
   const pic = Math.min(cols === 2 ? 22 : 26, cardH - 4);
   const room = cardW - pic - 14;
-  const cell = Math.min(11, room / longest, (cardH - 4) / 1.18);
+  const fs = Math.min(10, room / widest, (cardH - 5) / 1.6);
   words.forEach((w, i) => {
     const x = M + (i % cols) * (cardW + gapX);
     const y = gy + Math.floor(i / cols) * (cardH + rowGap);
     const cy = y + cardH / 2;
     ops.push({ t: 'rect', x, y, w: cardW, h: cardH, rx: 3, fill: PAPER, stroke: CELL_STROKE, strokeWidth: 0.5 });
     ops.push(...iconOps(w.picture, x + 4 + pic / 2, cy, pic));
-    const letters = [...rc(w.word)];
-    const bx0 = x + pic + 10 + (cols === 2 ? (room - letters.length * cell) / 2 : 0);
-    const bh = cell * 1.18;
-    const fs = bh / 1.6;
-    letters.forEach((ch, k) => {
-      const bx = bx0 + k * cell;
-      const vowel = isVowel(ch);
-      ops.push({ t: 'rect', x: bx + 0.4, y: cy - bh / 2, w: cell - 0.8, h: bh, rx: 1, fill: PAPER, stroke: vowel ? INK : CELL_STROKE, strokeWidth: vowel ? 0.6 : 0.5 });
-      if (!vowel || i === 0) ops.push({ t: 'text', x: bx + cell / 2, y: cy + fs * 0.36, text: ch, size: fs, fill: vowel ? TRACE : INK, weight: 'bold', align: 'center' });
-    });
+    const word = vowelGapWord(shown[i], fs);
+    const x0 = x + pic + 10 + (cols === 2 ? (room - word.width) / 2 : 0);
+    const bh = fs * 1.5;
+    for (const p of word.parts) {
+      if (!p.box) {
+        ops.push({ t: 'text', x: x0 + p.x, y: cy + fs * 0.36, text: p.text, size: fs, fill: INK, weight: 'bold' });
+        continue;
+      }
+      ops.push({ t: 'rect', x: x0 + p.x, y: cy - bh / 2, w: p.w, h: bh, rx: 1, fill: PAPER, stroke: INK, strokeWidth: 0.55 });
+      if (i === 0) ops.push({ t: 'text', x: x0 + p.x + p.w / 2, y: cy + fs * 0.36, text: p.text, size: fs, fill: TRACE, weight: 'bold', align: 'center' });
+    }
     if (i === 0) exampleTag(ops, x + cardW - 3, y + cardH - 2.2, 'right');
   });
   adultNote(ops, `Imaginile, în ordine: ${words.map((w) => w.word).join(', ')}.`);
@@ -493,7 +547,7 @@ function vowsPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const set = sortSet(n);
   const letters = set.by === 'letter';
   const help = letters
-    ? 'Citește fiecare literă: vocalele merg în căsuța VOCALE, celelalte în căsuța CONSOANE. Prima literă este exemplul.'
+    ? 'Vocalele merg la VOCALE, celelalte litere la CONSOANE. Prima literă este exemplul.'
     : set.by === 'first'
       ? 'Uită-te la prima literă a cuvântului: este vocală sau consoană? Primul cuvânt este exemplul.'
       : 'Uită-te la ultima literă a cuvântului: este vocală sau consoană? Primul cuvânt este exemplul.';
@@ -525,7 +579,7 @@ function vowsPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
     adultNote(ops, AI_NOTE);
   } else {
     // the words with their pictures, in two rows of five cards
-    const perRow = 5;
+    const perRow = 4;
     const gap = 3;
     const cw = (W - 2 * M - (perRow - 1) * gap) / perRow;
     const ch = 30;
@@ -541,7 +595,7 @@ function vowsPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
     const labels: [string, string] = set.by === 'first' ? ['Încep cu o vocală', 'Încep cu o consoană'] : ['Se termină cu o vocală', 'Se termină cu o consoană'];
     const boxes = sortBoxes(ops, config, level, labels, y, BOTTOM, false);
     const bx = boxes.x[firstVowel ? 0 : 1] + 7;
-    ops.push(...modelWord(level, first, bx, boxes.baselines[0], boxes.s, true).ops);
+    ops.push(...modelWord(level, first, bx, boxes.baselines[0], boxes.s).ops);
     exampleTag(ops, boxes.x[firstVowel ? 0 : 1] + boxes.w - 4, boxes.baselines[0] - 1, 'right');
     adultNote(ops, AI_NOTE);
   }
@@ -556,27 +610,27 @@ function vownPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const top = frame(ops, config, LIT_KIND_TITLES.vown, litInstruction(config, `vown:${n}`), 'Încercuiește întâi vocalele, apoi numără-le. Primul cuvânt este exemplul.');
   const gy = top + 1 + vowelStrip(ops, config, level, top + 1) + 4;
   const words = vownWords(n);
-  const longest = Math.max(...words.map((w) => [...w.word].length));
+  const shown = words.map((w) => [...rc(w.word)]);
+  const widest = Math.max(...shown.map((l) => spacedWidth(l, 1)));
   const gapX = 6;
   // two columns while the letters stay large enough to circle, else one card a row
-  const cols = ((W - 2 * M - gapX) / 2 - 18 - 14 - 14) / longest >= 6 ? 2 : 1;
+  const cols = ((W - 2 * M - gapX) / 2 - 16 - 12 - 20) / widest >= 5.8 ? 2 : 1;
   const rows = Math.ceil(words.length / cols);
   const cardW = (W - 2 * M - gapX * (cols - 1)) / cols;
   const rowGap = cols === 2 ? 3.5 : 2.2;
   const cardH = (BOTTOM - gy) / rows - rowGap;
-  const pic = Math.min(cols === 2 ? 18 : 22, cardH - 3);
-  const box = Math.min(cols === 2 ? 14 : 16, cardH - 4);
-  const room = cardW - pic - box - (cols === 2 ? 14 : 18);
-  const cell = Math.min(8.4, room / longest, cardH * 0.6);
-  const size = Math.min(7.4, cell * 0.95);
+  const pic = Math.min(cols === 2 ? 16 : 22, cardH - 3);
+  const box = Math.min(cols === 2 ? 12 : 16, cardH - 4);
+  const room = cardW - pic - box - 20;
+  const size = Math.min(8, room / widest, cardH * 0.5);
   words.forEach((w, i) => {
     const x = M + (i % cols) * (cardW + gapX);
     const y = gy + Math.floor(i / cols) * (cardH + rowGap);
     const cy = y + cardH / 2;
     ops.push({ t: 'rect', x, y, w: cardW, h: cardH, rx: 3, fill: PAPER, stroke: CELL_STROKE, strokeWidth: 0.5 });
     ops.push(...iconOps(w.picture, x + 4 + pic / 2, cy, pic));
-    const letters = [...rc(w.word)];
-    spacedLetters(ops, letters, x + pic + 8 + (cols === 2 ? (room - letters.length * cell) / 2 : 2), cy + size * 0.36, cell, size);
+    const letters = shown[i];
+    spacedWord(ops, letters, x + pic + 8 + (cols === 2 ? (room - spacedWidth(letters, size)) / 2 : 2), cy + size * 0.36, size);
     const bx = x + cardW - box - 4;
     ops.push({ t: 'rect', x: bx, y: cy - box / 2, w: box, h: box, rx: 2, fill: PAPER, stroke: INK, strokeWidth: 0.6 });
     if (i === 0) {
@@ -603,39 +657,62 @@ function iniPage(config: WorksheetConfig, mode: IniMode, stage: string, tier: Ti
     choose ? 'Spune numele imaginii și ascultă primul sunet. Prima imagine este exemplul.' : 'Spune numele imaginii, ascultă primul sunet și scrie litera de mână. Prima imagine este exemplul.',
   );
   const cards = iniCards(mode, stage);
-  const cols = 3;
+  // two columns of cards: the picture on the left, the three letters (or the writing row) on the right
+  const cols = 2;
   const rows = Math.ceil(cards.length / cols);
   const gy = top + 2;
-  const cw = (W - 2 * M) / cols;
-  const ch = (BOTTOM - gy) / rows;
-  const r = 5.6;
+  const gapX = 5;
+  const cw = (W - 2 * M - gapX) / cols;
+  const rowGap = 4;
+  const ch = (BOTTOM - gy) / rows - rowGap;
+  const pic = Math.min(32, ch - 8);
   // the writing row of clasa I, larger than in the notebook: one letter, written by a child of six
-  const s = 0.13;
-  const bandH = choose ? 2 * r + 5 : rowAbove(s) + rowBelow('I', s) + 5;
-  const pic = Math.min(cw - 16, ch - bandH - 7);
+  const s = 0.16;
   cards.forEach((card, i) => {
-    const x = M + (i % cols) * cw;
-    const y = gy + Math.floor(i / cols) * ch;
-    ops.push({ t: 'rect', x: x + 1.5, y: y + 1.5, w: cw - 3, h: ch - 3, rx: 4, stroke: CELL_STROKE, strokeWidth: 0.5 });
-    ops.push(...iconOps(card.word.picture, x + cw / 2, y + 3.5 + pic / 2, pic));
-    const bandY = y + ch - bandH - 1.5;
+    const x = M + (i % cols) * (cw + gapX);
+    const y = gy + Math.floor(i / cols) * (ch + rowGap);
+    const cy = y + ch / 2;
+    ops.push({ t: 'rect', x, y, w: cw, h: ch, rx: 4, fill: PAPER, stroke: CELL_STROKE, strokeWidth: 0.5 });
+    ops.push(...iconOps(card.word.picture, x + 5 + pic / 2, cy, pic));
+    const rx = x + pic + 12;
+    const rw = x + cw - 5 - rx;
     if (choose) {
-      const cy = bandY + r + 2;
-      card.choices.forEach((l, k) => {
-        const cx = x + cw / 2 + (k - 1) * (2 * r + 6);
-        const right = i === 0 && l === card.word.initial;
-        ops.push({ t: 'circle', cx, cy, r, fill: SOFT, stroke: right ? ACCENT : CELL_STROKE, strokeWidth: right ? 0.9 : 0.5 });
-        ops.push({ t: 'text', x: cx, y: cy + 2.3, text: caseOf(config, l), size: 6.2, fill: INK, weight: 'bold', align: 'center' });
+      // the three letters on one soft band, far enough apart to circle one
+      const size = 9;
+      const letters = card.choices.map((l) => caseOf(config, l));
+      const bandH = size * 1.9;
+      ops.push({ t: 'rect', x: rx, y: cy - bandH / 2, w: rw, h: bandH, rx: bandH / 2, fill: SOFT, stroke: CELL_STROKE, strokeWidth: 0.5 });
+      const centres = letters.map((_, k) => rx + (rw * (k + 0.5)) / 3);
+      const nb = THIN_EM * size;
+      // one text: the letters with thin spaces between them, so that each one sits about on its centre
+      let text = '';
+      const x0 = centres[0] - textW(letters[0], size) / 2;
+      let at = x0;
+      const starts: number[] = [];
+      letters.forEach((l, k) => {
+        if (k) {
+          const spaces = Math.max(1, Math.round((centres[k] - textW(l, size) / 2 - at) / nb));
+          text += '\u2009'.repeat(spaces);
+          at += spaces * nb;
+        }
+        starts.push(at);
+        text += l;
+        at += textW(l, size);
       });
-      if (i === 0) exampleTag(ops, x + cw - 4, y + 7, 'right');
+      ops.push({ t: 'text', x: x0, y: cy + size * 0.36, text, size, fill: INK, weight: 'bold' });
+      if (i === 0) {
+        // the ring of the example around the right letter, where the text puts it
+        const k = card.choices.indexOf(card.word.initial);
+        const ring = size * 1.35;
+        ops.push(exampleRing(starts[k] + textW(letters[k], size) / 2 - ring / 2, cy - ring / 2 - 0.4, ring, ring));
+        exampleTag(ops, x + cw - 3, y + ch - 2.2, 'right');
+      }
     } else {
-      const rw = 40;
-      const rx = x + cw / 2 - rw / 2;
-      const baseline = bandY + 2 + rowAbove(s);
+      const baseline = cy + (rowAbove(s) - rowBelow('I', s)) / 2;
       ops.push(...rulingOps('I', rx, rw, baseline, s));
       if (i === 0) {
-        ops.push(...cursiveLine(card.word.initial.toLocaleLowerCase('ro'), rx + 12, baseline, s, TRACE, true).ops);
-        exampleTag(ops, x + cw - 4, y + 7, 'right');
+        ops.push(...cursiveLine(card.word.initial.toLocaleLowerCase('ro'), rx + 6, baseline, s, TRACE).ops);
+        exampleTag(ops, x + cw - 3, y + ch - 2.2, 'right');
       }
     }
   });
@@ -650,6 +727,13 @@ function iniPage(config: WorksheetConfig, mode: IniMode, stage: string, tier: Ti
 }
 
 // ───────────────────────── Lipește silabele ─────────────────────────
+
+/** „+” and „=” between the syllables, drawn (lines, light to print and to show in the small pictures of the cards). */
+function signOps(sign: '+' | '=', cx: number, cy: number): DrawOp[] {
+  const r = 1.5;
+  const line = (x1: number, y1: number, x2: number, y2: number): DrawOp => ({ t: 'line', x1, y1, x2, y2, stroke: INK, strokeWidth: 0.55 });
+  return sign === '+' ? [line(cx - r, cy, cx + r, cy), line(cx, cy - r, cx, cy + r)] : [line(cx - r, cy - 0.8, cx + r, cy - 0.8), line(cx - r, cy + 0.8, cx + r, cy + 0.8)];
+}
 
 function sjoinPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
@@ -686,19 +770,19 @@ function sjoinPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
     }
     w.syllables.forEach((sy, k) => {
       if (k) {
-        ops.push({ t: 'text', x: x + plusW / 2, y: cy + 2, text: '+', size: 5.6, fill: INK, weight: 'bold', align: 'center' });
+        ops.push(...signOps('+', x + plusW / 2, cy));
         x += plusW;
       }
       tile(ops, x, cy - th / 2, tw, th, rc(sy), size);
       x += tw;
     });
-    ops.push({ t: 'text', x: x + plusW / 2, y: cy + 2, text: '=', size: 5.6, fill: INK, weight: 'bold', align: 'center' });
+    ops.push(...signOps('=', x + plusW / 2, cy));
     x += plusW + 1;
     // the writing row: its body in the middle of the row
     const baseline = cy + (rowAbove(s) - rowBelow(level, s)) / 2;
     ops.push(...rulingOps(level, x, W - M - x, baseline, s));
     if (i === 0) {
-      ops.push(...modelWord(level, rc(w.word), x + 3, baseline, s, true).ops);
+      ops.push(...modelWord(level, rc(w.word), x + 3, baseline, s).ops);
       exampleTag(ops, W - M, y + rowH - 1.8, 'right');
     }
   });
@@ -778,7 +862,7 @@ function smatchPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
     }
     const baseline = cy + (rowAbove(s) - rowBelow(level, s)) / 2;
     ops.push(...rulingOps(level, rx, x + cellW - rx, baseline, s));
-    if (wi === 0) ops.push(...modelWord(level, rc(lay.words[0].word), rx + 3, baseline, s, true).ops);
+    if (wi === 0) ops.push(...modelWord(level, rc(lay.words[0].word), rx + 3, baseline, s).ops);
   });
   if (!pictures) adultNote(ops, `Cuvintele: ${lay.words.map((w) => w.word).join(', ')}.`);
   footer(ops, tier);

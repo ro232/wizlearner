@@ -6,6 +6,7 @@ import { CONTENT_UPDATED, absoluteUrl } from '@/lib/seo/site';
 import { HOW_TO_ITEMS, HOW_TO_ROOT, howToPath } from '@/lib/letters/slugs';
 import { isLiveLevel } from '@/lib/features';
 import { EN2_PATH } from '@/lib/en2-page';
+import { SEASONS, SEASON_ROOT } from '@/lib/catalog/seasons';
 
 /**
  * Not listed: „Caiet KDP” (/book, the owner's own tool, noindex) and the pages of clasa a III-a and
@@ -21,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/generator', 0.9, 'weekly'),
     page('/fise', 0.9, 'weekly'),
     page('/cauta', 0.8, 'weekly'),
+    ...SEASONS.map((s) => page(`${SEASON_ROOT}/${s.id}`, 0.7)),
     page('/grupa', 0.9),
     page('/nume', 0.8),
     page('/caiete', 0.8),

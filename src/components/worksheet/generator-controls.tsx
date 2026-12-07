@@ -25,6 +25,8 @@ import { MEM_KIND_TITLES, memItems, memShortLabel } from '@/lib/worksheet/mem-pa
 import { M34_KIND_TITLES, m34Items, m34ShortLabel } from '@/lib/worksheet/m34-pages';
 import { R34_KIND_TITLES, r34Items, r34ShortLabel } from '@/lib/worksheet/r34-pages';
 import { en2Items, en2ShortLabel } from '@/lib/worksheet/en2-pages';
+import { moreItems, moreShortLabel } from '@/lib/worksheet/more-pages';
+import { ProblemNamesField } from './problem-names-field';
 import { LIT_GROUP_TITLES, litItems, litShortLabel } from '@/lib/worksheet/lit-pages';
 import { LiteracyFields } from './literacy-fields';
 import { readingSetLevel } from '@/lib/worksheet/reading';
@@ -216,7 +218,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
       case 'prewrite':
         return [...PATTERN_IDS];
       case 'games':
-        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...litItems()];
+        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems()];
       default:
         return [];
     }
@@ -461,6 +463,9 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 ['anag', 'Literele unui cuvânt amestecate, imaginea lui și rândul pe care copilul scrie cuvântul.'],
                 ['sent', 'Cuvintele unei propoziții amestecate, cu literă mică și fără punct: copilul o scrie cu literă mare și punct.'],
               ] as const).map(([kind, text]) => ({ sec: 'citire', title: `Citire și scriere: ${WORD_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: wordShortLabel, tall: true })),
+              // „Găsește greșeala” (more-pages.ts): letters of many kinds, or one letter after its lesson
+              { sec: 'citire', title: 'Citire și scriere: găsește greșeala', text: 'Fiecare cuvânt are o literă greșită (b/d, m/n, ș/s…): copilul o încercuiește și scrie cuvântul corect pe rând; „unele corecte”: cuvintele bune primesc o bifă (CP = clasa pregătitoare, semestrul al II-lea).', items: allItems.filter((i) => i.startsWith('err:')), cols: 'grid-cols-2 sm:grid-cols-3', show: moreShortLabel, tall: true },
+              { sec: 'citire', title: 'Citire și scriere: găsește greșeala, o literă', text: 'Greșelile doar la litera aleasă, după lecția ei; cuvintele după clasa aleasă sus.', items: allItems.filter((i) => i.startsWith('errl:')), cols: 'grid-cols-2 sm:grid-cols-4', show: moreShortLabel, fold: true },
               // „Completează textul” (lit-pages.ts): the ready texts and the teacher's own, typed under the picker
               { sec: 'citire', title: LIT_GROUP_TITLES.cloze, text: 'Un text scurt cu goluri: patru texte gata scrise (CP = clasa pregătitoare) sau „Textul meu”, scris mai jos, cu cuvintele de completat între paranteze drepte.', items: allItems.filter((i) => i.startsWith('cloze:')), cols: 'grid-cols-2 sm:grid-cols-3', show: litShortLabel, tall: true },
               // Fișe distractive (fun-pages.ts)
@@ -523,6 +528,13 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 ['pict', 'Numără, colorează câte o căsuță pentru fiecare, apoi spune din care sunt mai multe (grădiniță).'],
                 ['more', 'Mai repede, mai cald, mai sus, mai întâi: încercuiește imaginea (grădiniță).'],
               ] as const).map(([kind, text]) => ({ sec: 'mem', title: `Matematică și explorare: ${MEM_KIND_TITLES[kind].toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: memShortLabel })),
+              // problems with the children's names, even and odd, comparing a sum (more-pages.ts)
+              ...([
+                ['kids', 'Probleme cu numele copiilor', 'Probleme de adunare și scădere (la clasa a II-a și grupe egale) cu numele copiilor scrise mai jos.'],
+                ['kidw', 'Săptămâna lui…', 'O problemă pe zi, de luni până vineri, cu primul copil (sau primii doi) din listă: „O săptămână cu Tudor”.'],
+                ['par', 'Pare și impare', 'Perechi (clasa pregătitoare), șiruri din doi în doi, numere pare de încercuit, numere de sortat.'],
+                ['cmps', 'Compară o sumă', 'Calculează, apoi pune semnul: 3 + 4 ☐ 6; la clasa a II-a, două sume.'],
+              ] as const).map(([kind, title, text]) => ({ sec: 'mem', title: `Matematică și explorare: ${title.toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: moreShortLabel })),
               // „Test de antrenament EN II” (en2-pages.ts): the three tests of clasa a II-a, each with its barem
               { sec: 'en2', title: 'Evaluarea Națională, clasa a II-a', text: 'Teste de antrenament ca la Evaluarea Națională: scris, citit, matematică și explorarea mediului, cu barem și calificative. Altă variantă la fiecare apăsare (planul complet). Fiecare test are mai multe pagini.', items: allItems.filter((i) => i.startsWith('en2:')), cols: 'grid-cols-3', show: en2ShortLabel, many: true },
               // Limba și literatura română, clasa a III-a și a IV-a (r34-pages.ts)
@@ -615,6 +627,8 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 Niciun joc cu acest nume aici. <a href={`/cauta?q=${encodeURIComponent(setFilter.trim())}`} className="font-bold text-blue-700 underline underline-offset-2">Caută în toate fișele</a>
               </p>
             )}
+            {/* „Probleme cu numele copiilor”, „Săptămâna lui…”: the names, kept in this browser only */}
+            <ProblemNamesField />
             {/* „Completează textul”: the options and the teacher's text; „Lipește silabele”: the pictures (lit-pages.ts) */}
             <LiteracyFields />
           </div>

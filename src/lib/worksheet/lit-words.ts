@@ -113,7 +113,7 @@ export const VOWC_POOLS: Pool[] = [
   { words: VOWEL_WORDS.filter(syl(2, 3)), must: { words: VOWEL_WORDS.filter((w) => syl(2, 3)(w) && GROUP.test(w.word)), least: 3 } },
   { words: VOWEL_WORDS.filter(syl(3, 4)), must: { words: VOWEL_WORDS.filter((w) => hasÂÎ(w) && syl(2, 3, 4)(w)), least: 2 } },
 ];
-export const VOWC_COUNT = 10;
+export const VOWC_COUNT = 8;
 
 /** „Completează vocalele”: words that end in a consonant — one or two syllables (CP), two, three (I), three or four (II). */
 export const VOWM_POOLS: Pool[] = [
@@ -130,14 +130,14 @@ export const VOWN_POOLS: Pool[] = [
   { words: VOWEL_WORDS.filter(syl(2, 3, 4)) },
   { words: VOWEL_WORDS.filter(syl(3, 4)), must: { words: VOWEL_WORDS.filter((w) => hasÂÎ(w) && syl(2, 3, 4)(w)), least: 2 } },
 ];
-export const VOWN_COUNT = 10;
+export const VOWN_COUNT = 8;
 
 /** `count` words of a pool for the variant: the ones that must be there first, then the others, in a mixed order. */
 function drawPool(pool: Pool, count: number, seed: string, variant: number, spreadBySyllables = false): PhonoWord[] {
   const rand = rng(seedOf(vkey(seed, variant)));
   const must = pool.must ? shuffle(pool.must.words, rand).slice(0, pool.must.least) : [];
   const rest = pool.words.filter((w) => !must.includes(w));
-  // the counting sheet mixes the lengths (not ten words of two syllables)
+  // the counting sheet mixes the lengths (not eight words of two syllables)
   const ordered = spreadBySyllables ? roundRobin(groupBy(rest, (w) => String(w.syllables.length)), rand) : shuffle(rest, rand);
   return shuffle([...must, ...ordered.slice(0, count - must.length)], rand);
 }
@@ -160,7 +160,7 @@ export interface SortSet {
   pictures?: string[];
 }
 
-/** The letters or words of a sorting set: half vowels (or words that start / end with one), the rest consonants. */
+/** The letters or words of a sorting set: five or six vowels among the letters; four words that start (end) with a vowel, four with a consonant. */
 export function sortSet(n: number, variant = currentVariant()): SortSet {
   const rand = rng(seedOf(vkey(`vows:${n}`, variant)));
   if (n <= 2) {
@@ -170,8 +170,8 @@ export function sortSet(n: number, variant = currentVariant()): SortSet {
   const by = n === 3 ? 'first' : 'last';
   const at = (w: PhonoWord) => (by === 'first' ? [...w.word][0] : [...w.word].pop()!);
   const pool = VOWEL_WORDS.filter(syl(2, 3));
-  const yes = shuffle(pool.filter((w) => isVowel(at(w))), rand).slice(0, 5);
-  const no = shuffle(pool.filter((w) => !isVowel(at(w))), rand).slice(0, 5);
+  const yes = shuffle(pool.filter((w) => isVowel(at(w))), rand).slice(0, 4);
+  const no = shuffle(pool.filter((w) => !isVowel(at(w))), rand).slice(0, 4);
   const words = shuffle([...yes, ...no], rand);
   return { things: words.map((w) => w.word), by, pictures: words.map((w) => w.picture) };
 }
@@ -185,7 +185,7 @@ export function sortKey(s: SortSet, thing: string): string {
 
 /** Never offered as a wrong choice: Ă and Â start almost no word; K Q W X Y are letters of other languages. */
 const NOT_A_CHOICE = new Set(['Ă', 'Â', 'K', 'Q', 'W', 'X', 'Y']);
-export const INI_COUNT = 12;
+export const INI_COUNT = 8;
 
 export interface IniCard {
   word: PhonoWord;
@@ -199,7 +199,7 @@ export function iniPool(mode: IniMode, stage: string): PhonoWord[] {
   return PHONO_WORDS.filter((w) => taught.has(w.initial));
 }
 
-/** The twelve cards of a page: the first letters mixed, each with two other letters already taught (mode c). */
+/** The eight cards of a page: the first letters mixed, each with two other letters already taught (mode c). */
 export function iniCards(mode: IniMode, stage: string, variant = currentVariant()): IniCard[] {
   const rand = rng(seedOf(vkey(`ini:${mode}:${stage}`, variant)));
   const taught = iniTaught(mode, stage).filter((l) => !NOT_A_CHOICE.has(l));

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectNoSidewaysScroll, watchErrors } from './helpers';
 
-const PAGES = ['/', '/evaluare-nationala-clasa-a-2-a', '/panou/cadru', '/panou/parinte', '/generator', '/caiete', '/nume', '/grupa', '/saptamana', '/cum-se-scrie', '/cum-se-scrie/a', '/book', '/fise', '/fise/litera-m', '/fise/litera-m-de-mana', '/preturi', '/cont', '/auth/login', '/confidentialitate', '/termeni'];
+const PAGES = ['/', '/evaluare-nationala-clasa-a-2-a', '/panou/cadru', '/panou/parinte', '/generator', '/caiete', '/nume', '/grupa', '/saptamana', '/cum-se-scrie', '/cum-se-scrie/a', '/book', '/fise', '/fise/litera-m', '/fise/litera-m-de-mana', '/cauta', '/fise-de-sezon/craciun', '/preturi', '/cont', '/auth/login', '/confidentialitate', '/termeni'];
 
 for (const path of PAGES) {
   test(`${path} opens cleanly`, async ({ page }) => {
@@ -116,7 +116,7 @@ test('no page scrolls sideways at any common width', async ({ page }, info) => {
   test.slow();
   for (const width of [320, 360, 390, 768, 810, 1024, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/evaluare-nationala-clasa-a-2-a', '/panou/cadru', '/panou/parinte', '/generator', '/caiete', '/nume', '/grupa', '/planse', '/programa', '/planificare', '/saptamana', '/cum-se-scrie', '/cum-se-scrie/a', '/book', '/fise', '/preturi', '/cont']) {
+    for (const path of ['/', '/evaluare-nationala-clasa-a-2-a', '/panou/cadru', '/panou/parinte', '/generator', '/caiete', '/nume', '/grupa', '/planse', '/programa', '/planificare', '/saptamana', '/cum-se-scrie', '/cum-se-scrie/a', '/book', '/fise', '/cauta', '/fise-de-sezon/craciun', '/preturi', '/cont']) {
       await page.goto(path, { waitUntil: 'networkidle' });
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(extra, `${path} at ${width}px scrolls sideways`).toBeLessThanOrEqual(1);
