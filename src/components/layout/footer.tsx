@@ -11,7 +11,7 @@ import { PAGE_NAMES, type NamedPage } from './nav-items';
  * owner's own tool, and the dashboards (the home page opens them).
  */
 export const FOOTER_LINKS: NamedPage[] = [
-  '/generator', '/cauta', '/grupa', '/saptamana', '/planificare', '/evaluare-nationala-clasa-a-2-a', '/planse', '/cum-se-scrie',
+  '/generator', '/cauta', '/grupa', '/saptamana', '/planificare', '/evaluare-nationala-clasa-a-2-a', '/planse', '/joaca', '/cum-se-scrie',
   '/nume', '/caiete', '/fise', '/fise-de-lucru', '/programa', '/advent', '/preturi',
 ];
 
