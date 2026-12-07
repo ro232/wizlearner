@@ -92,22 +92,3 @@ describe('the demo makes the sheets of /nume and /grupa', () => {
     expect(groupSheetCount('starter', 10)).toBe(10);
   });
 });
-
-describe('the demo hands its list to /grupa as the page’s own draft', () => {
-  it('without a draft: a first visit’s defaults with the names', async () => {
-    const { draftWithNames, parseGroupDraft } = await import('@/lib/saved-groups');
-    const d = draftWithNames(null, 'Ana\nȘtefan\nMaria');
-    expect(d).toMatchObject({ namesText: 'Ana\nȘtefan\nMaria', groupId: '', week: null, writtenInWeek: null, withFind: false, letterMode: 'uppercase' });
-    // what /grupa reads back is the same
-    expect(parseGroupDraft(JSON.stringify(d))).toEqual(d);
-  });
-
-  it('keeps the settings of a draft already there, as a new unsaved list', async () => {
-    const { draftWithNames } = await import('@/lib/saved-groups');
-    const old = draftWithNames(null, 'Vechi');
-    const mine = { ...old, groupId: 'g1', groupName: 'Grupa mare', levels: { Vechi: 'advanced' as const }, script: 'cursive' as const, week: 12, writtenInWeek: 14, withFind: true };
-    const d = draftWithNames(mine, 'Ana\nLuca');
-    // the same pages as the demo: one sheet per child, without the extra game pages
-    expect(d).toMatchObject({ namesText: 'Ana\nLuca', groupId: '', groupName: '', levels: {}, script: 'cursive', week: 12, writtenInWeek: 14, withFind: false });
-  });
-});

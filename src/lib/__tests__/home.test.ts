@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { landingPage } from '@/lib/seo/landing';
 import { POPULAR_SHEETS, sheetPage, sheetSvg } from '@/components/home/home-sheets';
+import { lettersText } from '@/components/home/home-week';
+import { homeWeekData } from '@/components/home/home-week-data';
+import { DOOR_THUMBS, doorThumbSvg } from '@/components/home/door-thumbs';
+import { TILE_ART, tileArtSvg as tileArtUrl } from '@/components/home/tile-art-ids';
+import { tileArtSvg, INK as TILE_INK, ACCENT as TILE_ACCENT, PAPER as TILE_PAPER } from '@/lib/tile-art';
+import { ACCENT, INK, PAPER } from '@/lib/worksheet/rows';
+import { itemConfig, itemHref, parseItemParam } from '@/lib/catalog/item-link';
+import { isSchoolLevel, type SchoolLevel } from '@/lib/curriculum/sheet';
+import { sanitizeConfig } from '@/stores/sanitize-config';
+import { SCHOOL_YEAR, SCHOOL_YEAR_CLASA_I, WEEKS_IN_YEAR, weekLabel, weekOfSchoolYear } from '@/lib/calendar';
 import { NAV_ITEMS, PAGE_NAMES, navHrefs, type NamedPage } from '@/components/layout/nav-items';
 import { FOOTER_LINKS } from '@/components/layout/footer';
 import { TOOLS } from '@/lib/catalog/tools';
@@ -25,18 +35,134 @@ describe('home page', () => {
     }
   });
 
-  it('has one h1, the demo in the hero, the role cards right under it, and loads no sheet engine', () => {
-    const src = home();
+  it('has one h1, the eight tiles first, then the name demo, and loads no sheet engine', () => {
+    expect(home()).toContain('<HomePage />');
+    const src = readFileSync('src/components/home/home-page.tsx', 'utf8');
     expect(src.match(/<h1[\s>]/g)).toHaveLength(1);
-    // the hero: the headline inside the demo, then the role cards
-    expect(src.indexOf('<HomeDemo')).toBeLessThan(src.indexOf('<h1'));
-    expect(src.indexOf('<Hero />')).toBeLessThan(src.indexOf('<RoleCards />'));
-    expect(src).toMatch(/<Link href="\/generator" prefetch=\{false\}[^>]*>Fă o fișă<\/Link>/);
+    const order = ['<Top />', '<NameDemo />', '<AdventBanner />', '<HowItWorks />', '<PopularSheets />'].map((t) => src.indexOf(t));
+    expect(order.every((at) => at > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(src).toContain('href="/cauta"');
-    expect(readFileSync('src/components/home/role-cards.tsx', 'utf8')).toContain('data-role-card={c.role}');
-    for (const f of ['src/app/page.tsx', 'src/components/home/home-sheets.ts', 'src/components/home/advent-banner.tsx']) {
-      expect(readFileSync(f, 'utf8'), f).not.toMatch(/from '@\/(lib\/(worksheet|glyphs|pdf)|components\/worksheet)\//);
+    // the first tile is an anchor to the demo's section, which puts the cursor in the field
+    const launcher = readFileSync('src/components/home/launcher.tsx', 'utf8');
+    expect(launcher).toContain("href: '#fisa-cu-numele', scrollTo: 'fisa-cu-numele'");
+    expect(src).toContain('<section id="fisa-cu-numele"');
+    expect(readFileSync('src/components/home/scroll-tile.tsx', 'utf8')).toContain('field?.focus({ preventScroll: true })');
+    // the dashboards stay one click away, and a click still remembers the role
+    const links = readFileSync('src/components/home/dashboard-links.tsx', 'utf8');
+    expect(links).toContain('data-role-card={l.role}');
+    expect(links).toContain('setRole(l.role)');
+    expect(src).toContain('<DashboardLinks ');
+    const light = [
+      'src/app/page.tsx',
+      'src/components/home/home-page.tsx',
+      'src/components/home/launcher.tsx',
+      'src/components/home/tile-art-ids.ts',
+      'src/components/home/week-tile.tsx',
+      'src/components/home/scroll-tile.tsx',
+      'src/components/home/home-sheets.ts',
+      'src/components/home/advent-banner.tsx',
+      'src/components/home/dashboard-links.tsx',
+      'src/components/home/door-thumbs.ts',
+      'src/components/home/trust-band.tsx',
+      'src/components/home/home-week.ts',
+      'src/components/home/use-school-week.ts',
+    ];
+    for (const f of light) {
+      const code = readFileSync(f, 'utf8').replace(/^import type .*$/gm, '');
+      expect(code, f).not.toMatch(/from '@\/(lib\/(worksheet|glyphs|pdf|tile-art)|components\/worksheet)\//);
+      expect(code, f).not.toMatch(/from '@\/lib\/tile-art'/);
     }
+  });
+
+  it('the tiles open pages that exist, each with a picture drawn by the sheet engine', () => {
+    const launcher = readFileSync('src/components/home/launcher.tsx', 'utf8');
+    const hrefs = [...launcher.matchAll(/href: '(\/[^']*)'/g)].map((m) => m[1]);
+    expect(new Set(hrefs.map((h) => h.split('?')[0]))).toEqual(new Set(['/cauta', '/grupa', '/generator', '/saptamana', '/cum-se-scrie']));
+    for (const href of hrefs) expect(existsSync(`src/app${href.split('?')[0]}/page.tsx`), href).toBe(true);
+    expect(launcher).toContain('href: EN2_PATH');
+    // „Litere”, „Cifre și matematică”: the generator opens on a real sheet of that kind (the links of /cauta)
+    const opened = hrefs.filter((h) => h.startsWith('/generator?'));
+    expect(opened).toHaveLength(2);
+    for (const href of opened) {
+      const params = new URLSearchParams(href.split('?')[1]);
+      const ref = parseItemParam(params.get('item'));
+      const level = params.get('clasa');
+      expect(ref, href).not.toBeNull();
+      expect(isSchoolLevel(level), href).toBe(true);
+      expect(itemHref(ref!, level as SchoolLevel), href).toBe(href.replace(':', '%3A'));
+      expect(sanitizeConfig(itemConfig(ref!, level as SchoolLevel)).selectedItems, href).toHaveLength(1);
+    }
+    expect(opened.map((h) => parseItemParam(new URLSearchParams(h.split('?')[1]).get('item'))?.category)).toEqual(['letters', 'numbers']);
+    // the pictures: real sheets (static SVGs) and big letters drawn by the renderer of the sheets
+    expect(launcher).toContain('<Sheet src="/nume/fisa.svg" />');
+    expect(launcher).toContain("<Stack src={doorThumbSvg('grupa')} />");
+    expect(launcher).toContain("<Sheet src={doorThumbSvg('evaluare')} />");
+    const route = readFileSync('src/app/miniaturi/[fisa]/semn.svg/route.ts', 'utf8');
+    expect(route).toContain('TILE_ART.map((fisa) => ({ fisa }))');
+    for (const id of TILE_ART) {
+      expect(tileArtUrl(id)).toBe(`/miniaturi/${id}/semn.svg`);
+      expect(launcher, id).toContain(`<Glyphs id="${id}" />`);
+      const svg = tileArtSvg(id);
+      expect(svg, id).toMatch(/^<svg preserveAspectRatio="xMidYMax meet" xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="/);
+      expect(svg, id).toContain('<path ');
+    }
+    // the colours of the drawn tiles are the sheets' own
+    expect([TILE_INK, TILE_ACCENT, TILE_PAPER]).toEqual([INK, ACCENT, PAPER]);
+    // „Toate fișele” says the same count as every other page (rounded down, catalog/count.ts)
+    expect(launcher).toContain('const all = sheetCountText();');
+  });
+
+  it('the sheet pictures of the tiles are static SVGs: /nume/fisa.svg and one per other sheet', () => {
+    const launcher = readFileSync('src/components/home/launcher.tsx', 'utf8');
+    expect(existsSync('src/app/nume/fisa.svg/route.ts')).toBe(true);
+    const route = readFileSync('src/app/miniaturi/[fisa]/fisa.svg/route.ts', 'utf8');
+    expect(route).toContain('DOOR_THUMBS.map((fisa) => ({ fisa }))');
+    for (const id of DOOR_THUMBS) {
+      expect(doorThumbSvg(id)).toBe(`/miniaturi/${id}/fisa.svg`);
+      expect(launcher, id).toContain(`doorThumbSvg('${id}')`);
+      expect(route, id).toMatch(new RegExp(`^  ${id}: \\(\\) =>`, 'm'));
+    }
+    // one name for the dynamic segment of /miniaturi: the cards of /cauta ([fisa]/route.ts) and the tiles share it
+    expect(readdirSync('src/app/miniaturi')).toEqual(['[fisa]']);
+  });
+
+  it('this week at school: the letters of both plans, week by week', () => {
+    const data = homeWeekData();
+    expect(data.weeks).toHaveLength(WEEKS_IN_YEAR);
+    data.weeks.forEach((w, i) => {
+      expect(w.label).toBe(weekLabel(i + 1));
+      expect(w.CP).toEqual(SCHOOL_YEAR[i].letters);
+      expect(w.I).toEqual(SCHOOL_YEAR_CLASA_I[i].letters);
+    });
+    // 7 December 2026 is in week 13: Â and B at clasa pregătitoare, J and V at clasa I
+    const week = weekOfSchoolYear(new Date(2026, 11, 7))!;
+    expect(week).toBe(13);
+    expect(lettersText(data.weeks[week - 1].CP)).toBe('Â și B');
+    expect(lettersText(data.weeks[week - 1].I)).toBe('J și V');
+    expect(lettersText(['T', 'ce', 'ci'])).toBe('T, ce și ci');
+    expect(lettersText([])).toBe('');
+  });
+
+  it('the calendar is not in the page’s first load', () => {
+    // a dynamic import, after the page is up
+    const hook = readFileSync('src/components/home/use-school-week.ts', 'utf8');
+    expect(hook).toContain("import('@/lib/calendar')");
+    for (const f of ['src/components/home/week-tile.tsx', 'src/components/home/home-week.ts', 'src/components/home/use-school-week.ts']) {
+      const code = readFileSync(f, 'utf8').replace(/^import type .*$/gm, '');
+      expect(code, f).not.toMatch(/from '@\/lib\/(calendar|planning\/|curriculum\/)/);
+    }
+  });
+
+  it('the trust lines say „Gratuit acum” only while everything is open', () => {
+    const trust = readFileSync('src/components/home/trust-band.tsx', 'utf8');
+    expect(trust).toContain("OPEN_ACCESS ? 'Gratuit acum' : 'Prima fișă gratuită'");
+    for (const text of ['După programa școlară', 'Fără cont', 'Numele copilului rămâne pe dispozitivul tău']) expect(trust, text).toContain(`text: '${text}'`);
+    // „rămâne pe dispozitivul tău”: the demo sends analytics its mode and a count, never what was typed
+    const engine = readFileSync('src/components/home/demo-engine.tsx', 'utf8');
+    const sent = [...engine.matchAll(/track\('demo_[a-z]+', \{([^}]*)\}/g)].map((m) => m[1]);
+    expect(sent).toEqual([" mode: 'copil', count: 1 "]);
+    expect(readFileSync('src/components/home/home-demo.tsx', 'utf8')).toContain("e.track('demo_typed', { mode: 'copil' })");
   });
 
   it('the demo loads its engine only with a dynamic import, never in the page’s first load', () => {
@@ -54,10 +180,8 @@ describe('home page', () => {
     // the PDF code of the share button is itself a dynamic import
     expect(readFileSync('src/lib/share-pdf.ts', 'utf8')).toContain("import('@/lib/pdf/generate-pdf')");
     // the input fields survive typing before hydration; the browser tests wait for data-ready
-    expect(demo.match(/useTypedBeforeHydration\(/g)).toHaveLength(2);
+    expect(demo.match(/useTypedBeforeHydration\(/g)).toHaveLength(1);
     expect(demo).toContain('data-ready=');
-    // links to the heavy routes are not fetched ahead of the click
-    expect(demo).toMatch(/<Link href="\/grupa" prefetch=\{false\}/);
   });
 });
 
@@ -101,7 +225,7 @@ describe('main menu', () => {
   it('„Temă pentru părinți” is hidden everywhere while it is switched off', () => {
     expect(HOMEWORK_ENABLED).toBe(false);
     expect(navHrefs()).not.toContain('/#tema');
-    expect(readFileSync('src/app/page.tsx', 'utf8')).toMatch(/HOMEWORK_ENABLED\s*\?\s*\{ id: 'tema'/);
+    expect(readFileSync('src/components/home/home-page.tsx', 'utf8')).toMatch(/HOMEWORK_ENABLED\s*\?\s*\{ id: 'tema'/);
     expect(readFileSync('src/components/homework/homework-dialog.tsx', 'utf8')).toMatch(/if \(!HOMEWORK_ENABLED\) return null;/);
     expect(readFileSync('src/app/tema/[token]/page.tsx', 'utf8')).toMatch(/if \(!homeworkEnabled\(\)\) notFound\(\);/);
   });
@@ -166,7 +290,7 @@ describe('dashboards', () => {
   });
 
   it('the dashboards, the menu and the home page cards do not import the sheet engine', () => {
-    const files = ['src/app/panou/cadru/page.tsx', 'src/app/panou/parinte/page.tsx', 'src/components/dashboard/dash-card.tsx', 'src/components/dashboard/other-role-link.tsx', 'src/lib/features.ts', 'src/lib/catalog/tools.ts', 'src/lib/en2-page.ts', 'src/components/home/role-cards.tsx', 'src/components/layout/navbar.tsx', 'src/components/layout/nav-items.ts', 'src/stores/role-store.ts', 'src/lib/role-links.ts', 'src/lib/advent-season.ts'];
+    const files = ['src/app/panou/cadru/page.tsx', 'src/app/panou/parinte/page.tsx', 'src/components/dashboard/dash-card.tsx', 'src/components/dashboard/other-role-link.tsx', 'src/lib/features.ts', 'src/lib/catalog/tools.ts', 'src/lib/en2-page.ts', 'src/components/home/launcher.tsx', 'src/components/home/dashboard-links.tsx', 'src/components/layout/navbar.tsx', 'src/components/layout/nav-items.ts', 'src/stores/role-store.ts', 'src/lib/role-links.ts', 'src/lib/advent-season.ts'];
     for (const f of files) expect(readFileSync(f, 'utf8'), f).not.toMatch(/from '@\/lib\/(worksheet|glyphs|pdf)\//);
   });
 });
