@@ -2,26 +2,21 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { LogIn, LogOut, User, Menu, X, ChevronDown, Search, GraduationCap, House, Check } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { LogIn, LogOut, User, Menu, X, ChevronDown, Search, Crown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Logo } from './logo';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useWorksheetStore } from '@/stores/worksheet-store';
 import { useAuth } from '@/hooks/use-auth';
-import { useRoleStore, ROLE_HOME, type Role } from '@/stores/role-store';
 import { adventBannerVisible } from '@/lib/advent-season';
 import { linkPrefetch } from '@/lib/role-links';
-import { navItemsFor, type NavGroup, type NavLink } from './nav-items';
+import { NAV_ITEMS, PAGE_NAMES, type NavGroup, type NavLink } from './nav-items';
+import { OPEN_ACCESS } from '@/lib/open-access';
 import { PackBadge } from '@/components/pack/pack-badge';
 
 const TIER_LABEL = { free: 'Gratuit', starter: 'Starter', full: 'Complet' } as const;
-
-
-const ROLE_LABEL: Record<Role, string> = { cadru: 'Cadru didactic', parinte: 'Părinte' };
-const ROLE_ICON = { cadru: GraduationCap, parinte: House } as const;
-export const ROLE_SWITCH_TITLE = 'Schimbă: cadru didactic / părinte';
 
 const isCurrent = (pathname: string, href: string) => !href.includes('#') && (pathname === href || pathname.startsWith(`${href}/`));
 
@@ -52,7 +47,6 @@ function NavDropdown({ group, links, open, onOpenChange, pathname }: {
   const button = useRef<HTMLButtonElement>(null);
   const focusFirst = useRef(false);
   const panelId = `nav-${group.id}`;
-  // a long list („Toate uneltele”) opens in two columns, from the right edge of its button
   const wide = links.length > 6;
 
   const items = () => Array.from(root.current?.querySelectorAll<HTMLAnchorElement>('[data-nav-item]') ?? []);
@@ -158,118 +152,16 @@ function NavDropdown({ group, links, open, onOpenChange, pathname }: {
   );
 }
 
-/**
- * „Schimbă: cadru didactic / părinte”, on the computer: a button with the current role that opens
- * the two choices (and „Fără rol”, the full menu). Shown only once a role is chosen.
- */
-function RoleSwitch({ role, open, onOpenChange, onPick }: {
-  role: Role;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onPick: (role: Role | null) => void;
-}) {
-  const root = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const Icon = ROLE_ICON[role];
-
-  useEffect(() => {
-    if (!open) return;
-    const outside = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) onOpenChange(false);
-    };
-    const escape = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.preventDefault();
-      onOpenChange(false);
-      button.current?.focus();
-    };
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('keydown', escape);
-    return () => {
-      document.removeEventListener('pointerdown', outside);
-      document.removeEventListener('keydown', escape);
-    };
-  }, [open, onOpenChange]);
-
-  return (
-    <div
-      ref={root}
-      className="relative hidden lg:block"
-      onBlur={(e) => {
-        if (open && !root.current?.contains(e.relatedTarget as Node | null)) onOpenChange(false);
-      }}
-    >
-      <button
-        ref={button}
-        type="button"
-        data-role-switch
-        aria-expanded={open}
-        aria-controls="rol-menu"
-        aria-label={`${ROLE_SWITCH_TITLE}. Acum: ${ROLE_LABEL[role].toLocaleLowerCase('ro')}`}
-        title={ROLE_SWITCH_TITLE}
-        onClick={() => onOpenChange(!open)}
-        className={cn(topItem, 'border border-line-strong bg-white', open && topCurrent)}
-      >
-        <Icon className="w-4 h-4" aria-hidden />
-        <span className="hidden xl:inline">{ROLE_LABEL[role]}</span>
-        <ChevronDown className={cn('w-3.5 h-3.5 transition-transform', open && 'rotate-180')} aria-hidden />
-      </button>
-      <div id="rol-menu" hidden={!open} role="group" aria-label={ROLE_SWITCH_TITLE} className="absolute right-0 top-full mt-2 w-[270px] rounded-xl border border-line bg-white p-1.5 shadow-lg">
-        <p className="px-3 pt-1.5 pb-1 text-[13px] font-semibold text-slate-600">{ROLE_SWITCH_TITLE}</p>
-        <RoleOptions role={role} onPick={onPick} />
-      </div>
-    </div>
-  );
-}
-
-/** The choices of the role switch, the same in the computer menu and the phone menu. */
-function RoleOptions({ role, onPick }: { role: Role; onPick: (role: Role | null) => void }) {
-  return (
-    <ul>
-      {(['cadru', 'parinte'] as const).map((r) => {
-        const Icon = ROLE_ICON[r];
-        return (
-          <li key={r}>
-            <button type="button" data-role-option={r} aria-pressed={role === r} onClick={() => onPick(r)}
-              className={cn('flex w-full items-center gap-3 rounded-lg px-3 min-h-11 text-left text-[15px] font-semibold text-ink hover:bg-paper', role === r && 'bg-brand-soft text-brand')}>
-              <Icon className="w-4 h-4 shrink-0" aria-hidden />
-              <span className="flex-1">{ROLE_LABEL[r]}</span>
-              {role === r && <Check className="w-4 h-4 text-brand" aria-hidden />}
-            </button>
-          </li>
-        );
-      })}
-      <li className="mt-1 border-t border-line pt-1">
-        <button type="button" data-role-option="none" onClick={() => onPick(null)}
-          className="flex w-full items-center rounded-lg px-3 min-h-11 text-left text-sm font-medium text-slate-700 hover:bg-paper">
-          Fără rol: meniul complet
-        </button>
-      </li>
-    </ul>
-  );
-}
-
 export function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
-  // null on the server and on the first render in the browser (the role is read after it): no mismatch
-  const role = useRoleStore((s) => s.role);
   const tier = useWorksheetStore((s) => s.tier);
   const { user, profile, loading, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   const visible = useVisibleLinks();
   const toggle = useRef<HTMLButtonElement>(null);
-  // the menu of the role (teacher, parent) or, with none, the menu everyone has always seen
-  const items = navItemsFor(role).filter((i) => i.kind === 'group' || visible([i]).length > 0);
-
-  const pickRole = (next: Role | null) => {
-    useRoleStore.getState().setRole(next);
-    setOpen(false);
-    setMenu(null);
-    // on a dashboard the page follows the role; anywhere else only the menu changes
-    if (pathname.startsWith('/panou')) router.push(next ? ROLE_HOME[next] : '/');
-  };
+  // the same menu for everyone: the role chosen on the home page only picks the dashboard
+  const items = NAV_ITEMS.filter((i) => i.kind === 'group' || visible([i]).length > 0);
 
   useEffect(() => {
     setOpen(false);
@@ -318,16 +210,15 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* „Caută fișe”: every sheet, with search and filters (/cauta) */}
-          <Link href="/cauta" aria-label="Caută fișe" title="Caută fișe" aria-current={isCurrent(pathname, '/cauta') ? 'page' : undefined}
-            className={cn('inline-flex items-center justify-center gap-1.5 h-11 min-w-11 rounded-lg px-2 xl:px-3 text-[14px] font-medium text-ink hover:bg-paper', isCurrent(pathname, '/cauta') && topCurrent)}>
-            <Search className="w-[18px] h-[18px] lg:w-4 lg:h-4" aria-hidden />
-            <span className="hidden xl:inline">Caută</span>
+          {/* on a phone: straight to the search of „Fișe gata făcute” (on a computer it is in the menu) */}
+          <Link href="/cauta" aria-label={`Caută în ${PAGE_NAMES['/cauta'].toLocaleLowerCase('ro')}`} title={PAGE_NAMES['/cauta']} aria-current={isCurrent(pathname, '/cauta') ? 'page' : undefined}
+            className={cn('lg:hidden inline-flex items-center justify-center h-11 min-w-11 rounded-lg px-2 text-ink hover:bg-paper', isCurrent(pathname, '/cauta') && topCurrent)}>
+            <Search className="w-[18px] h-[18px]" aria-hidden />
           </Link>
           {/* „Pachetul meu”: only while it has sheets (a tiny store; the panel loads when opened) */}
           <PackBadge />
-          {role && <RoleSwitch role={role} open={menu === 'rol'} onOpenChange={(o) => setMenu(o ? 'rol' : null)} onPick={pickRole} />}
-          {user && (
+          {/* the plan, for a signed-in person; not while everything is free (OPEN_ACCESS) */}
+          {user && !OPEN_ACCESS && (
             <Badge variant="outline" className={cn('hidden sm:inline-flex text-xs font-medium', tier === 'free' && 'border-line-strong text-slate-600 bg-white', tier === 'starter' && 'border-green-200 text-green-700 bg-green-50', tier === 'full' && 'border-blue-200 text-brand bg-brand-soft')}>
               {TIER_LABEL[tier]}
             </Badge>
@@ -381,16 +272,16 @@ export function Navbar() {
         <div id="mobile-menu" className="lg:hidden border-t border-line bg-white max-h-[calc(100dvh-68px)] overflow-y-auto overscroll-contain">
           <div className="max-w-[1120px] mx-auto px-4 sm:px-6 py-3 grid gap-x-6 sm:grid-cols-2">
             {/* first in the phone menu: the search box (a plain form, so it works from any page, /cauta included) */}
-            <form action="/cauta" method="get" role="search" aria-label="Caută fișe" className="sm:col-span-2 mb-3 flex gap-2">
-              <label htmlFor="mm-cauta" className="sr-only">Caută fișe</label>
-              <input id="mm-cauta" type="search" name="q" placeholder="Caută fișe: adunări, silabe…" autoComplete="off" enterKeyHint="search"
+            <form action="/cauta" method="get" role="search" aria-label={PAGE_NAMES['/cauta']} className="sm:col-span-2 mb-3 flex gap-2">
+              <label htmlFor="mm-cauta" className="sr-only">Caută în {PAGE_NAMES['/cauta'].toLocaleLowerCase('ro')}</label>
+              <input id="mm-cauta" type="search" name="q" placeholder="Caută: adunări, silabe, cum se scrie m…" autoComplete="off" enterKeyHint="search"
                 className="min-w-0 flex-1 h-12 rounded-xl border border-line-strong bg-white px-3 text-[15px] text-ink placeholder:text-slate-500" />
               <button type="submit" aria-label="Caută" className="shrink-0 w-12 h-12 rounded-xl border border-brand bg-brand text-white flex items-center justify-center">
                 <Search className="w-5 h-5" aria-hidden />
               </button>
             </form>
             <ul className="sm:col-span-2 grid grid-cols-2 gap-2 pb-3 border-b border-line">
-              {items.filter((i) => i.kind === 'link' && i.href !== '/preturi').map((i) =>
+              {items.filter((i) => i.kind === 'link').map((i) =>
                 i.kind === 'link' ? (
                   <li key={i.href}>
                     <Link href={i.href} prefetch={linkPrefetch(i.href)} onClick={closeAll} aria-current={isCurrent(pathname, i.href) ? 'page' : undefined}
@@ -422,17 +313,9 @@ export function Navbar() {
                 </section>
               ) : null,
             )}
-            {role && (
-              <section aria-labelledby="mm-rol" className="sm:col-span-2 mt-3 pt-3 border-t border-line" data-role-switch-mobile>
-                <h2 id="mm-rol" className="px-3 text-sm font-semibold text-slate-600 tracking-normal">{ROLE_SWITCH_TITLE}</h2>
-                <div className="mt-1">
-                  <RoleOptions role={role} onPick={pickRole} />
-                </div>
-              </section>
-            )}
             <ul className="sm:col-span-2 mt-3 pt-3 border-t border-line grid grid-cols-2 gap-2">
               <li>
-                <Link href="/preturi" onClick={closeAll} className="flex items-center gap-2 rounded-xl px-3 min-h-12 text-[15px] font-semibold text-ink hover:bg-paper">Prețuri</Link>
+                <Link href="/preturi" onClick={closeAll} className="flex items-center gap-2 rounded-xl px-3 min-h-12 text-[15px] font-semibold text-ink hover:bg-paper"><Crown className="w-4 h-4" aria-hidden /> {PAGE_NAMES['/preturi']}</Link>
               </li>
               <li>
                 <Link href={user ? '/cont' : '/auth/login'} onClick={closeAll} className="flex items-center gap-2 rounded-xl px-3 min-h-12 text-[15px] font-semibold text-ink hover:bg-paper">

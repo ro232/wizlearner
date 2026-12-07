@@ -5,13 +5,14 @@ import { DEFAULT_CONFIG, type WorksheetConfig } from '@/types';
 import { buildWorksheetPages } from '@/lib/worksheet/layout';
 import { flattenOps } from '@/lib/glyphs/geometry';
 import { opToSvg } from '@/lib/glyphs/backends/svg';
+import { CLASS_SCOPE } from '@/lib/features';
 import { BRAND_NAME, BRAND_WORDMARK } from '@/lib/brand';
 
 /**
  * The picture shown when a link to the site is shared (WhatsApp, Facebook…): logo, one line of
  * text and a strip of a real sheet, drawn by the same engine as the PDFs. Built once, at build time.
  */
-export const alt = `${BRAND_NAME} – fișe de lucru pe programă, de la grădiniță la clasa a IV-a`;
+export const alt = `${BRAND_NAME} – fișe de lucru pe programă, ${CLASS_SCOPE}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -53,7 +54,7 @@ export default async function OpengraphImage() {
             <div style={{ display: 'flex', marginLeft: 18, fontSize: 48, fontWeight: 700, letterSpacing: -1 }}>{BRAND_WORDMARK}</div>
           </div>
           <div style={{ display: 'flex', marginTop: 40, fontSize: 58, fontWeight: 700, lineHeight: 1.06, letterSpacing: -1.8 }}>
-            Fișe pe programă, de la grădiniță la clasa a IV-a
+            {`Fișe pe programă, ${CLASS_SCOPE}`}
           </div>
           <div style={{ display: 'flex', marginTop: 26, fontSize: 28, fontWeight: 500, color: MUTED }}>Codul competenței pe fișă. PDF gata de printat.</div>
           <div style={{ display: 'flex', marginTop: 30, alignSelf: 'flex-start', fontSize: 22, fontWeight: 700, color: ACCENT, whiteSpace: 'nowrap' }}>

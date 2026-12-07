@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectNoSidewaysScroll, watchErrors } from './helpers';
 
-const PAGES = ['/', '/panou/cadru', '/panou/parinte', '/generator', '/caiete', '/nume', '/grupa', '/saptamana', '/cum-se-scrie', '/cum-se-scrie/a', '/book', '/fise', '/fise/litera-m', '/fise/litera-m-de-mana', '/preturi', '/cont', '/auth/login', '/confidentialitate', '/termeni'];
+const PAGES = ['/', '/evaluare-nationala-clasa-a-2-a', '/panou/cadru', '/panou/parinte', '/generator', '/caiete', '/nume', '/grupa', '/saptamana', '/cum-se-scrie', '/cum-se-scrie/a', '/book', '/fise', '/fise/litera-m', '/fise/litera-m-de-mana', '/preturi', '/cont', '/auth/login', '/confidentialitate', '/termeni'];
 
 for (const path of PAGES) {
   test(`${path} opens cleanly`, async ({ page }) => {
@@ -19,6 +19,10 @@ test('an unknown page answers 404', async ({ page }) => {
   expect(res?.status()).toBe(404);
 });
 
+// The same four entries for everyone; „Pentru clasă” opens the class tools.
+const TOP = ['Fă o fișă', 'Fișe gata făcute', 'Cum se scriu literele'];
+const CLASS_TOOLS = ['Fișe pentru grupă cu nume', 'Litera săptămânii', 'Planificare', 'Evaluarea Națională II', 'Planșe și diplome'];
+
 test('menu reaches every tool', async ({ page }) => {
   await page.goto('/');
   const phone = (page.viewportSize()?.width ?? 1000) < 1024;
@@ -26,22 +30,21 @@ test('menu reaches every tool', async ({ page }) => {
   const link = (name: string) => nav.getByRole('link', { name: new RegExp(`^${name}`) }).first();
   if (phone) {
     await page.getByRole('button', { name: 'Deschide meniul' }).click();
-    for (const name of ['Fișe', 'Pe programă', 'Pentru grupă', 'Planificare', 'Planșe și diplome', 'Fișa cu numele', 'Caiete gata', 'Fișe gratuite', 'Prețuri']) {
-      await expect(link(name)).toBeVisible();
-    }
+    for (const name of [...TOP, ...CLASS_TOOLS, 'Prețuri']) await expect(link(name), name).toBeVisible();
+    await expect(page.locator('#mobile-menu').getByRole('heading', { name: 'Pentru clasă' })).toBeVisible();
+    // „Temă pentru părinți” is switched off until it works
+    await expect(nav.getByRole('link', { name: /Temă pentru părinți/ })).toHaveCount(0);
     return;
   }
-  for (const name of ['Fișe', 'Pe programă', 'Prețuri']) await expect(link(name)).toBeVisible();
-  const groups = { 'Pentru clasă': ['Pentru grupă', 'Planificare', 'Planșe și diplome', 'Temă pentru părinți'], 'Pentru părinți': ['Fișa cu numele', 'Caiete gata', 'Fișe gratuite'] };
-  for (const [group, names] of Object.entries(groups)) {
-    const button = nav.getByRole('button', { name: group });
-    await button.click();
-    await expect(button).toHaveAttribute('aria-expanded', 'true');
-    for (const name of names) await expect(link(name)).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(button).toHaveAttribute('aria-expanded', 'false');
-    await expect(button).toBeFocused();
-  }
+  for (const name of TOP) await expect(link(name), name).toBeVisible();
+  const button = nav.getByRole('button', { name: 'Pentru clasă' });
+  await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  for (const name of CLASS_TOOLS) await expect(link(name), name).toBeVisible();
+  await expect(nav.getByRole('link', { name: /Temă pentru părinți/ })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await expect(button).toBeFocused();
 });
 
 test('a menu group works with the keyboard alone', async ({ page }) => {
@@ -51,7 +54,8 @@ test('a menu group works with the keyboard alone', async ({ page }) => {
   await button.focus();
   await page.keyboard.press('ArrowDown');
   await expect(button).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('[data-nav-item]').filter({ hasText: /^Pentru grupă/ })).toBeFocused();
+  await expect(page.locator('[data-nav-item]').filter({ hasText: /^Fișe pentru grupă cu nume/ })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('[data-nav-item]').filter({ hasText: /^Planificare/ })).toBeFocused();
   await page.keyboard.press('Enter');
@@ -59,10 +63,52 @@ test('a menu group works with the keyboard alone', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Pentru clasă' })).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('the KDP notebook is reachable from the footer, not the main menu', async ({ page }) => {
+test('the KDP notebook is in no menu, but still opens, not indexed', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Caiet KDP' })).toBeVisible();
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Caiet KDP' })).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Navigare principală' }).getByRole('link', { name: 'Caiet KDP' })).toHaveCount(0);
+  const res = await page.goto('/book');
+  expect(res?.status()).toBe(200);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+});
+
+test('„Temă pentru părinți” is switched off: no section, no link page, no API', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#tema')).toHaveCount(0);
+  await expect(page.getByText(/trimiți fișa ca temă/)).toHaveCount(0);
+  expect((await page.goto('/tema/1.abc.def'))?.status()).toBe(404);
+  expect((await page.request.post('/api/tema', { data: {} })).status()).toBe(404);
+});
+
+test('Evaluarea Națională II: three tests, each one click from the generator with its barem', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/evaluare-nationala-clasa-a-2-a', { waitUntil: 'networkidle' });
+  await expect(page.locator('h1')).toContainText('Evaluarea Națională');
+  const cards = page.locator('[data-en2-test]');
+  await expect(cards).toHaveCount(3);
+  for (const id of ['test-en2-scris', 'test-en2-citit', 'test-en2-matematica']) {
+    await expect(page.locator(`[data-en2-test="${id}"]`).getByRole('link', { name: /^Descarcă testul/ })).toHaveAttribute('href', `/generator?fisa=${id}&clasa=II`);
+  }
+  await expect(page.getByText(/neoficiale/i).first()).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  expect(errors).toEqual([]);
+});
+
+test('the search finds the tools: „cum se scrie m” leads to the animation', async ({ page }) => {
+  await page.goto('/cauta?q=cum%20se%20scrie%20m');
+  await page.locator('[data-search-ready]').waitFor();
+  const tool = page.locator('[data-tool-result="cum-se-scrie:m"]');
+  await expect(tool).toBeVisible();
+  await expect(tool).toHaveAttribute('href', '/cum-se-scrie/m');
+  // clasa a III-a and a IV-a are „în lucru”: no chip
+  await expect(page.getByRole('group', { name: 'Clasa' }).getByRole('button')).toHaveText(['Grădiniță', 'Pregătitoare', 'Clasa I', 'Clasa a II-a']);
+});
+
+test('/preturi tells the plans and the decided prices', async ({ page }) => {
+  await page.goto('/preturi');
+  await expect(page.getByText('29 lei/lună').first()).toBeVisible();
+  await expect(page.getByText('129 lei/an').first()).toBeVisible();
+  await expect(page.getByText(/clasa a IV-a/)).toHaveCount(0);
 });
 
 test('no page scrolls sideways at any common width', async ({ page }, info) => {
@@ -70,7 +116,7 @@ test('no page scrolls sideways at any common width', async ({ page }, info) => {
   test.slow();
   for (const width of [320, 360, 390, 768, 810, 1024, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/panou/cadru', '/panou/parinte', '/generator', '/caiete', '/nume', '/grupa', '/planse', '/programa', '/planificare', '/saptamana', '/cum-se-scrie', '/cum-se-scrie/a', '/book', '/fise', '/preturi', '/cont']) {
+    for (const path of ['/', '/evaluare-nationala-clasa-a-2-a', '/panou/cadru', '/panou/parinte', '/generator', '/caiete', '/nume', '/grupa', '/planse', '/programa', '/planificare', '/saptamana', '/cum-se-scrie', '/cum-se-scrie/a', '/book', '/fise', '/preturi', '/cont']) {
       await page.goto(path, { waitUntil: 'networkidle' });
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(extra, `${path} at ${width}px scrolls sideways`).toBeLessThanOrEqual(1);

@@ -3,7 +3,7 @@ import { expectNoSidewaysScroll, expectPdfDownload, watchErrors } from './helper
 
 /**
  * Two journeys on the same site: a teacher („cadru”) and a parent („părinte”). The role is chosen
- * on the home page, kept in this browser and changes the menu and the dashboard, never what can be opened.
+ * on the home page, kept in this browser and picks the dashboard; the menu is the same for everyone.
  */
 const mainNav = (page: Page) => page.getByRole('navigation', { name: 'Navigare principală' });
 /** The menu is a row of links on a computer and opens from a button below 1024 px. */
@@ -17,80 +17,63 @@ async function closeMenu(page: Page) {
 }
 const navLink = (page: Page, name: string) => mainNav(page).getByRole('link', { name: new RegExp(`^${name}`) }).first();
 
-async function expectMenu(page: Page, shown: string[], hidden: string[]) {
+/** The one menu: the same entries with or without a role, and nothing of the old role menus. */
+const MENU = ['Fă o fișă', 'Fișe gata făcute', 'Cum se scriu literele'];
+const OLD = ['Panou', 'Grupa mea', 'Fișă cu nume', 'Pe programă', 'Toate uneltele'];
+
+async function expectSameMenu(page: Page) {
   await openMenu(page);
-  for (const name of shown) await expect(navLink(page, name), name).toBeVisible();
-  for (const name of hidden) await expect(mainNav(page).getByRole('link', { name: new RegExp(`^${name}$`) }), name).toHaveCount(0);
+  for (const name of MENU) await expect(navLink(page, name), name).toBeVisible();
+  for (const name of OLD) await expect(mainNav(page).getByRole('link', { name: new RegExp(`^${name}$`) }), name).toHaveCount(0);
+  await expect(mainNav(page).getByRole('button', { name: 'Toate uneltele' })).toHaveCount(0);
+  await expect(page.locator('[data-role-switch], [data-role-switch-mobile]')).toHaveCount(0);
   await closeMenu(page);
 }
 
-/** „Schimbă: cadru didactic / părinte”: in the bar on a computer, at the end of the phone menu. */
-async function switchRole(page: Page, to: 'cadru' | 'parinte' | 'none') {
-  if (narrow(page)) {
-    await page.getByRole('button', { name: 'Deschide meniul' }).click();
-    await expect(page.locator('[data-role-switch-mobile]').getByRole('heading', { name: 'Schimbă: cadru didactic / părinte' })).toBeVisible();
-    await page.locator(`[data-role-switch-mobile] [data-role-option="${to}"]`).click();
-  } else {
-    const button = page.locator('[data-role-switch]');
-    await button.click();
-    await expect(button).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('#rol-menu')).toContainText('Schimbă: cadru didactic / părinte');
-    await page.locator(`#rol-menu [data-role-option="${to}"]`).click();
-  }
-}
-
-const TEACHER_MENU = ['Panou', 'Fișe de lucru', 'Grupa mea', 'Planificare', 'Programa'];
-const PARENT_MENU = ['Panou', 'Fișă cu nume', 'Caiete', 'Fișe pe vârste'];
-
 test.describe('role', () => {
-  test('the home page offers the two roles; with none chosen the menu is the usual one', async ({ page }) => {
+  test('the home page offers the two roles; the menu is the usual one', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.getByRole('link', { name: /Sunt educatoare \/ învățătoare/ })).toBeVisible();
     await expect(page.getByRole('link', { name: /Sunt părinte/ })).toBeVisible();
-    await expect(page.locator('[data-role-switch], [data-role-switch-mobile]')).toHaveCount(0);
-    await expectMenu(page, ['Fișe', 'Pe programă', 'Prețuri'], ['Panou', 'Grupa mea', 'Fișă cu nume']);
+    await expectSameMenu(page);
     await expect(page.locator('h1')).toHaveCount(1);
     await expectNoSidewaysScroll(page);
     expect(errors).toEqual([]);
   });
 
-  test('„Sunt educatoare / învățătoare” opens the teacher’s dashboard and menu', async ({ page }) => {
+  test('„Sunt educatoare / învățătoare” opens the teacher’s dashboard; the menu stays the same', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/', { waitUntil: 'networkidle' });
     await page.getByRole('link', { name: /Sunt educatoare \/ învățătoare/ }).click();
     await expect(page).toHaveURL(/\/panou\/cadru$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Panoul cadrului didactic' })).toBeVisible();
-    await expectMenu(page, TEACHER_MENU, ['Pe programă', 'Fișă cu nume']);
+    await expectSameMenu(page);
 
     const main = page.getByRole('main');
-    for (const [name, href] of [['Fișă pentru toată grupa', '/grupa'], ['Fișe după programă', '/programa'], ['Planificare', '/planificare'], ['Caiete', '/caiete'], ['Planșe și diplome', '/planse'], ['Caută fișe', '/cauta'], ['Litera săptămânii', '/saptamana']]) {
+    for (const [name, href] of [['Fișe pentru grupă cu nume', '/grupa'], ['Fă o fișă', '/generator'], ['Fișe gata făcute', '/cauta'], ['Fișe pe programă', '/programa'], ['Planificare', '/planificare'], ['Evaluarea Națională II', '/evaluare-nationala-clasa-a-2-a'], ['Caiete de lucru', '/caiete'], ['Planșe și diplome', '/planse'], ['Litera săptămânii', '/saptamana'], ['Cum se scriu literele', '/cum-se-scrie']]) {
       await expect(main.getByRole('link', { name: new RegExp(`^${name}`) }).first(), name).toHaveAttribute('href', href);
     }
-    // not built yet: shown, labelled „În curând”, and not links
-    for (const name of ['Teme trimise părinților']) {
-      const card = page.locator('[data-soon-card]').filter({ hasText: name });
-      await expect(card).toContainText('În curând');
-      await expect(main.getByRole('link', { name: new RegExp(name) })).toHaveCount(0);
-    }
+    // „Temă pentru părinți” is switched off: no card about it
+    await expect(page.locator('[data-soon-card]').filter({ hasText: 'Teme trimise părinților' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Grupele mele' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Fișe recente' })).toBeVisible();
     await expect(page.locator('h1')).toHaveCount(1);
     await expectNoSidewaysScroll(page);
 
-    // the role is remembered: a new visit to the home page still has the teacher's menu
+    // the role is remembered, and still does not change the menu
     await page.goto('/', { waitUntil: 'networkidle' });
-    await expectMenu(page, TEACHER_MENU, ['Pe programă']);
+    await expectSameMenu(page);
     expect(errors.filter((e) => !/RSC payload/.test(e))).toEqual([]);
   });
 
-  test('„Sunt părinte” opens the parent’s dashboard and menu, without school paperwork', async ({ page }) => {
+  test('„Sunt părinte” opens the parent’s dashboard, without school paperwork', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/', { waitUntil: 'networkidle' });
     await page.getByRole('link', { name: /Sunt părinte/ }).click();
     await expect(page).toHaveURL(/\/panou\/parinte$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Fișe pentru copilul tău' })).toBeVisible();
-    await expectMenu(page, PARENT_MENU, ['Grupa mea', 'Planificare', 'Programa', 'Pe programă']);
+    await expectSameMenu(page);
 
     // first the age or the class; clasa a III-a and a IV-a are only announced
     for (const name of ['Grupa mică', 'Grupa mijlocie', 'Grupa mare', 'Clasa pregătitoare', 'Clasa I', 'Clasa a II-a']) {
@@ -99,17 +82,15 @@ test.describe('role', () => {
     await expect(page.getByText('Clasele a III-a și a IV-a: în lucru')).toBeVisible();
     await expect(page.locator('[data-dash-card]')).toHaveCount(0);
     await page.getByRole('button', { name: 'Clasa I', exact: true }).click();
-    await expect(page.getByRole('link', { name: /^Fișă cu numele copilului/ })).toHaveAttribute('href', '/nume');
-    await expect(page.getByRole('link', { name: /^Caiete de lucru/ })).toHaveAttribute('href', '/caiete');
+    await expect(page.getByRole('main').getByRole('link', { name: /^Fișa cu numele copilului/ })).toHaveAttribute('href', '/nume');
+    await expect(page.getByRole('main').getByRole('link', { name: /^Caiete de lucru/ })).toHaveAttribute('href', '/caiete');
     await expect(page.getByRole('link', { name: /^Fișe pe teme/ })).toHaveAttribute('href', '/fise-de-lucru/clasa-1');
+    // the animations are one click away
+    await expect(page.getByRole('main').getByRole('link', { name: /^Cum se scriu literele/ })).toHaveAttribute('href', '/cum-se-scrie');
 
-    // no „competențe”, „planificare”, „programă” in what a parent is shown: the page and the menu
+    // no „competențe”, „planificare”, „programă” in the parent's page
     const school = /competen|planific|program/i;
     expect(await page.getByRole('main').innerText()).not.toMatch(school);
-    await openMenu(page);
-    if (!narrow(page)) await mainNav(page).getByRole('button', { name: 'Toate uneltele' }).click();
-    expect(await mainNav(page).innerText()).not.toMatch(school);
-    await page.keyboard.press('Escape');
 
     // the choice is remembered and can be changed
     await page.reload({ waitUntil: 'networkidle' });
@@ -122,44 +103,18 @@ test.describe('role', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the switch changes the menu and, on a dashboard, the dashboard', async ({ page }) => {
+  test('the role is changed on the dashboards, not in the menu', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await page.getByRole('link', { name: /Sunt educatoare \/ învățătoare/ }).click();
     await expect(page).toHaveURL(/\/panou\/cadru$/);
-    await expectMenu(page, TEACHER_MENU, ['Fișă cu nume']);
-
-    await switchRole(page, 'parinte');
+    await page.locator('[data-other-role="parinte"]').getByRole('link').click();
     await expect(page).toHaveURL(/\/panou\/parinte$/);
-    await expectMenu(page, PARENT_MENU, ['Grupa mea', 'Programa']);
-
-    // anywhere else only the menu changes: the page stays
-    await page.goto('/preturi', { waitUntil: 'networkidle' });
-    await switchRole(page, 'cadru');
-    await expect(page).toHaveURL(/\/preturi$/);
-    await expectMenu(page, TEACHER_MENU, ['Fișă cu nume']);
-
-    // „Fără rol”: the usual menu again, and the switch is gone
-    await switchRole(page, 'none');
-    await expectMenu(page, ['Fișe', 'Pe programă', 'Prețuri'], ['Panou']);
-    await expect(page.locator('[data-role-switch], [data-role-switch-mobile]')).toHaveCount(0);
-  });
-
-  test('„Toate uneltele” keeps every tool one click away, with the keyboard too', async ({ page }) => {
-    test.skip(narrow(page), 'the group opens as a button on a computer screen; the phone menu lists its links');
-    await page.goto('/', { waitUntil: 'networkidle' });
-    await page.getByRole('link', { name: /Sunt educatoare \/ învățătoare/ }).click();
+    await expectSameMenu(page);
+    await page.locator('[data-other-role="cadru"]').getByRole('link').click();
     await expect(page).toHaveURL(/\/panou\/cadru$/);
-    const button = mainNav(page).getByRole('button', { name: 'Toate uneltele' });
-    await button.focus();
-    await page.keyboard.press('ArrowDown');
-    await expect(button).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('#nav-toate [data-nav-item]').first()).toBeFocused();
-    for (const name of ['Generator de fișe', 'Caută fișe', 'Fișe gratuite', 'Fișa cu numele', 'Caiete gata', 'Pentru grupă', 'Planșe și diplome', 'Prețuri']) {
-      await expect(page.locator('#nav-toate [data-nav-item]').filter({ hasText: name }).first(), name).toBeVisible();
-    }
-    await page.keyboard.press('Escape');
-    await expect(button).toHaveAttribute('aria-expanded', 'false');
-    await expect(button).toBeFocused();
+    // remembered: the home page card shows the chosen role
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-role-card="cadru"]')).toContainText('Rolul ales acum');
   });
 
   test('a parent downloads a name sheet in at most three clicks', async ({ page }) => {
@@ -172,7 +127,7 @@ test.describe('role', () => {
     let clicks = 0;
     await page.getByRole('button', { name: 'Grupa mare', exact: true }).click();
     clicks++;
-    await page.getByRole('link', { name: /^Fișă cu numele copilului/ }).click();
+    await page.getByRole('main').getByRole('link', { name: /^Fișa cu numele copilului/ }).click();
     clicks++;
     await expect(page).toHaveURL(/\/nume$/);
     await page.getByLabel(/Numele/).first().fill('Ștefan');
@@ -195,7 +150,7 @@ test.describe('role', () => {
       await expect(page.getByRole('main'), path).toBeVisible();
       await expect(page.locator('[data-role-switch], [data-role-switch-mobile]'), path).toHaveCount(0);
     }
-    await expectMenu(page, ['Fișe', 'Pe programă'], ['Panou']);
+    await expectSameMenu(page);
   });
 
   test('… and with a role too: a parent still opens the programme pages', async ({ page }) => {

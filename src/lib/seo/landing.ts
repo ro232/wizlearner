@@ -1,4 +1,5 @@
 import type { WorksheetConfig } from '@/types';
+import { CLASS_SCOPE, isLiveLevel } from '@/lib/features';
 import { findCompetence, type CompetenceRef } from '@/lib/curriculum';
 import { CLASS_PAGES, presetById, presetConfig, presetHref, type ClassPage, type SheetPreset } from '@/lib/curriculum/presets';
 import { sheetCompetenceLabel, sheetCompetences, type SchoolLevel } from '@/lib/curriculum/sheet';
@@ -275,7 +276,9 @@ export function classLandingPages(clasa: string): LandingPage[] {
 /** The same topic in the other classes (with its family: „Cunoașterea mediului” ↔ „Explorarea mediului”). */
 export function sameTopicPages(page: LandingPage): LandingPage[] {
   const family = page.topic.family ?? page.topic.slug;
-  return LANDING_PAGES.filter((p) => p !== page && (p.topic.family ?? p.topic.slug) === family);
+  // from a class on offer, never to clasa a III-a / a IV-a („în lucru”, features.ts)
+  const live = isLiveLevel(page.cls.level);
+  return LANDING_PAGES.filter((p) => p !== page && (p.topic.family ?? p.topic.slug) === family && (!live || isLiveLevel(p.cls.level)));
 }
 
 /** Other topics of the same class: the same area first, then the others (at most `count`). */
@@ -321,10 +324,14 @@ export function landingClass(clasa: string): LandingClass | undefined {
   return LANDING_CLASSES.find((c) => c.cls.slug === clasa);
 }
 
+/** The classes on offer (features.ts LIVE_LEVELS): the index lists them; III–IV („în lucru”) still open, not indexed. */
+export const LIVE_LANDING_CLASSES: LandingClass[] = LANDING_CLASSES.filter((c) => isLiveLevel(c.cls.level));
+export const LIVE_LANDING_PAGES: LandingPage[] = LANDING_PAGES.filter((p) => isLiveLevel(p.cls.level));
+
 export const LANDING_INDEX = {
   path: LANDING_ROOT,
-  title: 'Fișe de lucru pe clase: de la grădiniță la clasa a IV-a',
-  description: `${countOf(LANDING_PAGES.length, 'fișă', 'fișe')} de lucru pe teme, de la grădiniță la clasa a IV-a, cu competența din programă tipărită pe fișă. PDF de printat.`,
+  title: `Fișe de lucru pe clase: ${CLASS_SCOPE}`,
+  description: `${countOf(LIVE_LANDING_PAGES.length, 'fișă', 'fișe')} de lucru pe teme, ${CLASS_SCOPE}, cu competența din programă tipărită pe fișă. PDF de printat.`,
 };
 
 // ───────────────────────── structured data ─────────────────────────

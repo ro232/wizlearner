@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { createHomeworkToken, homeworkKeys, type HomeworkInput } from '@/lib/homework/token';
 import { homeworkDays, isSchoolLevel } from '@/lib/homework/shared';
+import { homeworkEnabled } from '@/lib/features';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,8 @@ const DAY = 24 * 60 * 60 * 1000;
  * once more. Body: { kind: 'sheet', config, nameAt? } | { kind: 'group', group }, plus title, days, level.
  */
 export async function POST(request: Request) {
+  // „Temă pentru părinți” is switched off (src/lib/features.ts): the address does not exist
+  if (!homeworkEnabled()) return NextResponse.json({ error: 'Pagina nu există.' }, { status: 404 });
   const keys = homeworkKeys();
   if (!keys.length) {
     console.error('[homework] HOMEWORK_LINK_SECRET and SUPABASE_SERVICE_ROLE_KEY are both missing: homework links are off');

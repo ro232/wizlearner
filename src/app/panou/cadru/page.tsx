@@ -3,10 +3,13 @@
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { Users, ListChecks, CalendarRange, Library, LayoutGrid, Search, CalendarCheck, Send, ArrowRight } from 'lucide-react';
+import { Users, ListChecks, CalendarRange, Library, LayoutGrid, Search, CalendarCheck, Send, ArrowRight, Pencil, ClipboardCheck, PenLine } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { DashCard, SoonCard } from '@/components/dashboard/dash-card';
+import { OtherRoleLink } from '@/components/dashboard/other-role-link';
+import { PAGE_NAMES as N } from '@/components/layout/nav-items';
+import { HOMEWORK_ENABLED } from '@/lib/features';
 import { useAuth } from '@/hooks/use-auth';
 import { useWorksheetStore } from '@/stores/worksheet-store';
 import { loadGroups, type SavedGroup } from '@/lib/saved-groups';
@@ -50,22 +53,26 @@ export default function TeacherDashboard() {
       <main>
         <section className="bg-white border-b border-line">
           <div className={`${wrap} py-9 sm:py-12`}>
-            <h1 className="text-[34px] sm:text-5xl font-bold leading-[1.05] text-ink">Panoul cadrului didactic</h1>
+            <h1 className="text-[34px] sm:text-5xl font-bold leading-[1.05] text-ink">{N['/panou/cadru']}</h1>
             <p className="mt-3 max-w-2xl text-lg text-slate-700">Uneltele pentru grupă sau clasă, la un click: fișe cu numele fiecărui copil, fișe pe programă, planificare.</p>
+            <OtherRoleLink to="parinte" />
           </div>
         </section>
 
         <section className={`${wrap} py-10`} aria-labelledby="actiuni-titlu">
           <h2 id="actiuni-titlu" className={h2}>Ce faci azi?</h2>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <li><DashCard primary href="/grupa" icon={Users} title="Fișă pentru toată grupa" text="Lipești lista și primești câte o fișă cu numele fiecărui copil." /></li>
-            <li><DashCard href="/programa" icon={ListChecks} title="Fișe după programă" text="Alegi clasa și competența; codul se tipărește pe fișă." /></li>
-            <li><DashCard href="/planificare" icon={CalendarRange} title="Planificare" text="Planificarea calendaristică 2026–2027, în Word sau PDF." /></li>
-            <li><DashCard href="/caiete" icon={Library} title="Caiete" text="Tot alfabetul sau toate cifrele, gata de printat." /></li>
-            <li><DashCard href="/planse" icon={LayoutGrid} title="Planșe și diplome" text="Alfabetul pentru perete, cartonașe, diplome cu nume." /></li>
-            <li><DashCard href="/cauta" icon={Search} title="Caută fișe" text="Toate fișele, după temă, clasă și materie." /></li>
-            <li><DashCard href="/saptamana" icon={CalendarCheck} title="Litera săptămânii" text="Ce litere se învață săptămâna aceasta și fișele lor, gata făcute." /></li>
-            <li><SoonCard icon={Send} title="Teme trimise părinților" text="Ce teme ai trimis și până când sunt valabile linkurile." /></li>
+            <li><DashCard primary href="/grupa" icon={Users} title={N['/grupa']} text="Lipești lista și primești câte o fișă cu numele fiecărui copil." /></li>
+            <li><DashCard href="/generator" icon={Pencil} title={N['/generator']} text="Litere, cifre, matematică sau jocuri, cu numele copilului." /></li>
+            <li><DashCard href="/cauta" icon={Search} title={N['/cauta']} text="Toate fișele, după temă, clasă și materie." /></li>
+            <li><DashCard href="/saptamana" icon={CalendarCheck} title={N['/saptamana']} text="Ce litere se învață săptămâna aceasta și fișele lor, gata făcute." /></li>
+            <li><DashCard href="/programa" icon={ListChecks} title={N['/programa']} text="Alegi clasa și competența; codul se tipărește pe fișă." /></li>
+            <li><DashCard href="/planificare" icon={CalendarRange} title={N['/planificare']} text="Planificarea calendaristică 2026–2027, în Word sau PDF." /></li>
+            <li><DashCard href="/evaluare-nationala-clasa-a-2-a" icon={ClipboardCheck} title={N['/evaluare-nationala-clasa-a-2-a']} text="Trei teste de antrenament pentru clasa a II-a, cu barem." /></li>
+            <li><DashCard href="/caiete" icon={Library} title={N['/caiete']} text="Tot alfabetul sau toate cifrele, gata de printat." /></li>
+            <li><DashCard href="/planse" icon={LayoutGrid} title={N['/planse']} text="Alfabetul pentru perete, cartonașe, diplome cu nume." /></li>
+            <li><DashCard href="/cum-se-scrie" icon={PenLine} title={N['/cum-se-scrie']} text="Fiecare literă și cifră, desenată linie cu linie, de arătat la tablă." /></li>
+            {HOMEWORK_ENABLED && <li><SoonCard icon={Send} title="Teme trimise părinților" text="Ce teme ai trimis și până când sunt valabile linkurile." /></li>}
           </ul>
         </section>
 

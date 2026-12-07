@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { Logo, LogoMark } from '@/components/layout/logo';
 import { Footer } from '@/components/layout/footer';
 import { HomeworkDownload } from '@/components/homework/homework-download';
 import { homeworkKeys, verifyHomeworkToken } from '@/lib/homework/token';
 import { BRAND_NAME } from '@/lib/brand';
+import { homeworkEnabled } from '@/lib/features';
 
 /**
  * „Temă pentru acasă”: the page a parent opens from the teacher's link (see src/lib/homework).
@@ -40,6 +42,8 @@ export function generateMetadata({ params }: { params: { token: string } }): Met
 }
 
 export default function HomeworkPage({ params }: { params: { token: string } }) {
+  // switched off (src/lib/features.ts): no homework link exists, so the page is a 404
+  if (!homeworkEnabled()) notFound();
   const res = read(params.token);
   return (
     <div className="min-h-screen bg-white flex flex-col">

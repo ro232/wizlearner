@@ -4,6 +4,13 @@ import { CLASS_PAGES } from '@/lib/curriculum/presets';
 import { LANDING_CLASSES, LANDING_PAGES, LANDING_ROOT } from '@/lib/seo/landing';
 import { CONTENT_UPDATED, absoluteUrl } from '@/lib/seo/site';
 import { HOW_TO_ITEMS, HOW_TO_ROOT, howToPath } from '@/lib/letters/slugs';
+import { isLiveLevel } from '@/lib/features';
+import { EN2_PATH } from '@/lib/en2-page';
+
+/**
+ * Not listed: „Caiet KDP” (/book, the owner's own tool, noindex) and the pages of clasa a III-a and
+ * a IV-a („în lucru”: they still open, with noindex).
+ */
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // The date of the last content change, not of the build: search engines ignore a lastmod that moves on every deploy.
@@ -20,17 +27,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/advent', 0.8),
     page('/planse', 0.8),
     page('/preturi', 0.8),
-    page('/book', 0.7),
     ...SEO_SHEETS.map((s) => page(`/fise/${s.slug}`, 0.7)),
     page('/programa', 0.8),
-    ...CLASS_PAGES.map((c) => page(`/programa/${c.slug}`, 0.7)),
+    ...CLASS_PAGES.filter((c) => isLiveLevel(c.level)).map((c) => page(`/programa/${c.slug}`, 0.7)),
     page('/planificare', 0.8),
     page('/saptamana', 0.8, 'weekly'),
+    page(EN2_PATH, 0.8),
     page(HOW_TO_ROOT, 0.7),
     ...HOW_TO_ITEMS.map((i) => page(howToPath(i.slug), 0.5)),
     page(LANDING_ROOT, 0.8, 'weekly'),
-    ...LANDING_CLASSES.map((c) => page(c.path, 0.7)),
-    ...LANDING_PAGES.map((p) => page(p.path, 0.6)),
+    ...LANDING_CLASSES.filter((c) => isLiveLevel(c.cls.level)).map((c) => page(c.path, 0.7)),
+    ...LANDING_PAGES.filter((p) => isLiveLevel(p.cls.level)).map((p) => page(p.path, 0.6)),
     page('/confidentialitate', 0.2, 'yearly'),
     page('/termeni', 0.2, 'yearly'),
   ];

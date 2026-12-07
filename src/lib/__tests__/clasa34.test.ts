@@ -46,15 +46,18 @@ describe('clasa a III-a și a IV-a: the classes', () => {
     expect(NUMBER_LIMIT.IV).toBe(1000000);
     expect(CLASS_PAGES.map((c) => c.slug)).toEqual(['gradinita', 'clasa-pregatitoare', 'clasa-1', 'clasa-2', 'clasa-3', 'clasa-4']);
     expect(CLASS_PAGES.slice(4).map((c) => c.programmes)).toEqual([['llr-iii-iv', 'mate-iii-iv'], ['llr-iii-iv', 'mate-iii-iv']]);
+    // „în lucru” (features.ts): the pages exist and open, but are left out of the sitemap and not indexed
     const urls = new Set(sitemap().map((e) => e.url));
     for (const slug of ['clasa-3', 'clasa-4']) {
-      expect(urls.has(absoluteUrl(`/programa/${slug}`)), slug).toBe(true);
-      expect(urls.has(absoluteUrl(`/fise-de-lucru/${slug}`)), slug).toBe(true);
+      expect(urls.has(absoluteUrl(`/programa/${slug}`)), slug).toBe(false);
+      expect(urls.has(absoluteUrl(`/fise-de-lucru/${slug}`)), slug).toBe(false);
     }
-    // the sitemap: 6 class pages, 6 landing classes, every landing page of III and IV
-    expect(sitemap().filter((e) => /\/programa\/[a-z0-9-]+$/.test(e.url))).toHaveLength(6);
+    expect(sitemap().filter((e) => /\/programa\/[a-z0-9-]+$/.test(e.url))).toHaveLength(4);
     expect(LANDING_CLASSES).toHaveLength(6);
-    for (const slug of ['clasa-3', 'clasa-4']) for (const p of classLandingPages(slug)) expect(urls.has(absoluteUrl(p.path)), p.path).toBe(true);
+    for (const slug of ['clasa-3', 'clasa-4']) for (const p of classLandingPages(slug)) expect(urls.has(absoluteUrl(p.path)), p.path).toBe(false);
+    for (const f of ['src/app/programa/[clasa]/page.tsx', 'src/app/fise-de-lucru/[clasa]/page.tsx', 'src/app/fise-de-lucru/[clasa]/[subiect]/page.tsx']) {
+      expect(readFileSync(f, 'utf8'), f).toMatch(/noindex: !isLiveLevel\(/);
+    }
     // the generator accepts the links of the class pages (/generator?fisa=…&clasa=III)
     expect(readFileSync('src/app/generator/page.tsx', 'utf8')).toContain('isSchoolLevel(level)');
   });

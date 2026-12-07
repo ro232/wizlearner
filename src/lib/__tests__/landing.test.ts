@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { FOOTER_LINKS } from '@/components/layout/footer';
+import { isLiveLevel } from '@/lib/features';
 import { readFileSync } from 'node:fs';
 import { CLASS_PAGES, SHEET_PRESETS, presetById, presetConfig } from '@/lib/curriculum/presets';
 import { sheetCompetenceLabel, sheetCompetences } from '@/lib/curriculum/sheet';
@@ -189,7 +191,9 @@ describe('„Fișe de lucru” landing pages', () => {
       for (const r of same) expect(r.cls).toBe(p.cls);
       for (const s of p.fise) expect(SEO_SHEETS).toContain(s);
     }
-    expect(sameTopicPages(landingPage('clasa-1', 'adunari')!).map((p) => p.path)).toEqual(['/fise-de-lucru/clasa-pregatitoare/adunari', '/fise-de-lucru/clasa-2/adunari', '/fise-de-lucru/clasa-3/adunari', '/fise-de-lucru/clasa-4/adunari']);
+    // from a class on offer, never to clasa a III-a / a IV-a („în lucru”); from those, to every class
+    expect(sameTopicPages(landingPage('clasa-1', 'adunari')!).map((p) => p.path)).toEqual(['/fise-de-lucru/clasa-pregatitoare/adunari', '/fise-de-lucru/clasa-2/adunari']);
+    expect(sameTopicPages(landingPage('clasa-3', 'adunari')!).map((p) => p.cls.slug)).toEqual(['clasa-pregatitoare', 'clasa-1', 'clasa-2', 'clasa-4']);
     // grădiniță's „Cunoașterea mediului” and the school's „Explorarea mediului” link each other
     expect(sameTopicPages(landingPage('gradinita', 'cunoasterea-mediului')!).map((p) => p.cls.slug)).toEqual(['clasa-pregatitoare', 'clasa-1', 'clasa-2']);
     // letters link the free single-letter sheets instead of repeating them
@@ -212,11 +216,11 @@ describe('„Fișe de lucru” landing pages', () => {
     }
   });
 
-  it('the sitemap lists the index, the class pages and every topic page', () => {
+  it('the sitemap lists the index, the class pages and every topic page of the classes on offer', () => {
     const urls = new Set(sitemap().map((e) => e.url));
     expect(urls.has(absoluteUrl(LANDING_ROOT))).toBe(true);
-    for (const c of LANDING_CLASSES) expect(urls.has(absoluteUrl(c.path)), c.path).toBe(true);
-    for (const p of LANDING_PAGES) expect(urls.has(absoluteUrl(p.path)), p.path).toBe(true);
+    for (const c of LANDING_CLASSES) expect(urls.has(absoluteUrl(c.path)), c.path).toBe(isLiveLevel(c.cls.level));
+    for (const p of LANDING_PAGES) expect(urls.has(absoluteUrl(p.path)), p.path).toBe(isLiveLevel(p.cls.level));
   });
 
   it('the codeless games are presets of their own, opened only from here', () => {
@@ -228,7 +232,7 @@ describe('„Fișe de lucru” landing pages', () => {
   });
 
   it('the index and the other pages link to it', () => {
-    expect(readFileSync('src/components/layout/footer.tsx', 'utf8')).toContain('href="/fise-de-lucru"');
+    expect(FOOTER_LINKS as string[]).toContain('/fise-de-lucru');
     expect(readFileSync('src/app/fise/page.tsx', 'utf8')).toContain('href="/fise-de-lucru"');
     expect(readFileSync('src/app/programa/page.tsx', 'utf8')).toContain('href="/fise-de-lucru"');
   });

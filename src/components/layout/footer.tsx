@@ -2,6 +2,18 @@ import Link from 'next/link';
 import { Logo } from './logo';
 import { OPERATOR, operatorDetails } from '@/lib/legal';
 import { BRAND_NAME } from '@/lib/brand';
+import { linkPrefetch } from '@/lib/role-links';
+import { PAGE_NAMES, type NamedPage } from './nav-items';
+
+/**
+ * Every page of the site, by its one name (nav-items.ts PAGE_NAMES): the menu's pages first, then
+ * the catalogue pages linked from inside „Fișe gata făcute”. Not here: „Caiet KDP” (/book), the
+ * owner's own tool, and the dashboards (the home page opens them).
+ */
+export const FOOTER_LINKS: NamedPage[] = [
+  '/generator', '/cauta', '/grupa', '/saptamana', '/planificare', '/evaluare-nationala-clasa-a-2-a', '/planse', '/cum-se-scrie',
+  '/nume', '/caiete', '/fise', '/fise-de-lucru', '/programa', '/advent', '/preturi',
+];
 
 /** Where consumers can take a dispute (ANPC, Ordinul 449/2022). Text links only. */
 export const ANPC_SAL_URL = 'https://reclamatiisal.anpc.ro/';
@@ -23,18 +35,10 @@ export function Footer() {
       <div className="max-w-[1120px] mx-auto px-4 sm:px-6">
         <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-10">
           <Logo small />
-          <nav aria-label="Pagini legale" className="flex flex-1 flex-wrap gap-x-6 gap-y-0 text-sm text-slate-600 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center">
-            <Link href="/cauta" className="hover:text-brand">Caută fișe</Link>
-            <Link href="/fise" className="hover:text-brand">Fișe gratuite</Link>
-            <Link href="/fise-de-lucru" className="hover:text-brand">Fișe de lucru pe clase</Link>
-            <Link href="/programa" className="hover:text-brand">Fișe pe programă</Link>
-            <Link href="/planificare" className="hover:text-brand">Planificare calendaristică</Link>
-            <Link href="/saptamana" className="hover:text-brand">Litera săptămânii</Link>
-            <Link href="/cum-se-scrie" className="hover:text-brand">Cum se scriu literele</Link>
-            <Link href="/advent" prefetch={false} className="hover:text-brand">Calendar de Advent</Link>
-            <Link href="/planse" className="hover:text-brand">Planșe și diplome</Link>
-            <Link href="/book" prefetch={false} className="hover:text-brand">Caiet KDP</Link>
-            <Link href="/preturi" className="hover:text-brand">Prețuri</Link>
+          <nav aria-label="Paginile site-ului" className="flex flex-1 flex-wrap gap-x-6 gap-y-0 text-sm text-slate-600 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center">
+            {FOOTER_LINKS.map((href) => (
+              <Link key={href} href={href} prefetch={linkPrefetch(href)} className="hover:text-brand">{PAGE_NAMES[href]}</Link>
+            ))}
             <Link href="/confidentialitate" className="hover:text-brand">Confidențialitate</Link>
             <Link href="/termeni" className="hover:text-brand">Termeni</Link>
             {OPERATOR.email && (

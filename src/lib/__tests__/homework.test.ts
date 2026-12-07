@@ -217,6 +217,8 @@ describe('POST /api/tema', () => {
   const body = { kind: 'sheet', config: { ...DEFAULT_CONFIG, selectedItems: ['M'], childName: 'Ana' }, title: 'Litera M', days: 7, level: 'CP' };
 
   beforeEach(() => {
+    // the feature is off on the site until the links work (src/lib/features.ts); these tests switch it on
+    vi.stubEnv('NEXT_PUBLIC_HOMEWORK', '1');
     vi.stubEnv('HOMEWORK_LINK_SECRET', 'test-secret-0123456789abcdef');
     vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', '');
     user = { id: 'u-1' };
@@ -226,6 +228,11 @@ describe('POST /api/tema', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
+  });
+
+  it('does not exist (404) while „Temă pentru părinți” is switched off', async () => {
+    vi.stubEnv('NEXT_PUBLIC_HOMEWORK', '');
+    expect((await post(body)).status).toBe(404);
   });
 
   it('makes a signed link for a paid account, without the child’s name, expiring when asked', async () => {
