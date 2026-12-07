@@ -259,6 +259,16 @@ exports[`how every kind of sheet looks > citire-noi-cp 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > compara-o-suma 1`] = `
+[
+  "7790f6f0a1f825c1",
+  "fc7f604cdfec686d",
+  "01260287fc6132de",
+  "5aea7668fa20da91",
+  "dc8271df27dfbe40",
+]
+`;
+
 exports[`how every kind of sheet looks > comunicare-2 1`] = `
 [
   "ccea3214a0037ba9",
@@ -672,6 +682,16 @@ exports[`how every kind of sheet looks > fun-linii-umbre 1`] = `
   "0f329e36e1e7c6ea",
   "8e652ea29acfcab1",
   "c5b1d50f0e542370",
+]
+`;
+
+exports[`how every kind of sheet looks > gaseste-greseala 1`] = `
+[
+  "4a47298446a1c210",
+  "16365c3325eb0547",
+  "a143034129af7e10",
+  "e875c873bb20f617",
+  "1120f5ee277e7e97",
 ]
 `;
 
@@ -1189,6 +1209,17 @@ exports[`how every kind of sheet looks > orientare 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > pare-si-impare 1`] = `
+[
+  "6958cabef20e5f6d",
+  "40c4599b69c23f25",
+  "1aced204110e175e",
+  "ed0e6fadfdfe2663",
+  "a98db48a5801d57b",
+  "9df71392944e8155",
+]
+`;
+
 exports[`how every kind of sheet looks > plansa-alfabet 1`] = `
 [
   "c911d57a97ddc09e",
@@ -1274,6 +1305,16 @@ exports[`how every kind of sheet looks > probleme-100 1`] = `
 exports[`how every kind of sheet looks > probleme-1000 1`] = `
 [
   "c12c129b94be09ad",
+]
+`;
+
+exports[`how every kind of sheet looks > probleme-cu-numele-copiilor 1`] = `
+[
+  "095cf4d4a84701f5",
+  "8df7ac32a2b627da",
+  "84244bfa7753ed1c",
+  "11a2452f46420df6",
+  "ca99c570e216e1db",
 ]
 `;
 

@@ -126,6 +126,11 @@ export interface WorksheetConfig {
    * the letter, its syllables, words with it, a sentence. Unset (the usual case): the sheet is built as always.
    */
   lesson?: LessonConfig;
+  /**
+   * „Probleme cu numele copiilor” / „Săptămâna lui…” (worksheet/name-problems.ts): the children's names the problems use,
+   * typed by the teacher. Kept only in this browser: saving or sharing a sheet leaves them out (saved.ts configForSaving).
+   */
+  problemNames?: string[];
 
   // Header
   childName: string;
