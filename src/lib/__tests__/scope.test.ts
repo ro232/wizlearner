@@ -21,7 +21,7 @@ describe('one class scope everywhere: grădiniță to clasa a II-a', () => {
       expect(text).toContain(CLASS_SCOPE);
       expect(text).not.toMatch(/IV|III/);
     }
-    for (const f of ['src/app/manifest.ts', 'src/app/opengraph-image.tsx', 'src/app/cauta/page.tsx', 'src/app/programa/page.tsx', 'src/app/preturi/page.tsx', 'src/app/layout.tsx', 'src/app/page.tsx']) {
+    for (const f of ['src/app/manifest.ts', 'src/app/opengraph-image.tsx', 'src/app/cauta/page.tsx', 'src/app/programa/page.tsx', 'src/app/preturi/page.tsx', 'src/app/layout.tsx', 'src/app/page.tsx', 'src/components/home/home-page.tsx', 'src/components/home/launcher.tsx']) {
       expect(read(f), f).not.toMatch(/clasa a IV-a|clasele I–IV|III–IV/);
     }
   });
@@ -43,7 +43,7 @@ describe('one sheet count everywhere', () => {
   });
 
   it('the home page and the search say it the same way, never a number written by hand', () => {
-    for (const f of ['src/app/page.tsx', 'src/app/cauta/page.tsx', 'src/app/preturi/page.tsx']) {
+    for (const f of ['src/components/home/launcher.tsx', 'src/app/cauta/page.tsx', 'src/app/preturi/page.tsx']) {
       expect(read(f), f).toContain('sheetCountText(');
       expect(read(f), f).not.toMatch(/(peste|printre|cele) \d+ de fișe/);
     }

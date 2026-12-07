@@ -5,6 +5,12 @@ import { POPULAR_SHEETS, sheetPage, sheetSvg } from '@/components/home/home-shee
 import { firstShownLetter, howToHref, lessonHref, lettersText } from '@/components/home/home-week';
 import { homeWeekData } from '@/components/home/home-week-data';
 import { DOOR_THUMBS, doorThumbSvg } from '@/components/home/door-thumbs';
+import { TILE_ART, tileArtSvg as tileArtUrl } from '@/components/home/tile-art-ids';
+import { tileArtSvg, INK as TILE_INK, ACCENT as TILE_ACCENT, PAPER as TILE_PAPER } from '@/lib/tile-art';
+import { ACCENT, INK, PAPER } from '@/lib/worksheet/rows';
+import { itemConfig, itemHref, parseItemParam } from '@/lib/catalog/item-link';
+import { isSchoolLevel, type SchoolLevel } from '@/lib/curriculum/sheet';
+import { sanitizeConfig } from '@/stores/sanitize-config';
 import { SCHOOL_YEAR, SCHOOL_YEAR_CLASA_I, WEEKS_IN_YEAR, weekLabel, weekOfSchoolYear } from '@/lib/calendar';
 import { weekLetterHref } from '@/lib/curriculum/week-sheets';
 import { howToBySlug } from '@/lib/letters/slugs';
@@ -31,25 +37,99 @@ describe('home page', () => {
     }
   });
 
-  it('has one h1, the demo in the hero, then this week, the letter, the four doors, and loads no sheet engine', () => {
-    const src = home();
+  it('has one h1, the eight tiles first, then (variant a) the name demo, and loads no sheet engine', () => {
+    expect(home()).toContain('<HomePage variant="a" />');
+    expect(readFileSync('src/app/acasa-b/page.tsx', 'utf8')).toContain('<HomePage variant="b" />');
+    // /?v=b is the second variant, by a rewrite: both stay static pages, the second one never indexed
+    expect(readFileSync('next.config.mjs', 'utf8')).toContain("{ source: '/', has: [{ type: 'query', key: 'v', value: 'b' }], destination: '/acasa-b' }");
+    expect(readFileSync('src/app/acasa-b/page.tsx', 'utf8')).toContain('robots: { index: false, follow: true }');
+    const src = readFileSync('src/components/home/home-page.tsx', 'utf8');
     expect(src.match(/<h1[\s>]/g)).toHaveLength(1);
-    // the hero: the headline inside the demo; then the blocks, in this order
-    expect(src.indexOf('<HomeDemo')).toBeLessThan(src.indexOf('<h1'));
-    const order = ['<Hero />', '<WeekNow ', '<LetterShow ', '<TaskDoors />', '<AdventBanner />', '<HowItWorks />', '<PopularSheets />'].map((t) => src.indexOf(t));
+    const order = ['<Top variant={variant} />', "{variant === 'a' && <NameDemo />}", '<AdventBanner />', '<HowItWorks />', '<PopularSheets />'].map((t) => src.indexOf(t));
     expect(order.every((at) => at > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(src).toMatch(/<Link href="\/generator" prefetch=\{false\}[^>]*>Fă o fișă<\/Link>/);
     expect(src).toContain('href="/cauta"');
+    // the first tile of variant „a” is an anchor to the demo's section, which puts the cursor in the field
+    const launcher = readFileSync('src/components/home/launcher.tsx', 'utf8');
+    expect(launcher).toContain("href: '#fisa-cu-numele', scrollTo: 'fisa-cu-numele'");
+    expect(src).toContain('<section id="fisa-cu-numele"');
+    expect(readFileSync('src/components/home/scroll-tile.tsx', 'utf8')).toContain('field?.focus({ preventScroll: true })');
     // the dashboards stay one click away, and a click still remembers the role
     const links = readFileSync('src/components/home/dashboard-links.tsx', 'utf8');
     expect(links).toContain('data-role-card={l.role}');
     expect(links).toContain('setRole(l.role)');
-    const light = ['src/app/page.tsx', 'src/components/home/home-sheets.ts', 'src/components/home/advent-banner.tsx', 'src/components/home/task-doors.tsx', 'src/components/home/dashboard-links.tsx', 'src/components/home/door-thumbs.ts', 'src/components/home/trust-band.tsx', 'src/components/home/week-now.tsx', 'src/components/home/home-week.ts', 'src/components/home/use-school-week.ts', 'src/components/home/letter-show.tsx'];
+    expect(src).toContain('<DashboardLinks ');
+    const light = [
+      'src/app/page.tsx',
+      'src/app/acasa-b/page.tsx',
+      'src/components/home/home-page.tsx',
+      'src/components/home/launcher.tsx',
+      'src/components/home/tile-art-ids.ts',
+      'src/components/home/week-tile.tsx',
+      'src/components/home/scroll-tile.tsx',
+      'src/components/home/name-row.tsx',
+      'src/components/home/home-sheets.ts',
+      'src/components/home/advent-banner.tsx',
+      'src/components/home/dashboard-links.tsx',
+      'src/components/home/door-thumbs.ts',
+      'src/components/home/trust-band.tsx',
+      'src/components/home/home-week.ts',
+      'src/components/home/use-school-week.ts',
+    ];
     for (const f of light) {
       const code = readFileSync(f, 'utf8').replace(/^import type .*$/gm, '');
-      expect(code, f).not.toMatch(/from '@\/(lib\/(worksheet|glyphs|pdf)|components\/worksheet)\//);
+      expect(code, f).not.toMatch(/from '@\/(lib\/(worksheet|glyphs|pdf|tile-art)|components\/worksheet)\//);
+      expect(code, f).not.toMatch(/from '@\/lib\/tile-art'/);
     }
+  });
+
+  it('the tiles open pages that exist, each with a picture drawn by the sheet engine', () => {
+    const launcher = readFileSync('src/components/home/launcher.tsx', 'utf8');
+    const hrefs = [...launcher.matchAll(/href: '(\/[^']*)'/g)].map((m) => m[1]);
+    expect(new Set(hrefs.map((h) => h.split('?')[0]))).toEqual(new Set(['/fise-de-lucru', '/cauta', '/planificare', '/grupa', '/generator', '/saptamana', '/cum-se-scrie']));
+    for (const href of hrefs) expect(existsSync(`src/app${href.split('?')[0]}/page.tsx`), href).toBe(true);
+    expect(launcher).toContain('href: EN2_PATH');
+    // „Litere”, „Cifre și matematică”: the generator opens on a real sheet of that kind (the links of /cauta)
+    const opened = hrefs.filter((h) => h.startsWith('/generator?'));
+    expect(opened).toHaveLength(2);
+    for (const href of opened) {
+      const params = new URLSearchParams(href.split('?')[1]);
+      const ref = parseItemParam(params.get('item'));
+      const level = params.get('clasa');
+      expect(ref, href).not.toBeNull();
+      expect(isSchoolLevel(level), href).toBe(true);
+      expect(itemHref(ref!, level as SchoolLevel), href).toBe(href.replace(':', '%3A'));
+      expect(sanitizeConfig(itemConfig(ref!, level as SchoolLevel)).selectedItems, href).toHaveLength(1);
+    }
+    expect(opened.map((h) => parseItemParam(new URLSearchParams(h.split('?')[1]).get('item'))?.category)).toEqual(['letters', 'numbers']);
+    // the pictures: real sheets (static SVGs) and big letters drawn by the renderer of the sheets
+    expect(launcher).toContain('<Sheet src="/nume/fisa.svg" />');
+    expect(launcher).toContain("<Stack src={doorThumbSvg('grupa')} />");
+    expect(launcher).toContain("<Sheet src={doorThumbSvg('evaluare')} />");
+    const route = readFileSync('src/app/miniaturi/[id]/semn.svg/route.ts', 'utf8');
+    expect(route).toContain('TILE_ART.map((id) => ({ id }))');
+    for (const id of TILE_ART) {
+      expect(tileArtUrl(id)).toBe(`/miniaturi/${id}/semn.svg`);
+      expect(launcher, id).toContain(`<Glyphs id="${id}" />`);
+      const svg = tileArtSvg(id);
+      expect(svg, id).toMatch(/^<svg preserveAspectRatio="xMidYMax meet" xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="/);
+      expect(svg, id).toContain('<path ');
+    }
+    // the colours of the drawn tiles are the sheets' own
+    expect([TILE_INK, TILE_ACCENT, TILE_PAPER]).toEqual([INK, ACCENT, PAPER]);
+    // „Toate fișele” says the same count as every other page (rounded down, catalog/count.ts)
+    expect(launcher).toContain('const all = sheetCountText();');
+  });
+
+  it('variant „b”: the name row loads the sheet engine only with a dynamic import and sends no name to analytics', () => {
+    const row = readFileSync('src/components/home/name-row.tsx', 'utf8');
+    expect(row).toContain("import('./demo-engine')");
+    expect(row).not.toMatch(/^import .*demo-engine/m);
+    for (const m of row.matchAll(/track\('demo_[a-z]+', \{([^}]*)\}/g)) expect(m[1]).toMatch(/^ mode: 'copil'(, count: 1)? $/);
+    expect(row.match(/track\(/g)).toHaveLength(2);
+    expect(row).toContain('useTypedBeforeHydration(fieldRef, setName)');
+    // „Mai multe opțiuni” carries the name in the fragment, like the demo
+    expect(row).toContain('namePrefillHref(name)');
   });
 
   it('the four doors open pages that exist, each with a real sheet as its picture', () => {
@@ -100,7 +180,7 @@ describe('home page', () => {
     // the calendar: a dynamic import, after the page is up
     const hook = readFileSync('src/components/home/use-school-week.ts', 'utf8');
     expect(hook).toContain("import('@/lib/calendar')");
-    for (const f of ['src/components/home/week-now.tsx', 'src/components/home/letter-show.tsx', 'src/components/home/home-week.ts', 'src/components/home/use-school-week.ts']) {
+    for (const f of ['src/components/home/week-tile.tsx', 'src/components/home/week-now.tsx', 'src/components/home/letter-show.tsx', 'src/components/home/home-week.ts', 'src/components/home/use-school-week.ts']) {
       const code = readFileSync(f, 'utf8').replace(/^import type .*$/gm, '');
       expect(code, f).not.toMatch(/from '@\/lib\/(calendar|planning\/|curriculum\/)/);
     }
@@ -184,7 +264,7 @@ describe('main menu', () => {
   it('„Temă pentru părinți” is hidden everywhere while it is switched off', () => {
     expect(HOMEWORK_ENABLED).toBe(false);
     expect(navHrefs()).not.toContain('/#tema');
-    expect(readFileSync('src/app/page.tsx', 'utf8')).toMatch(/HOMEWORK_ENABLED\s*\?\s*\{ id: 'tema'/);
+    expect(readFileSync('src/components/home/home-page.tsx', 'utf8')).toMatch(/HOMEWORK_ENABLED\s*\?\s*\{ id: 'tema'/);
     expect(readFileSync('src/components/homework/homework-dialog.tsx', 'utf8')).toMatch(/if \(!HOMEWORK_ENABLED\) return null;/);
     expect(readFileSync('src/app/tema/[token]/page.tsx', 'utf8')).toMatch(/if \(!homeworkEnabled\(\)\) notFound\(\);/);
   });

@@ -20,6 +20,10 @@ const nextConfig = {
     // The name sheet moved to a Romanian address.
     return [{ source: '/custom-name', destination: '/nume', permanent: true }];
   },
+  async rewrites() {
+    // PROTOTYPE: /?v=b shows variant „b” of the home page (src/app/acasa-b), so both variants stay static.
+    return { beforeFiles: [{ source: '/', has: [{ type: 'query', key: 'v', value: 'b' }], destination: '/acasa-b' }] };
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

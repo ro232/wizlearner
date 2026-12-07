@@ -41,7 +41,18 @@ const field =
   'w-full rounded-xl border border-line-strong bg-white px-4 text-lg text-ink placeholder:text-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:border-brand';
 const textLink = 'inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-brand hover:text-brand-hover hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand rounded';
 
-export function HomeDemo({ children, trust, more }: { children: ReactNode; trust?: ReactNode; more?: ReactNode }) {
+export function HomeDemo({
+  children,
+  trust,
+  more,
+  compact = false,
+}: {
+  children: ReactNode;
+  trust?: ReactNode;
+  more?: ReactNode;
+  /** Under the home page's tiles: one child's sheet only (the group has its own tile) and a smaller sheet on a computer. */
+  compact?: boolean;
+}) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<Mode>('copil');
   const [name, setName] = useState('');
@@ -83,6 +94,10 @@ export function HomeDemo({ children, trust, more }: { children: ReactNode; trust
     return loading.current;
   }, []);
   const warmUp = useCallback(() => void load().catch(() => undefined), [load]);
+  // something typed before the page's scripts ran (the demo may be far down the page, off screen): load it now
+  useEffect(() => {
+    if (nameRef.current?.value || namesRef.current?.value) warmUp();
+  }, [warmUp]);
 
   // on screen and the page idle: load it, so the preview is live by the time someone types
   useEffect(() => {
@@ -179,38 +194,40 @@ export function HomeDemo({ children, trust, more }: { children: ReactNode; trust
       onFocusCapture={warmUp}
       onPointerEnter={warmUp}
       onPointerDown={warmUp}
-      className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_300px] lg:grid-cols-[minmax(0,1fr)_420px] md:grid-rows-[auto_auto_auto_auto_1fr] gap-x-10 lg:gap-x-14 gap-y-4 md:gap-y-6"
+      className={`grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_300px] md:grid-rows-[auto_auto_auto_auto_1fr] gap-x-10 lg:gap-x-14 gap-y-4 ${compact ? 'md:gap-y-5' : 'lg:grid-cols-[minmax(0,1fr)_420px] md:gap-y-6'}`}
     >
       {/* the headline (from the page) */}
       <div className="order-1 md:order-none min-w-0 md:col-start-1 md:row-start-1">{children}</div>
 
       {/* the two modes and the field */}
       <div className="order-2 md:order-none min-w-0 md:col-start-1 md:row-start-2 flex flex-col gap-4 md:gap-5">
-        <div role="group" aria-label="Pentru cine faci fișa" className="grid grid-cols-2 gap-1 rounded-xl border border-line-strong bg-paper p-1 sm:max-w-[460px]">
-          {(
-            [
-              ['copil', UserRound, 'Pentru copilul meu'],
-              ['grupa', Users, 'Pentru toată grupa'],
-            ] as const
-          ).map(([m, Icon, text]) => (
-            <button
-              key={m}
-              type="button"
-              data-demo-mode={m}
-              aria-pressed={mode === m}
-              onClick={() => {
-                setMode(m);
-                setNudge(false);
-              }}
-              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-[15px] font-semibold leading-tight transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand ${
-                mode === m ? 'bg-white text-ink shadow-sm ring-1 ring-line-strong' : 'text-slate-600 hover:text-ink'
-              }`}
-            >
-              {/* no icon on the narrowest phones: the label stays on one line */}
-              <Icon className="hidden min-[400px]:block w-4 h-4 shrink-0" aria-hidden /> {text}
-            </button>
-          ))}
-        </div>
+        {!compact && (
+          <div role="group" aria-label="Pentru cine faci fișa" className="grid grid-cols-2 gap-1 rounded-xl border border-line-strong bg-paper p-1 sm:max-w-[460px]">
+            {(
+              [
+                ['copil', UserRound, 'Pentru copilul meu'],
+                ['grupa', Users, 'Pentru toată grupa'],
+              ] as const
+            ).map(([m, Icon, text]) => (
+              <button
+                key={m}
+                type="button"
+                data-demo-mode={m}
+                aria-pressed={mode === m}
+                onClick={() => {
+                  setMode(m);
+                  setNudge(false);
+                }}
+                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-[15px] font-semibold leading-tight transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand ${
+                  mode === m ? 'bg-white text-ink shadow-sm ring-1 ring-line-strong' : 'text-slate-600 hover:text-ink'
+                }`}
+              >
+                {/* no icon on the narrowest phones: the label stays on one line */}
+                <Icon className="hidden min-[400px]:block w-4 h-4 shrink-0" aria-hidden /> {text}
+              </button>
+            ))}
+          </div>
+        )}
 
         {mode === 'copil' ? (
           <div className="sm:max-w-[460px]">
@@ -275,7 +292,7 @@ export function HomeDemo({ children, trust, more }: { children: ReactNode; trust
       <figure ref={figureRef} className="order-3 md:order-none min-w-0 md:col-start-2 md:row-start-1 md:row-span-5 md:self-start m-0 scroll-mt-20 sm:max-md:max-w-[460px]">
         <div
           id="demo-fisa"
-          className={`desk relative rounded-2xl border border-line p-3 md:p-5 lg:p-8 ${whole ? '' : 'max-md:h-[190px] max-md:overflow-hidden'}`}
+          className={`desk relative rounded-2xl border border-line p-3 md:p-5 ${compact ? '' : 'lg:p-8'} ${whole ? '' : 'max-md:h-[190px] max-md:overflow-hidden'}`}
           data-demo-preview
           data-whole={whole ? '' : undefined}
         >
@@ -313,7 +330,7 @@ export function HomeDemo({ children, trust, more }: { children: ReactNode; trust
             </button>
           </div>
         )}
-        <figcaption className={`mt-2 text-center text-sm text-slate-600 ${whole ? 'max-md:mt-0' : 'max-md:hidden'}`} data-demo-caption>{caption}</figcaption>
+        <figcaption className={`mt-2 text-center text-sm text-slate-600 ${whole ? 'max-md:mt-0' : 'max-md:hidden'} ${compact ? 'md:hidden' : ''}`} data-demo-caption>{caption}</figcaption>
       </figure>
 
       {/* download and share */}

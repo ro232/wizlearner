@@ -14,29 +14,31 @@ const LINKS: { role: Role; text: string }[] = [
   { role: 'parinte', text: 'Panoul pentru părinți' },
 ];
 
-export function DashboardLinks() {
+export function DashboardLinks({ className = '' }: { className?: string }) {
   // null until the stored role is read, after the first render: the server HTML has no mark
   const role = useRoleStore((s) => s.role);
   return (
-    <p className="mt-5 flex flex-col gap-x-6 text-[15px] text-slate-600 sm:flex-row sm:flex-wrap sm:items-center">
+    <p className={`mt-5 flex flex-col gap-x-6 text-[15px] text-slate-600 sm:flex-row sm:flex-wrap sm:items-center ${className}`}>
       <span className="pt-2 sm:py-2.5">Toate uneltele pe un singur ecran:</span>
-      {LINKS.map((l) => (
-        <Link
-          key={l.role}
-          href={ROLE_HOME[l.role]}
-          data-role-card={l.role}
-          onClick={() => useRoleStore.getState().setRole(l.role)}
-          className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand hover:text-brand-hover hover:underline"
-        >
-          {l.text}
-          {role === l.role && (
-            <>
-              <Check className="w-4 h-4" aria-hidden />
-              <span className="sr-only">Rolul ales acum</span>
-            </>
-          )}
-        </Link>
-      ))}
+      <span className="flex flex-col gap-x-6 sm:flex-row sm:flex-wrap">
+        {LINKS.map((l) => (
+          <Link
+            key={l.role}
+            href={ROLE_HOME[l.role]}
+            data-role-card={l.role}
+            onClick={() => useRoleStore.getState().setRole(l.role)}
+            className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand hover:text-brand-hover hover:underline"
+          >
+            {l.text}
+            {role === l.role && (
+              <>
+                <Check className="w-4 h-4" aria-hidden />
+                <span className="sr-only">Rolul ales acum</span>
+              </>
+            )}
+          </Link>
+        ))}
+      </span>
     </p>
   );
 }
