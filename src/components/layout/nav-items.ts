@@ -66,7 +66,7 @@ export const NAV_ITEMS: NavItem[] = [
       { href: '/planificare', label: PAGE_NAMES['/planificare'], text: 'Planificarea calendaristică 2026–2027', icon: CalendarRange },
       { href: '/evaluare-nationala-clasa-a-2-a', label: PAGE_NAMES['/evaluare-nationala-clasa-a-2-a'], text: 'Trei teste de antrenament, cu barem', icon: ClipboardCheck },
       { href: '/planse', label: PAGE_NAMES['/planse'], text: 'Alfabetul pentru perete, cartonașe, diplome', icon: LayoutGrid },
-      { href: '/joaca', label: PAGE_NAMES['/joaca'], text: 'Patru jocuri calme pe telefon sau tabletă', icon: Puzzle },
+      { href: '/joaca', label: PAGE_NAMES['/joaca'], text: 'Jocuri calme pe telefon sau tabletă', icon: Puzzle },
       ...(HOMEWORK_ENABLED ? [{ href: '/#tema', label: 'Temă pentru părinți', text: 'Link și cod QR, gratuit pentru părinți', icon: QrCode }] : []),
     ],
   },

@@ -126,3 +126,30 @@ export function VowelOptions({ options, onChange }: { options: Opts; onChange: (
     </>
   );
 }
+
+/** „Scrie cuvântul”: the word in small or capital letters (clasa pregătitoare often starts with capitals). */
+export function SpellOptions({ options, onChange }: { options: Opts; onChange: (o: Opts) => void }) {
+  const capitals = options.capitals === true;
+  return (
+    <fieldset className="mt-6">
+      <legend className="text-sm font-bold uppercase tracking-[0.08em] text-slate-600">Literele</legend>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        {[
+          { v: false, label: 'Litere mici', sample: 'casă' },
+          { v: true, label: 'Litere mari', sample: 'CASĂ' },
+        ].map((o) => (
+          <button
+            key={String(o.v)}
+            type="button"
+            aria-pressed={capitals === o.v}
+            onClick={() => onChange({ ...options, capitals: o.v })}
+            className={clsx('flex min-h-[64px] flex-col justify-center rounded-2xl border-2 px-4 py-2 text-left', capitals === o.v ? 'border-brand bg-brand-soft' : 'border-line bg-white hover:border-line-strong')}
+          >
+            <span className="text-[15px] font-bold text-ink">{o.label}</span>
+            <span className="text-sm text-slate-600">{o.sample}</span>
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

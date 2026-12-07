@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { expectNoSidewaysScroll, watchErrors } from './helpers';
 import { PHONO_WORDS } from '../src/lib/worksheet/phonology';
+import { GAMES } from '../src/lib/games/catalog';
 
 /**
  * „Jocuri pe ecran” (/joaca): each game opens, starts and one item is completed by taps and drags,
@@ -13,11 +14,13 @@ async function start(page: Page, path: string) {
 }
 
 test.describe('Jocuri pe ecran', () => {
-  test('the hub lists the four games and opens one', async ({ page }) => {
+  test('the hub lists every game, in three groups, and opens one', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/joaca');
     await expect(page.getByRole('heading', { level: 1, name: 'Jocuri pe ecran' })).toBeVisible();
-    await expect(page.locator('[data-game]')).toHaveCount(4);
+    await expect(page.locator('[data-game]')).toHaveCount(GAMES.length);
+    await expect(page.locator('[data-group]')).toHaveCount(3);
+    await expect(page.getByRole('heading', { level: 2, name: 'Sunete și silabe' })).toBeVisible();
     await expect(page.getByText('Pentru adulți')).toBeVisible();
     await expectNoSidewaysScroll(page);
     await page.locator('[data-game="silabe"]').click();
@@ -132,6 +135,153 @@ test.describe('Jocuri pe ecran', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Gata! Ai reușit 6 din 6' })).toBeVisible();
     await page.locator('[data-again]').click();
     await expect(game).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('Desparte în silabe: tapping between the right letters and „Verifică”', async ({ page }) => {
+    const errors = watchErrors(page);
+    await start(page, '/joaca/desparte');
+    const game = page.locator('[data-split-game]');
+    await expect(game).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    const word = (await game.getAttribute('data-word'))!;
+    const syllables = PHONO_WORDS.find((w) => w.word === word)!.syllables;
+    expect(syllables.length).toBe(2);
+    await page.locator(`[data-gap="${[...syllables[0]].length}"]`).click();
+    await expect(page.locator('[data-split]')).toHaveText(syllables.join('-'));
+    await page.locator('[data-check]').click();
+    await expect(page.getByRole('status').filter({ hasText: `Da! ${syllables.join('-')}` })).toBeVisible();
+    await expect(page.locator('[data-next]')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('Desparte în silabe: a wrong break is shown, and after two checks the right split', async ({ page }) => {
+    await start(page, '/joaca/desparte');
+    const game = page.locator('[data-split-game]');
+    const word = (await game.getAttribute('data-word'))!;
+    const syllables = PHONO_WORDS.find((w) => w.word === word)!.syllables;
+    const right = [...syllables[0]].length;
+    const wrong = right === 1 ? 2 : 1;
+    await page.locator(`[data-gap="${wrong}"]`).click();
+    await page.locator('[data-check]').click();
+    await expect(page.getByRole('status').filter({ hasText: 'Aici nu se desparte' })).toBeVisible();
+    await page.locator('[data-check]').click();
+    await expect(page.getByRole('status').filter({ hasText: `Se desparte așa: ${syllables.join('-')}` })).toBeVisible();
+    await expect(page.locator(`[data-gap="${right}"]`)).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('Scrie cuvântul: the first letter is given, tapping the others writes the word', async ({ page }) => {
+    const errors = watchErrors(page);
+    await start(page, '/joaca/scrie');
+    const game = page.locator('[data-spell-game]');
+    await expect(game).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    const word = (await game.getAttribute('data-word'))!;
+    const letters = [...word];
+    await expect(page.locator('[data-boxes]')).toHaveAttribute('aria-label', `Cuvântul: ${letters[0]}`);
+    for (const l of letters.slice(1)) await page.locator(`[data-key="${l}"]`).click();
+    await expect(page.getByRole('status').filter({ hasText: `Da! ${word}` })).toBeVisible();
+    await expect(page.locator('[data-next]')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('Perechi care rimează: the pairs of the first board', async ({ page }) => {
+    const errors = watchErrors(page);
+    await start(page, '/joaca/rime');
+    const game = page.locator('[data-rhyme-game]');
+    await expect(game).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    const groups = await page.locator('[data-card]').evaluateAll((els) => els.map((e) => e.getAttribute('data-group')!));
+    expect(groups).toHaveLength(6);
+    for (const g of [...new Set(groups)]) {
+      const pair = page.locator(`[data-card][data-group="${g}"]`);
+      await pair.nth(0).click();
+      await pair.nth(1).click();
+      await expect(pair.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    }
+    await expect(page.getByRole('status').filter({ hasText: 'Toate perechile!' })).toBeVisible();
+    await page.locator('[data-next]').click();
+    await expect(game).toHaveAttribute('data-board', '1');
+    expect(errors).toEqual([]);
+  });
+
+  test('Memorie literă–imagine: three pairs found, the tries only at the end', async ({ page }) => {
+    const errors = watchErrors(page);
+    await start(page, '/joaca/memorie');
+    const game = page.locator('[data-memory-game]');
+    await expect(game).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    await expect(page.locator('[data-card]')).toHaveCount(6);
+    // a miss first: two cards of different pairs turn back
+    const a = page.locator('[data-card][data-pair="0"]').first();
+    const b = page.locator('[data-card][data-pair="1"]').first();
+    await a.click();
+    await b.click();
+    await expect(b).toHaveAttribute('data-up', '1');
+    await expect(b).toHaveAttribute('data-up', '0', { timeout: 4000 });
+    for (const p of [0, 1, 2]) {
+      const pair = page.locator(`[data-card][data-pair="${p}"]`);
+      await pair.nth(0).click();
+      await pair.nth(1).click();
+      await expect(pair.nth(1)).toBeDisabled();
+    }
+    await expect(page.getByText(/încercări/)).toHaveCount(0);
+    await page.locator('[data-next]').click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Gata! Ai găsit toate perechile' })).toBeVisible();
+    await expect(page.getByText('Ți-au trebuit 4 încercări.')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('Construiește propoziția: the words in order, the full stop already there', async ({ page }) => {
+    const errors = watchErrors(page);
+    await start(page, '/joaca/propozitia');
+    const game = page.locator('[data-sentence-game]');
+    await expect(game).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    const sentence = (await game.getAttribute('data-sentence'))!;
+    await expect(page.locator('[data-end-mark]')).toHaveText('.');
+    const words = sentence.slice(0, -1).split(' ');
+    expect(words).toHaveLength(3);
+    for (const w of words) await page.locator(`[data-tile="${w}"]:not([disabled])`).first().click();
+    await expect(page.getByRole('status').filter({ hasText: `Da! ${sentence}` })).toBeVisible();
+    await expect(page.locator('[data-next]')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('Cât este ceasul?: the clock and the right time among three', async ({ page }) => {
+    const errors = watchErrors(page);
+    await start(page, '/joaca/ceasul');
+    const game = page.locator('[data-clock-game]');
+    await expect(game).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    const answer = (await game.getAttribute('data-answer'))!;
+    expect(answer).toMatch(/^ora (1[0-2]|[1-9])$/);
+    await expect(page.locator('[data-option]')).toHaveCount(3);
+    const wrong = (await page.locator('[data-option]').evaluateAll((els) => els.map((e) => e.getAttribute('data-option')!))).find((o) => o !== answer)!;
+    await page.locator(`[data-option="${wrong}"]`).click();
+    await expect(page.getByRole('status').filter({ hasText: /acul mic la/ })).toBeVisible();
+    await page.locator(`[data-option="${answer}"]`).click();
+    await expect(page.getByRole('status').filter({ hasText: `Da! Este ${answer}` })).toBeVisible();
+    await expect(page.locator('[data-next]')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('Sudoku cu imagini: filling the empty cells completes the square', async ({ page }) => {
+    const errors = watchErrors(page);
+    await start(page, '/joaca/sudoku');
+    const game = page.locator('[data-sudoku-game]');
+    await expect(game).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    const solution = (await game.getAttribute('data-solution'))!.split('').map(Number);
+    const empty = await page.locator('[data-cell][data-given="0"]').evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-cell'))));
+    expect(empty).toHaveLength(8);
+    for (const i of empty) {
+      await page.locator(`[data-cell="${i}"]`).click();
+      await page.locator(`[data-pick="${solution[i]}"]`).click();
+    }
+    await page.locator('[data-next]').click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Gata! Careul e complet' })).toBeVisible();
+    await expect(page.getByText('8 din 8 căsuțe la prima încercare.')).toBeVisible();
     expect(errors).toEqual([]);
   });
 });

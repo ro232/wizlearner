@@ -5,7 +5,7 @@ import { GAMES, gameBySlug, gamePath } from '@/lib/games/catalog';
 import { pageMetadata } from '@/lib/seo/metadata';
 
 /**
- * One game (/joaca/traseaza, /joaca/silabe, /joaca/vocale, /joaca/intrusul). Prerendered; the page
+ * One game (/joaca/traseaza, /joaca/silabe, /joaca/sudoku …, see lib/games/catalog.ts). Prerendered; the page
  * carries only the shell (level choice, end screen), the game's engine loads in its own chunk.
  * No site menu here: the device is in the child's hands, a single „← Jocuri” leads back.
  */

@@ -4,7 +4,7 @@ import { makeRng } from '@/lib/games/rng';
 import { resample, scoreLetter, scoreStroke, strokeAccepted, type TraceTolerance } from '@/lib/games/trace-score';
 import { TRACE_DIGITS, TRACE_LOWER, TRACE_UPPER, traceLetter } from '@/lib/games/trace-targets';
 import { CLOSE_SOUNDS, SYLLABLE_WORDS, VOWELS, isVowel, oddRound, syllableRound, traceRound, vowelGrid, vowelRound } from '@/lib/games/rounds';
-import { GAMES } from '@/lib/games/catalog';
+import { GAMES, GAME_GROUPS, gamesOf } from '@/lib/games/catalog';
 import { PHONO_WORDS } from '@/lib/worksheet/phonology';
 
 const TOL: TraceTolerance = { good: 6, bad: 20 };
@@ -199,8 +199,10 @@ describe('catalogue', () => {
     for (const p of ['/joaca', ...GAMES.map((g) => `/joaca/${g.slug}`)]) expect(urls.some((u) => u.endsWith(p)), p).toBe(true);
   });
 
-  it('four games, three levels each, Romanian titles with diacritics', () => {
-    expect(GAMES.map((g) => g.slug)).toEqual(['traseaza', 'silabe', 'vocale', 'intrusul']);
+  it('eleven games in three groups, three levels each, Romanian titles with diacritics', () => {
+    expect(GAMES.map((g) => g.slug)).toEqual(['traseaza', 'vocale', 'memorie', 'scrie', 'silabe', 'desparte', 'intrusul', 'rime', 'propozitia', 'ceasul', 'sudoku']);
+    expect(GAME_GROUPS.map((g) => g.id)).toEqual(['litere', 'sunete', 'logica']);
+    expect(GAME_GROUPS.flatMap((g) => gamesOf(g.id))).toEqual([...GAMES]);
     for (const g of GAMES) {
       expect(Object.keys(g.levels)).toEqual(['1', '2', '3']);
       expect(`${g.metaTitle} · Liniatura`.length).toBeLessThanOrEqual(60);
