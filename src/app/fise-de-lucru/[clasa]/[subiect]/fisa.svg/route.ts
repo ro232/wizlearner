@@ -17,7 +17,11 @@ export function generateStaticParams() {
 /** Tenths of a millimetre are plenty at preview size and make the file about a third smaller. */
 const roundNumbers = (svg: string) => svg.replace(/(\d+\.\d)\d+/g, '$1');
 
-export function GET(_req: Request, { params }: { params: { clasa: string; subiect: string } }) {
+export async function GET(
+  _req: Request,
+  props: { params: Promise<{ clasa: string; subiect: string }> }
+) {
+  const params = await props.params;
   const page = landingPage(params.clasa, params.subiect);
   if (!page) return new Response('Not found', { status: 404 });
   const [first] = buildWorksheetPages(presetConfig(page.cta.preset, page.level), 'full');

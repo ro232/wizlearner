@@ -176,17 +176,17 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
     }
   }, []);
   const isOpen = (id: GroupId) => toggled[id] ?? (id === 'avansat' || id === 'aspect' ? false : id === 'nivel' ? !parent : true);
-  const toggleGroup = (id: GroupId, open: boolean) =>
-    setToggled((t) => {
-      if (t[id] === open || (t[id] === undefined && isOpen(id) === open)) return t;
-      const next = { ...t, [id]: open };
-      try {
-        window.localStorage.setItem(GROUPS_KEY, JSON.stringify(next));
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
+  // Saved right in the toggle handler, not in the state updater: React 19 runs that updater only at
+  // the next render (tens of ms after a „toggle” event), so a reload just after a click lost the choice.
+  const toggleGroup = (id: GroupId, open: boolean) => {
+    if (toggled[id] === open || (toggled[id] === undefined && isOpen(id) === open)) return;
+    try {
+      window.localStorage.setItem(GROUPS_KEY, JSON.stringify({ ...toggled, [id]: open }));
+    } catch {
+      /* ignore */
+    }
+    setToggled((t) => (t[id] === open ? t : { ...t, [id]: open }));
+  };
 
   const [wordInput, setWordInput] = useState('');
   // the long groups of sets (citire, mediu, comunicare) show a few sets until „Arată toate” is pressed
@@ -781,6 +781,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
                 </p>
               )}
               {!config.curriculumLevel && <p className="mt-1.5 text-xs text-slate-500">Alegi clasa, iar codul competenței se tipărește jos, pe fiecare pagină: util pentru portofoliu și planificare.</p>}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a plain link, as before the Next 16 lint upgrade flagged it */}
               <a href="/programa" className="mt-1 inline-block text-xs font-bold text-blue-700 underline">Toate competențele clasei, cu fișele lor</a>
               <a href="/planificare" className="mt-1 block text-xs font-bold text-blue-700 underline">Planificarea calendaristică 2026–2027</a>
             </>

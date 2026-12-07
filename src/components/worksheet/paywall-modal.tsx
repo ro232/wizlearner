@@ -144,7 +144,7 @@ export function PaywallModal({ isOpen, onClose }: PaywallModalProps) {
           </Link>
         )}
 
-        <Link href="/preturi" className="block mt-4 py-2 text-center text-sm font-semibold text-brand hover:underline">Vezi prețurile și abonează-te</Link>
+        <Link href="/preturi" prefetch={false} className="block mt-4 py-2 text-center text-sm font-semibold text-brand hover:underline">Vezi prețurile și abonează-te</Link>
       </div>
     </div>
   );

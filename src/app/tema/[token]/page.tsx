@@ -28,7 +28,8 @@ const read = (token: string) => {
   return verifyHomeworkToken(t, homeworkKeys());
 };
 
-export function generateMetadata({ params }: { params: { token: string } }): Metadata {
+export async function generateMetadata(props: { params: Promise<{ token: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const res = read(params.token);
   const title = res.ok && res.homework.title ? `Temă pentru acasă: ${res.homework.title}` : 'Temă pentru acasă';
   const description = 'Fișa de lucru trimisă de cadrul didactic. Scrieți numele copilului dacă doriți și descărcați PDF-ul, gratuit și fără cont.';
@@ -41,7 +42,8 @@ export function generateMetadata({ params }: { params: { token: string } }): Met
   };
 }
 
-export default function HomeworkPage({ params }: { params: { token: string } }) {
+export default async function HomeworkPage(props: { params: Promise<{ token: string }> }) {
+  const params = await props.params;
   // switched off (src/lib/features.ts): no homework link exists, so the page is a 404
   if (!homeworkEnabled()) notFound();
   const res = read(params.token);

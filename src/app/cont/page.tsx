@@ -129,14 +129,14 @@ export default function AccountPage() {
           <div className="flex items-center gap-2"><Crown className="w-5 h-5 text-brand" aria-hidden /><h2 className="text-lg font-bold text-slate-900">{OPEN_ACCESS && !profile?.stripe_customer_id ? 'Acum totul e gratuit' : `Varianta ta: ${TIER[tier]}`}</h2></div>
           {/* the test period (OPEN_ACCESS): everything is open, so no offer is shown */}
           {OPEN_ACCESS && !profile?.stripe_customer_id ? (
-            <p className="text-slate-700">Toate fișele și uneltele sunt deschise, fără plată. <Link href="/preturi" className="font-semibold text-blue-700 underline">Ce urmează</Link></p>
+            <p className="text-slate-700">Toate fișele și uneltele sunt deschise, fără plată. <Link href="/preturi" prefetch={false} className="font-semibold text-blue-700 underline">Ce urmează</Link></p>
           ) : summary ? (
             <p className="text-slate-700">
               {summary.text}
-              {summary.offerPlans && <> <Link href="/preturi" onClick={() => track('pricing_click', { source: 'account' })} className="font-semibold text-blue-700 underline">Vezi varianta completă</Link></>}
+              {summary.offerPlans && <> <Link href="/preturi" prefetch={false} onClick={() => track('pricing_click', { source: 'account' })} className="font-semibold text-blue-700 underline">Vezi varianta completă</Link></>}
             </p>
           ) : (
-            tier === 'free' && <p className="text-slate-600">Ai varianta gratuită. <Link href="/preturi" onClick={() => track('pricing_click', { source: 'account' })} className="font-semibold text-blue-700 underline">Vezi varianta completă</Link></p>
+            tier === 'free' && <p className="text-slate-600">Ai varianta gratuită. <Link href="/preturi" prefetch={false} onClick={() => track('pricing_click', { source: 'account' })} className="font-semibold text-blue-700 underline">Vezi varianta completă</Link></p>
           )}
           {profile?.stripe_customer_id && (
             <Button variant="outline" onClick={openPortal} disabled={portalBusy} className="gap-1.5">

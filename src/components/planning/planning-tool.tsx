@@ -252,7 +252,7 @@ export function PlanningTool() {
                     <Lock className="w-4 h-4" aria-hidden /> Tot anul: Word și PDF
                   </button>
                   <p className="text-xs text-slate-600">
-                    Vezi gratuit planificarea întreagă aici, pe pagină. Word-ul și PDF-ul pe tot anul sunt în <Link href="/preturi" className="underline font-bold">varianta completă</Link>.
+                    Vezi gratuit planificarea întreagă aici, pe pagină. Word-ul și PDF-ul pe tot anul sunt în <Link href="/preturi" prefetch={false} className="underline font-bold">varianta completă</Link>.
                   </p>
                 </>
               )}

@@ -288,8 +288,8 @@ export default function GeneratorPage() {
   // At most one copy every 150 ms while a slider or a fast series of taps redraws the sheet.
   const thumbRef = useRef<HTMLCanvasElement>(null);
   const sourceRef = useRef<HTMLCanvasElement | null>(null);
-  const copyTimer = useRef<number>();
-  const settleTimer = useRef<number>();
+  const copyTimer = useRef<number>(undefined);
+  const settleTimer = useRef<number>(undefined);
   const lastCopy = useRef(0);
   const copyToThumb = useCallback(() => {
     const src = sourceRef.current;
