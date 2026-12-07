@@ -37,21 +37,24 @@ export default function GamesHub() {
                 {group.title}
               </h2>
               <p className="mt-1 text-[15px] text-slate-600">{group.text}</p>
-              <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
                 {gamesOf(group.id).map((g) => (
                   <li key={g.slug}>
+                    {/* on a phone a row (small picture beside the text), so eleven games are not a long scroll */}
                     <Link
                       href={gamePath(g.slug)}
-                      className="group flex h-full flex-col rounded-2xl border border-line bg-white p-4 hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                      className="group flex h-full items-start gap-4 rounded-2xl border border-line bg-white p-3 hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:flex-col sm:items-stretch sm:gap-0 sm:p-4"
                       data-game={g.slug}
                     >
-                      <span className="block rounded-xl bg-paper p-3">
+                      <span className="block w-[116px] shrink-0 rounded-xl bg-paper p-2 sm:w-auto sm:p-3">
                         <GameThumb slug={g.slug} />
                       </span>
-                      <span className="mt-4 text-xl font-bold text-ink group-hover:text-brand">{g.title}</span>
-                      <span className="mt-1 flex-1 text-[15px] text-slate-600">{g.text}</span>
-                      <span className="mt-4 inline-flex min-h-11 items-center text-[15px] font-semibold text-brand">
-                        Joacă <span aria-hidden className="ml-1">→</span>
+                      <span className="flex min-w-0 flex-1 flex-col self-stretch sm:mt-4">
+                        <span className="text-lg font-bold leading-snug text-ink group-hover:text-brand sm:text-xl">{g.title}</span>
+                        <span className="mt-1 flex-1 text-[15px] text-slate-600">{g.text}</span>
+                        <span className="mt-2 inline-flex min-h-11 items-center text-[15px] font-semibold text-brand sm:mt-4">
+                          Joacă <span aria-hidden className="ml-1">→</span>
+                        </span>
                       </span>
                     </Link>
                   </li>
