@@ -16,7 +16,9 @@
  * cuvinte)”). The curriculum code is printed only for the class of the set (curriculum/sheet.ts).
  *
  * Every item has exactly one right answer:
- * - the pictures are the curated ones of the sounds-and-syllables sheets (one usual name each);
+ * - the pictures are the curated ones of the sounds-and-syllables sheets (one usual name each); where the child names
+ *   the picture (match, gap) never one a child names otherwise, and in Copiază, where the word is printed to be copied,
+ *   never one that shows something else (hints/picture-words.ts, the list of the games too);
  * - a missing letter is the letter of the pictured word; no other option makes another name of the
  *   picture (never „a” for a final „ă”: „luna” is the moon too; never „î” for „â”);
  * - a sentence to complete has one option that fits; the others are plainly wrong in meaning
@@ -27,6 +29,8 @@
  *
  * Correct Romanian with ș ț (comma below) and ă â î; see src/lib/__tests__/reading.test.ts.
  */
+
+import { namedAlone } from '@/lib/hints/picture-words';
 
 export type ReadKind = 'match' | 'gap' | 'draw' | 'fill' | 'order' | 'copy' | 'text';
 export type ReadLevel = 'CP' | 'I' | 'II';
@@ -71,7 +75,7 @@ export function readingSetLevel(item: string): ReadLevel | null {
 export const READ_PICTURES: Record<string, string> = {
   albină: '🐝',
   ambulanță: '🚑',
-  balenă: '🐋',
+  balenă: '🐳',
   balon: '🎈',
   bec: '💡',
   bicicletă: '🚲',
@@ -92,7 +96,6 @@ export const READ_PICTURES: Record<string, string> = {
   fluture: '🦋',
   ghiozdan: '🎒',
   girafă: '🦒',
-  gărgăriță: '🐞',
   hipopotam: '🦛',
   înghețată: '🍦',
   lebădă: '🦢',
@@ -106,12 +109,10 @@ export const READ_PICTURES: Record<string, string> = {
   morcov: '🥕',
   măr: '🍎',
   nor: '☁️',
-  oglindă: '🪞',
   parașută: '🪂',
   pat: '🛏️',
   pește: '🐟',
   pisică: '🐱',
-  portocală: '🍊',
   rechin: '🦈',
   suc: '🧃',
   televizor: '📺',
@@ -126,21 +127,26 @@ export const READ_PICTURES: Record<string, string> = {
   veveriță: '🐿️',
   vioară: '🎻',
   // the words of the sets added later: clasa pregătitoare (short words) …
-  ac: '🪡', barcă: '⛵', brad: '🎄', brânză: '🧀', cactus: '🌵', cadă: '🛁', capră: '🐐', carte: '📕', clopot: '🔔', cocoș: '🐓', coș: '🧺',
+  ac: '🪡', barcă: '⛵', brad: '🎄', brânză: '🧀', cactus: '🌵', cadă: '🛁', capră: '🐐', carte: '📕', clopot: '🔔', coș: '🧺',
   crab: '🦀', cupă: '🏆', delfin: '🐬', duș: '🚿', foc: '🔥', frunză: '🍃', fular: '🧣', fulg: '❄️', hartă: '🗺️', inel: '💍', lacăt: '🔒',
   lapte: '🥛', lupă: '🔍', magnet: '🧲', munte: '⛰️', mână: '✋', nas: '👃', os: '🦴', pantof: '👞', pară: '🍐', plic: '✉️', pom: '🌳',
   porc: '🐖', porumb: '🌽', rață: '🦆', robot: '🤖', scară: '🪜', săpun: '🧼', tigru: '🐯', tobă: '🥁', topor: '🪓', tractor: '🚜',
   ușă: '🚪', vapor: '🚢', vulpe: '🦊', zar: '🎲', zebră: '🦓', șarpe: '🐍',
   // … clasa I and clasa a II-a
-  ananas: '🍍', arici: '🦔', autobuz: '🚌', avion: '✈️', banană: '🍌', bufniță: '🦉', busolă: '🧭', cadou: '🎁', calculator: '💻',
+  ananas: '🍍', arici: '🦔', autobuz: '🚌', avion: '✈️', banană: '🍌', bufniță: '🦉', cadou: '🎁', calculator: '💻',
   caracatiță: '🐙', castel: '🏰', ceas: '🕒', ciupercă: '🍄', creion: '✏️', curcubeu: '🌈', cămilă: '🐫', căpșună: '🍓', câine: '🐕',
   dinozaur: '🦖', dovleac: '🎃', elefant: '🐘', fantomă: '👻', foarfecă: '✂️', furnică: '🐜', găină: '🐔', găleată: '🪣', iepure: '🐇',
   lanternă: '🔦', leopard: '🐆', leu: '🦁', lămâie: '🍋', maimuță: '🐒', mașină: '🚗', mănuși: '🧤', mătură: '🧹', oaie: '🐑',
-  ochelari: '👓', papagal: '🦜', pensulă: '🖌️', pepene: '🍉', periuță: '🪥', pian: '🎹', piersică: '🍑', pinguin: '🐧', pâine: '🍞',
+  ochelari: '👓', papagal: '🦜', pensulă: '🖌️', pepene: '🍉', periuță: '🪥', piersică: '🍑', pinguin: '🐧', pâine: '🍞',
   pălărie: '🎩', rachetă: '🚀', rinocer: '🦏', rochie: '👗', roșie: '🍅', sanie: '🛷', scoică: '🐚', semafor: '🚦', soare: '☀️',
   stea: '⭐', struguri: '🍇', telefon: '📱', termometru: '🌡️', tobogan: '🛝', trotinetă: '🛴', unicorn: '🦄', ursuleț: '🧸',
   usturoi: '🧄', vânătă: '🍆', zmeu: '🪁', șoarece: '🐭', țestoasă: '🐢',
+  // … and two words of the word work (words.ts), with their pictures of „Sunete și silabe”
+  burete: '🧽', riglă: '📏',
 };
+
+/** The picture of a word where the child tells the word from it; none for the words a child names otherwise (cadă, plic). */
+export const namingPicture = (word: string): string | undefined => (namedAlone(word) ? READ_PICTURES[word] : undefined);
 
 // ───────────────────────── „Unește cuvântul cu imaginea” ─────────────────────────
 
@@ -152,14 +158,14 @@ export const MATCH_SETS: string[][] = [
   ['lup', 'pește', 'vacă', 'tren', 'suc', 'melc'],
   // clasa I: two or three syllables, with ce, ci, ge, gi, che, chi, ghi and diphthongs
   ['minge', 'pisică', 'floare', 'ceapă', 'rechin', 'girafă'],
-  ['albină', 'chitară', 'vioară', 'ureche', 'oglindă', 'lingură'],
+  ['albină', 'chitară', 'vioară', 'ureche', 'periuță', 'lingură'],
   ['ciocolată', 'ghiozdan', 'cireșe', 'umbrelă', 'lumânare', 'broască'],
   // ── the sets added later. Clasa pregătitoare (sets 7–11)
   ['pom', 'nas', 'vulpe', 'carte', 'tobă', 'foc'],
   ['barcă', 'ușă', 'porc', 'zar', 'inel', 'munte'],
   ['mână', 'pară', 'rață', 'robot', 'brad', 'lapte'],
-  ['capră', 'cocoș', 'vapor', 'lacăt', 'frunză', 'coș'],
-  ['tigru', 'șarpe', 'cadă', 'pantof', 'plic', 'fulg'],
+  ['capră', 'morcov', 'vapor', 'lacăt', 'frunză', 'coș'],
+  ['tigru', 'șarpe', 'castel', 'pantof', 'cactus', 'fulg'],
   // clasa I (sets 12–16)
   ['ceas', 'iepure', 'pâine', 'soare', 'creion', 'găină'],
   ['mașină', 'căpșună', 'șoarece', 'foarfecă', 'stea', 'oaie'],
@@ -222,7 +228,7 @@ const GAP_RAW: [string, number, string, string, string][][] = [
     ['ceapă', 1, 'e', 'i', 'a'],
     ['girafă', 3, 'a', 'o', 'e'],
     ['chitară', 4, 'a', 'o', 'e'],
-    ['oglindă', 3, 'i', 'e', 'u'],
+    ['cireșe', 1, 'i', 'e', 'u'],
     ['floare', 2, 'o', 'u', 'a'],
   ],
   // clasa a II-a: long words
@@ -233,13 +239,13 @@ const GAP_RAW: [string, number, string, string, string][][] = [
     ['bicicletă', 4, 'c', 's', 'g'],
     ['trandafir', 6, 'f', 'v', 'p'],
     ['castravete', 7, 'e', 'i', 'a'],
-    ['portocală', 6, 'a', 'o', 'e'],
+    ['ciocolată', 6, 'a', 'o', 'e'],
     ['parașută', 4, 'ș', 's', 'ț'],
   ],
   // clasa a II-a: ă, â, ș, ț and the letter groups
   [
     ['veveriță', 6, 'ț', 't', 'ș'],
-    ['gărgăriță', 1, 'ă', 'a', 'e'],
+    ['căpșună', 1, 'ă', 'a', 'e'],
     ['înghețată', 2, 'g', 'c', 'j'],
     ['lumânare', 3, 'â', 'a', 'ă'],
     ['ambulanță', 2, 'b', 'p', 'd'],
@@ -271,7 +277,7 @@ const GAP_RAW: [string, number, string, string, string][][] = [
   [
     ['mână', 0, 'm', 'n', 'l'],
     ['rață', 0, 'r', 'l', 'n'],
-    ['cocoș', 4, 'ș', 's', 'j'],
+    ['morcov', 5, 'v', 'f', 'b'],
     ['vapor', 4, 'r', 'l', 'n'],
     ['lacăt', 4, 't', 'd', 'p'],
     ['frunză', 0, 'f', 'v', 'p'],
@@ -281,9 +287,9 @@ const GAP_RAW: [string, number, string, string, string][][] = [
   [
     ['tigru', 0, 't', 'd', 'p'],
     ['șarpe', 0, 'ș', 's', 'j'],
-    ['cadă', 0, 'c', 'g', 'p'],
+    ['cartof', 0, 'c', 'g', 'p'],
     ['pantof', 5, 'f', 'v', 'p'],
-    ['plic', 3, 'c', 'g', 't'],
+    ['castel', 5, 'l', 'r', 'n'],
     ['fulg', 3, 'g', 'c', 'd'],
     ['os', 0, 'o', 'u', 'e'],
     ['duș', 2, 'ș', 's', 'z'],
@@ -355,8 +361,8 @@ const GAP_RAW: [string, number, string, string, string][][] = [
     ['scoică', 2, 'o', 'u', 'a'],
     ['unicorn', 3, 'c', 'g', 't'],
     ['cadou', 2, 'd', 't', 'b'],
-    ['pian', 1, 'i', 'e', 'a'],
-    ['busolă', 2, 's', 'z', 'ș'],
+    ['vioară', 1, 'i', 'e', 'a'],
+    ['pisică', 2, 's', 'z', 'ș'],
     ['mătură', 3, 'u', 'o', 'a'],
   ],
   [
@@ -407,7 +413,7 @@ const GAP_RAW: [string, number, string, string, string][][] = [
     ['ciupercă', 6, 'c', 'g', 't'],
     ['pensulă', 3, 's', 'z', 'ș'],
     ['periuță', 5, 'ț', 't', 'ș'],
-    ['busolă', 4, 'l', 'r', 'n'],
+    ['cămilă', 4, 'l', 'r', 'n'],
     ['struguri', 5, 'u', 'o', 'a'],
   ],
   [
@@ -645,7 +651,7 @@ export const COPY_SETS: string[][] = [
   // ── the sets added later. Clasa pregătitoare (sets 7–12): six words with their pictures
   ['pom', 'nas', 'tobă', 'foc', 'zar', 'inel'],
   ['barcă', 'ușă', 'porc', 'brad', 'robot', 'pară'],
-  ['mână', 'rață', 'cocoș', 'vapor', 'coș', 'lapte'],
+  ['mână', 'rață', 'morcov', 'vapor', 'coș', 'lapte'],
   ['tigru', 'șarpe', 'cadă', 'plic', 'fulg', 'os'],
   ['zebră', 'crab', 'săpun', 'fular', 'hartă', 'munte'],
   ['lupă', 'topor', 'scară', 'clopot', 'cupă', 'cactus'],

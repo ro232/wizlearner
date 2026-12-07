@@ -1,4 +1,5 @@
 import { PHONO_WORDS, type PhonoWord } from '@/lib/worksheet/phonology';
+import { LEFT_OUT, namedAlone } from '@/lib/hints/picture-words';
 
 /**
  * The words with pictures of the on-screen games (silabe, desparte, scrie, memorie, intrusul): the
@@ -7,27 +8,11 @@ import { PHONO_WORDS, type PhonoWord } from '@/lib/worksheet/phonology';
  * scrie the child sees only the picture, so a picture read as another word („palmier” for insulă)
  * breaks the round. Every picture was looked at one by one, at game size, for this list.
  *
- * The sheets keep their own list (their pictures are printed with the word, and their snapshots are
- * fixed); only the games leave these out. Pure, no DOM.
+ * The words left out are those of src/lib/hints/picture-words.ts, the list the sheets leave out too
+ * wherever the child names the picture. Pure, no DOM.
  */
 
-/** Left out of the games, and why. */
-export const LEFT_OUT: Readonly<Record<string, string>> = {
-  busolă: 'the compass reads as a clock face (ceas), and the word is rare at 5–8',
-  cadă: 'the bathtub is named „baie” as often as „cadă”',
-  gărgăriță: 'the ladybird is „buburuză” in much of the country',
-  insulă: 'the island reads as a palm tree (palmier) or a beach (plajă)',
-  oglindă: 'the mirror reads as a framed picture (tablou) or a window',
-  plic: 'the envelope is named „scrisoare” as often as „plic”',
-  portocală: 'the drawing is a mandarin as much as an orange (mandarină)',
-  val: 'the wave reads as water or the sea (apă, mare)',
-};
+/** Left out of the games, and why (the shared list of hints/picture-words.ts). */
+export { LEFT_OUT };
 
-/** A clearer picture of the same set for a word than the sheets use: the whale with its spout. */
-export const GAME_PICTURE: Readonly<Record<string, string>> = {
-  balenă: '🐳',
-};
-
-export const GAME_WORDS: readonly PhonoWord[] = PHONO_WORDS.filter((w) => !(w.word in LEFT_OUT)).map((w) =>
-  GAME_PICTURE[w.word] ? { ...w, picture: GAME_PICTURE[w.word] } : w,
-);
+export const GAME_WORDS: readonly PhonoWord[] = PHONO_WORDS.filter((w) => namedAlone(w.word));

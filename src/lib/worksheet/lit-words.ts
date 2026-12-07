@@ -12,8 +12,11 @@
  * - „Lipește silabele”: the syllables of the words; on the cards that are joined with lines, no other card joins into a
  *   word the app knows (KNOWN_WORDS), so only one way of joining them is right.
  *
- * Every draw is seeded by the item and the variant of the sheet („Altă variantă”, variant.ts).
+ * Every draw is seeded by the item and the variant of the sheet („Altă variantă”, variant.ts). The child says the word of
+ * every picture, so a draw skips the words a child names otherwise (hints/picture-words.ts): it runs over the whole pool,
+ * then drops them, and a sheet that never showed one stays as it was.
  */
+import { namedAlone } from '@/lib/hints/picture-words';
 import { PHONO_WORDS, type PhonoWord } from './phonology';
 import { KNOWN_WORDS } from './words';
 import { currentVariant, vkey } from './variant';
@@ -54,6 +57,9 @@ function derangement(n: number, rand: () => number): number[] {
   }
   return Array.from({ length: n }, (_, i) => (i + 1) % n);
 }
+
+/** The words of a draw, in their order, without those whose picture a child names otherwise. */
+const clear = (drawn: PhonoWord[]): PhonoWord[] => drawn.filter((w) => namedAlone(w.word));
 
 /** The items in groups by a key, in the order the keys first appear. */
 function groupBy<T>(xs: readonly T[], key: (x: T) => string): T[][] {
@@ -135,10 +141,10 @@ export const VOWN_COUNT = 8;
 /** `count` words of a pool for the variant: the ones that must be there first, then the others, in a mixed order. */
 function drawPool(pool: Pool, count: number, seed: string, variant: number, spreadBySyllables = false): PhonoWord[] {
   const rand = rng(seedOf(vkey(seed, variant)));
-  const must = pool.must ? shuffle(pool.must.words, rand).slice(0, pool.must.least) : [];
+  const must = pool.must ? clear(shuffle(pool.must.words, rand)).slice(0, pool.must.least) : [];
   const rest = pool.words.filter((w) => !must.includes(w));
   // the counting sheet mixes the lengths (not eight words of two syllables)
-  const ordered = spreadBySyllables ? roundRobin(groupBy(rest, (w) => String(w.syllables.length)), rand) : shuffle(rest, rand);
+  const ordered = clear(spreadBySyllables ? roundRobin(groupBy(rest, (w) => String(w.syllables.length)), rand) : shuffle(rest, rand));
   return shuffle([...must, ...ordered.slice(0, count - must.length)], rand);
 }
 
@@ -170,8 +176,8 @@ export function sortSet(n: number, variant = currentVariant()): SortSet {
   const by = n === 3 ? 'first' : 'last';
   const at = (w: PhonoWord) => (by === 'first' ? [...w.word][0] : [...w.word].pop()!);
   const pool = VOWEL_WORDS.filter(syl(2, 3));
-  const yes = shuffle(pool.filter((w) => isVowel(at(w))), rand).slice(0, 4);
-  const no = shuffle(pool.filter((w) => !isVowel(at(w))), rand).slice(0, 4);
+  const yes = clear(shuffle(pool.filter((w) => isVowel(at(w))), rand)).slice(0, 4);
+  const no = clear(shuffle(pool.filter((w) => !isVowel(at(w))), rand)).slice(0, 4);
   const words = shuffle([...yes, ...no], rand);
   return { things: words.map((w) => w.word), by, pictures: words.map((w) => w.picture) };
 }
@@ -204,7 +210,7 @@ export function iniCards(mode: IniMode, stage: string, variant = currentVariant(
   const rand = rng(seedOf(vkey(`ini:${mode}:${stage}`, variant)));
   const taught = iniTaught(mode, stage).filter((l) => !NOT_A_CHOICE.has(l));
   const pool = iniPool(mode, stage);
-  const words = roundRobin(groupBy(pool, (w) => w.initial), rand).slice(0, INI_COUNT);
+  const words = clear(roundRobin(groupBy(pool, (w) => w.initial), rand)).slice(0, INI_COUNT);
   return shuffle(words, rand).map((word) => ({
     word,
     choices: mode === 'c' ? shuffle([word.initial, ...shuffle(taught.filter((l) => l !== word.initial), rand).slice(0, 2)], rand) : [],
@@ -226,7 +232,7 @@ export const JOIN_POOLS: PhonoWord[][] = [
 export const JOIN_COUNT = 8;
 
 export function joinWords(n: number, variant = currentVariant()): PhonoWord[] {
-  return shuffle(JOIN_POOLS[n - 1], rng(seedOf(vkey(`sjoin:${n}`, variant)))).slice(0, JOIN_COUNT);
+  return clear(shuffle(JOIN_POOLS[n - 1], rng(seedOf(vkey(`sjoin:${n}`, variant))))).slice(0, JOIN_COUNT);
 }
 
 interface MatchSpec {
@@ -271,7 +277,7 @@ export function matchLayout(n: number, variant = currentVariant()): MatchLayout 
   const spec = MATCH_SPECS[n - 1];
   const rand = rng(seedOf(vkey(`smatch:${n}`, variant)));
   for (let tries = 0; ; tries++) {
-    const words = shuffle(spec.pool, rand).slice(0, spec.count);
+    const words = clear(shuffle(spec.pool, rand)).slice(0, spec.count);
     const cards = words.map((w) => matchCards(w, spec.split));
     const cols = cards[0].length;
     // column k: the cards in a shuffled order where no card is on the row of the word's first card
