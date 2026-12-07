@@ -3,8 +3,11 @@ import { expectNoSidewaysScroll, expectPdfDownload, watchErrors } from './helper
 
 /**
  * Two journeys on the same site: a teacher („cadru”) and a parent („părinte”). The role is chosen
- * on the home page, kept in this browser and picks the dashboard; the menu is the same for everyone.
+ * on the home page (the two dashboard links under the four doors), kept in this browser and picks
+ * the dashboard; the menu is the same for everyone.
  */
+const teacherLink = (page: Page) => page.getByRole('main').getByRole('link', { name: /^Panoul pentru cadre didactice/ });
+const parentLink = (page: Page) => page.getByRole('main').getByRole('link', { name: /^Panoul pentru părinți/ });
 const mainNav = (page: Page) => page.getByRole('navigation', { name: 'Navigare principală' });
 /** The menu is a row of links on a computer and opens from a button below 1024 px. */
 const narrow = (page: Page) => (page.viewportSize()?.width ?? 1280) < 1024;
@@ -31,21 +34,35 @@ async function expectSameMenu(page: Page) {
 }
 
 test.describe('role', () => {
-  test('the home page offers the two roles; the menu is the usual one', async ({ page }) => {
+  test('the home page offers four doors by task and the two dashboards; the menu is the usual one', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/', { waitUntil: 'networkidle' });
-    await expect(page.getByRole('link', { name: /Sunt educatoare \/ învățătoare/ })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Sunt părinte/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Ce vrei să faci?' })).toBeVisible();
+    for (const [id, name, href] of [
+      ['copil', 'O fișă pentru copilul meu', '/nume'],
+      ['grupa', 'Fișe pentru toată grupa', '/grupa'],
+      ['litera', 'Litera săptămânii', '/saptamana'],
+      ['evaluare', 'Test pentru Evaluarea Națională, clasa a II-a', '/evaluare-nationala-clasa-a-2-a'],
+    ]) {
+      const door = page.locator(`[data-door="${id}"]`);
+      await expect(door, name).toContainText(name);
+      await expect(door, name).toHaveAttribute('href', href);
+      // a real sheet as its picture
+      await door.scrollIntoViewIfNeeded();
+      await expect.poll(() => door.locator('img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), { message: name }).toBe(true);
+    }
+    await expect(teacherLink(page)).toHaveAttribute('href', '/panou/cadru');
+    await expect(parentLink(page)).toHaveAttribute('href', '/panou/parinte');
     await expectSameMenu(page);
     await expect(page.locator('h1')).toHaveCount(1);
     await expectNoSidewaysScroll(page);
     expect(errors).toEqual([]);
   });
 
-  test('„Sunt educatoare / învățătoare” opens the teacher’s dashboard; the menu stays the same', async ({ page }) => {
+  test('„Panoul pentru cadre didactice” opens the teacher’s dashboard; the menu stays the same', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/', { waitUntil: 'networkidle' });
-    await page.getByRole('link', { name: /Sunt educatoare \/ învățătoare/ }).click();
+    await teacherLink(page).click();
     await expect(page).toHaveURL(/\/panou\/cadru$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Panoul cadrului didactic' })).toBeVisible();
     await expectSameMenu(page);
@@ -67,10 +84,10 @@ test.describe('role', () => {
     expect(errors.filter((e) => !/RSC payload/.test(e))).toEqual([]);
   });
 
-  test('„Sunt părinte” opens the parent’s dashboard, without school paperwork', async ({ page }) => {
+  test('„Panoul pentru părinți” opens the parent’s dashboard, without school paperwork', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/', { waitUntil: 'networkidle' });
-    await page.getByRole('link', { name: /Sunt părinte/ }).click();
+    await parentLink(page).click();
     await expect(page).toHaveURL(/\/panou\/parinte$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Fișe pentru copilul tău' })).toBeVisible();
     await expectSameMenu(page);
@@ -105,14 +122,14 @@ test.describe('role', () => {
 
   test('the role is changed on the dashboards, not in the menu', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
-    await page.getByRole('link', { name: /Sunt educatoare \/ învățătoare/ }).click();
+    await teacherLink(page).click();
     await expect(page).toHaveURL(/\/panou\/cadru$/);
     await page.locator('[data-other-role="parinte"]').getByRole('link').click();
     await expect(page).toHaveURL(/\/panou\/parinte$/);
     await expectSameMenu(page);
     await page.locator('[data-other-role="cadru"]').getByRole('link').click();
     await expect(page).toHaveURL(/\/panou\/cadru$/);
-    // remembered: the home page card shows the chosen role
+    // remembered: the home page link carries the mark of the chosen role
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('[data-role-card="cadru"]')).toContainText('Rolul ales acum');
   });
@@ -120,7 +137,7 @@ test.describe('role', () => {
   test('a parent downloads a name sheet in at most three clicks', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/', { waitUntil: 'networkidle' });
-    await page.getByRole('link', { name: /Sunt părinte/ }).click();
+    await parentLink(page).click();
     await expect(page).toHaveURL(/\/panou\/parinte$/);
 
     // from the dashboard: the age, the card, the download (typing the name is not a click)
@@ -155,7 +172,7 @@ test.describe('role', () => {
 
   test('… and with a role too: a parent still opens the programme pages', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
-    await page.getByRole('link', { name: /Sunt părinte/ }).click();
+    await parentLink(page).click();
     await expect(page).toHaveURL(/\/panou\/parinte$/);
     for (const path of SEO_PAGES) {
       const res = await page.goto(path, { waitUntil: 'networkidle' });
@@ -234,7 +251,7 @@ test.describe('generator by role', () => {
 
   test('for a parent „Nivel” starts closed too, and names the class, not the programme', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
-    await page.getByRole('link', { name: /Sunt părinte/ }).click();
+    await parentLink(page).click();
     await expect(page).toHaveURL(/\/panou\/parinte$/);
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();

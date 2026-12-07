@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Download, UserRound, Users } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp, Download, UserRound, Users } from 'lucide-react';
 import { useTypedBeforeHydration } from '@/hooks/use-typed-before-hydration';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { namePrefillHref, PREFILL_MAX } from '@/lib/name-prefill';
@@ -21,13 +21,18 @@ import { DEMO_DOWNLOAD_BTN, SAMPLE_GROUP, SAMPLE_NAME, type DemoMode } from './d
  * static picture of the sample sheet and a look-alike button stand in (a press on it loads the
  * engine and then downloads).
  * `data-ready` is set on the root once the engine is there (the browser tests wait for it).
+ *
+ * On a phone (below `md`) the sheet sits between the field and the download button, as
+ * a strip that shows its top (the title and the first rows): the field, the sheet changing as one
+ * types and the button are all on the first screen. „Vezi fișa întreagă” opens it in place. It is
+ * the same preview as on a computer, only clipped: nothing is drawn twice.
  */
 
 type Engine = typeof import('./demo-engine');
 type Mode = DemoMode;
 
 /** CSS width of the sheet preview. */
-const PREVIEW_W = 300;
+const PREVIEW_W = 340;
 const DEBOUNCE_MS = 250;
 const SAMPLE_SVG = '/nume/fisa.svg';
 
@@ -36,7 +41,7 @@ const field =
   'w-full rounded-xl border border-line-strong bg-white px-4 text-lg text-ink placeholder:text-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:border-brand';
 const textLink = 'inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-brand hover:text-brand-hover hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand rounded';
 
-export function HomeDemo({ children, more }: { children: ReactNode; more?: ReactNode }) {
+export function HomeDemo({ children, trust, more }: { children: ReactNode; trust?: ReactNode; more?: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<Mode>('copil');
   const [name, setName] = useState('');
@@ -50,6 +55,15 @@ export function HomeDemo({ children, more }: { children: ReactNode; more?: React
   const shownNames = useDebouncedValue(namesText, DEBOUNCE_MS);
   /** pressed „Descarcă” with nothing typed: the field is focused and the hint says what to do */
   const [nudge, setNudge] = useState(false);
+  /** below `md` the sheet is a strip showing its top until „Vezi fișa întreagă” is pressed */
+  const [whole, setWhole] = useState(false);
+  const figureRef = useRef<HTMLElement>(null);
+  const showWhole = () => {
+    setWhole(true);
+    warmUp();
+    // the opened sheet is brought into view (after it has grown)
+    requestAnimationFrame(() => figureRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  };
 
   // ── the engine, loaded on demand ──
   const [engine, setEngine] = useState<Engine | null>(null);
@@ -165,14 +179,14 @@ export function HomeDemo({ children, more }: { children: ReactNode; more?: React
       onFocusCapture={warmUp}
       onPointerEnter={warmUp}
       onPointerDown={warmUp}
-      className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_auto_auto_1fr] gap-x-14 gap-y-6"
+      className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_300px] lg:grid-cols-[minmax(0,1fr)_420px] md:grid-rows-[auto_auto_auto_auto_1fr] gap-x-10 lg:gap-x-14 gap-y-4 md:gap-y-6"
     >
       {/* the headline (from the page) */}
-      <div className="order-1 lg:order-none min-w-0 lg:col-start-1 lg:row-start-1">{children}</div>
+      <div className="order-1 md:order-none min-w-0 md:col-start-1 md:row-start-1">{children}</div>
 
       {/* the two modes and the field */}
-      <div className="order-2 lg:order-none min-w-0 lg:col-start-1 lg:row-start-2 flex flex-col gap-5">
-        <div role="group" aria-label="Pentru cine faci fișa" className="grid grid-cols-2 gap-1 rounded-xl border border-line-strong bg-paper p-1 max-w-[460px]">
+      <div className="order-2 md:order-none min-w-0 md:col-start-1 md:row-start-2 flex flex-col gap-4 md:gap-5">
+        <div role="group" aria-label="Pentru cine faci fișa" className="grid grid-cols-2 gap-1 rounded-xl border border-line-strong bg-paper p-1 sm:max-w-[460px]">
           {(
             [
               ['copil', UserRound, 'Pentru copilul meu'],
@@ -199,7 +213,7 @@ export function HomeDemo({ children, more }: { children: ReactNode; more?: React
         </div>
 
         {mode === 'copil' ? (
-          <div className="max-w-[460px]">
+          <div className="sm:max-w-[460px]">
             <label htmlFor="demo-nume" className={fieldLabel}>Numele copilului</label>
             <input
               ref={nameRef}
@@ -224,7 +238,7 @@ export function HomeDemo({ children, more }: { children: ReactNode; more?: React
             />
           </div>
         ) : (
-          <div className="max-w-[460px]">
+          <div className="sm:max-w-[460px]">
             <label htmlFor="demo-copii" className={fieldLabel}>Numele copiilor, câte unul pe rând</label>
             <textarea
               ref={namesRef}
@@ -245,7 +259,8 @@ export function HomeDemo({ children, more }: { children: ReactNode; more?: React
             />
           </div>
         )}
-        <p id="demo-hint" className={`-mt-3 text-sm ${nudge && empty ? 'font-semibold text-red-700' : 'text-slate-600'}`} aria-live="polite">
+        {/* below `md` the sheet right under the field shows it; the line appears there only to point to the empty field */}
+        <p id="demo-hint" className={`-mt-2 md:-mt-3 text-sm ${nudge && empty ? 'font-semibold text-red-700' : 'max-md:hidden text-slate-600'}`} aria-live="polite">
           {nudge && empty
             ? mode === 'copil'
               ? 'Scrie întâi numele copilului.'
@@ -257,9 +272,14 @@ export function HomeDemo({ children, more }: { children: ReactNode; more?: React
       </div>
 
       {/* the sheet: live once the engine is here, the static sample until then */}
-      <figure className="order-4 lg:order-none min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:self-start m-0">
-        <div className="desk rounded-2xl border border-line p-4 sm:p-6" data-demo-preview>
-          <div role="img" aria-label={previewLabel} className={`mx-auto w-full ${mode === 'grupa' ? 'max-w-[268px] sm:max-w-[328px]' : 'max-w-[240px] sm:max-w-[300px]'}`}>
+      <figure ref={figureRef} className="order-3 md:order-none min-w-0 md:col-start-2 md:row-start-1 md:row-span-5 md:self-start m-0 scroll-mt-20 sm:max-md:max-w-[460px]">
+        <div
+          id="demo-fisa"
+          className={`desk relative rounded-2xl border border-line p-3 md:p-5 lg:p-8 ${whole ? '' : 'max-md:h-[190px] max-md:overflow-hidden'}`}
+          data-demo-preview
+          data-whole={whole ? '' : undefined}
+        >
+          <div role="img" aria-label={previewLabel} className={`mx-auto w-full ${mode === 'grupa' ? 'max-w-[368px]' : 'max-w-[340px] aspect-[210/297]'}`}>
             {mode === 'copil' ? (
               NamePreview ? <NamePreview name={shownName || SAMPLE_NAME} width={PREVIEW_W} /> : <StaticSheet />
             ) : GroupPreview ? (
@@ -268,12 +288,36 @@ export function HomeDemo({ children, more }: { children: ReactNode; more?: React
               <StaticStack />
             )}
           </div>
+          {!whole && (
+            // the whole strip is the button: a tap anywhere on the sheet opens it
+            <button
+              type="button"
+              onClick={showWhole}
+              aria-expanded={false}
+              aria-controls="demo-fisa"
+              data-demo-whole
+              className="md:hidden group absolute inset-0 flex items-end rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              <span className="flex h-11 w-full items-end justify-center rounded-b-2xl bg-gradient-to-t from-paper from-60% to-paper/0 pb-1">
+                <span className="inline-flex items-center gap-1 text-sm font-semibold text-brand group-hover:text-brand-hover">
+                  Vezi fișa întreagă <ChevronDown className="w-4 h-4" aria-hidden />
+                </span>
+              </span>
+            </button>
+          )}
         </div>
-        <figcaption className="mt-2 text-center text-sm text-slate-600" data-demo-caption>{caption}</figcaption>
+        {whole && (
+          <div className="md:hidden flex justify-center">
+            <button type="button" onClick={() => setWhole(false)} aria-expanded aria-controls="demo-fisa" className={textLink}>
+              Arată mai puțin <ChevronUp className="w-4 h-4" aria-hidden />
+            </button>
+          </div>
+        )}
+        <figcaption className={`mt-2 text-center text-sm text-slate-600 ${whole ? 'max-md:mt-0' : 'max-md:hidden'}`} data-demo-caption>{caption}</figcaption>
       </figure>
 
-      {/* download, share, more options */}
-      <div className="order-3 lg:order-none min-w-0 lg:col-start-1 lg:row-start-3 flex flex-col gap-3 max-w-[460px]">
+      {/* download and share */}
+      <div className="order-4 md:order-none min-w-0 md:col-start-1 md:row-start-3 flex flex-col gap-2 md:gap-3 sm:max-w-[460px]">
         {DemoActions ? (
           <DemoActions mode={mode} name={name} namesText={namesText} empty={empty} onEmpty={pointToField} autoStart={pending} onStarted={started} />
         ) : (
@@ -291,6 +335,13 @@ export function HomeDemo({ children, more }: { children: ReactNode; more?: React
             </div>
           </>
         )}
+      </div>
+
+      {/* what is true of every sheet made here (from the page) */}
+      {trust && <div className="order-5 md:order-none min-w-0 md:col-start-1 md:row-start-4 md:-mt-1">{trust}</div>}
+
+      {/* more options for this sheet, then the page's links to everything else */}
+      <div className="order-6 md:order-none min-w-0 md:col-start-1 md:row-start-5 flex flex-col gap-1 max-md:-mt-1">
         {mode === 'copil' ? (
           <Link href={namePrefillHref(name)} prefetch={false} className={`${textLink} self-start`} data-demo-more>
             Mai multe opțiuni <ArrowRight className="w-4 h-4" aria-hidden />
@@ -301,9 +352,8 @@ export function HomeDemo({ children, more }: { children: ReactNode; more?: React
             Mai multe opțiuni <ArrowRight className="w-4 h-4" aria-hidden />
           </Link>
         )}
+        {more}
       </div>
-
-      {more && <div className="order-5 lg:order-none min-w-0 lg:col-start-1 lg:row-start-4 lg:self-end">{more}</div>}
     </div>
   );
 }
@@ -311,7 +361,7 @@ export function HomeDemo({ children, more }: { children: ReactNode; more?: React
 /** The sample sheet („Maria”) as a static picture, the size of the live preview. */
 function StaticSheet() {
   return (
-    <img src={SAMPLE_SVG} alt="" width={314} height={444} fetchPriority="high" decoding="async" className="block w-full h-auto rounded-[3px] bg-white shadow-xl" />
+    <img src={SAMPLE_SVG} alt="" width={340} height={481} fetchPriority="high" decoding="async" className="block w-full h-auto rounded-[3px] bg-white shadow-xl" />
   );
 }
 

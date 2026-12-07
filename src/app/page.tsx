@@ -5,7 +5,11 @@ import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { AdventBanner } from '@/components/home/advent-banner';
 import { AccountDeletedNotice } from '@/components/home/account-deleted-notice';
-import { RoleCards } from '@/components/home/role-cards';
+import { TaskDoors } from '@/components/home/task-doors';
+import { TrustBand } from '@/components/home/trust-band';
+import { WeekNow } from '@/components/home/week-now';
+import { LetterShow } from '@/components/home/letter-show';
+import { homeWeekData } from '@/components/home/home-week-data';
 import { HomeDemo } from '@/components/home/home-demo';
 import { POPULAR_SHEETS, sheetPage, sheetSvg } from '@/components/home/home-sheets';
 import { routeMetadata } from '@/lib/seo/metadata';
@@ -24,8 +28,9 @@ const h2 = 'text-[26px] sm:text-[32px] font-bold leading-tight tracking-[-0.02em
 function Hero() {
   const count = sheetCountText();
   return (
-    <section className={`${wrap} pt-8 pb-14 sm:pt-14 sm:pb-[72px]`}>
+    <section className={`${wrap} pt-5 pb-12 sm:pt-10 lg:pt-14 sm:pb-[72px]`}>
       <HomeDemo
+        trust={<TrustBand />}
         more={
           <p className="text-[15px] leading-relaxed text-slate-600">
             Cauți altceva?{' '}
@@ -36,11 +41,12 @@ function Hero() {
           </p>
         }
       >
-        <h1 className="text-[32px] sm:text-[44px] lg:text-[48px] font-bold leading-[1.08] tracking-[-0.03em] text-ink">
-          Fișe de lucru cu numele copilului, gata în câteva secunde
+        {/* on a phone the headline is one line shorter, so the field, the sheet and the button fit on the first screen */}
+        <h1 className="text-[30px] sm:text-[40px] lg:text-[48px] font-bold leading-[1.08] tracking-[-0.03em] text-ink [text-wrap:balance]">
+          Fișe de lucru cu numele copilului<span className="max-sm:hidden">, gata în câteva secunde</span>
         </h1>
-        <p className="mt-4 max-w-[520px] text-lg leading-relaxed text-slate-600">
-          Scrie numele și vezi fișa pe loc. De la grădiniță la <span className="whitespace-nowrap">clasa a II-a</span>, fără cont.
+        <p className="mt-3 sm:mt-4 max-w-[520px] text-base sm:text-lg leading-relaxed text-slate-600">
+          Scrie numele și vezi fișa pe loc. De la grădiniță la <span className="whitespace-nowrap">clasa a II-a</span>.
         </p>
       </HomeDemo>
     </section>
@@ -100,14 +106,19 @@ function PopularSheets() {
 }
 
 export default function Home() {
+  // the weeks of the school year, built once; the two blocks pick today's week in the browser
+  const weeks = homeWeekData();
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
       <main>
         <AccountDeletedNotice />
         <Hero />
-        {/* teacher or parent: one click to the right dashboard and menu */}
-        <RoleCards />
+        {/* this week's letters at school, then one of them writing itself */}
+        <WeekNow data={weeks} />
+        <LetterShow data={weeks} />
+        {/* four doors by task; the two dashboards stay as small links under them */}
+        <TaskDoors />
         {/* SEZONIER: Calendarul de Advent, se ascunde singur din 26.12.2026; de scos după Crăciun */}
         <AdventBanner />
         <HowItWorks />
