@@ -10,11 +10,13 @@ import { gameKeySection } from '@/lib/worksheet/game-keys';
 import { hasVariants, withVariant } from '@/lib/worksheet/variant';
 import { gamesLayoutProblem } from '@/lib/worksheet/compose-games';
 import { isComposableItem, maxColsOf } from '@/lib/worksheet/compose';
-import { CAREU_LETTERS, FISE2_LEVELS, SOC_THEMES, fise2Items, fise2SetLevel, isFise2Item, isPicMathItem } from '@/lib/worksheet/fise2-sets';
+import { CAREU_LETTERS, FISE2_LEVELS, SOC_THEMES, SUDOKU_ORDER, fise2Items, fise2SetLevel, isFise2Item, isPicMathItem } from '@/lib/worksheet/fise2-sets';
 import { CMPG_ROWS, SOC_COUNT, SOC_SPECS, SOC_THEME_DEFS, cmpSign, cmpgSheet, socResult, socSheet, socThemeSheet, type SocSheet } from '@/lib/worksheet/socotim';
 import { picMathKeySection } from '@/lib/worksheet/socotim-pages';
 import { BLOCKED, CAREU_SPEC, CAREU_THEMES, DIR_STEP, blockedIn, careuLetterSheet, careuSheet, letterHasWords, occurrences, pictureOf, type Careu } from '@/lib/worksheet/careu';
-import { SUDOKU_PER_PAGE, SUDOKU_SPECS, countSolutions, isValidSolution, sudokuSheet } from '@/lib/worksheet/sudoku';
+import { SUDOKU_PER_PAGE, SUDOKU_SPECS, boxOf, countSolutions, isValidSolution, sudokuSheet } from '@/lib/worksheet/sudoku';
+import { sudokuLabel, sudokuShortLabel } from '@/lib/worksheet/sudoku-pages';
+import { LEFT_OUT } from '@/lib/games/words';
 import { itemFitsCategory, sanitizeConfig } from '@/stores/sanitize-config';
 import { sheetCompetences } from '@/lib/curriculum/sheet';
 import { SHEET_PRESETS, presetConfig } from '@/lib/curriculum/presets';
@@ -52,7 +54,7 @@ describe('the items', () => {
   it('every item is a game of its own: drawn, kept by the store, with variants, short enough for links', () => {
     const items = fise2Items();
     expect(new Set(items).size).toBe(items.length);
-    expect(items).toHaveLength(6 + SOC_THEMES.length + 2 + 6 + CAREU_LETTERS.length + 6);
+    expect(items).toHaveLength(6 + SOC_THEMES.length + 2 + 6 + CAREU_LETTERS.length + 8);
     for (const i of items) {
       expect(isFise2Item(i), i).toBe(true);
       expect(isActivityItem(i), i).toBe(true);
@@ -66,7 +68,7 @@ describe('the items', () => {
 
   it('the free plan: the first set of each class, the first theme, the letters of the free plan', () => {
     const free = fise2Items().filter((i) => isItemAllowed(i, 'games', 'free'));
-    expect(free).toEqual(['soc:1', 'soc:3', 'soc:6', 'soct:pasari', 'cmpg:1', 'cmpg:2', 'careu:1', 'careu:3', 'careu:5', 'careul:A', 'careul:Ă', 'careul:B', 'careul:C', 'careul:D', 'careul:E', 'sudoku:1', 'sudoku:3', 'sudoku:5']);
+    expect(free).toEqual(['soc:1', 'soc:3', 'soc:6', 'soct:pasari', 'cmpg:1', 'cmpg:2', 'careu:1', 'careu:3', 'careu:5', 'careul:A', 'careul:Ă', 'careul:B', 'careul:C', 'careul:D', 'careul:E', 'sudoku:7', 'sudoku:1', 'sudoku:3', 'sudoku:5']);
     // a locked item draws nothing on the free plan
     expect(buildWorksheetPages(games(['soct:baloane']), 'free').flatMap(texts).some((t) => t.startsWith('Socotim'))).toBe(false);
   });
@@ -326,14 +328,85 @@ describe('„Sudoku pentru copii”', () => {
     });
   });
 
+  it('3 × 3 (grădiniță, CP): a Latin square, no boxes; the givens exactly as set, a picture left on every row and column; filled one cell at a time', () => {
+    const peersSee = (cells: number[], i: number) => {
+      const r = Math.floor(i / 3), c = i % 3;
+      return new Set([0, 1, 2].flatMap((k) => [cells[r * 3 + k], cells[k * 3 + c]]).filter(Boolean));
+    };
+    for (const n of [7, 8]) {
+      const spec = SUDOKU_SPECS[n - 1];
+      expect([spec.size, spec.pictures?.length, spec.names?.length], `sudoku:${n}`).toEqual([3, 3, 3]);
+      expect(boxOf(3)).toBeNull();
+      for (const v of SEEDS) {
+        for (const p of sudokuSheet(n, v).puzzles) {
+          const where = `sudoku:${n}~${v}`;
+          expect(p.box, where).toBeNull();
+          for (let k = 0; k < 3; k++) {
+            expect(new Set(p.solution.slice(k * 3, k * 3 + 3)), where).toEqual(new Set([1, 2, 3]));
+            expect(new Set([0, 1, 2].map((r) => p.solution[r * 3 + k])), where).toEqual(new Set([1, 2, 3]));
+            expect(p.given.slice(k * 3, k * 3 + 3).some(Boolean), `${where} row ${k}`).toBe(true);
+            expect([0, 1, 2].some((r) => p.given[r * 3 + k]), `${where} column ${k}`).toBe(true);
+          }
+          expect(p.given.filter(Boolean).length, where).toBe(spec.givens);
+          // naked singles alone: a cell whose row and column already show the two other pictures
+          const cells = p.solution.map((x, i) => (p.given[i] ? x : 0));
+          for (let moved = true; moved; ) {
+            moved = false;
+            cells.forEach((x, i) => {
+              if (x || peersSee(cells, i).size !== 2) return;
+              cells[i] = p.solution[i];
+              moved = true;
+            });
+          }
+          expect(cells, where).toEqual(p.solution);
+        }
+      }
+    }
+  });
+
+  it('the old sets mean what they meant (saved sheets, links), the new ones come first in the picker, by size and difficulty', () => {
+    expect(FISE2_LEVELS.sudoku).toEqual(['CP', 'CP', 'I', 'I', 'II', 'II', 'presc', 'CP']);
+    expect(SUDOKU_SPECS.slice(0, 6).map((s) => [s.size, s.givens, s.pictures?.join('') ?? ''])).toEqual([
+      [4, 10, '🍎🍌🍇🍓'], [4, 8, '🐱🐶🐰🐻'], [4, 8, ''], [4, 6, ''], [6, 20, ''], [6, 14, ''],
+    ]);
+    // the first puzzle of each old set, variant 1, as drawn before the 3 × 3 sets came
+    expect([1, 2, 3, 4, 5, 6].map((n) => { const p = sudokuSheet(n, 1).puzzles[0]; return p.solution.map((x, i) => (p.given[i] ? x : 0)).join(''); })).toEqual([
+      '0200340023044132', '0013104200200130', '1320043100000140', '0403020400300040', '462150035260006300021000204600610025', '004065063410205004340050000000000003',
+    ]);
+    expect([...SUDOKU_ORDER].sort()).toEqual(SUDOKU_SPECS.map((_, i) => i + 1));
+    expect(fise2Items().filter((i) => i.startsWith('sudoku:'))).toEqual(SUDOKU_ORDER.map((n) => `sudoku:${n}`));
+    const ordered = SUDOKU_ORDER.map((n) => SUDOKU_SPECS[n - 1]);
+    ordered.forEach((s, k) => {
+      if (!k) return;
+      const before = ordered[k - 1];
+      expect(s.size).toBeGreaterThanOrEqual(before.size);
+      if (s.size === before.size) expect(s.givens).toBeLessThanOrEqual(before.givens);
+    });
+    expect(SUDOKU_ORDER.map((n) => sudokuShortLabel(`sudoku:${n}`))).toEqual([
+      'Grădiniță: 3 × 3 cu fructe', 'CP: 3 × 3 cu animale', 'CP: 4 × 4 cu fructe', 'CP: 4 × 4 cu animale',
+      'Clasa I: 4 × 4 cu numere, ușor', 'Clasa I: 4 × 4 cu numere, mai greu', 'Clasa a II-a: 6 × 6, ușor', 'Clasa a II-a: 6 × 6, mai greu',
+    ]);
+    expect([sudokuLabel('sudoku:1'), sudokuLabel('sudoku:8')]).toEqual(['Sudoku pentru copii: 4 × 4 cu fructe (clasa pregătitoare)', 'Sudoku pentru copii: 3 × 3 cu animale (clasa pregătitoare)']);
+    for (const s of SUDOKU_SPECS) {
+      for (const pic of s.pictures ?? []) expect(hasIcon(pic), pic).toBe(true);
+      for (const name of s.names ?? []) expect(name in LEFT_OUT, name).toBe(false);
+    }
+  });
+
   it('the solver tells one solution from several', () => {
     expect(countSolutions(Array(16).fill(0), 4, [2, 2], 2)).toBe(2);
     expect(countSolutions([1, 2, 3, 4, 3, 4, 1, 2, 2, 1, 4, 3, 4, 3, 2, 1], 4, [2, 2])).toBe(1);
     expect(countSolutions([1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 4, [2, 2])).toBe(0);
+    // 3 × 3, no boxes: two givens in a corner leave two squares; a third given, one
+    expect(countSolutions([1, 0, 0, 0, 0, 0, 0, 0, 0], 3, null)).toBe(2);
+    expect(countSolutions([1, 2, 0, 0, 0, 0, 0, 0, 0], 3, null)).toBe(2);
+    expect(countSolutions([1, 2, 0, 3, 0, 0, 0, 0, 0], 3, null)).toBe(1);
+    expect(isValidSolution([1, 2, 3, 3, 1, 2, 2, 3, 1], 3, null)).toBe(true);
+    expect(isValidSolution([1, 2, 3, 2, 3, 1, 1, 2, 3], 3, null)).toBe(false);
   });
 
   it('the pages and their answers: the solutions written and drawn', () => {
-    for (let n = 1; n <= 6; n++) for (const v of [1, 5]) {
+    for (let n = 1; n <= SUDOKU_SPECS.length; n++) for (const v of [1, 5]) {
       const config = games([`sudoku:${n}`], { mathAnswers: true, ...(v > 1 ? { variantSeed: v } : {}) });
       const pages = buildWorksheetPages(config, 'full');
       checkPages(pages, `sudoku:${n}~${v}`);
@@ -355,7 +428,7 @@ describe('codes, presets, catalogue', () => {
     expect([codes('soct:baloane', 'presc'), codes('soct:baloane', 'CP'), codes('soct:baloane', 'I'), codes('soct:baloane', 'II')]).toEqual([['E.2.1'], ['mem-p-ii 1.4'], ['mem-p-ii 1.4'], []]);
     expect([codes('cmpg:1', 'presc'), codes('cmpg:2', 'CP')]).toEqual([['E.2.1'], ['mem-p-ii 1.2']]);
     expect([codes('careu:1', 'CP'), codes('careu:3', 'I'), codes('careu:5', 'II'), codes('careul:M', 'CP'), codes('careul:M', 'II')]).toEqual([['clr-p-ii 3.1'], ['clr-p-ii 3.1'], [], ['clr-p-ii 3.1'], []]);
-    for (let n = 1; n <= 6; n++) for (const l of ['CP', 'I', 'II'] as const) expect(codes(`sudoku:${n}`, l)).toEqual([]);
+    for (let n = 1; n <= SUDOKU_SPECS.length; n++) for (const l of ['presc', 'CP', 'I', 'II'] as const) expect(codes(`sudoku:${n}`, l)).toEqual([]);
     for (const i of fise2Items()) if (fise2SetLevel(i)) expect(fise2SetLevel(i)).toMatch(/^(presc|CP|I|II)$/);
   });
 
@@ -384,6 +457,11 @@ describe('codes, presets, catalogue', () => {
     expect(entries.get('games:soc:3')!.codes.CP).toEqual(['1.4']);
     expect(entries.get('games:careul:M')!.levels).toEqual(['CP', 'I']);
     expect(entries.get('games:sudoku:5')!.levels).toEqual(['II']);
+    expect(entries.get('games:sudoku:7')!.levels).toEqual(['presc']);
+    expect(entries.get('games:sudoku:8')!.levels).toEqual(['CP']);
+    expect(entries.get('games:sudoku:7')!.title).toBe('Sudoku pentru copii: 3 × 3 cu fructe (grădiniță)');
+    expect(entries.get('games:sudoku:7')!.free).toBe(true);
+    expect(entries.get('games:sudoku:7')!.answers).toBe(true);
   });
 });
 

@@ -9,12 +9,15 @@ import { SUDOKU_SPECS, sudokuRowText, sudokuSheet, type Sudoku, type SudokuSheet
 
 /**
  * The page of „Sudoku pentru copii” (sudoku.ts makes the puzzles): four puzzles, two by two, the boxes marked with thick
- * lines; with pictures, the pictures of the set over them. The answers page writes the solution of each puzzle row by row
- * and draws the four solved, the cells the child fills in light orange.
+ * lines (3 × 3 has no boxes: its cells, a third of the square each, are the biggest); with pictures, the pictures of the
+ * set over them. The answers page writes the solution of each puzzle row by row and draws the four solved, the cells the
+ * child fills in light orange.
  */
 
-const LEVEL_LONG: Record<string, string> = { CP: 'clasa pregătitoare', I: 'clasa I', II: 'clasa a II-a' };
-const SET_NAMES = ['4 × 4 cu fructe', '4 × 4 cu animale', '4 × 4 cu numere, ușor', '4 × 4 cu numere, mai greu', '6 × 6, ușor', '6 × 6, mai greu'];
+const LEVEL_LONG: Record<string, string> = { presc: 'grădiniță', CP: 'clasa pregătitoare', I: 'clasa I', II: 'clasa a II-a' };
+const LEVEL_SHORT: Record<string, string> = { presc: 'Grădiniță', CP: 'CP', I: 'Clasa I', II: 'Clasa a II-a' };
+/** The name of each set, set 1 first (the 3 × 3 sets are 7 and 8: fise2-sets.ts SUDOKU_ORDER). */
+const SET_NAMES = ['4 × 4 cu fructe', '4 × 4 cu animale', '4 × 4 cu numere, ușor', '4 × 4 cu numere, mai greu', '6 × 6, ușor', '6 × 6, mai greu', '3 × 3 cu fructe', '3 × 3 cu animale'];
 const MODEL = '#E8913A';
 
 export function sudokuLabel(item: string): string {
@@ -24,8 +27,7 @@ export function sudokuLabel(item: string): string {
 
 export function sudokuShortLabel(item: string): string {
   const n = Number(item.split(':')[1]);
-  const level = FISE2_LEVELS.sudoku[n - 1];
-  return `${level === 'CP' ? 'CP' : level === 'I' ? 'Clasa I' : 'Clasa a II-a'}: ${SET_NAMES[n - 1]}`;
+  return `${LEVEL_SHORT[FISE2_LEVELS.sudoku[n - 1]]}: ${SET_NAMES[n - 1]}`;
 }
 
 function sudokuTitle(sheet: SudokuSheet): string {
@@ -43,6 +45,12 @@ export function sudokuGridOps(p: Sudoku, pictures: string[] | undefined, x: numb
     if (g) ops.push({ t: 'rect', x: x + (i % n) * cell, y: y + Math.floor(i / n) * cell, w: cell, h: cell, fill: SOFT });
   });
   for (let k = 1; k < n; k++) {
+    if (!p.box) {
+      // no boxes (3 × 3): every line the same, plain enough for small hands to see the cells
+      ops.push({ t: 'line', x1: x + k * cell, y1: y, x2: x + k * cell, y2: y + side, stroke: INK, strokeWidth: 0.5 });
+      ops.push({ t: 'line', x1: x, y1: y + k * cell, x2: x + side, y2: y + k * cell, stroke: INK, strokeWidth: 0.5 });
+      continue;
+    }
     const thickCol = k % p.box[1] === 0;
     const thickRow = k % p.box[0] === 0;
     ops.push({ t: 'line', x1: x + k * cell, y1: y, x2: x + k * cell, y2: y + side, stroke: thickCol ? INK : CELL_STROKE, strokeWidth: thickCol ? 0.9 : 0.45 });
@@ -70,18 +78,21 @@ function sudokuPage(config: WorksheetConfig, sheet: SudokuSheet, tier: Tier): Pa
   const { spec } = sheet;
   const pictures = spec.pictures;
   const instruction = pictures ? 'Desenează în fiecare căsuță goală imaginea care lipsește.' : `Scrie în fiecare căsuță goală un număr de la 1 la ${spec.size}.`;
-  const help = pictures
-    ? 'Fiecare imagine apare o singură dată pe fiecare rând, pe fiecare coloană și în fiecare pătrat mare.'
-    : 'Fiecare număr apare o singură dată pe fiecare rând, pe fiecare coloană și în fiecare chenar gros.';
+  const boxes = spec.size !== 3;
+  const help = !boxes
+    ? 'Fiecare imagine apare o singură dată pe fiecare rând și pe fiecare coloană.'
+    : pictures
+      ? 'Fiecare imagine apare o singură dată pe fiecare rând, pe fiecare coloană și în fiecare pătrat mare.'
+      : 'Fiecare număr apare o singură dată pe fiecare rând, pe fiecare coloană și în fiecare chenar gros.';
   let top = frame(ops, config, sudokuTitle(sheet), instruction, help);
   if (pictures) {
-    // the four pictures of the puzzles, in a band over them
+    // the pictures of the puzzles (three or four), in a band over them
     const label = 'Imaginile:';
     ops.push({ t: 'rect', x: M, y: top + 1, w: W - 2 * M, h: 15, rx: 3, fill: SOFT, stroke: CELL_STROKE, strokeWidth: 0.4 });
     ops.push({ t: 'text', x: M + 5, y: top + 10, text: label, size: 4.2, fill: INK, weight: 'bold' });
     const x0 = M + 5 + textRoom(label, 4.2) + 6;
     pictures.forEach((pic, i) => ops.push(...iconOps(pic, x0 + 5 + i * 16, top + 8.5, 11)));
-    ops.push({ t: 'text', x: W - M - 5, y: top + 10, text: 'Poți și să colorezi căsuța cu culoarea imaginii.', size: fitSize('Poți și să colorezi căsuța cu culoarea imaginii.', 3.2, W - 2 * M - (x0 + 4 * 16 - M) - 8), fill: MUTED, align: 'right' });
+    ops.push({ t: 'text', x: W - M - 5, y: top + 10, text: 'Poți și să colorezi căsuța cu culoarea imaginii.', size: fitSize('Poți și să colorezi căsuța cu culoarea imaginii.', 3.2, W - 2 * M - (x0 + pictures.length * 16 - M) - 8), fill: MUTED, align: 'right' });
     top += 19;
   }
   const gap = 16;
@@ -96,9 +107,11 @@ function sudokuPage(config: WorksheetConfig, sheet: SudokuSheet, tier: Tier): Pa
     ops.push({ t: 'text', x, y: y + 5, text: `${i + 1}.`, size: 4, fill: MUTED, weight: 'bold' });
     ops.push(...sudokuGridOps(p, pictures, x, y + labelH, side));
   });
-  adultNote(ops, pictures
-    ? 'Pentru adult: copilul desenează simplu imaginea care lipsește (sau colorează căsuța). Fiecare sudoku are o singură rezolvare.'
-    : `Pentru adult: fiecare sudoku are o singură rezolvare; cu cât sunt mai puține căsuțe completate, cu atât e mai greu.`);
+  adultNote(ops, !boxes
+    ? 'Pentru adult: întrebați „Ce lipsește de pe rând? Dar de pe coloană?”; copilul desenează simplu imaginea (sau colorează căsuța).'
+    : pictures
+      ? 'Pentru adult: copilul desenează simplu imaginea care lipsește (sau colorează căsuța). Fiecare sudoku are o singură rezolvare.'
+      : `Pentru adult: fiecare sudoku are o singură rezolvare; cu cât sunt mai puține căsuțe completate, cu atât e mai greu.`);
   footer(ops, tier);
   return { width: W, height: H, ops };
 }

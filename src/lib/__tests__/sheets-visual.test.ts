@@ -181,6 +181,9 @@ sheet('compusa-litere-lipsa-3-4-randuri', { category: 'games', selectedItems: ['
 sheet('socotim-cu-imagini', { category: 'games', selectedItems: ['soc:3', 'soct:pasari', 'cmpg:2'], curriculumLevel: 'CP', mathAnswers: true });
 sheet('careul-de-litere', { category: 'games', selectedItems: ['careu:1', 'careu:5', 'careul:M'], curriculumLevel: 'I', mathAnswers: true });
 sheet('sudoku-pentru-copii', { category: 'games', selectedItems: ['sudoku:1', 'sudoku:3', 'sudoku:6'], mathAnswers: true });
+// … and the 3 × 3 sets with pictures, no boxes: fruits for grădiniță, animals for clasa pregătitoare, with their answers
+sheet('sudoku-3x3-gradinita', { category: 'games', selectedItems: ['sudoku:7'], curriculumLevel: 'presc', mathAnswers: true });
+sheet('sudoku-3x3-pregatitoare', { category: 'games', selectedItems: ['sudoku:8'], curriculumLevel: 'CP', mathAnswers: true });
 SAMPLES['grupa'] = () => buildGroupPages({ names: ['Ana', 'Ștefan'], themeId: THEMES[0].id, letters: ['M'], letterMode: 'uppercase', difficulty: 'beginner', withFindPages: true }).pages;
 SAMPLES['caiet-nume'] = () => buildNameBookPages('Ioana', 'print');
 // the name sheet of /nume and of the home page's demo: the name once in the header („Nume: Maria”), then traced

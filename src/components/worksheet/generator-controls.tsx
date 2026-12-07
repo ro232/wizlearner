@@ -86,7 +86,7 @@ const GAME_SECTIONS: { id: string; title: string; hint: string }[] = [
   { id: 'numere', title: 'Numără și unește punctele', hint: 'grădiniță, clasa pregătitoare' },
   { id: 'sortare', title: 'Sortare și orientare în spațiu', hint: 'grădiniță, clasa pregătitoare' },
   { id: 'citire', title: 'Citire și scriere', hint: 'clasa pregătitoare, clasa I, a II-a' },
-  { id: 'distractive', title: 'Fișe distractive', hint: 'colorează, labirint, diferențe, umbre' },
+  { id: 'distractive', title: 'Fișe distractive', hint: 'colorează, labirint, diferențe, umbre, sudoku' },
   { id: 'mediu', title: 'Explorarea mediului', hint: 'plante, animale, anotimpuri, apa' },
   { id: 'arte', title: 'Arte, dezvoltare personală, engleză', hint: 'simetrie, emoții, igienă, meserii' },
   { id: 'comunicare', title: 'Comunicare', hint: 'povestea, semne, mesaje, ascultare' },
@@ -548,7 +548,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
               { sec: 'mem', title: 'Matematică și explorare: compară grupurile', text: 'Două grupuri cu același fel de imagini: încercuiește-l pe cel mai mare (grădiniță); scrie câte sunt și <, > sau = (clasa pregătitoare).', items: allItems.filter((i) => i.startsWith('cmpg:')), cols: 'grid-cols-2', show: fise2ShortLabel },
               { sec: 'citire', title: 'Citire și scriere: careul de litere', text: 'Cuvinte ascunse în careu, cu imaginea lor alături: 6 × 6 pe orizontală și verticală (CP, clasa I); 8 × 8 și pe diagonală (clasa a II-a).', items: allItems.filter((i) => i.startsWith('careu:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel, tall: true },
               { sec: 'citire', title: 'Careul de litere: litera săptămânii', text: 'Cuvinte cu litera aleasă (întâi cele care încep cu ea); careul după clasa aleasă sus.', items: allItems.filter((i) => i.startsWith('careul:')), cols: 'grid-cols-6 sm:grid-cols-8', show: fise2ShortLabel, fold: true },
-              { sec: 'distractive', title: 'Sudoku pentru copii', text: 'Patru sudoku pe pagină, fiecare cu o singură rezolvare: 4 × 4 cu imagini (CP), cu numere (clasa I), 6 × 6 (clasa a II-a); rezolvările, pe pagina de răspunsuri.', items: allItems.filter((i) => i.startsWith('sudoku:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel },
+              { sec: 'distractive', title: 'Sudoku pentru copii', text: 'Patru sudoku pe pagină, fiecare cu o singură rezolvare: 3 × 3 cu imagini (grădiniță, CP), 4 × 4 cu imagini (CP), cu numere (clasa I), 6 × 6 (clasa a II-a); rezolvările, pe pagina de răspunsuri.', items: allItems.filter((i) => i.startsWith('sudoku:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel },
               // „Test de antrenament EN II” (en2-pages.ts): the three tests of clasa a II-a, each with its barem
               { sec: 'en2', title: 'Evaluarea Națională, clasa a II-a', text: 'Teste de antrenament ca la Evaluarea Națională: scris, citit, matematică și explorarea mediului, cu barem și calificative. Altă variantă la fiecare apăsare (planul complet). Fiecare test are mai multe pagini.', items: allItems.filter((i) => i.startsWith('en2:')), cols: 'grid-cols-3', show: en2ShortLabel, many: true },
               // Limba și literatura română, clasa a III-a și a IV-a (r34-pages.ts)

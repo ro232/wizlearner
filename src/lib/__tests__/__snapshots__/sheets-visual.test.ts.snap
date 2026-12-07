@@ -1514,6 +1514,20 @@ exports[`how every kind of sheet looks > sortare 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > sudoku-3x3-gradinita 1`] = `
+[
+  "4ef2189cfe072c86",
+  "452d356cd0b5774f",
+]
+`;
+
+exports[`how every kind of sheet looks > sudoku-3x3-pregatitoare 1`] = `
+[
+  "884f03bb6c4ac7eb",
+  "fc2bb7e29b33660d",
+]
+`;
+
 exports[`how every kind of sheet looks > sudoku-pentru-copii 1`] = `
 [
   "4735fcc97c87c0f7",

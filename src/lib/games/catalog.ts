@@ -18,6 +18,12 @@ export const GAME_GROUPS: readonly { id: GameGroup; title: string; text: string 
 
 export type Level = 1 | 2 | 3;
 
+/**
+ * A game can have one more level, easier than 1 (sudoku: the 3 × 3 square). It is 0, not a renumbering, so the level
+ * saved on a device (1–3) keeps meaning the same thing; the picker numbers the levels by their place, from 1.
+ */
+export type GameLevel = 0 | Level;
+
 export interface LevelInfo {
   label: string;
   text: string;
@@ -34,7 +40,7 @@ export interface GameInfo {
   /** Page title and description for search engines. */
   metaTitle: string;
   metaDescription: string;
-  levels: Record<Level, LevelInfo>;
+  levels: Record<Level, LevelInfo> & { 0?: LevelInfo };
   /** The game shows pictures (from /joaca/poze.json, fetched ahead when the page opens). */
   pictures?: boolean;
 }
@@ -191,17 +197,23 @@ export const GAMES: readonly GameInfo[] = [
     group: 'logica',
     pictures: true,
     title: 'Sudoku cu imagini',
-    text: 'Un careu de 4 × 4 cu poze: pe fiecare rând, coloană și pătrat, fiecare poză o singură dată.',
-    howTo: 'Copilul atinge o căsuță goală, apoi alege poza care lipsește. Pe fiecare rând, pe fiecare coloană și în fiecare pătrat de 2 × 2, fiecare poză apare o singură dată.',
-    metaTitle: 'Sudoku cu imagini 4 × 4 pentru copii',
-    metaDescription: 'Sudoku de 4 × 4 cu poze în loc de cifre: copilul completează căsuțele goale. O singură soluție, trei niveluri, fără cont și fără reclame.',
+    text: 'Un careu cu poze, de 3 × 3 sau de 4 × 4: pe fiecare rând și pe fiecare coloană, fiecare poză o singură dată.',
+    howTo: 'Copilul atinge o căsuță goală, apoi alege poza care lipsește. Pe fiecare rând și pe fiecare coloană, fiecare poză apare o singură dată; în careul de 4 × 4, și în fiecare pătrat de 2 × 2.',
+    metaTitle: 'Sudoku cu imagini 3 × 3 și 4 × 4 pentru copii',
+    metaDescription: 'Sudoku cu poze în loc de cifre, de 3 × 3 și de 4 × 4: copilul completează căsuțele goale. O singură soluție, fără cont și fără reclame.',
     levels: {
-      1: { label: 'Două goluri pe rând', text: '8 căsuțe de completat' },
-      2: { label: 'Mai multe goluri', text: '10 căsuțe de completat' },
-      3: { label: 'Puține indicii', text: '12 căsuțe, doar 4 poze date' },
+      0: { label: 'Trei imagini, 3 × 3', text: '4 căsuțe de completat' },
+      1: { label: 'Patru imagini, 4 × 4', text: 'Două goluri pe rând: 8 căsuțe' },
+      2: { label: '4 × 4, mai multe goluri', text: '10 căsuțe de completat' },
+      3: { label: '4 × 4, puține indicii', text: '12 căsuțe, doar 4 poze date' },
     },
   },
 ];
+
+/** The levels of a game in the picker's order: the easier level 0 first, where the game has one. */
+export function levelsOf(game: Pick<GameInfo, 'levels'>): GameLevel[] {
+  return game.levels[0] ? [0, 1, 2, 3] : [1, 2, 3];
+}
 
 export function gameBySlug(slug: string): GameInfo | undefined {
   return GAMES.find((g) => g.slug === slug);

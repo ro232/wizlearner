@@ -9,9 +9,10 @@ import { RHYME_BOARDS, RHYME_GROUPS, RHYME_PICTURES, rhymeRound, rimeOf, rimeTai
 import { MEMORY_PAIRS, memoryRound } from '@/lib/games/memory';
 import { SENTENCES, sentenceRound, splitSentence } from '@/lib/games/sentences';
 import { CLOCK_MINUTES, clockRound, clockWords, handsWords, sheetWords, type ClockTime } from '@/lib/games/clock';
-import { SUDOKU_HOLES, SUDOKU_PICTURES, SUDOKU_SETS, clashes, countSolutions, fullGrid, solvesBySingles, sudokuPuzzle } from '@/lib/games/sudoku';
+import { SUDOKU_HOLES, SUDOKU_PICTURES, SUDOKU_SETS, clashes, countSolutions, fullGrid, peersOf, sizeOf, solvesBySingles, sudokuPuzzle } from '@/lib/games/sudoku';
 import { makeRng } from '@/lib/games/rng';
-import { GAMES } from '@/lib/games/catalog';
+import { GAMES, gameBySlug, levelsOf } from '@/lib/games/catalog';
+import { isLevel, loadGame } from '@/lib/games/storage';
 import { GAME_WORDS } from '@/lib/games/words';
 
 const LEVELS = [1, 2, 3] as const;
@@ -338,10 +339,90 @@ describe('Sudoku cu imagini', () => {
     for (const s of SUDOKU_SETS) expect(new Set(s.pictures.map(([e]) => e)).size).toBe(4);
     for (const e of SUDOKU_PICTURES) expect(ICONS[e], e).toBeDefined();
   });
+
+  it('level 0, the easiest: 3 × 3 with three pictures, each once on every row and column, four cells to fill, one solution, no guessing', () => {
+    const rng = makeRng(9);
+    const squares = new Set<string>();
+    for (let k = 0; k < 400; k++) {
+      const g = fullGrid(rng, 3);
+      for (let i = 0; i < 3; i++) {
+        expect(new Set([0, 1, 2].map((c) => g[i * 3 + c])).size).toBe(3);
+        expect(new Set([0, 1, 2].map((r) => g[r * 3 + i])).size).toBe(3);
+      }
+      squares.add(g.join(''));
+    }
+    // every 3 × 3 Latin square can come
+    expect(squares.size).toBe(12);
+    expect(sizeOf(0)).toBe(3);
+    expect(peersOf(3)[4].sort()).toEqual([1, 3, 5, 7]);
+    for (const seed of SEEDS) {
+      const { size, puzzle, solution, pictures } = sudokuPuzzle(0, seed);
+      expect([size, puzzle.length, solution.length, pictures.length]).toEqual([3, 9, 9, 3]);
+      const perRow = [0, 1, 2].map((r) => puzzle.slice(r * 3, r * 3 + 3).filter((v) => v < 0).length);
+      expect([...perRow].sort()).toEqual([...SUDOKU_HOLES[0]].sort());
+      expect(puzzle.filter((v) => v < 0)).toHaveLength(4);
+      expect(puzzle.every((v, i) => v < 0 || v === solution[i])).toBe(true);
+      expect(countSolutions(puzzle, 3)).toBe(1);
+      expect(solvesBySingles(puzzle)).toBe(true);
+      // the first three pictures of one set
+      expect(SUDOKU_SETS.some((s) => JSON.stringify(s.pictures.slice(0, 3)) === JSON.stringify(pictures))).toBe(true);
+    }
+    // 3 × 3 has no boxes: a clash is on the row or the column
+    const g = [0, -1, -1, -1, -1, -1, -1, -1, 1];
+    expect(clashes(g, 2, 0)).toEqual({ cells: [0], where: 'rând' });
+    expect(clashes(g, 6, 0)).toEqual({ cells: [0], where: 'coloană' });
+    expect(clashes(g, 4, 0).where).toBeNull();
+  });
+
+  it('levels 1–3 are the same 4 × 4 puzzles as before level 0 came', () => {
+    const before: Record<string, string> = {
+      '1:1': '0..332..10...3.1|0123321010322301|🎈', '1:7': '31..2.3.1.0.0..3|3120203113020213|🍎', '1:42': '2.1.3..2.23.13..|2013310202311320|🎈',
+      '2:1': '0...32....32...1|0123321010322301|🎈', '2:7': '...02....30..2.3|3120203113020213|🍎', '2:42': '2.....02.2.11...|2013310202311320|🎈',
+      '3:1': '.1.....0..3.2...|0123321010322301|🎈', '3:7': '3.....0.2.....1.|3021120321300312|🍎', '3:42': '..1.3...0.....2.|2013310202311320|🎈',
+    };
+    for (const [key, want] of Object.entries(before)) {
+      const [level, seed] = key.split(':').map(Number) as [1 | 2 | 3, number];
+      const p = sudokuPuzzle(level, seed);
+      expect(p.size).toBe(4);
+      expect(`${p.puzzle.map((v) => (v < 0 ? '.' : v)).join('')}|${p.solution.join('')}|${p.pictures[0][0]}`, key).toBe(want);
+    }
+  });
+
+  it('the level saved on a device: 1–3 open the same 4 × 4 level, 0 only where the game has it, anything else the first level', () => {
+    const sudoku = gameBySlug('sudoku')!;
+    const memory = gameBySlug('memorie')!;
+    expect(levelsOf(sudoku)).toEqual([0, 1, 2, 3]);
+    expect(levelsOf(memory)).toEqual([1, 2, 3]);
+    expect(sudoku.levels[0]!.label).toBe('Trei imagini, 3 × 3');
+    expect(sudoku.levels[1].label).toBe('Patru imagini, 4 × 4');
+    for (const l of [0, 1, 2, 3]) expect(isLevel(l, levelsOf(sudoku)), String(l)).toBe(true);
+    expect(isLevel(0, levelsOf(memory))).toBe(false);
+    expect(isLevel(0)).toBe(false);
+    for (const bad of [4, -1, '1', null, undefined, 1.5, {}]) expect(isLevel(bad, levelsOf(sudoku)), String(bad)).toBe(false);
+    // a store written before the 3 × 3 level: { sudoku: { level: 1 } } still opens the 4 × 4 level with two gaps a row
+    const store = new Map<string, string>([['liniatura.joaca.v1', JSON.stringify({ sudoku: { level: 1 }, memorie: { level: 0 } })]]);
+    const g = globalThis as unknown as { window?: unknown };
+    const had = 'window' in g;
+    const old = g.window;
+    g.window = { localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) } };
+    try {
+      const saved = loadGame('sudoku').level;
+      expect(saved).toBe(1);
+      expect(isLevel(saved, levelsOf(sudoku))).toBe(true);
+      const p = sudokuPuzzle(saved as 1, 7);
+      expect([p.size, p.puzzle.filter((v) => v < 0).length]).toEqual([4, 8]);
+      expect(isLevel(loadGame('memorie').level, levelsOf(memory))).toBe(false);
+    } finally {
+      if (had) g.window = old;
+      else delete g.window;
+    }
+  });
 });
 
 describe('the new games', () => {
   it('rounds are decided by the seed', () => {
+    expect(sudokuPuzzle(0, 42)).toEqual(sudokuPuzzle(0, 42));
+    expect(sudokuPuzzle(0, 42)).not.toEqual(sudokuPuzzle(0, 43));
     for (const level of LEVELS) {
       expect(splitRound(level, 42)).toEqual(splitRound(level, 42));
       expect(spellRound(level, 42)).toEqual(spellRound(level, 42));

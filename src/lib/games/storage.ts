@@ -1,4 +1,4 @@
-import type { GameSlug, Level, RoundResult } from './catalog';
+import type { GameLevel, GameSlug, RoundResult } from './catalog';
 
 /**
  * What the games remember, only on this device (localStorage): the level the adult chose last, the
@@ -9,7 +9,8 @@ import type { GameSlug, Level, RoundResult } from './catalog';
 const KEY = 'liniatura.joaca.v1';
 
 export interface GameMemory {
-  level?: Level;
+  /** 1–3 as always; 0 only in a game with an easier first level (sudoku 3 × 3, added later: 1–3 kept their meaning). */
+  level?: GameLevel;
   last?: RoundResult;
   /** Free-form options of a game (letters chosen, speed, still mode). */
   options?: Record<string, unknown>;
@@ -42,6 +43,7 @@ export function saveGame(slug: GameSlug, patch: GameMemory): void {
   }
 }
 
-export function isLevel(v: unknown): v is Level {
-  return v === 1 || v === 2 || v === 3;
+/** Whether a saved value is one of the game's levels (anything else, from an older or edited store: not used). */
+export function isLevel(v: unknown, levels: readonly GameLevel[] = [1, 2, 3]): v is GameLevel {
+  return typeof v === 'number' && (levels as readonly number[]).includes(v);
 }
