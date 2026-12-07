@@ -196,6 +196,24 @@ exports[`how every kind of sheet looks > cifre 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > cifre-doua-patratele 1`] = `
+[
+  "419c7c149d8c1bf0",
+]
+`;
+
+exports[`how every kind of sheet looks > cifre-doua-patratele-stangaci 1`] = `
+[
+  "8973a7dfa6e31555",
+]
+`;
+
+exports[`how every kind of sheet looks > cifre-o-patratica 1`] = `
+[
+  "af66c622c6aa5b68",
+]
+`;
+
 exports[`how every kind of sheet looks > citire-1 1`] = `
 [
   "954b987472b82c55",

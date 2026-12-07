@@ -29,6 +29,10 @@ for (const level of ['beginner', 'intermediate', 'advanced'] as const) {
   sheet(`litere-mana-${level}`, { difficulty: level, script: 'cursive', letterMode: 'paired', selectedItems: ['Aa', 'Gg'], customWords: ['Bogdan'] });
 }
 sheet('cifre', { category: 'numbers', selectedItems: ['0', '3', '7', '12'] });
+// „Unde scrie copilul cifrele” (digit-squares.ts): on the squares of the math notebook, one square or two, and left-handed
+sheet('cifre-o-patratica', { category: 'numbers', selectedItems: ['1', '2', '3', '7', '12'], backgroundPattern: 'patratele', digitSquares: 1 });
+sheet('cifre-doua-patratele', { category: 'numbers', selectedItems: ['1', '2', '3', '7', '12'], backgroundPattern: 'patratele', digitSquares: 2 });
+sheet('cifre-doua-patratele-stangaci', { category: 'numbers', selectedItems: ['1', '2', '3', '7', '12'], backgroundPattern: 'patratele', digitSquares: 2, leftHandedMode: true, difficulty: 'intermediate' });
 sheet('forme', { category: 'shapes', selectedItems: ['circle', 'triangle', 'star', 'heart'] });
 sheet('grafice', { category: 'prewrite', selectedItems: ['zigzag', 'waves', 'loops', 'castle'] });
 sheet('jocuri', { category: 'games', selectedItems: ['find:Ș', 'count:10', 'dots:star'] });
