@@ -5,6 +5,8 @@ import { buildActivityPages } from './activities';
 import { adultNote, footer, frame, H, W, M } from './page-kit';
 import { WORD_KIND_TITLES, missBlock, missHelp, missInstruction, missWords, MISS_BOTTOM, MISS_TOP } from './words-pages';
 import { composeOf, dividerOp, freeAreaOps, hasBlockLayout, isComposableItem, secondHeadingOps, splitRoom, type ComposeSettings } from './compose';
+import { isPicMathItem } from './fise2-sets';
+import { composedPicPage, isComposedPic } from './socotim-pages';
 
 /**
  * „Aranjarea paginii” on the game pages (compose.ts): „Completează literele care lipsesc” (miss:1–6) in one or two
@@ -52,6 +54,8 @@ export function composedGamePages(config: WorksheetConfig, tier: Tier): PageOps[
   for (const item of config.selectedItems) {
     const n = missN(item);
     if (n && allowed(item) && isComposableItem('games', item)) pages.push(composedMissPage(config, tier, n, c).page);
+    // the scenes of „Socotim cu imagini”, the rows of „Compară grupurile” (socotim-pages.ts)
+    else if (isPicMathItem(item) && allowed(item) && isComposedPic(c)) pages.push(composedPicPage(config, tier, item, allowed).page);
     else pages.push(...buildActivityPages({ ...config, selectedItems: [item] }, tier, allowed));
   }
   return pages;
@@ -70,6 +74,9 @@ export function gamesLayoutProblem(config: WorksheetConfig, tier: Tier): string 
   const c = composeOf(config);
   if (!hasBlockLayout(c)) return null;
   for (const item of config.selectedItems) {
+    if (isPicMathItem(item) && isComposedPic(c) && !composedPicPage(config, tier, item, (i) => isItemAllowed(i, 'games', tier)).fits) {
+      return c.cols === 2 ? 'Imaginile nu încap destul de mari pe două coloane (până la 20 sunt prea multe). Alege o coloană; până atunci, fișa are o coloană.' : 'Imaginile nu încap destul de mari în această parte a paginii. Alege „Toată” sau „3/4”.';
+    }
     const n = missN(item);
     if (!n) continue;
     if (!composedMissPage(config, tier, n, c).fits) {

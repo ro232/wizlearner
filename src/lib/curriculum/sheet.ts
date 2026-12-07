@@ -534,6 +534,34 @@ const RULES: Record<string, Rule> = {
   // apropiat”. No sheet for E 3.1 („Evidențiează caracteristicile unor obiecte localizate în spațiul
   // înconjurător”): it asks for real objects observed in the room, not pictures.
   more: { presc: presc('E', '1.2') },
+  // „Socotim cu imagini” (socotim.ts): a group of pictures, some taken away or some more coming. Grădiniță: the child counts
+  // what is left or how many there are now, E 2.1 „Demonstrează familiarizarea cu conceptul de număr și cu numerația”; CP 1.4
+  // „Efectuarea de adunări și scăderi în concentrul 0-31, prin adăugarea /extragerea a 1-5 elemente dintr-o mulțime dată”
+  // (the sets of CP add or take away 1–5, up to 10); I 1.4 „Efectuarea de adunări și scăderi, mental și în scris, în
+  // concentrul 0-100, recurgând frecvent la numărare” (up to 20, the child counts and writes the operation). The theme pages
+  // (soct) follow the sheet's class: in clasa a II-a they stay up to 20, below its programme (0–1000): no code.
+  'soc:1': { presc: presc('E', '2.1') },
+  'soc:2': { presc: presc('E', '2.1') },
+  'soc:3': { CP: school(MEM, 'CP', '1.4') },
+  'soc:4': { CP: school(MEM, 'CP', '1.4') },
+  'soc:5': { CP: school(MEM, 'CP', '1.4') },
+  'soc:6': { I: school(MEM, 'I', '1.4') },
+  soct: { presc: presc('E', '2.1'), CP: school(MEM, 'CP', '1.4'), I: school(MEM, 'I', '1.4') },
+  // „Compară grupurile”: which group has more (grădiniță, E 2.1, the number and the numeration); how many in each and
+  // <, >, = (CP 1.2 „Compararea numerelor în concentrul 0-31”, as „Compară numerele”)
+  'cmpg:1': { presc: presc('E', '2.1') },
+  'cmpg:2': { CP: school(MEM, 'CP', '1.2') },
+  // „Careul de litere” (careu.ts): words read letter by letter and found in the grid. CP 3.1 „Recunoașterea unor cuvinte
+  // uzuale, din universul apropiat, scrise cu litere mari și mici de tipar”; I 3.1 „Citirea unor cuvinte și propoziții
+  // scurte, scrise cu litere de tipar sau de mână”. Clasa a II-a: II 3.1 is about the messages around the child, not words
+  // in a puzzle: no code. The letter's word search (careul) follows the sheet's class.
+  'careu:1': { CP: school(CLR, 'CP', '3.1') },
+  'careu:2': { CP: school(CLR, 'CP', '3.1') },
+  'careu:3': { I: school(CLR, 'I', '3.1') },
+  'careu:4': { I: school(CLR, 'I', '3.1') },
+  careul: { CP: school(CLR, 'CP', '3.1'), I: school(CLR, 'I', '3.1') },
+  // „Sudoku pentru copii”: a logic puzzle; no specific competence of the programme describes it plainly (MEM 3.1 is about
+  // regularities of the near environment): no code, the sets keep their class (fise2-sets.ts)
 };
 
 // ── The „Comunicare” sets added later (clr.ts): each set is written for one class and prints its code only there.

@@ -106,6 +106,16 @@ exports[`how every kind of sheet looks > caiet-nume 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > careul-de-litere 1`] = `
+[
+  "2f958bf65c0a8f15",
+  "c07095531ff09fe9",
+  "5bc0f824241c0afc",
+  "ef3bd7341542d90b",
+  "31c7a8da2ed2373a",
+]
+`;
+
 exports[`how every kind of sheet looks > cartonase-buline 1`] = `
 [
   "dd9473c5ee8d6c7d",
@@ -1464,6 +1474,15 @@ exports[`how every kind of sheet looks > romana-4-scriere 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > socotim-cu-imagini 1`] = `
+[
+  "857d74b268944905",
+  "c3857ee3ae3f4b75",
+  "67eb19c02e227cad",
+  "8c76583a3d3d11b8",
+]
+`;
+
 exports[`how every kind of sheet looks > sortare 1`] = `
 [
   "61354b74b19ab490",
@@ -1474,6 +1493,15 @@ exports[`how every kind of sheet looks > sortare 1`] = `
   "5daf18f8cb52010e",
   "77b039f82851c85f",
   "8353452634675d01",
+]
+`;
+
+exports[`how every kind of sheet looks > sudoku-pentru-copii 1`] = `
+[
+  "4735fcc97c87c0f7",
+  "08ce283600e5cccd",
+  "8e5aa54b53d1af6e",
+  "4fa437c95321960a",
 ]
 `;
 

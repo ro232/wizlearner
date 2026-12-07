@@ -7,6 +7,7 @@ import { isGroupItem } from '@/lib/worksheet/letter-groups';
 import { sanitizeLesson } from '@/lib/worksheet/lesson';
 import { cleanProblemNames, isMoreItem } from '@/lib/worksheet/more-sets';
 import { sanitizePageLayout } from '@/lib/worksheet/compose';
+import { isFise2Item } from '@/lib/worksheet/fise2-sets';
 import { isLitItem } from '@/lib/worksheet/lit-sets';
 import { sanitizeLiteracy } from '@/lib/worksheet/lit-cloze';
 
@@ -86,6 +87,8 @@ export function itemFitsCategory(item: unknown, category: ContentCategory): item
     case 'math':
       return MATH_IDS.includes(item);
     case 'games':
+      // „Socotim cu imagini”, „Compară grupurile”, „Careul de litere”, „Sudoku” (fise2-sets.ts, no imports)
+      if (isFise2Item(item)) return true;
       if (PHONO_ITEM.test(item)) return true;
       if (SORTING_ITEM.test(item)) return true;
       if (READING_ITEM.test(item) || WORD_ITEM.test(item)) return true;
