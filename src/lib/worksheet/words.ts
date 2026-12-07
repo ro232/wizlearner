@@ -11,7 +11,8 @@
  * The words with a picture are the words both of the word lists of the generator
  * (curriculum/data/cuvinte.ts) and of the curated pictures of the reading sheets (reading.ts READ_PICTURES:
  * one usual name each); a few with a picture that has another usual name too are left out (✋ mână or
- * palmă, 🚢 vapor or navă, 🎩 pălărie or joben, 🍆 vânătă, 🥛 lapte or pahar). Since the letters are
+ * palmă, 🚢 vapor or navă, 🎩 pălărie or joben, 🍆 vânătă, 🥛 lapte or pahar), and so are the words of
+ * hints/picture-words.ts (cocoș, oglindă, portocală …), as in the games. Since the letters are
  * always given — the frame of the word, or the letters to put in order — the picture only has to tell
  * which word it is.
  *
@@ -70,7 +71,7 @@ function derangement(n: number, rand: () => number): number[] {
 export const CP_WORDS: readonly string[] = [
   'os', 'bec', 'cal', 'lup', 'măr', 'nor', 'pat', 'urs', 'nas', 'pom', 'ușă', 'zar',
   'casă', 'cort', 'lună', 'melc', 'tort', 'tren', 'vacă', 'brad', 'fulg', 'inel', 'pară', 'porc', 'rață', 'tobă',
-  'balon', 'dinte', 'pește', 'barcă', 'capră', 'carte', 'cocoș', 'fular', 'hartă', 'munte', 'robot', 'săpun',
+  'balon', 'dinte', 'pește', 'barcă', 'capră', 'carte', 'riglă', 'fular', 'hartă', 'munte', 'robot', 'săpun',
   'tigru', 'vulpe', 'zebră', 'șarpe', 'delfin', 'frunză', 'pantof', 'tractor',
 ];
 
@@ -78,14 +79,14 @@ export const CP_WORDS: readonly string[] = [
 export const I_WORDS: readonly string[] = [
   'leu', 'ceas', 'oaie', 'stea', 'zmeu', 'ceapă', 'minge', 'arici', 'avion', 'câine', 'găină', 'pâine', 'roșie', 'sanie', 'soare',
   'albină', 'cartof', 'floare', 'girafă', 'lebădă', 'morcov', 'pisică', 'ureche', 'vioară', 'ananas', 'banană', 'creion', 'iepure',
-  'lămâie', 'mașină', 'mănuși', 'mătură', 'pepene', 'rochie', 'scoică', 'broască', 'chitară', 'fluture', 'lingură', 'oglindă', 'umbrelă',
+  'lămâie', 'mașină', 'mănuși', 'mătură', 'pepene', 'rochie', 'scoică', 'broască', 'chitară', 'fluture', 'lingură', 'burete', 'umbrelă',
 ];
 
 /** Clasa a II-a: long words. */
 export const II_WORDS: readonly string[] = [
   'autobuz', 'bufniță', 'căpșună', 'dovleac', 'elefant', 'maimuță', 'pensulă', 'rachetă', 'rinocer', 'semafor', 'telefon', 'unicorn',
   'usturoi', 'șoarece', 'crocodil', 'ghiozdan', 'veveriță', 'ciupercă', 'foarfecă', 'ochelari', 'piersică', 'struguri', 'țestoasă',
-  'bicicletă', 'ciocolată', 'elicopter', 'hipopotam', 'înghețată', 'portocală', 'trandafir', 'trotinetă', 'castravete',
+  'bicicletă', 'ciocolată', 'elicopter', 'hipopotam', 'înghețată', 'trandafir', 'trotinetă', 'castravete',
 ];
 
 export const LETTER_GROUPS = ['ce', 'ci', 'ge', 'gi', 'che', 'chi', 'ghe', 'ghi'] as const;

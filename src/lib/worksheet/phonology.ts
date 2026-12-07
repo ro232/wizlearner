@@ -18,6 +18,13 @@
  * Checked twice (a second derivation from the rules, then against the dictionaries: dexonline
  * DOOM 3 „desp.” notes and the syllable boundaries of the Wiktionary pronunciations); see
  * src/lib/__tests__/phonology.test.ts. The pictures are Twemoji keys drawn by hints/icons.
+ *
+ * A few pictures turned out to have a second name as likely as the word (busolă, cadă, gărgăriță,
+ * insulă, oglindă, plic, portocală, val: hints/picture-words.ts NAMED_OTHERWISE). Their words stay in
+ * the list: the picture cards print the word under its picture, and every draw keeps its order, so
+ * the sheets that never showed them stay as they were. The draws skip them where the child names the
+ * picture (phonology-pages.ts, lit-words.ts, letter-test.ts), and the games leave them out
+ * (games/words.ts).
  */
 
 export interface PhonoWord {
@@ -43,7 +50,7 @@ const RAW: [string, string, string, string][] = [
   ['brad', 'brad', 'B', '🎄'],
   ['balon', 'ba-lon', 'B', '🎈'],
   ['banană', 'ba-na-nă', 'B', '🍌'],
-  ['balenă', 'ba-le-nă', 'B', '🐋'],
+  ['balenă', 'ba-le-nă', 'B', '🐳'],
   ['bufniță', 'buf-ni-ță', 'B', '🦉'],
   ['burete', 'bu-re-te', 'B', '🧽'],
   ['busolă', 'bu-so-lă', 'B', '🧭'],

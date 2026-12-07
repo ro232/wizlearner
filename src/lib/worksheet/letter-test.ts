@@ -1,5 +1,6 @@
 import type { LetterMode } from '@/types';
 import { hasIcon } from '@/lib/hints/icons';
+import { namedAlone } from '@/lib/hints/picture-words';
 import { GROUP_LISTS, LETTER_LISTS } from '@/lib/curriculum/data/cuvinte';
 import { PHONO_WORDS } from './phonology';
 import { READ_PICTURES } from './reading';
@@ -15,7 +16,9 @@ import { vkey } from './variant';
  * pictures whose name has it, write it alone, copy syllables and a word, read aloud.
  *
  * The pictures come only from the sets whose pictures were chosen to be named without hesitation (phonology.ts,
- * READ_PICTURES of reading.ts, a few more below), never from the hint icons at large. A letter that starts enough of
+ * READ_PICTURES of reading.ts, a few more below), never from the hint icons at large, and never those a child names
+ * otherwise (hints/picture-words.ts: the draw runs over all the pictured words, then skips these, so a test that never
+ * showed one stays as it was). A letter that starts enough of
  * their names is tested at the start („începe cu M”); one that rarely starts a word (Ă, Â, E, N, Ț …) inside the word,
  * where it is heard as itself; a group anywhere in the word. When there are not three such pictures (Î, J, K, Q, W, X,
  * Y, gi, ghi) the task is the same with written words instead of pictures („Încercuiește cuvintele…”).
@@ -29,13 +32,12 @@ const EXTRA_PICTURES: Record<string, string> = { cheie: '🔑', ochi: '👁️',
 /**
  * Words of READ_PICTURES left out here: there the word is printed next to the picture, here the child names the picture
  * alone, and these have a second name as likely as the first (pom / copac, câine / cățel, ursuleț / urs, floare /
- * lalea, leopard / ghepard, calculator / laptop, lapte / pahar, cocoș read as a hen; the „pian” icon is drawn as a
- * xylophone; „usturoi” is too close to „ceapă” in the icon set).
+ * lalea, leopard / ghepard, calculator / laptop, lapte / pahar; „usturoi” is too close to „ceapă” in the icon set).
  */
-const NOT_ALONE = new Set(['pom', 'câine', 'ursuleț', 'floare', 'leopard', 'calculator', 'lapte', 'cocoș', 'pian', 'usturoi']);
+const NOT_ALONE = new Set(['pom', 'câine', 'ursuleț', 'floare', 'leopard', 'calculator', 'lapte', 'usturoi']);
 
-/** Every word with a picture the test may show, with its picture. */
-export const TEST_PICTURES: ReadonlyMap<string, string> = (() => {
+/** Every pictured word the draws run over, with its picture (those a child names otherwise among them). */
+const PICTURED: ReadonlyMap<string, string> = (() => {
   const out = new Map<string, string>();
   for (const w of PHONO_WORDS) out.set(w.word, w.picture);
   for (const [w, p] of Object.entries(READ_PICTURES)) if (!out.has(w) && !NOT_ALONE.has(w)) out.set(w, p);
@@ -43,6 +45,9 @@ export const TEST_PICTURES: ReadonlyMap<string, string> = (() => {
   for (const [w, p] of out) if (!hasIcon(p) || /[\s-]/.test(w)) out.delete(w);
   return out;
 })();
+
+/** Every word with a picture the test may show, with its picture. */
+export const TEST_PICTURES: ReadonlyMap<string, string> = new Map([...PICTURED].filter(([w]) => namedAlone(w)));
 
 const VOWELS = new Set([...'aăâeiîou']);
 /** Letters that are the same sound (Â, Î) or the same sign with a mark: never the wrong picture of each other. */
@@ -81,6 +86,10 @@ export function testKey(item: string): { key: string; group: LetterGroup | null 
   return L ? { key: L.toLocaleLowerCase('ro'), group: null } : null;
 }
 
+/**
+ * The words of a picture task: all the pictured words, in their order (the test's draw runs over them all and then skips
+ * the words a child names otherwise); the kind of task counts only the pictures the test may show.
+ */
 interface Candidates { mode: TestPictureMode; yes: string[]; no: string[] }
 
 /** The ready-made words of a letter or group (the lists of „Lecția literei”). */
@@ -93,20 +102,21 @@ const PICTURE_COUNT = 6;
 function candidates(item: string): Candidates | null {
   const k = testKey(item);
   if (!k) return null;
-  const words = [...TEST_PICTURES.keys()];
+  const words = [...PICTURED.keys()];
   const twins = TWINS[k.key] ?? [];
+  const enough = (yes: string[]) => yes.filter(namedAlone).length >= PICTURE_TARGETS;
   if (k.group) {
     const yes = words.filter((w) => w.includes(k.key));
-    if (yes.length >= PICTURE_TARGETS) return { mode: 'group', yes, no: words.filter((w) => !w.includes(k.key)) };
+    if (enough(yes)) return { mode: 'group', yes, no: words.filter((w) => !w.includes(k.key)) };
   } else {
     const l = k.key;
     // the wrong pictures never have the letter, nor its twin (the letter grid is where Ă and A are told apart)
     const clean = (w: string) => !w.includes(l) && !twins.some((t) => w.includes(t));
     const start = words.filter((w) => heardAt(w, 0, l));
     // a wrong picture of „starts with C” does not start with a C at all (no „ceas” among them)
-    if (start.length >= PICTURE_TARGETS) return { mode: 'start', yes: start, no: words.filter((w) => !w.startsWith(l) && !twins.some((t) => w.startsWith(t))) };
+    if (enough(start)) return { mode: 'start', yes: start, no: words.filter((w) => !w.startsWith(l) && !twins.some((t) => w.startsWith(t))) };
     const inside = words.filter((w) => heardAnywhere(w, l));
-    if (inside.length >= PICTURE_TARGETS) return { mode: 'inside', yes: inside, no: words.filter(clean) };
+    if (enough(inside)) return { mode: 'inside', yes: inside, no: words.filter(clean) };
   }
   // too few pictures: written words, from the word lists of the lessons
   // the shortest of the list (Î has hardly any short word: înot, împărat, then înotător …), at most five to draw from
@@ -156,8 +166,10 @@ export function letterTestData(item: string, variant: number, allowed: (text: st
   const c = candidates(item);
   if (!k || !c) return null;
   const rand = rng(seedOf(vkey(`test:${k.key}`, variant)));
-  const yes = shuffle(c.yes, rand).slice(0, PICTURE_TARGETS);
-  const no = shuffle(c.no, rand).slice(0, PICTURE_COUNT - yes.length);
+  // pictures: drawn from all the pictured words, then those a child names otherwise skipped (written words are all kept)
+  const shown = (drawn: string[]) => (c.mode === 'words' ? drawn : drawn.filter(namedAlone));
+  const yes = shown(shuffle(c.yes, rand)).slice(0, PICTURE_TARGETS);
+  const no = shown(shuffle(c.no, rand)).slice(0, PICTURE_COUNT - yes.length);
   const choices = shuffle([...yes.map((word) => ({ word, correct: true })), ...no.map((word) => ({ word, correct: false }))], rand)
     .map((x) => (c.mode === 'words' ? x : { ...x, picture: TEST_PICTURES.get(x.word)! }));
 

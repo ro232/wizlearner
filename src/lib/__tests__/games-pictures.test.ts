@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import icons from '@/lib/hints/icons.json';
 import { PHONO_WORDS } from '@/lib/worksheet/phonology';
-import { GAME_PICTURE, GAME_WORDS, LEFT_OUT } from '@/lib/games/words';
+import { GAME_WORDS, LEFT_OUT } from '@/lib/games/words';
+import { CLEARER_PICTURE, MISREAD, NAMED_OTHERWISE } from '@/lib/hints/picture-words';
 import { ODD_GROUPS, SYLLABLE_WORDS, oddRound, syllableRound } from '@/lib/games/rounds';
 import { SPLIT_CELL_MAX, SPLIT_LINE_END, SPLIT_TAP, SPLIT_WORDS, breaksOf, splitLayout, splitRound } from '@/lib/games/split';
 import { SPELL_WORDS, spellRound } from '@/lib/games/spell';
@@ -14,10 +15,11 @@ const SEEDS = Array.from({ length: 80 }, (_, i) => i * 104729 + 7);
 const ICONS = (icons as { icons: Record<string, unknown> }).icons;
 
 describe('the words of the picture games (checked one by one)', () => {
-  it('the left-out words are words of the sheets, and no game shows them', () => {
+  it('the left-out words (the shared list of the sheets) are never shown by a game', () => {
     const left = Object.keys(LEFT_OUT);
     expect(left.length).toBeGreaterThan(0);
-    for (const w of left) expect(PHONO_WORDS.some((p) => p.word === w), w).toBe(true);
+    expect(left.sort()).toEqual([...Object.keys(MISREAD), ...Object.keys(NAMED_OTHERWISE)].sort());
+    for (const w of Object.keys(NAMED_OTHERWISE)) expect(PHONO_WORDS.some((p) => p.word === w), w).toBe(true);
     for (const w of GAME_WORDS) expect(LEFT_OUT[w.word], w.word).toBeUndefined();
     const shown = new Set<string>();
     for (const seed of SEEDS)
@@ -31,12 +33,12 @@ describe('the words of the picture games (checked one by one)', () => {
     for (const w of left) expect(shown.has(w), w).toBe(false);
   });
 
-  it('a game picture is in the bundled set, and the sheets keep their own', () => {
-    for (const [word, picture] of Object.entries(GAME_PICTURE)) {
+  it('the clearer pictures are in the bundled set, and the games and the sheets both use them', () => {
+    for (const [word, picture] of Object.entries(CLEARER_PICTURE)) {
       expect(ICONS[picture], picture).toBeDefined();
-      expect(GAME_WORDS.find((w) => w.word === word)?.picture).toBe(picture);
-      expect(PHONO_WORDS.find((w) => w.word === word)?.picture).not.toBe(picture);
+      for (const w of [...PHONO_WORDS, ...GAME_WORDS, ...RHYME_GROUPS.flatMap((g) => g.words)]) if (w.word === word) expect(w.picture, word).toBe(picture);
     }
+    expect(GAME_WORDS.find((w) => w.word === 'balenă')?.picture).toBe('🐳');
     for (const w of GAME_WORDS) expect(ICONS[w.picture], `${w.word} ${w.picture}`).toBeDefined();
   });
 
@@ -44,7 +46,8 @@ describe('the words of the picture games (checked one by one)', () => {
     expect(RHYME_PICTURES).not.toContain('🎹');
     expect(GAME_WORDS.map((w) => w.picture)).not.toContain('🎹');
     expect(RHYME_GROUPS.flatMap((g) => g.words.map((w) => w.word))).not.toContain('pian');
-    for (const word of ['cocoș', 'ceață', 'mască']) expect(RHYME_GROUPS.flatMap((g) => g.words.map((w) => w.word))).not.toContain(word);
+    // the rhymes print the word under its picture: a picture with a second name may stay, one that shows something else not
+    for (const word of Object.keys(MISREAD)) expect(RHYME_GROUPS.flatMap((g) => g.words.map((w) => w.word))).not.toContain(word);
   });
 
   it('every level still has plenty of words, and the odd-one-out enough sounds', () => {
