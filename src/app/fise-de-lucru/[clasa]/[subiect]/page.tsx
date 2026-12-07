@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { isLiveLevel } from '@/lib/features';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight, Check } from 'lucide-react';
@@ -17,7 +18,7 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { clasa: string; subiect: string } }): Metadata {
   const p = landingPage(params.clasa, params.subiect);
   if (!p) return {};
-  return pageMetadata({ title: p.title, absoluteTitle: true, description: p.description, path: p.path, type: 'article' });
+  return pageMetadata({ title: p.title, absoluteTitle: true, description: p.description, path: p.path, type: 'article', noindex: !isLiveLevel(p.cls.level) });
 }
 
 const chip = 'inline-flex items-center min-h-10 rounded-lg border border-line-strong bg-white px-3 text-sm font-semibold text-ink hover:bg-pencil';

@@ -8,6 +8,8 @@ import { RoleCards } from '@/components/home/role-cards';
 import { HomeDemo } from '@/components/home/home-demo';
 import { POPULAR_SHEETS, sheetPage, sheetSvg } from '@/components/home/home-sheets';
 import { routeMetadata } from '@/lib/seo/metadata';
+import { sheetCountText } from '@/lib/catalog/count';
+import { HOMEWORK_ENABLED } from '@/lib/features';
 
 export const metadata: Metadata = routeMetadata('/');
 
@@ -19,6 +21,7 @@ const h2 = 'text-[26px] sm:text-[32px] font-bold leading-tight tracking-[-0.02em
  * instant demo next to it (under it on a phone). The demo loads the sheet engine only when used.
  */
 function Hero() {
+  const count = sheetCountText();
   return (
     <section className={`${wrap} pt-8 pb-14 sm:pt-14 sm:pb-[72px]`}>
       <HomeDemo
@@ -27,7 +30,8 @@ function Hero() {
             Cauți altceva?{' '}
             <Link href="/generator" prefetch={false} className="font-semibold text-brand hover:text-brand-hover hover:underline">Fă o fișă</Link>{' '}
             cu litere, cifre sau matematică, sau{' '}
-            <Link href="/cauta" className="font-semibold text-brand hover:text-brand-hover hover:underline">caută printre 600 de fișe</Link>.
+            alege dintre cele{' '}
+            <Link href="/cauta" className="font-semibold text-brand hover:text-brand-hover hover:underline">{count} gata făcute</Link>.
           </p>
         }
       >
@@ -45,8 +49,10 @@ function Hero() {
 const STEPS: { id?: string; title: string; text: string }[] = [
   { title: 'Alegi ce exersezi', text: 'Litere, cifre, grafisme, matematică sau jocuri, pe clasa copilului.' },
   { title: 'Scrii numele', text: 'Numele copilului apare pe fișă, de trasat. Pentru o grupă, lipești lista.' },
-  // where the menu's „Temă pentru părinți” lands (/#tema)
-  { id: 'tema', title: 'Printezi', text: 'Descarci PDF-ul sau trimiți fișa ca temă, cu link și cod QR.' },
+  // „Temă pentru părinți” only once it works (src/lib/features.ts); the menu then lands here (/#tema)
+  HOMEWORK_ENABLED
+    ? { id: 'tema', title: 'Printezi', text: 'Descarci PDF-ul sau trimiți fișa ca temă, cu link și cod QR.' }
+    : { title: 'Printezi', text: 'Descarci PDF-ul și îl printezi acasă sau la școală, pe A4.' },
 ];
 
 function HowItWorks() {
@@ -71,7 +77,7 @@ function PopularSheets() {
     <section className={`${wrap} pb-16 sm:pb-[88px]`} aria-labelledby="des-titlu">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="des-titlu" className={h2}>Fișe folosite des</h2>
-        <Link href="/fise-de-lucru" className="inline-flex min-h-11 items-center text-[15px] font-semibold text-brand hover:text-brand-hover hover:underline">Toate fișele</Link>
+        <Link href="/cauta" className="inline-flex min-h-11 items-center text-[15px] font-semibold text-brand hover:text-brand-hover hover:underline">Fișe gata făcute</Link>
       </div>
       <ul className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-6">
         {POPULAR_SHEETS.map((s) => (

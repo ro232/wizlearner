@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FOOTER_LINKS } from '@/components/layout/footer';
 import { readFileSync } from 'node:fs';
 import { catalog, catalogItems, gameItems } from '@/lib/catalog';
 import { entryConfig } from '@/lib/catalog/entry-config';
@@ -298,7 +299,7 @@ describe('searching', () => {
 describe('/cauta on the site', () => {
   it('is in the sitemap, the footer, the menu and on the home page', () => {
     expect(sitemap().some((e) => e.url.endsWith('/cauta'))).toBe(true);
-    expect(readFileSync('src/components/layout/footer.tsx', 'utf8')).toContain('href="/cauta"');
+    expect(FOOTER_LINKS as string[]).toContain('/cauta');
     expect(readFileSync('src/components/layout/navbar.tsx', 'utf8')).toContain('/cauta');
     expect(readFileSync('src/app/page.tsx', 'utf8')).toContain('/cauta');
   });

@@ -16,6 +16,7 @@ import { PORTAL_BUTTON, subscriptionSummary } from '@/lib/billing/summary';
 import { OPERATOR } from '@/lib/legal';
 import { track } from '@/lib/analytics';
 import { isReload } from '@/components/billing/checkout-return';
+import { OPEN_ACCESS } from '@/lib/open-access';
 
 interface FiscalInvoice {
   stripe_invoice_id: string;
@@ -125,8 +126,11 @@ export default function AccountPage() {
         )}
 
         <section className="rounded-2xl bg-white shadow p-6 space-y-4">
-          <div className="flex items-center gap-2"><Crown className="w-5 h-5 text-brand" aria-hidden /><h2 className="text-lg font-bold text-slate-900">Varianta ta: {TIER[tier]}</h2></div>
-          {summary ? (
+          <div className="flex items-center gap-2"><Crown className="w-5 h-5 text-brand" aria-hidden /><h2 className="text-lg font-bold text-slate-900">{OPEN_ACCESS && !profile?.stripe_customer_id ? 'Acum totul e gratuit' : `Varianta ta: ${TIER[tier]}`}</h2></div>
+          {/* the test period (OPEN_ACCESS): everything is open, so no offer is shown */}
+          {OPEN_ACCESS && !profile?.stripe_customer_id ? (
+            <p className="text-slate-700">Toate fișele și uneltele sunt deschise, fără plată. <Link href="/preturi" className="font-semibold text-blue-700 underline">Ce urmează</Link></p>
+          ) : summary ? (
             <p className="text-slate-700">
               {summary.text}
               {summary.offerPlans && <> <Link href="/preturi" onClick={() => track('pricing_click', { source: 'account' })} className="font-semibold text-blue-700 underline">Vezi varianta completă</Link></>}

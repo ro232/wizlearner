@@ -19,6 +19,7 @@ import {
   type HomeworkDays,
 } from '@/lib/homework/shared';
 import { QrCode } from './qr-code';
+import { HOMEWORK_ENABLED, isLiveLevel } from '@/lib/features';
 
 /** What the page sends to /api/tema: the sheet without any child's name (the page makes sure of it). */
 export type HomeworkRequest =
@@ -42,7 +43,13 @@ interface HomeworkButtonProps {
  * „Trimite ca temă”: on a paid plan it opens the dialog that makes the parents' link; on the free
  * plan it opens the plans window. The plan is checked again on the server, which alone can sign a link.
  */
-export function HomeworkButton({ build, level, category, disabled, onShowPaywall, className, label = 'Trimite ca temă' }: HomeworkButtonProps) {
+export function HomeworkButton(props: HomeworkButtonProps) {
+  // „Temă pentru părinți” is off until the links work (src/lib/features.ts): no button at all
+  if (!HOMEWORK_ENABLED) return null;
+  return <HomeworkButtonOn {...props} />;
+}
+
+function HomeworkButtonOn({ build, level, category, disabled, onShowPaywall, className, label = 'Trimite ca temă' }: HomeworkButtonProps) {
   const tier = useWorksheetStore((s) => s.tier);
   const [request, setRequest] = useState<HomeworkRequest | null>(null);
   return (
@@ -201,7 +208,7 @@ function HomeworkDialog({ request, level: initialLevel, category, onClose, onSho
               <label htmlFor="homework-level" className="block text-sm font-bold text-ink">Clasa</label>
               <select id="homework-level" value={level} onChange={(e) => setLevel(e.target.value as SchoolLevel | '')} className={field}>
                 <option value="">Nu o afișa</option>
-                {SCHOOL_LEVELS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+                {SCHOOL_LEVELS.filter((l) => isLiveLevel(l.id) || l.id === level).map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
               </select>
             </div>
             <fieldset>

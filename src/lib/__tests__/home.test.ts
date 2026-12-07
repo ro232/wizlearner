@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { landingPage } from '@/lib/seo/landing';
 import { POPULAR_SHEETS, sheetPage, sheetSvg } from '@/components/home/home-sheets';
-import { ALL_TOOLS, CADRU_NAV, NAV_ITEMS, PARINTE_NAV, navHrefs, navItemsFor } from '@/components/layout/nav-items';
+import { NAV_ITEMS, PAGE_NAMES, navHrefs, type NamedPage } from '@/components/layout/nav-items';
+import { FOOTER_LINKS } from '@/components/layout/footer';
+import { TOOLS } from '@/lib/catalog/tools';
+import { HOMEWORK_ENABLED } from '@/lib/features';
+import sitemap from '@/app/sitemap';
 import { CHILD_STAGES } from '@/stores/role-store';
 import { HEAVY_ROUTES, STAGE_TOPICS, linkPrefetch } from '@/lib/role-links';
 import { LANDING_CLASSES } from '@/lib/seo/landing';
@@ -58,56 +62,64 @@ describe('home page', () => {
 });
 
 describe('main menu', () => {
-  it('has at most five top items, and every link opens a page that exists', () => {
-    expect(NAV_ITEMS.length).toBeLessThanOrEqual(5);
-    for (const href of navHrefs()) {
-      const path = href.split('#')[0].replace(/\/$/, '');
-      expect(existsSync(`src/app${path}/page.tsx`), href).toBe(true);
+  const exists = (href: string) => existsSync(`src/app${href.split('#')[0].replace(/\/$/, '')}/page.tsx`);
+
+  it('has four stable entries, the same for everyone, and every link opens a page that exists', () => {
+    expect(NAV_ITEMS.map((i) => i.label)).toEqual(['Fă o fișă', 'Fișe gata făcute', 'Pentru clasă', 'Cum se scriu literele']);
+    for (const href of navHrefs()) expect(exists(href), href).toBe(true);
+    const group = NAV_ITEMS.find((i) => i.kind === 'group');
+    expect(group && group.kind === 'group' && group.links.map((l) => l.href)).toEqual(['/grupa', '/saptamana', '/planificare', '/evaluare-nationala-clasa-a-2-a', '/planse']);
+    // no menu by role any more: the navbar reads no role
+    const navbar = readFileSync('src/components/layout/navbar.tsx', 'utf8');
+    expect(navbar).not.toMatch(/useRoleStore|navItemsFor|role-store/);
+  });
+
+  it('one name per page: the menu, the footer and the dashboards use PAGE_NAMES', () => {
+    for (const item of NAV_ITEMS) {
+      const links = item.kind === 'link' ? [item] : item.links;
+      for (const l of links) if (l.href in PAGE_NAMES) expect(l.label, l.href).toBe(PAGE_NAMES[l.href as NamedPage]);
     }
+    for (const href of FOOTER_LINKS) expect(exists(href), href).toBe(true);
+    expect(new Set(FOOTER_LINKS).size).toBe(FOOTER_LINKS.length);
+    for (const href of navHrefs()) expect(FOOTER_LINKS as string[], href).toContain(href);
+    // the dashboards name their cards with PAGE_NAMES, never with a title of their own
+    for (const page of ['src/app/panou/cadru/page.tsx', 'src/app/panou/parinte/page.tsx']) {
+      const src = readFileSync(page, 'utf8');
+      for (const m of src.matchAll(/<DashCard[^>]*href="([^"]+)"[^>]*title=(\{[^}]+\}|"[^"]*")/g)) {
+        if (m[1] in PAGE_NAMES) expect(m[2], `${page} ${m[1]}`).toBe(`{N['${m[1]}']}`);
+      }
+    }
+    // the search tools carry the same names
+    for (const t of TOOLS) if (t.href in PAGE_NAMES) expect(t.title, t.href).toBe(PAGE_NAMES[t.href as NamedPage]);
   });
 
-  it('„Temă pentru părinți” points to a section the home page has', () => {
-    expect(navHrefs()).toContain('/#tema');
-    expect(readFileSync('src/app/page.tsx', 'utf8')).toMatch(/\bid: 'tema'/);
+  it('the animations are in the menu and on the parent’s dashboard', () => {
+    expect(navHrefs()).toContain('/cum-se-scrie');
+    expect(readFileSync('src/app/panou/parinte/page.tsx', 'utf8')).toContain('href="/cum-se-scrie"');
   });
 
-  it('keeps the owner’s KDP tool out of the menu (it is in the footer)', () => {
+  it('„Temă pentru părinți” is hidden everywhere while it is switched off', () => {
+    expect(HOMEWORK_ENABLED).toBe(false);
+    expect(navHrefs()).not.toContain('/#tema');
+    expect(readFileSync('src/app/page.tsx', 'utf8')).toMatch(/HOMEWORK_ENABLED\s*\?\s*\{ id: 'tema'/);
+    expect(readFileSync('src/components/homework/homework-dialog.tsx', 'utf8')).toMatch(/if \(!HOMEWORK_ENABLED\) return null;/);
+    expect(readFileSync('src/app/tema/[token]/page.tsx', 'utf8')).toMatch(/if \(!homeworkEnabled\(\)\) notFound\(\);/);
+  });
+
+  it('keeps the owner’s KDP tool out of the menu, the footer and the sitemap, and not indexed', () => {
     expect(navHrefs()).not.toContain('/book');
-    expect(readFileSync('src/components/layout/footer.tsx', 'utf8')).toContain('href="/book"');
+    expect(FOOTER_LINKS as string[]).not.toContain('/book');
+    expect(readFileSync('src/components/layout/footer.tsx', 'utf8')).not.toContain('href="/book"');
+    expect(sitemap().some((e) => e.url.endsWith('/book'))).toBe(false);
+    expect(ROUTE_META['/book'].noindex).toBe(true);
   });
 });
 
-describe('menu by role', () => {
-  const labels = (role: 'cadru' | 'parinte' | null) => navItemsFor(role).map((i) => i.label);
+describe('dashboards', () => {
   const exists = (href: string) => existsSync(`src/app${href.split('#')[0].replace(/\/$/, '')}/page.tsx`);
-  // what a parent must not meet in the menu: the school paperwork (competențe, planificare, programă)
-  const SCHOOL_WORDS = /competen|planific|program/i;
 
-  it('with no role it is the menu everyone has always seen', () => {
-    expect(navItemsFor(null)).toBe(NAV_ITEMS);
-  });
-
-  it('a teacher gets the dashboard, the sheets, the group, the plan and the programme', () => {
-    expect(labels('cadru')).toEqual(['Panou', 'Fișe de lucru', 'Grupa mea', 'Planificare', 'Programa', 'Toate uneltele']);
-    expect(navHrefs(CADRU_NAV)).toEqual(['/panou/cadru', '/generator', '/grupa', '/planificare', '/programa']);
-  });
-
-  it('a parent gets the dashboard, the name sheet, the workbooks, the sheets by age and Advent (seasonal)', () => {
-    expect(labels('parinte')).toEqual(['Panou', 'Fișă cu nume', 'Caiete', 'Fișe pe vârste', 'Advent', 'Toate uneltele']);
-    expect(navHrefs(PARINTE_NAV)).toEqual(['/panou/parinte', '/nume', '/caiete', '/fise-de-lucru', '/advent']);
-    const advent = PARINTE_NAV.find((i) => i.kind === 'link' && i.href === '/advent');
-    expect(advent && advent.kind === 'link' && advent.seasonal).toBe('advent');
-  });
-
-  it('a parent’s menu never names the school paperwork', () => {
-    for (const item of navItemsFor('parinte')) {
-      expect(item.label, item.label).not.toMatch(SCHOOL_WORDS);
-      if (item.kind === 'link') expect(item.href).not.toMatch(/^\/(programa|planificare)/);
-      else for (const l of item.links) {
-        expect(`${l.label} ${l.text ?? ''}`, l.href).not.toMatch(SCHOOL_WORDS);
-        expect(l.href).not.toMatch(/^\/(programa|planificare)/);
-      }
-    }
+  it('a parent’s dashboard never names the school paperwork', () => {
+    const SCHOOL_WORDS = /competen|planific|program/i;
     for (const page of ['src/app/panou/parinte/page.tsx', 'src/app/panou/parinte/layout.tsx']) {
       // (the text shown to the visitor: comments left out)
       const text = readFileSync(page, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -116,15 +128,9 @@ describe('menu by role', () => {
     expect(`${ROUTE_META['/panou/parinte'].title} ${ROUTE_META['/panou/parinte'].description}`).not.toMatch(SCHOOL_WORDS);
   });
 
-  it('every link of the role menus opens a page that exists; „Toate uneltele” keeps every tool reachable', () => {
-    for (const role of ['cadru', 'parinte'] as const) for (const href of navHrefs(navItemsFor(role))) expect(exists(href), href).toBe(true);
-    // everything the general menu opens (but the section „/#tema” of the home page) is in „Toate uneltele”
-    const all = ALL_TOOLS.links.map((l) => l.href);
-    for (const href of navHrefs().filter((h) => !h.includes('#'))) expect(all, href).toContain(href);
-    expect(new Set(all).size).toBe(all.length);
-    // a teacher sees all of it; the KDP tool stays in the footer for everyone
-    expect(navItemsFor('cadru').at(-1)).toMatchObject({ kind: 'group', links: ALL_TOOLS.links });
-    expect(all).not.toContain('/book');
+  it('each dashboard offers the other role (the menu does not change by role)', () => {
+    expect(readFileSync('src/app/panou/cadru/page.tsx', 'utf8')).toContain('<OtherRoleLink to="parinte" />');
+    expect(readFileSync('src/app/panou/parinte/page.tsx', 'utf8')).toContain('<OtherRoleLink to="cadru" />');
   });
 
   it('the dashboards exist, are not indexed and have their own titles', () => {
@@ -151,7 +157,7 @@ describe('menu by role', () => {
   });
 
   it('the dashboards, the menu and the home page cards do not import the sheet engine', () => {
-    const files = ['src/app/panou/cadru/page.tsx', 'src/app/panou/parinte/page.tsx', 'src/components/dashboard/dash-card.tsx', 'src/components/home/role-cards.tsx', 'src/components/layout/navbar.tsx', 'src/components/layout/nav-items.ts', 'src/stores/role-store.ts', 'src/lib/role-links.ts', 'src/lib/advent-season.ts'];
+    const files = ['src/app/panou/cadru/page.tsx', 'src/app/panou/parinte/page.tsx', 'src/components/dashboard/dash-card.tsx', 'src/components/dashboard/other-role-link.tsx', 'src/lib/features.ts', 'src/lib/catalog/tools.ts', 'src/lib/en2-page.ts', 'src/components/home/role-cards.tsx', 'src/components/layout/navbar.tsx', 'src/components/layout/nav-items.ts', 'src/stores/role-store.ts', 'src/lib/role-links.ts', 'src/lib/advent-season.ts'];
     for (const f of files) expect(readFileSync(f, 'utf8'), f).not.toMatch(/from '@\/lib\/(worksheet|glyphs|pdf)\//);
   });
 });

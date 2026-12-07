@@ -1,4 +1,6 @@
 import { CLASS_PAGES } from '@/lib/curriculum/presets';
+import { FOOTER_LINKS } from '@/components/layout/footer';
+import { isLiveLevel } from '@/lib/features';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { LOCAL_SITE_URL, SITE_URL, absoluteUrl, resolveSiteUrl, CONTENT_UPDATED } from '@/lib/seo/site';
@@ -35,8 +37,10 @@ describe('public address of the site', () => {
 
   it('sitemap and robots are built from it', () => {
     const urls = sitemap().map((e) => e.url);
-    // + /programa, its class pages, /planificare, /saptamana, /cum-se-scrie with its letters and digits, and /fise-de-lucru with its class and topic pages
-    expect(urls.length).toBe(13 + SEO_SHEETS.length + 1 + CLASS_PAGES.length + 1 + 1 + 1 + HOW_TO_ITEMS.length + 1 + LANDING_CLASSES.length + LANDING_PAGES.length);
+    // + /programa, its class pages, /planificare, /saptamana, /evaluare-nationala-clasa-a-2-a, /cum-se-scrie with its letters and digits,
+    // and /fise-de-lucru with its class and topic pages; only the classes on offer (III–IV „în lucru”), and not /book
+    const live = (l: string) => isLiveLevel(l as never);
+    expect(urls.length).toBe(12 + SEO_SHEETS.length + 1 + CLASS_PAGES.filter((c) => live(c.level)).length + 1 + 1 + 1 + 1 + HOW_TO_ITEMS.length + 1 + LANDING_CLASSES.filter((c) => live(c.cls.level)).length + LANDING_PAGES.filter((p) => live(p.cls.level)).length);
     expect(new Set(urls).size).toBe(urls.length);
     for (const u of urls) {
       expect(u.startsWith(SITE_URL), u).toBe(true);
@@ -128,7 +132,8 @@ describe('company identification', () => {
 
   it('the footer links the consumer-dispute body and the legal pages, and not the closed EU platform', () => {
     const footer = readFileSync('src/components/layout/footer.tsx', 'utf8');
-    for (const s of ['https://reclamatiisal.anpc.ro/', 'https://anpc.ro/', 'ANPC – Soluționarea alternativă a litigiilor', 'href="/termeni"', 'href="/confidentialitate"', 'href="/fise"', 'href="/preturi"']) expect(footer).toContain(s);
+    for (const s of ['https://reclamatiisal.anpc.ro/', 'https://anpc.ro/', 'ANPC – Soluționarea alternativă a litigiilor', 'href="/termeni"', 'href="/confidentialitate"']) expect(footer).toContain(s);
+    for (const href of ['/fise', '/preturi']) expect(FOOTER_LINKS as string[]).toContain(href);
     expect(footer).not.toMatch(/ec\.europa\.eu|odr/i);
   });
 });
