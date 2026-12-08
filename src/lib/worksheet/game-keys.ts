@@ -17,6 +17,7 @@ import { m34KeySection } from './m34-pages';
 import { r34KeySection } from './r34-pages';
 import { moreKeySection } from './more-pages';
 import { fise2KeyExtras, fise2KeySection } from './fise2-pages';
+import { sirKeyExtras, sirKeySection } from './siruri-pages';
 import { litKeySection } from './lit-pages';
 import { variantOf, withVariant } from './variant';
 import { mulSignOf, withMulSign } from './mul-sign';
@@ -44,6 +45,9 @@ function keySection(config: WorksheetConfig, item: string): KeySection | null {
   // „Socotim cu imagini”, „Compară grupurile”, „Careul de litere”, „Sudoku pentru copii” (fise2-pages.ts)
   const fise2 = fise2KeySection(config, item);
   if (fise2) return fise2;
+  // „Șiruri cu imagini” (siruri-pages.ts)
+  const sir = sirKeySection(item);
+  if (sir) return sir;
   const [kind, arg = ''] = item.split(':');
   const n = Number(arg);
   switch (kind) {
@@ -122,5 +126,7 @@ export function gameAnswerPages(config: WorksheetConfig, tier: Tier) {
   const extras = [...funKeyExtras(drawn, variantOf(config)), ...subjectKeyExtras(drawn)];
   // … the word searches with their words marked, the sudoku solved (fise2-pages.ts), in the sheet's variant
   extras.push(...withVariant(variantOf(config), () => fise2KeyExtras(config, drawn)));
+  // … and the picture patterns solved (siruri-pages.ts)
+  extras.push(...withVariant(variantOf(config), () => sirKeyExtras(drawn)));
   return sections.length ? answerKeyPages(config, sections, extras) : [];
 }

@@ -57,7 +57,10 @@ const VARIANT_ITEM = /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tr
 /** „Socotim cu imagini”, „Compară grupurile”, „Careul de litere”, „Sudoku pentru copii” (fise2-sets.ts): every item is drawn. */
 const FISE2_VARIANT_ITEM = /^((soc|careu):[1-6]|sudoku:[1-8]|cmpg:[12]|soct:[a-z]+|careul:.+)$/;
 
+/** „Șiruri cu imagini” (siruri-sets.ts): every set is drawn. */
+const SIR_VARIANT_ITEM = /^sirimg:[1-6]$/;
+
 export function hasVariants(item: string): boolean {
-  if (FISE2_VARIANT_ITEM.test(item)) return true;
+  if (FISE2_VARIANT_ITEM.test(item) || SIR_VARIANT_ITEM.test(item)) return true;
   return VARIANT_ITEM.test(item);
 }
