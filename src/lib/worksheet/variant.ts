@@ -1,6 +1,7 @@
 import type { WorksheetConfig } from '@/types';
 import { hasClrVariants } from './clr';
 import { hasMediuVariants } from './explore';
+import { isTraceVariantItem } from './trace-variant-items';
 import { hasReadingVariants } from './reading';
 import { hasSubjectVariants } from './subjects';
 
@@ -68,6 +69,7 @@ export function hasVariants(item: string): boolean {
   if (FISE2_VARIANT_ITEM.test(item) || SIR_VARIANT_ITEM.test(item)) return true;
   if (hasClrVariants(item)) return true;
   if (hasMediuVariants(item)) return true;
+  if (isTraceVariantItem(item)) return true;
   if (hasReadingVariants(item)) return true;
   if (hasSubjectVariants(item)) return true;
   return VARIANT_ITEM.test(item);

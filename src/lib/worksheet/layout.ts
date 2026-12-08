@@ -28,6 +28,7 @@ import { mathLayoutProblem } from './math';
 import type { SheetPage } from './answer-key';
 import { textWidthMm } from '@/lib/book/text';
 import { buildSquareRow, digitSquaresOf, squareCapacity, squareGrid, squareRowTops } from './digit-squares';
+import { drawVariantRow, drawVariantSquareRow, lessonSyllableTurn, lessonWordOffset, varyTracePages, type VariantRow } from './trace-variants';
 import {
   INK,
   ACCENT,
@@ -113,6 +114,10 @@ export interface RowItem {
   blank?: boolean;
   /** „Lecția literei”: the small heading over the first row of a part („Silabe”, „Cuvinte”). */
   title?: string;
+  /** „Altă variantă” (trace-variants.ts): the picture and word beside the model, in place of the item's own (null: none). */
+  hint?: { word: string; emoji: string } | null;
+  /** „Altă variantă” (trace-variants.ts): a row it draws itself (pictures to count, numbers to find, a path between two pictures). */
+  drawn?: VariantRow;
 }
 
 /** A word-space: no strokes, just room between the words of a name ("Ana Maria"). */
@@ -275,14 +280,16 @@ function lessonRows(config: WorksheetConfig, tier: Tier): RowItem[] {
   // 2. the syllables, all of them on each row
   const syllables = lessonSyllables(item).filter((x) => isWordAllowed(x, tier));
   if (syllables.length) {
-    const text = lessonCase(syllables.join(' '), config.letterMode === 'uppercase' && !cursive ? 'uppercase' : 'lowercase');
+    // „Altă variantă”: from the third variant on the syllables start further on (lessonSyllableTurn)
+    const turn = lessonSyllableTurn(variantOf(config), syllables.length);
+    const text = lessonCase([...syllables.slice(turn), ...syllables.slice(0, turn)].join(' '), config.letterMode === 'uppercase' && !cursive ? 'uppercase' : 'lowercase');
     const glyphs = lineGlyphs(text, cursive);
     if (glyphs.length) part('Silabe', counts.syll, () => [{ item: text, glyphs, word: true }]);
   }
   // 3. the words, a different one on each row
   const words = (lesson.words ?? []).filter((w) => isWordAllowed(w, tier));
   if (words.length) {
-    const offset = ((variantOf(config) - 1) * Math.max(1, counts.words)) % words.length;
+    const offset = lessonWordOffset(variantOf(config), counts.words, words.length);
     part('Cuvinte', counts.words, (k) => {
       // a word the teacher typed with a capital (Mihai, Moș Crăciun) keeps it; the others are written small
       const w = words[(offset + k) % words.length];
@@ -598,6 +605,22 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
     }
   }
 
+  // „Altă variantă” (trace-variants.ts): other pictures, words and rows of the same items, in the rows each page already has
+  if (variantOf(config) !== 1) {
+    const wordCase = (raw: string) => wordInCase(raw, cursive && config.letterMode === 'uppercase' ? 'paired' : config.letterMode, 'theme');
+    const glyphRow = (text: string, glyphs: Glyph[], picture?: string): RowItem | null => (glyphs.length ? { item: text, glyphs, word: true, ...(picture ? { picture } : {}) } : null);
+    varyTracePages(pages, {
+      config, tier, cursive, lesson, grid: !!grid, room: flowBottom - flowTop, rowGap, heightOf,
+      wordRow: (raw, picture) => {
+        const text = wordCase(raw);
+        const joined = cursive ? cursiveWord(text) : undefined;
+        return glyphRow(text, cursive ? (joined ? [joined] : []) : glyphsForWord(text), picture);
+      },
+      lineRow: (text) => glyphRow(text, lineGlyphs(text, cursive)),
+      allowed: (text) => isWordAllowed(text, tier),
+    });
+  }
+
   // ── render pages ──
   return pages.map((pageRows, pageIndex) => {
     const ops: DrawOp[] = [];
@@ -635,7 +658,7 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
     // on the squares: each row of digits on its grid lines, GAP_ROWS empty grid rows apart (digit-squares.ts)
     if (grid && squares) {
       const tops = squareRowTops(grid, pageRows.length);
-      pageRows.forEach((row, i) => buildSquareRow(ops, row.glyphs, grid, tops[i], rowStyle, squares));
+      pageRows.forEach((row, i) => (row.drawn ? drawVariantSquareRow(ops, row, grid, tops[i], rowStyle, squares) : buildSquareRow(ops, row.glyphs, grid, tops[i], rowStyle, squares)));
     }
     // rows: spread leftover space evenly (capped) so the page does not look top-heavy
     const usedHeight = pageRows.reduce((acc, r) => acc + heightOf(r), 0) + rowGap * Math.max(0, pageRows.length - 1);
@@ -653,7 +676,9 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
       const rs = scaleOf(row);
       const baseline = ry + (e.ascent + 100) * rs;
       const geom = { x: rowX, width: rowW, baseline };
-      if (row.pattern) {
+      if (row.drawn) {
+        drawVariantRow(ops, row, geom, { ...rowStyle, s: rs });
+      } else if (row.pattern) {
         buildPatternRow(ops, row.pattern, geom, rowStyle);
       } else if (row.blank) {
         // the empty row to write the word alone: only the ruling of the row above it
@@ -662,7 +687,7 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
         buildTraceRow(ops, row.glyphs, geom, {
           ...rowStyle,
           s: rs,
-          hint: row.word ? (row.picture ? { word: '', emoji: row.picture } : null) : showHint ? itemHint(row.item, alphabet) : null,
+          hint: row.word ? (row.picture ? { word: '', emoji: row.picture } : null) : row.hint !== undefined ? row.hint : showHint ? itemHint(row.item, alphabet) : null,
           // A whole word with a numbered dot on every letter is too busy to read; letters rows teach the order.
           ...(row.word ? { modelDots: false, modelArrows: false } : {}),
         });

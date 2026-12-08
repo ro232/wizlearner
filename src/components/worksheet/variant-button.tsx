@@ -3,6 +3,7 @@
 import { Shuffle } from 'lucide-react';
 import { useWorksheetStore } from '@/stores/worksheet-store';
 import { hasVariants, variantOf } from '@/lib/worksheet/variant';
+import { hasTraceVariants, traceVariantNote } from '@/lib/worksheet/trace-variant-items';
 
 /**
  * „Altă variantă”: the games on the sheet drawn again from their pools (other pictures, numbers, another
@@ -17,8 +18,10 @@ export function VariantButton({ className = '' }: { className?: string }) {
   const lesson = lessonWords > 0 && !!config.lesson && config.lesson.counts.words > 0 && lessonWords > config.lesson.counts.words;
   // „Test scurt”: other letters around, other pictures, syllables and words
   const test = config.category === 'letters' && config.lesson?.test === true && config.selectedItems.length > 0;
-  if (config.category !== 'games' && !lesson && !test) return null;
-  const varying = lesson || test ? 1 : config.selectedItems.filter(hasVariants).length;
+  // the tracing sheets: other pictures, words and rows of the same letters, digits, shapes, elements (trace-variants.ts)
+  const traced = hasTraceVariants(config);
+  if (config.category !== 'games' && !lesson && !test && !traced) return null;
+  const varying = lesson || test || traced ? 1 : config.selectedItems.filter(hasVariants).length;
   if (!varying) return null;
   const variant = variantOf(config);
   const all = varying === config.selectedItems.length;
@@ -33,7 +36,7 @@ export function VariantButton({ className = '' }: { className?: string }) {
         <Shuffle className="w-4 h-4" aria-hidden /> Altă variantă
       </button>
       <span className="text-xs text-slate-600" aria-live="polite" data-variant-note>
-        Varianta {variant}{en2Free ? ': testele EN II rămân la varianta 1 în planul gratuit; alte variante sunt în planul complet.' : en2 && all ? ': aceleași tipuri de itemi, alt text, alte numere și alt barem.' : test ? ': aceeași literă, alte litere în grilă, alte imagini, silabe și cuvinte.' : lesson ? ': aceeași lecție, alte cuvinte din listă.' : all ? ': aceleași jocuri, alte imagini și numere.' : ': se schimbă jocurile cu mai multe variante; textele rămân.'}
+        Varianta {variant}{traced ? `: ${traceVariantNote(config)}` : en2Free ? ': testele EN II rămân la varianta 1 în planul gratuit; alte variante sunt în planul complet.' : en2 && all ? ': aceleași tipuri de itemi, alt text, alte numere și alt barem.' : test ? ': aceeași literă, alte litere în grilă, alte imagini, silabe și cuvinte.' : lesson ? ': aceeași lecție, alte cuvinte din listă.' : all ? ': aceleași jocuri, alte imagini și numere.' : ': se schimbă jocurile cu mai multe variante; textele rămân.'}
       </span>
       {variant > 1 && (
         <button type="button" onClick={() => newVariant(true)} className="min-h-[2.75rem] px-1 text-xs font-bold text-blue-700 underline underline-offset-2 hover:text-blue-900">
