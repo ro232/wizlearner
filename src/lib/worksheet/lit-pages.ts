@@ -7,7 +7,9 @@ import { cursiveLine, readCase, rulingOps, textW } from './reading-pages';
 import { caseOf, glyphText, glyphTextWidth, inkExtent } from './phonology-pages';
 import type { KeySection } from './answer-key';
 import { INI_STAGES, LIT_LEVELS, isLitItem, iniParts, iniTaught, litItems, litParts, litSetLevel, type IniMode, type LitKind, type LitLevel } from './lit-sets';
-import { CLOZE_EXAMPLES, clozeSettings, filledText, litPictures, parseCloze, type ClozePiece, type ClozeText } from './lit-cloze';
+import { CLOZE_EXAMPLES, clozeSettings, filledText, litPictures, parseCloze, type ClozeExample, type ClozePiece, type ClozeText } from './lit-cloze';
+import { clozeExampleFor } from './cloze-more';
+import { currentVariant, vkey } from './variant';
 import {
   VOWELS, iniCards, isVowel, joinWords, matchLayout, MATCH_SPECS, sortKey, sortSet, vowcWords, vowelsOf, vowmWords, vownWords, shuffle,
 } from './lit-words';
@@ -87,6 +89,12 @@ export function litLabel(item: string): string {
   if (ini) return `${LIT_KIND_TITLES.ini} (${ini.mode === 'c' ? `${LEVEL_LONG.CP}, alege litera` : `${LEVEL_LONG.I}, scrie litera`}: ${stageName(ini.stage)})`;
   const [kind, n] = litParts(item);
   return `${LIT_KIND_TITLES[kind]} (${LEVEL_LONG[litSetLevel(item)!]}, ${SET_NAMES[kind as keyof typeof SET_NAMES][n - 1]})`;
+}
+
+/** A ready text of „Completează textul” named by the text of the variant (its own title in the first variant: litLabel). */
+function clozeLabel(item: string): string {
+  const n = litParts(item)[1];
+  return `${LIT_KIND_TITLES.cloze} (${LEVEL_LONG[litSetLevel(item)!]}, ${clozeExampleFor(item, n, currentVariant()).title})`;
 }
 
 /** The sheet's own instruction of an item (the suggestion of „Aranjarea paginii”). */
@@ -232,13 +240,21 @@ function clozeLevel(config: WorksheetConfig, item: string): LitLevel {
 /** The ready text shown for the teacher's text while none is typed: the one of the class. */
 const EXAMPLE_FOR: Record<LitLevel, number> = { CP: 1, I: 2, II: 3 };
 
+/**
+ * The ready text of a cloze item for the variant of the sheet (cloze-more.ts): its own text in the first variant, other
+ * texts of its class in the others. The teacher's text without one typed shows the texts of the class chosen on the sheet.
+ */
+export function clozeExample(config: WorksheetConfig, item: string, v = currentVariant()): ClozeExample {
+  const n = item === 'cloze:t' ? EXAMPLE_FOR[clozeLevel(config, item)] : litParts(item)[1];
+  return clozeExampleFor(item === 'cloze:t' ? `cloze:t:${n}` : item, n, v);
+}
+
 /** The text of a cloze item, in the case the class reads it (the ready text of CP in capitals when the sheet is in capitals). */
 export function clozeOf(config: WorksheetConfig, item: string): { text: ClozeText; level: LitLevel; own: boolean } {
   const level = clozeLevel(config, item);
   const typed = item === 'cloze:t' ? clozeSettings(config).text : '';
   const own = !!typed && parseCloze(typed).gaps.length > 0;
-  const n = item === 'cloze:t' ? EXAMPLE_FOR[level] : litParts(item)[1];
-  const parsed = own ? parseCloze(typed) : parseCloze(CLOZE_EXAMPLES[n - 1].text);
+  const parsed = own ? parseCloze(typed) : parseCloze(clozeExample(config, item).text);
   const upper = !own && level === 'CP' && config.letterMode === 'uppercase';
   if (!upper) return { text: parsed, level, own };
   const up = (s: string) => s.toLocaleUpperCase('ro');
@@ -317,7 +333,8 @@ function clozePage(config: WorksheetConfig, item: string, tier: Tier): PageOps {
 
   // the bank: the words of the gaps on tiles, wrapped on as many lines as they need
   if (set.bank && c.gaps.length) {
-    const words = clozeBank(c, `${item}|${c.gaps.join('|')}`);
+    // the teacher's own text keeps its words: another variant shows them in another order in the bank
+    const words = clozeBank(c, vkey(`${item}|${c.gaps.join('|')}`));
     const label = 'Cuvintele:';
     const size = level === 'CP' ? 5.2 : 4.8;
     const th = size * 1.75;
@@ -917,7 +934,8 @@ export function buildLitPage(config: WorksheetConfig, item: string, tier: Tier):
 export function litKeySection(config: WorksheetConfig, item: string): KeySection | null {
   if (!isLitItem(item)) return null;
   const clozeTitle = item === 'cloze:t' ? clozeOf(config, item).text.title : '';
-  const title = item === 'cloze:t' ? `${LIT_KIND_TITLES.cloze}${clozeTitle ? `: ${clozeTitle}` : ''}` : litLabel(item);
+  // a ready text is named by the text the variant shows („Completează textul (clasa I, Ploaia)”)
+  const title = item === 'cloze:t' ? `${LIT_KIND_TITLES.cloze}${clozeTitle ? `: ${clozeTitle}` : ''}` : item.startsWith('cloze:') ? clozeLabel(item) : litLabel(item);
   const ini = iniParts(item);
   if (ini) {
     const cards = iniCards(ini.mode, ini.stage);
