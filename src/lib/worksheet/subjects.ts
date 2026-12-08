@@ -36,6 +36,11 @@ export function isSubjectItem(item: string): boolean {
   return SUBJECT_ITEM.test(item);
 }
 
+/** „Altă variantă” (variant.ts): every sheet of these subjects is drawn again from its pool (subjects-pools.ts). */
+export function hasSubjectVariants(item: string): boolean {
+  return isSubjectItem(item);
+}
+
 // ───────────────────────── Arte vizuale: „Simetrie” ─────────────────────────
 
 /** The colours of the drawings, by the letter used in the pictures below. */
@@ -150,7 +155,7 @@ export const CUT_SETS: CutSet[] = [
 // ───────────────────────── Arte vizuale: „Linii și puncte” ─────────────────────────
 
 /** The kinds of lines and points, named as in the programme („linii frânte/ curbe/ orizontale/ verticale”). */
-export type LineKind = 'horizontal' | 'vertical' | 'zigzag' | 'waves' | 'dots' | 'circles';
+export type LineKind = 'horizontal' | 'vertical' | 'zigzag' | 'waves' | 'dots' | 'circles' | 'oblique' | 'loops' | 'grid' | 'crosses';
 export const LINE_NAMES: Record<LineKind, string> = {
   horizontal: 'linii orizontale',
   vertical: 'linii verticale',
@@ -158,6 +163,10 @@ export const LINE_NAMES: Record<LineKind, string> = {
   waves: 'linie curbă',
   dots: 'puncte',
   circles: 'cerculețe',
+  oblique: 'linii oblice',
+  loops: 'bucle',
+  grid: 'carouri',
+  crosses: 'cruciulițe',
 };
 
 export interface LinesSet {

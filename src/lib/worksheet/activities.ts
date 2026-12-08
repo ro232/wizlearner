@@ -316,12 +316,36 @@ const OUTLINES: Partial<Record<DotShape, Pt[]>> = {
 export function dotPoints(shape: DotShape, variant = currentVariant()): Pt[] {
   const pts = outlinePoints(shape);
   if (variant === 1 || pts.length < 3) return pts;
-  const rand = rng(seedOf(vkey(`dots:${shape}`, variant)));
-  // never the first variant again: another start, or the same start the other way round
-  const start = Math.floor(rand() * pts.length);
-  const back = start === 0 || rand() < 0.5;
+  const { start, back } = dotTurn(shape, pts.length, variant);
   const turned = [...pts.slice(start), ...pts.slice(0, start)];
   return back ? [turned[0], ...turned.slice(1).reverse()] : turned;
+}
+
+/** The start and the way round of a variant, as drawn from its seed: never the first variant again (start 0, forward). */
+function drawnTurn(shape: DotShape, n: number, variant: number): { start: number; back: boolean } {
+  const rand = rng(seedOf(vkey(`dots:${shape}`, variant)));
+  const start = Math.floor(rand() * n);
+  return { start, back: start === 0 || rand() < 0.5 };
+}
+
+/**
+ * The start and the way round of a variant. The first 2n variants never repeat one another: a variant whose draw an
+ * earlier one took already takes the first start and way round still free (the others keep their draw).
+ */
+function dotTurn(shape: DotShape, n: number, variant: number): { start: number; back: boolean } {
+  if (variant > 2 * n) return drawnTurn(shape, n, variant);
+  const key = (t: { start: number; back: boolean }) => `${t.start}:${t.back}`;
+  const used = new Set(['0:false']);
+  let turn = { start: 0, back: false };
+  for (let v = 2; v <= variant; v++) {
+    turn = drawnTurn(shape, n, v);
+    if (used.has(key(turn))) {
+      const free = Array.from({ length: 2 * n }, (_, i) => ({ start: i >> 1, back: i % 2 === 1 })).find((t) => !used.has(key(t)));
+      if (free) turn = free;
+    }
+    used.add(key(turn));
+  }
+  return turn;
 }
 
 function outlinePoints(shape: DotShape): Pt[] {
