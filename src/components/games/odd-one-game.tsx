@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import { clsx } from 'clsx';
-import { oddRound } from '@/lib/games/rounds';
+import { oddKeys, oddRound } from '@/lib/games/rounds';
 import { Picture, usePictures } from './pictures';
-import { Feedback, RoundProgress, Tick, primaryButton, type GameProps } from './ui';
+import { Feedback, RoundProgress, Tick, primaryButton, useRound, type GameProps } from './ui';
 import styles from './games.module.css';
 
 /**
@@ -13,8 +13,9 @@ import styles from './games.module.css';
  * child try again; the right one shows all four words. Done well = found at the first tap.
  */
 
-export default function OddOneGame({ level, seed, onFinish }: GameProps) {
-  const items = useMemo(() => oddRound(level, seed), [level, seed]);
+export default function OddOneGame({ level, seed, recent, onRound, onFinish }: GameProps) {
+  const items = useMemo(() => oddRound(level, seed, recent), [level, seed, recent]);
+  useRound(items, oddKeys, onRound);
   const pictures = usePictures();
   const [index, setIndex] = useState(0);
   const [tried, setTried] = useState<number[]>([]);

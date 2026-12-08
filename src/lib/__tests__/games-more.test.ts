@@ -7,7 +7,7 @@ import { SPLIT_WORDS, breaksOf, checkSplit, splitRound, withBreaks } from '@/lib
 import { ALPHABET, LOOK_ALIKE, SPELL_LEVELS, SPELL_WORDS, spellRound } from '@/lib/games/spell';
 import { RHYME_BOARDS, RHYME_GROUPS, RHYME_PICTURES, rhymeRound, rimeOf, rimeTail } from '@/lib/games/rhymes';
 import { MEMORY_PAIRS, memoryRound } from '@/lib/games/memory';
-import { SENTENCES, sentenceRound, splitSentence } from '@/lib/games/sentences';
+import { GAME_SENTENCES, SENTENCES, sentenceRound, splitSentence } from '@/lib/games/sentences';
 import { CLOCK_MINUTES, clockRound, clockWords, handsWords, sheetWords, type ClockTime } from '@/lib/games/clock';
 import { SUDOKU_HOLES, SUDOKU_PICTURES, SUDOKU_SETS, clashes, countSolutions, fullGrid, peersOf, sizeOf, solvesBySingles, sudokuPuzzle } from '@/lib/games/sudoku';
 import { makeRng } from '@/lib/games/rng';
@@ -137,7 +137,15 @@ const STRESS: [string, string, string][] = [
   ['lună', 'LU-nă', 'ună'], ['căpșună', 'căp-ȘU-nă', 'ună'],
   ['mână', 'MÂ-nă', 'ână'], ['fântână', 'fân-TÂ-nă', 'ână'],
   ['stea', 'STEA', 'ea'], ['lalea', 'la-LEA', 'ea'],
-  ['ghiozdan', 'ghioz-DAN', 'an'], ['vulcan', 'vul-CAN', 'an'],
+  ['ghiozdan', 'ghioz-DAN', 'an'], ['vulcan', 'vul-CAN', 'an'], ['tobogan', 'to-bo-GAN', 'an'], ['curcan', 'cur-CAN', 'an'],
+  // the words added later
+  ['liliac', 'li-li-AC', 'ac'], ['lumânare', 'lu-mâ-NA-re', 'are'], ['fetiță', 'fe-TI-ță', 'iță'], ['pahar', 'pa-HAR', 'ar'], ['acadea', 'a-ca-DEA', 'ea'],
+  ['bec', 'BEC', 'ec'], ['berbec', 'ber-BEC', 'ec'],
+  ['înghețată', 'în-ghe-ȚA-tă', 'ată'], ['ciocolată', 'cio-co-LA-tă', 'ată'], ['salată', 'sa-LA-tă', 'ată'], ['găleată', 'gă-LEA-tă', 'ată'],
+  ['rachetă', 'ra-CHE-tă', 'etă'], ['trompetă', 'trom-PE-tă', 'etă'], ['trotinetă', 'tro-ti-NE-tă', 'etă'], ['bicicletă', 'bi-ci-CLE-tă', 'etă'],
+  ['cămilă', 'că-MI-lă', 'ilă'], ['pastilă', 'pas-TI-lă', 'ilă'],
+  ['banană', 'ba-NA-nă', 'ană'], ['bomboană', 'bom-BOA-nă', 'ană'], ['cană', 'CA-nă', 'ană'],
+  ['picătură', 'pi-că-TU-ră', 'ură'], ['prăjitură', 'pră-ji-TU-ră', 'ură'],
 ];
 
 describe('Perechi care rimează', () => {
@@ -216,7 +224,7 @@ describe('Memorie literă–imagine', () => {
           expect(pair.map((c) => c.kind).sort()).toEqual(['letter', 'picture']);
           const letter = pair.find((c) => c.kind === 'letter')!;
           const picture = pair.find((c) => c.kind === 'picture')!;
-          const w = PHONO_WORDS.find((x) => x.word === picture.text)!;
+          const w = GAME_WORDS.find((x) => x.word === picture.text)!;
           expect(w.initial).toBe(letter.text);
           expect(picture.text.slice(0, 1).toLocaleUpperCase('ro-RO')).toBe(letter.text);
           expect(ICONS[picture.picture!]).toBeDefined();
@@ -226,12 +234,15 @@ describe('Memorie literă–imagine', () => {
 });
 
 describe('Construiește propoziția', () => {
-  it('the sentences of the sheet, by class and length', () => {
-    expect(SENTENCES[1].length).toBeGreaterThanOrEqual(10);
-    expect(SENTENCES[2].length).toBeGreaterThanOrEqual(20);
+  it('the sentences of the sheet (and the game’s own three-word ones), by class and length', () => {
+    expect(SENTENCES[1].length).toBeGreaterThanOrEqual(24);
+    expect(SENTENCES[2].length).toBeGreaterThanOrEqual(24);
     expect(SENTENCES[3].length).toBeGreaterThanOrEqual(30);
     const sheet = new Set(ORDER_SETS.flat());
-    for (const level of LEVELS) for (const s of SENTENCES[level]) expect(sheet.has(s), s).toBe(true);
+    for (const level of LEVELS) for (const s of SENTENCES[level]) expect(sheet.has(s) || (level === 1 && GAME_SENTENCES.includes(s)), s).toBe(true);
+    // the game's own are new sentences, each once
+    for (const s of GAME_SENTENCES) expect(sheet.has(s), s).toBe(false);
+    expect(new Set(SENTENCES[1]).size).toBe(SENTENCES[1].length);
     expect(SENTENCES[1].every((s) => s.split(' ').length === 3)).toBe(true);
     expect(SENTENCES[2].every((s) => s.split(' ').length >= 4 && s.split(' ').length <= 5)).toBe(true);
     expect(SENTENCES[3].every((s) => s.split(' ').length >= 5 && s.split(' ').length <= 7)).toBe(true);
@@ -374,18 +385,30 @@ describe('Sudoku cu imagini', () => {
     expect(clashes(g, 4, 0).where).toBeNull();
   });
 
-  it('levels 1–3 are the same 4 × 4 puzzles as before level 0 came', () => {
-    const before: Record<string, string> = {
-      '1:1': '0..332..10...3.1|0123321010322301|🎈', '1:7': '31..2.3.1.0.0..3|3120203113020213|🍎', '1:42': '2.1.3..2.23.13..|2013310202311320|🎈',
-      '2:1': '0...32....32...1|0123321010322301|🎈', '2:7': '...02....30..2.3|3120203113020213|🍎', '2:42': '2.....02.2.11...|2013310202311320|🎈',
-      '3:1': '.1.....0..3.2...|0123321010322301|🎈', '3:7': '3.....0.2.....1.|3021120321300312|🍎', '3:42': '..1.3...0.....2.|2013310202311320|🎈',
+  it('levels 1–3 keep their 4 × 4 squares and gaps; every one of the 288 squares can come, from the two bases', () => {
+    for (const seed of SEEDS)
+      for (const level of LEVELS) {
+        const p = sudokuPuzzle(level, seed);
+        expect([p.size, p.puzzle.filter((v) => v < 0).length], `${level}:${seed}`).toEqual([4, { 1: 8, 2: 10, 3: 12 }[level]]);
+      }
+    // all the 4 × 4 sudoku squares, by backtracking
+    const all = new Set<string>();
+    const g: number[] = Array(16).fill(-1);
+    const fill = (i: number): void => {
+      if (i === 16) return void all.add(g.join(''));
+      for (let v = 0; v < 4; v++) {
+        g[i] = v;
+        if (!clashes(g, i, v).cells.length) fill(i + 1);
+        g[i] = -1;
+      }
     };
-    for (const [key, want] of Object.entries(before)) {
-      const [level, seed] = key.split(':').map(Number) as [1 | 2 | 3, number];
-      const p = sudokuPuzzle(level, seed);
-      expect(p.size).toBe(4);
-      expect(`${p.puzzle.map((v) => (v < 0 ? '.' : v)).join('')}|${p.solution.join('')}|${p.pictures[0][0]}`, key).toBe(want);
-    }
+    fill(0);
+    expect(all.size).toBe(288);
+    const rng = makeRng(11);
+    const reached = new Set<string>();
+    for (let k = 0; k < 20000; k++) reached.add(fullGrid(rng).join(''));
+    expect(reached.size).toBe(288);
+    for (const s of reached) expect(all.has(s), s).toBe(true);
   });
 
   it('the level saved on a device: 1–3 open the same 4 × 4 level, 0 only where the game has it, anything else the first level', () => {

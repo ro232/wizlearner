@@ -6,7 +6,8 @@ import Link from 'next/link';
 import { clsx } from 'clsx';
 import { GAMES_ROOT, gameBySlug, levelsOf, type GameLevel, type GameSlug, type Level, type RoundResult } from '@/lib/games/catalog';
 import { freshSeed } from '@/lib/games/rng';
-import { isLevel, loadGame, saveGame } from '@/lib/games/storage';
+import type { Recent } from '@/lib/games/recent';
+import { isLevel, loadGame, loadRecent, saveGame, saveRecent } from '@/lib/games/storage';
 import { loadPictures } from './pictures';
 import { Tick, prefersReducedMotion, primaryButton, secondaryButton, type GameProps } from './ui';
 import { SpellOptions, TraceOptions, VowelOptions } from './game-options';
@@ -47,7 +48,8 @@ const ENGINES: Record<GameSlug, React.ComponentType<GameProps>> = {
   sudoku: dynamic(loaders.sudoku, { ssr: false, loading }),
 };
 
-type Phase = { name: 'setup' } | { name: 'play'; seed: number } | { name: 'done'; result: RoundResult };
+// a session: its seed and what the last sessions of the level showed, read once when it starts
+type Phase = { name: 'setup' } | { name: 'play'; seed: number; recent: Recent } | { name: 'done'; result: RoundResult };
 
 function defaultOptions(slug: GameSlug): Record<string, unknown> {
   if (slug === 'traseaza') return { letters: ['A'] };
@@ -82,10 +84,15 @@ export function GameShell({ slug }: { slug: GameSlug }) {
     if (gameBySlug(slug)?.pictures) loadPictures();
   }, [slug]);
 
+  // every session is none of the last ones of the level, and brings first what was not shown lately (games/recent.ts)
+  const play = () => setPhase({ name: 'play', seed: freshSeed(), recent: loadRecent(slug, level) });
+
   const start = () => {
     saveGame(slug, { level, options });
-    setPhase({ name: 'play', seed: freshSeed() });
+    play();
   };
+
+  const record = useCallback((keys: readonly string[]) => saveRecent(slug, level, keys), [slug, level]);
 
   const finish = useCallback(
     (result: RoundResult) => {
@@ -162,7 +169,7 @@ export function GameShell({ slug }: { slug: GameSlug }) {
               {last && <span className="text-sm text-slate-600">Data trecută: {lastWords(last)}</span>}
             </div>
             <p className="mt-6 text-sm text-slate-600">
-              Fără cont și fără reclame. Nimic nu pleacă de pe acest dispozitiv: nivelul ales și ultimul rezultat rămân doar aici.
+              Fără cont și fără reclame. Nimic nu pleacă de pe acest dispozitiv: nivelul ales, ultimul rezultat și ce a apărut în ultimele runde (ca runda următoare să fie alta) rămân doar aici.
             </p>
           </section>
         )}
@@ -173,7 +180,7 @@ export function GameShell({ slug }: { slug: GameSlug }) {
               {game.title}, nivelul {levels.indexOf(level) + 1}
             </h1>
             {/* level 0 only where the game lists it (sudoku), whose engine takes it */}
-            <Engine key={phase.seed} level={level as Level} seed={phase.seed} options={options} onFinish={finish} />
+            <Engine key={phase.seed} level={level as Level} seed={phase.seed} options={options} recent={phase.recent} onRound={record} onFinish={finish} />
           </section>
         )}
 
@@ -186,7 +193,7 @@ export function GameShell({ slug }: { slug: GameSlug }) {
             {endWords(slug, phase.result).line && <p className="mt-2 text-xl font-semibold text-slate-700">{endWords(slug, phase.result).line}</p>}
             <p className="mt-2 text-base text-slate-600">{praise(phase.result)}</p>
             <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <button type="button" onClick={() => setPhase({ name: 'play', seed: freshSeed() })} className={primaryButton} data-again>
+              <button type="button" onClick={play} className={primaryButton} data-again>
                 Încă o dată
               </button>
               <button type="button" onClick={() => setPhase({ name: 'setup' })} className={secondaryButton}>

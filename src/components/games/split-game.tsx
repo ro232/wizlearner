@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import { SPLIT_LINE_END, SPLIT_TAP, checkSplit, splitLayout, splitRound, withBreaks } from '@/lib/games/split';
+import { wordKeys } from '@/lib/games/recent';
 import { Picture, usePictures } from './pictures';
-import { Feedback, RoundProgress, Tick, primaryButton, secondaryButton, type GameProps } from './ui';
+import { Feedback, RoundProgress, Tick, primaryButton, secondaryButton, useRound, type GameProps } from './ui';
 import styles from './games.module.css';
 
 /**
@@ -23,8 +24,9 @@ const guessWidth = () => (typeof window === 'undefined' ? 308 : Math.min(window.
 
 const syllablesWord = (n: number) => `${n} silabe`;
 
-export default function SplitGame({ level, seed, onFinish }: GameProps) {
-  const items = useMemo(() => splitRound(level, seed), [level, seed]);
+export default function SplitGame({ level, seed, recent, onRound, onFinish }: GameProps) {
+  const items = useMemo(() => splitRound(level, seed, recent), [level, seed, recent]);
+  useRound(items, wordKeys, onRound);
   const pictures = usePictures();
   const lettersRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(guessWidth);

@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { clsx } from 'clsx';
-import { sentenceRound, slotChars } from '@/lib/games/sentences';
-import { Feedback, RoundProgress, Tick, primaryButton, type GameProps } from './ui';
+import { sentenceKeys, sentenceRound, slotChars } from '@/lib/games/sentences';
+import { Feedback, RoundProgress, Tick, primaryButton, useRound, type GameProps } from './ui';
 import styles from './games.module.css';
 
 /**
@@ -14,8 +14,9 @@ import styles from './games.module.css';
  * box hints at the length of the word that goes in it. Done well = built without a wrong tap.
  */
 
-export default function SentenceGame({ level, seed, onFinish }: GameProps) {
-  const items = useMemo(() => sentenceRound(level, seed), [level, seed]);
+export default function SentenceGame({ level, seed, recent, onRound, onFinish }: GameProps) {
+  const items = useMemo(() => sentenceRound(level, seed, recent), [level, seed, recent]);
+  useRound(items, sentenceKeys, onRound);
   const [index, setIndex] = useState(0);
   const [placed, setPlaced] = useState<number[]>([]); // tile indexes, in order
   const [wrongTile, setWrongTile] = useState<{ tile: number; n: number } | null>(null);

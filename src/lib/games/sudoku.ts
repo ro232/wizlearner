@@ -1,5 +1,6 @@
 import type { GameLevel } from './catalog';
-import { makeRng, pick, shuffle, type Rng } from './rng';
+import { makeRng, shuffle, type Rng } from './rng';
+import { NO_RECENT, freshFirst, unlike, type Recent } from './recent';
 
 /**
  * „Sudoku cu imagini”: a square of pictures, each picture once on every row and every column: 3 × 3 with
@@ -23,12 +24,17 @@ export const sizeOf = (level: GameLevel): SudokuSize => (level === 0 ? 3 : 4);
 /** The side of a grid's square, from its number of cells. */
 const sideOf = (grid: Grid): number => Math.round(Math.sqrt(grid.length));
 
-/** The picture sets: four things of one kind, different in shape and colour; [emoji, name, „there is already …”]. 3 × 3 takes the first three. */
+/**
+ * The picture sets: four things of one kind, different in shape and colour; [emoji, name, „there is already …”]. 3 × 3 takes
+ * the first three. A set not used in the last sessions of the level comes first (games/recent.ts).
+ */
 export const SUDOKU_SETS: { name: string; pictures: [string, string, string][] }[] = [
   { name: 'fructe', pictures: [['🍎', 'măr', 'un măr'], ['🍌', 'banană', 'o banană'], ['🍐', 'pară', 'o pară'], ['🍇', 'struguri', 'struguri']] },
   { name: 'animale', pictures: [['🐱', 'pisică', 'o pisică'], ['🐸', 'broască', 'o broască'], ['🐷', 'porc', 'un porc'], ['🐻', 'urs', 'un urs']] },
   { name: 'jucării', pictures: [['🎈', 'balon', 'un balon'], ['⚽', 'minge', 'o minge'], ['🧸', 'ursuleț', 'un ursuleț'], ['🪁', 'zmeu', 'un zmeu']] },
   { name: 'plante', pictures: [['🌻', 'floarea-soarelui', 'o floare-a-soarelui'], ['🌷', 'lalea', 'o lalea'], ['🌵', 'cactus', 'un cactus'], ['🍄', 'ciupercă', 'o ciupercă']] },
+  { name: 'animale de apă', pictures: [['🐟', 'pește', 'un pește'], ['🐙', 'caracatiță', 'o caracatiță'], ['🦀', 'crab', 'un crab'], ['🐢', 'țestoasă', 'o țestoasă']] },
+  { name: 'cer', pictures: [['☀️', 'soare', 'un soare'], ['☁️', 'nor', 'un nor'], ['❄️', 'fulg', 'un fulg'], ['🌈', 'curcubeu', 'un curcubeu']] },
 ];
 
 export const SUDOKU_PICTURES = SUDOKU_SETS.flatMap((s) => s.pictures.map(([e]) => e));
@@ -134,8 +140,18 @@ export function solvesBySingles(grid: Grid): boolean {
 }
 
 /**
- * A full grid: a base one with its rows, columns and values shuffled. 4 × 4: the bands, stacks and a transposition too
- * (all 288 can come); 3 × 3: all 12 Latin squares can come.
+ * The two 4 × 4 squares every other one comes from by moving bands, rows, stacks, columns, values and a transposition:
+ * the first gives 96 of the 288 squares, the second the other 192.
+ */
+const BASES_4: Grid[] = [
+  [0, 1, 2, 3, 2, 3, 0, 1, 1, 0, 3, 2, 3, 2, 1, 0],
+  [0, 1, 2, 3, 2, 3, 0, 1, 1, 2, 3, 0, 3, 0, 1, 2],
+];
+
+/**
+ * A full grid: a base one with its rows, columns and values shuffled. 4 × 4: the bands, stacks and a transposition too,
+ * from one of the two bases (the second twice as often, as it gives twice as many), so all 288 squares can come, each
+ * as likely; 3 × 3: all 12 Latin squares can come.
  */
 export function fullGrid(rng: Rng, size: SudokuSize = 4): Grid {
   if (size === 3) {
@@ -146,7 +162,7 @@ export function fullGrid(rng: Rng, size: SudokuSize = 4): Grid {
     return range(9).map((i) => values[base[rows[Math.floor(i / 3)] * 3 + cols[i % 3]]]);
   }
   const { row, col } = SHAPES[4];
-  const base = [0, 1, 2, 3, 2, 3, 0, 1, 1, 0, 3, 2, 3, 2, 1, 0];
+  const base = BASES_4[rng() < 1 / 3 ? 0 : 1];
   const bands = shuffle([0, 1], rng);
   const rows = bands.flatMap((b) => shuffle([b * 2, b * 2 + 1], rng));
   const stacks = shuffle([0, 1], rng);
@@ -169,10 +185,27 @@ export interface SudokuPuzzle {
   pictures: [string, string, string][];
 }
 
-export function sudokuPuzzle(level: GameLevel, seed: number): SudokuPuzzle {
-  const rng = makeRng(seed);
+/** The items of a session, for its memory (games/recent.ts): the square as shown (its cells and its solution) and its pictures („#fructe”). */
+export function sudokuKeys(p: SudokuPuzzle): string[] {
+  const set = SUDOKU_SETS.find((s) => s.pictures[0][0] === p.pictures[0][0]);
+  return [`${p.puzzle.map((v) => (v < 0 ? '.' : v)).join('')}/${p.solution.join('')}`, `#${set?.name ?? p.pictures[0][0]}`];
+}
+
+/** A square: a picture set not used in the last sessions of the level first, and never one of the last squares again. */
+export function sudokuPuzzle(level: GameLevel, seed: number, recent: Recent = NO_RECENT): SudokuPuzzle {
+  const shown = new Set(recent.items.flat());
+  return unlike(seed, recent, sudokuKeys, (rng, noise) => {
+    // a square shown in the last sessions is built again from the next seed
+    for (let k = 0; ; k++) {
+      const p = puzzleFrom(level, k === 0 ? rng : makeRng(Math.floor(rng() * 0x7fffffff)), recent, noise);
+      if (!shown.has(sudokuKeys(p)[0]) || k > 20) return p;
+    }
+  });
+}
+
+function puzzleFrom(level: GameLevel, rng: Rng, recent: Recent, noise: number): SudokuPuzzle {
   const size = sizeOf(level);
-  const pictures = pick(SUDOKU_SETS, rng).pictures.slice(0, size);
+  const pictures = freshFirst(SUDOKU_SETS, (s) => `#${s.name}`, recent, rng, noise)[0].pictures.slice(0, size);
   const holes = SUDOKU_HOLES[level];
   for (let attempt = 0; ; attempt++) {
     const solution = fullGrid(rng, size);
