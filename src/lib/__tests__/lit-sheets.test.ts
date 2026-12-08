@@ -12,7 +12,7 @@ import { newPdfDocument } from '@/lib/pdf/generate-pdf';
 import { activityLabel, isActivityItem } from '@/lib/worksheet/activities';
 import { buildWorksheetPages } from '@/lib/worksheet/layout';
 import { gameKeySection } from '@/lib/worksheet/game-keys';
-import { hasVariants } from '@/lib/worksheet/variant';
+import { hasVariants, withVariant } from '@/lib/worksheet/variant';
 import { configForSaving } from '@/lib/worksheet/saved';
 import { PHONO_WORDS } from '@/lib/worksheet/phonology';
 import { KNOWN_WORDS } from '@/lib/worksheet/words';
@@ -114,7 +114,8 @@ describe('the literacy items in the generator', () => {
       expect(isActivityItem(i), i).toBe(true);
       expect(itemFitsCategory(i, 'games'), i).toBe(true);
       expect(activityLabel(i)).toBe(litLabel(i));
-      expect(hasVariants(i), i).toBe(!i.startsWith('cloze:'));
+      // the texts with gaps too: other ready texts of the class (cloze-more.ts)
+      expect(hasVariants(i), i).toBe(true);
       expect(i.length, i).toBeLessThanOrEqual(24);
     }
     for (const no of ['cloze:0', 'cloze:5', 'cloze:x', 'vowc:5', 'vown:4', 'vows:0', 'sjoin:5', 'smatch:9', 'ini:c:Z', 'ini:w:F', 'ini:c:', 'ini:x:all', 'ini:c:A', 'vowc', 'cloze']) {
@@ -494,13 +495,16 @@ describe('the pages', () => {
     for (const v of [1, 6]) {
       const c = games(ITEMS, { mathAnswers: true, variantSeed: v });
       expect(buildWorksheetPages(c, 'full').length).toBeGreaterThan(ITEMS.length);
-      for (const i of ITEMS.filter((x) => x !== 'cloze:t')) expect(gameKeySection(c, i)?.title, i).toBe(litLabel(i));
-      expect(gameKeySection(c, 'cloze:t')?.title).toBe(`${LIT_KIND_TITLES.cloze}: Ghiocelul`);
+      for (const i of ITEMS.filter((x) => x !== 'cloze:t' && (!x.startsWith('cloze:') || v === 1))) expect(gameKeySection(c, i)?.title, i).toBe(litLabel(i));
+      // a ready text is named by the text the variant shows
+      const cloze = (i: string) => withVariant(v, () => clozeOf(c, i)).text;
+      if (v > 1) expect(gameKeySection(c, 'cloze:2')?.title).toBe(`${LIT_KIND_TITLES.cloze} (clasa I, ${cloze('cloze:2').title})`);
+      expect(gameKeySection(c, 'cloze:t')?.title).toBe(`${LIT_KIND_TITLES.cloze}: ${cloze('cloze:t').title}`);
       expect(gameKeySection(c, 'vowm:3')!.entries).toEqual(vowmWords(3, v).map((w) => w.word));
       expect(gameKeySection(c, 'vown:1')!.entries).toEqual(vownWords(1, v).map((w) => `${w.word.toLocaleUpperCase('ro')} – ${w.syllables.length}`));
       expect(gameKeySection(c, 'ini:w:all')!.entries).toEqual(iniCards('w', 'all', v).map((x) => `${x.word.word} – ${x.word.initial.toLocaleLowerCase('ro')}`));
       expect(gameKeySection(c, 'smatch:3')!.entries).toEqual(matchLayout(3, v).words.map((w) => w.syllables.join('-')));
-      expect(gameKeySection(c, 'cloze:2')!.entries).toEqual(parseCloze(CLOZE_EXAMPLES[1].text).gaps);
+      expect(gameKeySection(c, 'cloze:2')!.entries).toEqual(v === 1 ? parseCloze(CLOZE_EXAMPLES[1].text).gaps : cloze('cloze:2').gaps);
       const sort = sortSet(4, v);
       expect(gameKeySection(c, 'vows:4')!.entries[0]).toBe(`Se termină cu o vocală: ${sort.things.filter((t) => isVowel(sortKey(sort, t))).join(', ')}`);
     }
@@ -508,14 +512,13 @@ describe('the pages', () => {
     expect(gameKeySection(own, 'cloze:t')).toEqual({ title: `${LIT_KIND_TITLES.cloze}: Iarna în parc`, entries: ['noaptea', 'alb', 'sania', 'roșii', 'veseli'], perLine: 4, numbered: true });
   });
 
-  it('the same pages every time (preview = PDF), another sheet for „Altă variantă” (not for the texts)', () => {
+  it('the same pages every time (preview = PDF), another sheet for „Altă variantă”', () => {
     const a = JSON.stringify(buildWorksheetPages(games(ITEMS, { mathAnswers: true }), 'full'));
     expect(JSON.stringify(buildWorksheetPages(games(ITEMS, { mathAnswers: true }), 'full'))).toBe(a);
     for (const i of ITEMS) {
       const one = JSON.stringify(buildWorksheetPages(games([i]), 'full'));
       const two = JSON.stringify(buildWorksheetPages(games([i], { variantSeed: 2 }), 'full'));
-      if (i.startsWith('cloze:')) expect(two, i).toBe(one);
-      else expect(two, i).not.toBe(one);
+      expect(two, i).not.toBe(one);
     }
   });
 
