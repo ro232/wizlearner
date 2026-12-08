@@ -14,6 +14,7 @@ import {
 } from './mem';
 import { currentVariant, vkey } from './variant';
 import { times } from './mul-sign';
+import { PLAN_NOTE, causeSet, planSet } from './plan-sets';
 
 /**
  * The „Matematică și explorarea mediului” sheets that fill the gaps of the programme, and three
@@ -872,9 +873,9 @@ function sort2Page(config: WorksheetConfig, n: number, tier: Tier): PageOps {
 
 export interface PlanLayout { order: number[]; steps: { y: number; h: number }[]; statementsTop: number; statements: number[] }
 
-export function planLayout(n: number, top: number): PlanLayout {
-  const set = PLAN_SETS[n - 1];
-  const order = derangement(set.steps.length, rng(seedOf(`plan:${n}`)));
+export function planLayout(n: number, top: number, variant = currentVariant()): PlanLayout {
+  const set = planSet(n, variant);
+  const order = derangement(set.steps.length, rng(seedOf(vkey(`plan:${n}`, variant))));
   const rowH = 24;
   const steps = order.map((_, i) => ({ y: top + 11 + i * rowH, h: rowH - 3 }));
   const statementsTop = top + 11 + set.steps.length * rowH + 4;
@@ -883,7 +884,7 @@ export function planLayout(n: number, top: number): PlanLayout {
 
 function planPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const set = PLAN_SETS[n - 1];
+  const set = planSet(n);
   const top = frame(ops, config, `${MEM_KIND_TITLES.plan}: ${set.title}`, 'Scrie în căsuțe ordinea pașilor experimentului: 1, 2, 3, 4.', 'Apoi citește propozițiile și încercuiește A (adevărat) sau F (fals). Căsuța cu 1 este exemplul.');
   const lay = planLayout(n, top);
   heading(ops, top + 6, '1. Ordonează pașii planului de lucru.');
@@ -911,6 +912,8 @@ function planPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
     heading(ops, drawTop + 4, `3. ${set.draw}`);
     ops.push({ t: 'rect', x: M, y: drawTop + 8, w: W - 2 * M, h: BOTTOM - drawTop - 8, rx: 4, fill: PAPER, stroke: INK, strokeWidth: 0.45 });
   }
+  // the other variants: the experiments of plan-sets.ts, done with an adult
+  if (set !== PLAN_SETS[n - 1]) adultNote(ops, ('note' in set && set.note) || PLAN_NOTE);
   footer(ops, tier);
   return { width: W, height: H, ops };
 }
@@ -922,9 +925,9 @@ export interface CauseLayout { order: number[]; rowH: number; top: number; dotL:
 const CAUSE_W = 80;
 const CAUSE_SIZE = 4.2;
 
-export function causeLayout(n: number, top: number): CauseLayout {
-  const set = CAUSE_SETS[n - 1];
-  const order = derangement(set.pairs.length, rng(seedOf(`cause:${n}`)));
+export function causeLayout(n: number, top: number, variant = currentVariant()): CauseLayout {
+  const set = causeSet(n, variant);
+  const order = derangement(set.pairs.length, rng(seedOf(vkey(`cause:${n}`, variant))));
   const rowH = 21;
   const t = top + 9;
   return {
@@ -945,7 +948,7 @@ function boxText(ops: DrawOp[], text: string, x: number, cy: number, width: numb
 
 function causePage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const set = CAUSE_SETS[n - 1];
+  const set = causeSet(n);
   const top = frame(ops, config, MEM_KIND_TITLES.cause, 'Unește ce se întâmplă cu urmarea lui, apoi completează propozițiile.', 'Prima linie este exemplul.');
   const lay = causeLayout(n, top);
   heading(ops, top + 6, '1. Unește „dacă…” cu „atunci…”.');
@@ -1239,8 +1242,8 @@ export function memKeySection(item: string, variant = currentVariant()): KeySect
       return { title, entries, perLine: 1 };
     }
     case 'plan': {
-      const set = PLAN_SETS[n - 1];
-      const lay = planLayout(n, 0);
+      const set = planSet(n, variant);
+      const lay = planLayout(n, 0, variant);
       return {
         title,
         entries: [
@@ -1252,7 +1255,7 @@ export function memKeySection(item: string, variant = currentVariant()): KeySect
       };
     }
     case 'cause': {
-      const set = CAUSE_SETS[n - 1];
+      const set = causeSet(n, variant);
       return { title, entries: [...set.pairs.map(([, a, b]) => `${a} ${b}`), ...set.complete.map((s) => s.text.replace('{}', s.answer))], perLine: 1, numbered: true };
     }
     case 'around':
