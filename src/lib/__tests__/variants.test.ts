@@ -127,7 +127,7 @@ describe('the seed', () => {
       expect(itemFitsCategory(i, 'games'), i).toBe(true);
       expect(isActivityItem(i), i).toBe(true);
     }
-    for (const i of ['plan:1', 'cause:2', 'read:text:1', 'story:1', 'plant:1', 'sym:1', 'lect:1', 'nr:1', 'add']) expect(hasVariants(i), i).toBe(false);
+    for (const i of ['plan:1', 'cause:2', 'story:1', 'plant:1', 'sym:1', 'lect:1', 'nr:1', 'add']) expect(hasVariants(i), i).toBe(false);
   });
 
   it('the presets and the first variant draw the sheet as it always was', () => {
@@ -137,7 +137,7 @@ describe('the seed', () => {
   });
 
   it('the authored sheets do not change with the seed', () => {
-    const items = ['plan:1', 'plan:2', 'cause:1', 'cause:2', 'read:match:1', 'read:text:1', 'story:1', 'sign:1', 'plant:1', 'season:1', 'sym:1', 'feel:1'];
+    const items = ['plan:1', 'plan:2', 'cause:1', 'cause:2', 'story:1', 'sign:1', 'plant:1', 'season:1', 'sym:1', 'feel:1'];
     const a = JSON.stringify(pagesOf(items, 1));
     for (const seed of [2, 17]) expect(JSON.stringify(pagesOf(items, seed))).toBe(a);
   });

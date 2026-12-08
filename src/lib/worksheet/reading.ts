@@ -31,6 +31,7 @@
  */
 
 import { namedAlone } from '@/lib/hints/picture-words';
+import { isLitItem } from './lit-sets';
 
 export type ReadKind = 'match' | 'gap' | 'draw' | 'fill' | 'order' | 'copy' | 'text';
 export type ReadLevel = 'CP' | 'I' | 'II';
@@ -54,6 +55,14 @@ const READING_ITEM = /^read:(match|gap|draw|fill|order|copy|text):([1-9]\d?)$/;
 export function isReadingItem(item: string): boolean {
   const m = READING_ITEM.exec(item);
   return !!m && Number(m[2]) <= READING_LEVELS[m[1] as ReadKind].length;
+}
+
+/**
+ * „Altă variantă”: every reading set and every text of „Completează textul” (lit-sets.ts "cloze:…") has other variants,
+ * drawn from the pools of its class (reading-variants.ts, cloze-more.ts); the first variant is the set as written here.
+ */
+export function hasReadingVariants(item: string): boolean {
+  return isReadingItem(item) || (item.startsWith('cloze:') && isLitItem(item));
 }
 
 /** "read:gap:3" → ['gap', 3]. */
