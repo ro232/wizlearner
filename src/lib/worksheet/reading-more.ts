@@ -218,11 +218,11 @@ export const MORE_TEXTS: Record<'I' | 'II', ReadingText[]> = {
     },
     {
       title: 'Fluturele',
-      sentences: ['Pe o frunză stătea o omidă mică.', 'Ea mânca frunze toată ziua.', 'Într-o zi, omida s-a ascuns într-un cocon.', 'După câteva zile, din cocon a ieșit un fluture.', 'Fluturele avea aripi colorate.'],
+      sentences: ['Pe o frunză stătea o omidă mică.', 'Ea mânca frunze toată ziua.', 'Într-o zi, omida s-a prins de o crenguță și s-a făcut crisalidă.', 'După câteva zile, din crisalidă a ieșit un fluture.', 'Fluturele avea aripi colorate.'],
       questions: [
         { q: 'Ce mânca omida?', options: ['flori', 'frunze', 'iarbă'], answer: 1 },
-        { q: 'Unde s-a ascuns omida?', options: ['într-un cocon', 'sub o piatră', 'într-o floare'], answer: 0 },
-        { q: 'Ce a ieșit din cocon?', options: ['o albină', 'o buburuză', 'un fluture'], answer: 2 },
+        { q: 'De ce s-a prins omida?', options: ['de o crenguță', 'de o piatră', 'de o floare'], answer: 0 },
+        { q: 'Ce a ieșit din crisalidă?', options: ['o albină', 'o buburuză', 'un fluture'], answer: 2 },
         { q: 'Omida era foarte mare.', answer: 1 },
       ],
     },
