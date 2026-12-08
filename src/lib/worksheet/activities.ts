@@ -32,6 +32,8 @@ import { buildMorePage, moreLabel } from './more-pages';
 import { isMoreItem } from './more-sets';
 import { buildFise2Page, fise2Label } from './fise2-pages';
 import { isFise2Item } from './fise2-sets';
+import { buildSirPage, sirLabel } from './siruri-pages';
+import { isSirItem } from './siruri-sets';
 import { buildLitPage, litLabel } from './lit-pages';
 import { isLitItem } from './lit-sets';
 import { currentVariant, vkey } from './variant';
@@ -53,11 +55,14 @@ export const COUNT_RANGES = ['count:5', 'count:10'] as const;
 export function isActivityItem(item: string): boolean {
   // „Socotim cu imagini”, „Compară grupurile”, „Careul de litere”, „Sudoku pentru copii” (fise2-sets.ts)
   if (isFise2Item(item)) return true;
+  // „Șiruri cu imagini” (siruri-sets.ts)
+  if (isSirItem(item)) return true;
   return /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tree))$/.test(item) || isPhonologyItem(item) || isSortingItem(item) || isReadingItem(item) || isWordItem(item) || isFunItem(item) || isExploreItem(item) || isClrItem(item) || isMemItem(item) || isSubjectItem(item) || isM34Item(item) || isR34Item(item) || isEn2Item(item) || isMoreItem(item) || isLitItem(item);
 }
 
 export function activityLabel(item: string): string {
   if (isFise2Item(item)) return fise2Label(item);
+  if (isSirItem(item)) return sirLabel(item);
   if (isPhonologyItem(item)) return phonologyLabel(item);
   if (isSortingItem(item)) return sortingLabel(item);
   if (isReadingItem(item)) return readingLabel(item);
@@ -371,6 +376,12 @@ export function buildActivityPages(config: WorksheetConfig, tier: Tier, allowed:
     const fise2 = buildFise2Page(config, item, tier);
     if (fise2) {
       pages.push(fise2);
+      continue;
+    }
+    // „Șiruri cu imagini” (siruri-pages.ts)
+    const sir = buildSirPage(config, item, tier);
+    if (sir) {
+      pages.push(sir);
       continue;
     }
     // „Sunete și silabe” (phonology-pages.ts)

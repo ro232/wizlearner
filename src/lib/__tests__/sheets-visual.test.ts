@@ -184,6 +184,9 @@ sheet('sudoku-pentru-copii', { category: 'games', selectedItems: ['sudoku:1', 's
 // … and the 3 × 3 sets with pictures, no boxes: fruits for grădiniță, animals for clasa pregătitoare, with their answers
 sheet('sudoku-3x3-gradinita', { category: 'games', selectedItems: ['sudoku:7'], curriculumLevel: 'presc', mathAnswers: true });
 sheet('sudoku-3x3-pregatitoare', { category: 'games', selectedItems: ['sudoku:8'], curriculumLevel: 'CP', mathAnswers: true });
+// „Șiruri cu imagini” (siruri-pages.ts): the three sets of grădiniță and the three of clasa pregătitoare, with their answers
+sheet('siruri-cu-imagini-gradinita', { category: 'games', selectedItems: ['sirimg:1', 'sirimg:2', 'sirimg:3'], curriculumLevel: 'presc', mathAnswers: true });
+sheet('siruri-cu-imagini-pregatitoare', { category: 'games', selectedItems: ['sirimg:4', 'sirimg:5', 'sirimg:6'], curriculumLevel: 'CP', mathAnswers: true });
 SAMPLES['grupa'] = () => buildGroupPages({ names: ['Ana', 'Ștefan'], themeId: THEMES[0].id, letters: ['M'], letterMode: 'uppercase', difficulty: 'beginner', withFindPages: true }).pages;
 SAMPLES['caiet-nume'] = () => buildNameBookPages('Ioana', 'print');
 // the name sheet of /nume and of the home page's demo: the name once in the header („Nume: Maria”), then traced

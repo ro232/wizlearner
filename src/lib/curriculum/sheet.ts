@@ -563,6 +563,14 @@ const RULES: Record<string, Rule> = {
   // „Sudoku pentru copii”: a logic puzzle; no specific competence of the programme describes it plainly (MEM 3.1 is about
   // regularities of the near environment): no code, the sets keep their class (fise2-sets.ts), the 3 × 3 ones of
   // grădiniță too
+  // „Șiruri cu imagini” (siruri.ts): rows of pictures repeating a unit (AB, AAB, ABB, ABC), to continue, mend or invent.
+  // CP 3.1 „Descrierea unor fenomene/procese/ structuri repetitive simple din mediul apropiat, în scopul identificării unor
+  // regularități” (a repeating structure, its regularity found). Grădiniță: no behaviour of domain E names patterns or
+  // rhythms (E 2.4 „seriere” is ordering by size, E 1.1 is about phenomena of the near environment): no code, the sets keep
+  // their class (siruri-sets.ts).
+  'sirimg:4': { CP: school(MEM, 'CP', '3.1') },
+  'sirimg:5': { CP: school(MEM, 'CP', '3.1') },
+  'sirimg:6': { CP: school(MEM, 'CP', '3.1') },
 };
 
 // ── The „Comunicare” sets added later (clr.ts): each set is written for one class and prints its code only there.

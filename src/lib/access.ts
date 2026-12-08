@@ -13,6 +13,7 @@ import { isFreeWordItem, isWordItem } from '@/lib/worksheet/word-sets';
 import { isEn2Item } from '@/lib/worksheet/en2';
 import { isFreeMoreItem, isMoreItem } from '@/lib/worksheet/more-sets';
 import { isFise2Item, isFreeFise2Item } from '@/lib/worksheet/fise2-sets';
+import { isFreeSirItem, isSirItem } from '@/lib/worksheet/siruri-sets';
 import { isFreeLitItem, isLitItem } from '@/lib/worksheet/lit-sets';
 
 /**
@@ -53,6 +54,8 @@ export function isItemAllowed(item: string, category: ContentCategory, tier: Tie
       // „Socotim cu imagini”, „Compară grupurile”, „Careul de litere”, „Sudoku” (fise2-sets.ts): the first set of each class,
       // the first theme; the letter's word search by its letter
       if (isFise2Item(item)) return isFreeFise2Item(item, (l) => isItemAllowed(l, 'letters', tier));
+      // „Șiruri cu imagini” (siruri-sets.ts): the first set of each class (grădiniță, clasa pregătitoare)
+      if (isSirItem(item)) return isFreeSirItem(item);
       if (kind === 'find') return isItemAllowed(arg, 'letters', tier);
       // „Sunete și silabe”: the sounds A–E and set 1 of each exercise (made of A–E words)
       if (kind === 'sound') return isItemAllowed(arg, 'letters', tier);

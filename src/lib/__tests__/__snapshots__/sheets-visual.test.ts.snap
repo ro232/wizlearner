@@ -1492,6 +1492,26 @@ exports[`how every kind of sheet looks > romana-4-scriere 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > siruri-cu-imagini-gradinita 1`] = `
+[
+  "e7264b44e817c1d9",
+  "ca22581287ec2878",
+  "54553391bf3c3d90",
+  "559aaa8f0ee5ef22",
+  "e5561dd025c5739e",
+]
+`;
+
+exports[`how every kind of sheet looks > siruri-cu-imagini-pregatitoare 1`] = `
+[
+  "6977cc97f6034bb6",
+  "1f388acd6980759e",
+  "3b73e3b975fabfb1",
+  "2e74e94b28c797d9",
+  "6f5af9340de2c76f",
+]
+`;
+
 exports[`how every kind of sheet looks > socotim-cu-imagini 1`] = `
 [
   "857d74b268944905",

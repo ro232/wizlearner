@@ -18,6 +18,7 @@ import { LETTER_GROUPS } from '@/lib/worksheet/letter-groups';
 import { GROUP_HINTS } from '@/lib/worksheet/lesson-text';
 import { CAREU_LETTERS, CAREU_THEMES, careuLetterSheet, careuSheet, pictureOf } from '@/lib/worksheet/careu';
 import { FISE2_LEVELS } from '@/lib/worksheet/fise2-sets';
+import { sirItems } from '@/lib/worksheet/siruri-sets';
 import { MORE_LEVELS, moreItems } from '@/lib/worksheet/more-sets';
 import { errLayout } from '@/lib/worksheet/spot-error';
 import { SORT_OBJECTS } from '@/lib/worksheet/sorting';
@@ -191,6 +192,14 @@ describe('the drawn pages', () => {
         for (const e of seen) expect(left.has(e) || e === GIVEN_UP.balenă, `${item} (variant ${v}): ${e}`).toBe(false);
       }
   }, 120_000);
+
+  it('„Șiruri cu imagini”, with its answers: none of the left-out pictures, nor the old whale', () => {
+    for (const v of [1, 2, 3, 4, 5])
+      for (const item of sirItems()) {
+        const seen = pictures({ category: 'games', selectedItems: [item], variantSeed: v, mathAnswers: true });
+        for (const e of seen) expect(left.has(e) || e === GIVEN_UP.balenă, `${item} (variant ${v}): ${e}`).toBe(false);
+      }
+  });
 
   it('Copiază and „Careul de litere”, where the word is printed: no picture that shows something else', () => {
     const items = [...readingItems().filter((i) => i.startsWith('read:copy:')), ...FISE2_LEVELS.careu.map((_, i) => `careu:${i + 1}`), ...CAREU_LETTERS.map((l) => `careul:${l}`)];

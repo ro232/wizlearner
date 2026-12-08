@@ -515,7 +515,8 @@ describe('the competences', () => {
     expect(listed('gradinita', 'E.3.3')).toEqual(['pamant-soare-luna']);
     expect(listed('gradinita', 'E.3.4')).toEqual(['ce-este-viu']);
     expect(listed('gradinita', 'D.2.3')).toEqual(['puiul-cui-este']);
-    expect(listed('clasa-pregatitoare', '3.1')).toEqual(['anotimpurile']);
+    // … and „Șiruri cu imagini” (siruri.test.ts): repeating structures, their regularity found
+    expect(listed('clasa-pregatitoare', '3.1')).toEqual(['anotimpurile', 'siruri-cu-imagini']);
     expect(listed('clasa-pregatitoare', '4.1')).toEqual(['partile-plantei', 'partile-corpului', 'simturile', 'vremea']);
     expect(listed('clasa-pregatitoare', '4.2')).toEqual(['ce-iei-cu-tine']);
     expect(listed('clasa-1', '4.1')).toEqual(['apa-solida-lichida']);

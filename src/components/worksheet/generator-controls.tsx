@@ -27,6 +27,7 @@ import { R34_KIND_TITLES, r34Items, r34ShortLabel } from '@/lib/worksheet/r34-pa
 import { en2Items, en2ShortLabel } from '@/lib/worksheet/en2-pages';
 import { moreItems, moreShortLabel } from '@/lib/worksheet/more-pages';
 import { fise2Items, fise2ShortLabel } from '@/lib/worksheet/fise2-pages';
+import { sirItems, sirShortLabel } from '@/lib/worksheet/siruri-pages';
 import { ProblemNamesField } from './problem-names-field';
 import { LIT_GROUP_TITLES, litItems, litShortLabel } from '@/lib/worksheet/lit-pages';
 import { LiteracyFields } from './literacy-fields';
@@ -225,7 +226,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
       case 'prewrite':
         return [...PATTERN_IDS];
       case 'games':
-        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items()];
+        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items(), ...sirItems()];
       default:
         return [];
     }
@@ -546,6 +547,8 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
               { sec: 'mem', title: 'Matematică și explorare: socotim cu imagini', text: 'Scene cu imagini: unele se taie, se sparg, se sting sau pleacă (scădere), altele mai vin (adunare). Grădiniță: doar rezultatul; CP: operația, până la 10; clasa I: și semnul, până la 20.', items: allItems.filter((i) => i.startsWith('soc:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel },
               { sec: 'mem', title: 'Socotim cu imagini: alege tema', text: 'Toată pagina cu tema aleasă; numerele după clasa aleasă sus (grădiniță și CP până la 10, clasa I până la 20).', items: allItems.filter((i) => i.startsWith('soct:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel },
               { sec: 'mem', title: 'Matematică și explorare: compară grupurile', text: 'Două grupuri cu același fel de imagini: încercuiește-l pe cel mai mare (grădiniță); scrie câte sunt și <, > sau = (clasa pregătitoare).', items: allItems.filter((i) => i.startsWith('cmpg:')), cols: 'grid-cols-2', show: fise2ShortLabel },
+              // „Șiruri cu imagini” (siruri-pages.ts): picture patterns for the little ones
+              { sec: 'mem', title: 'Matematică și explorare: șiruri cu imagini', text: 'Imagini care se repetă (AB, AAB, ABB, ABC): încercuiește sau desenează ce urmează (grădiniță); continuă cu două imagini, găsește greșeala, ce lipsește din mijloc (CP), cu un rând de inventat.', items: allItems.filter((i) => i.startsWith('sirimg:')), cols: 'grid-cols-2 sm:grid-cols-3', show: sirShortLabel, tall: true },
               { sec: 'citire', title: 'Citire și scriere: careul de litere', text: 'Cuvinte ascunse în careu, cu imaginea lor alături: 6 × 6 pe orizontală și verticală (CP, clasa I); 8 × 8 și pe diagonală (clasa a II-a).', items: allItems.filter((i) => i.startsWith('careu:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel, tall: true },
               { sec: 'citire', title: 'Careul de litere: litera săptămânii', text: 'Cuvinte cu litera aleasă (întâi cele care încep cu ea); careul după clasa aleasă sus.', items: allItems.filter((i) => i.startsWith('careul:')), cols: 'grid-cols-6 sm:grid-cols-8', show: fise2ShortLabel, fold: true },
               { sec: 'distractive', title: 'Sudoku pentru copii', text: 'Patru sudoku pe pagină, fiecare cu o singură rezolvare: 3 × 3 cu imagini (grădiniță, CP), 4 × 4 cu imagini (CP), cu numere (clasa I), 6 × 6 (clasa a II-a); rezolvările, pe pagina de răspunsuri.', items: allItems.filter((i) => i.startsWith('sudoku:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel },
