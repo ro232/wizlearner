@@ -8,9 +8,11 @@ import { INK, ACCENT, PAPER, MUTED, guideOps, itemOps } from './rows';
 import { caseOf, glyphText, glyphTextWidth, inkExtent } from './phonology-pages';
 import { onePart, rowParts, type EvalArea, type EvalBlock } from './eval-block';
 import {
-  COPY_SETS, DRAW_SETS, FILL_SETS, GAP_SETS, MATCH_SETS, ORDER_SETS, READING_LEVELS, READ_KINDS, READ_PICTURES, TEXT_SETS,
+  READING_LEVELS, READ_KINDS, READ_PICTURES,
   isReadingItem, readingParts, type FillSentence, type GapWord, type ReadKind, type ReadLevel, type ReadingText,
 } from './reading';
+import { copySet, drawPhrases, fillSentences, gapWordsOf, matchWords, orderSentences, readingText } from './reading-variants';
+import { currentVariant, vkey } from './variant';
 
 /**
  * „Citire și scriere”: reading and writing sheets, one page per item, in the „Jocuri” category next
@@ -28,8 +30,9 @@ import {
  *
  * The class of a set (reading.ts READING_LEVELS) sets the letters: capitals or small letters as the
  * letter mode says in clasa pregătitoare, small letters and sentences from clasa I. Shuffles are seeded
- * by the item, so the preview and the PDF are the same sheet every time; the layout functions are
- * exported for the tests and for the answers page (game-keys.ts), which read the very same order.
+ * by the item and the variant of the sheet („Altă variantă”: reading-variants.ts draws the words, sentences
+ * and texts of the other variants), so the preview and the PDF are the same sheet every time; the layout
+ * functions are exported for the tests and for the answers page (game-keys.ts), which read the very same order.
  */
 
 export const READ_KIND_TITLES: Record<ReadKind, string> = {
@@ -279,9 +282,9 @@ export interface MatchLayout {
   pictures: string[];
 }
 
-export function matchLayout(n: number): MatchLayout {
-  const words = shuffle(MATCH_SETS[n - 1], rng(seedOf(`read:match:${n}`)));
-  const order = derangement(words.length, rng(seedOf(`read:match:${n}:pictures`)));
+export function matchLayout(n: number, v = currentVariant()): MatchLayout {
+  const words = shuffle(matchWords(n, v), rng(seedOf(vkey(`read:match:${n}`, v))));
+  const order = derangement(words.length, rng(seedOf(vkey(`read:match:${n}:pictures`, v))));
   return { words, pictures: order.map((i) => words[i]) };
 }
 
@@ -330,9 +333,9 @@ export interface GapItem extends GapWord {
   options: string[];
 }
 
-export function gapLayout(n: number): GapItem[] {
-  const rand = rng(seedOf(`read:gap:${n}`));
-  return shuffle(GAP_SETS[n - 1], rand).map((g) => ({ ...g, options: shuffle([g.answer, ...g.others], rand) }));
+export function gapLayout(n: number, v = currentVariant()): GapItem[] {
+  const rand = rng(seedOf(vkey(`read:gap:${n}`, v)));
+  return shuffle(gapWordsOf(n, v), rand).map((g) => ({ ...g, options: shuffle([g.answer, ...g.others], rand) }));
 }
 
 /** The width of the box for the missing letter: the widest of the three letters, and some room. */
@@ -405,7 +408,7 @@ function drawPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
   const level = READING_LEVELS.draw[n - 1];
   const top = frame(ops, config, READ_KIND_TITLES.draw, 'Citește ce scrie deasupra căsuței și desenează în ea.', 'Desenează exact ce scrie: câte lucruri sunt și unde stau.');
-  const phrases = DRAW_SETS[n - 1].map((p) => readCase(config, level, p));
+  const phrases = drawPhrases(n).map((p) => readCase(config, level, p));
   const cols = 2;
   const rows = 3;
   const gy = top + 2;
@@ -430,9 +433,9 @@ export interface FillItem extends FillSentence {
   options: string[];
 }
 
-export function fillLayout(n: number): FillItem[] {
-  const rand = rng(seedOf(`read:fill:${n}`));
-  return FILL_SETS[n - 1].map((f) => ({ ...f, options: shuffle([f.answer, ...f.others], rand) }));
+export function fillLayout(n: number, v = currentVariant()): FillItem[] {
+  const rand = rng(seedOf(vkey(`read:fill:${n}`, v)));
+  return fillSentences(n, v).map((f) => ({ ...f, options: shuffle([f.answer, ...f.others], rand) }));
 }
 
 const GAP_MARK = '___';
@@ -512,10 +515,10 @@ function fillPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
 // ───────────────────────── „Ordonează cuvintele” ─────────────────────────
 
 /** The words of each sentence of a set, in the order printed on the cards (never the right one). */
-export function orderLayout(n: number): { sentence: string; cards: string[] }[] {
-  return ORDER_SETS[n - 1].map((sentence, i) => {
+export function orderLayout(n: number, v = currentVariant()): { sentence: string; cards: string[] }[] {
+  return orderSentences(n, v).map((sentence, i) => {
     const words = sentence.split(' ');
-    const order = derangement(words.length, rng(seedOf(`read:order:${n}:${i}`)));
+    const order = derangement(words.length, rng(seedOf(vkey(`read:order:${n}:${i}`, v))));
     return { sentence, cards: order.map((k) => words[k]) };
   });
 }
@@ -566,7 +569,7 @@ function orderPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
 function copyWordsPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
   const top = frame(ops, config, `${READ_KIND_TITLES.copy} cuvintele`, 'Citește cuvântul și copiază-l pe rând.', 'Scrie cuvântul de două ori, cu litere de tipar, între liniile rândului.');
-  const words = COPY_SETS[n - 1];
+  const words = copySet(n);
   const gy = top + 2;
   const rowH = (BOTTOM - gy) / words.length;
   const s = RULE_S.CP;
@@ -602,7 +605,7 @@ function copySentencesPage(config: WorksheetConfig, n: number, tier: Tier): Page
     cursive ? 'Copiază propozițiile cu litere de mână.' : 'Transcrie propozițiile cu litere de mână.',
     'Începe cu literă mare, lasă loc între cuvinte și pune punct la sfârșit.',
   );
-  const sentences = COPY_SETS[n - 1];
+  const sentences = copySet(n);
   const gy = top + 3;
   const blockH = (BOTTOM - gy) / sentences.length;
   const rows = COPY_ROWS[level] + (cursive ? 1 : 0);
@@ -645,7 +648,7 @@ export function textAnswer(q: ReadingText['questions'][number]): string {
 function textPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
   const level = READING_LEVELS.text[n - 1];
-  const t = TEXT_SETS[n - 1];
+  const t = readingText(n);
   const top = frame(ops, config, READ_KIND_TITLES.text, 'Citește textul, apoi răspunde la întrebări.', 'Încercuiește răspunsul corect: litera din fața lui sau DA / NU.');
   const size = level === 'I' ? 5.6 : 4.9;
   const lh = size * 1.6;
@@ -742,8 +745,10 @@ export function readingKeySection(config: WorksheetConfig, item: string): { titl
       return { title, entries: fillLayout(n).map((f) => f.text.replace(GAP_MARK, f.answer)), perLine: 1, numbered: true };
     case 'order':
       return { title, entries: orderLayout(n).map((o) => o.sentence), perLine: 1, numbered: true };
-    case 'text':
-      return { title: `${title}: „${TEXT_SETS[n - 1].title}”`, entries: TEXT_SETS[n - 1].questions.map(textAnswer), perLine: 3, numbered: true };
+    case 'text': {
+      const t = readingText(n);
+      return { title: `${title}: „${t.title}”`, entries: t.questions.map(textAnswer), perLine: 3, numbered: true };
+    }
     default:
       return null;
   }
@@ -770,8 +775,8 @@ function freshWords<T>(xs: T[], k: number, word: (x: T) => string, used: Set<str
 export function readingPictureWords(item: string): string[] {
   if (!isReadingItem(item)) return [];
   const [kind, n] = readingParts(item);
-  if (kind === 'match') return MATCH_SETS[n - 1];
-  if (kind === 'gap') return GAP_SETS[n - 1].map((g) => g.word);
+  if (kind === 'match') return matchWords(n);
+  if (kind === 'gap') return gapWordsOf(n).map((g) => g.word);
   return [];
 }
 
@@ -906,7 +911,7 @@ export function readingEvalBlock(config: WorksheetConfig, item: string, used: Se
       };
     }
     case 'text': {
-      const t = TEXT_SETS[n - 1];
+      const t = readingText(n);
       const size = level === 'I' ? 4.8 : 4.4;
       const lh = size * 1.55;
       const measure = (w: number) => wrapLines(t.sentences.join(' '), size, w - 12, w - 18);
