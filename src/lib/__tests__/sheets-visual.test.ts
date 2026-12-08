@@ -187,6 +187,22 @@ sheet('sudoku-3x3-pregatitoare', { category: 'games', selectedItems: ['sudoku:8'
 // „Șiruri cu imagini” (siruri-pages.ts): the three sets of grădiniță and the three of clasa pregătitoare, with their answers
 sheet('siruri-cu-imagini-gradinita', { category: 'games', selectedItems: ['sirimg:1', 'sirimg:2', 'sirimg:3'], curriculumLevel: 'presc', mathAnswers: true });
 sheet('siruri-cu-imagini-pregatitoare', { category: 'games', selectedItems: ['sirimg:4', 'sirimg:5', 'sirimg:6'], curriculumLevel: 'CP', mathAnswers: true });
+// „Imaginile: Contur de colorat” (hints/picture-style.ts): every picture as an outline to colour in, the credit at the foot of
+// the pages; the road signs, the colours in English and the coloured beads stay in colour; the help of the sudoku, of
+// „Șiruri cu imagini” and the daisy of the differences say what fits an uncoloured picture
+const contur = (name: string, patch: Partial<WorksheetConfig>) => sheet(`contur-${name}`, { ...patch, pictureStyle: 'outline' });
+contur('litere-cu-imagini', { letterMode: 'paired', selectedItems: ['Aa', 'Mm', 'Șș'], customWords: ['casa'] });
+contur('sunete-silabe', { category: 'games', selectedItems: ['sound:A', 'first:1', 'syl:1', 'split:1'], curriculumLevel: 'CP', mathAnswers: true });
+contur('citire-cp', { category: 'games', selectedItems: ['read:match:1', 'read:gap:1', 'read:draw:1', 'read:copy:1'], curriculumLevel: 'CP', mathAnswers: true });
+contur('jocuri-gradinita', { category: 'games', selectedItems: ['count:10', 'sort:1', 'odd:4', 'pos:1', 'diff:1', 'trace:3', 'shadow:1', 'maze:1'], curriculumLevel: 'presc', mathAnswers: true });
+contur('siruri-cu-imagini', { category: 'games', selectedItems: ['sirimg:1', 'sirimg:2', 'sirimg:3', 'sirimg:4'], curriculumLevel: 'presc', mathAnswers: true });
+contur('socotim-cu-imagini', { category: 'games', selectedItems: ['soc:3', 'soct:pasari', 'cmpg:2'], curriculumLevel: 'CP', mathAnswers: true });
+contur('sudoku-3x3', { category: 'games', selectedItems: ['sudoku:7', 'sudoku:8'], curriculumLevel: 'presc', mathAnswers: true });
+contur('cartonase-silabe', { category: 'games', selectedItems: ['ini:c:all', 'smatch:1', 'sjoin:1'], curriculumLevel: 'CP', mathAnswers: true });
+contur('culori-semne-regularitati', { category: 'games', selectedItems: ['regular:1', 'sign:1', 'en:2'], curriculumLevel: 'I', mathAnswers: true });
+contur('matematica-10', { category: 'math', selectedItems: ['addpic', 'groups', 'problems', 'money'], mathRange: 10, mathAnswers: true, curriculumLevel: 'CP' });
+contur('explorare-arte', { category: 'games', selectedItems: ['plant:1', 'season:1', 'senses:1', 'feel:1', 'hyg:1'], curriculumLevel: 'presc', mathAnswers: true });
+contur('evaluare', { category: 'games', selectedItems: ['count:10', 'sound:A', 'first:1', 'syl:1', 'sort:1', 'odd:1'], curriculumLevel: 'CP', evaluation: true });
 SAMPLES['grupa'] = () => buildGroupPages({ names: ['Ana', 'Ștefan'], themeId: THEMES[0].id, letters: ['M'], letterMode: 'uppercase', difficulty: 'beginner', withFindPages: true }).pages;
 SAMPLES['caiet-nume'] = () => buildNameBookPages('Ioana', 'print');
 // the name sheet of /nume and of the home page's demo: the name once in the header („Nume: Maria”), then traced

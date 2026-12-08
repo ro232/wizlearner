@@ -1,16 +1,21 @@
 import type { DrawOp, PageOps, Pt, Subpath } from '@/lib/glyphs/types';
 import type { Tier, WorksheetConfig } from '@/types';
 import { iconOps } from '@/lib/hints/icons';
+import { inColour } from '@/lib/hints/picture-style';
 import { INK, PAPER } from './rows';
 import type { KeySection } from './answer-key';
 import { BOTTOM, CELL_STROKE, H, M, SOFT, W, adultNote, derangement, exampleLine, exampleRing, exampleTag, fitSize, footer, frame, rng, seedOf, shuffle } from './page-kit';
 import {
-  ALIVE_GRID, ALIVE_SETS, BABY_SETS, COVER_SETS, CYCLE_SETS, DAY_SAY, DAY_SET, DRAWN_STAGES, EAT_SETS, EXPLORE_KINDS, EXPLORE_SETS, FOOD_SETS, HABITAT_SET, HABITAT_SETS,
-  HOME_SETS, MAT_SETS, MELT_OPTIONS, MELT_ROWS, MELT_ROWS_MORE, MOVE_SETS, PLANT_LOG, RECYCLE_SAY, RECYCLE_SETS, SEASONS, SEASON_LABELS, SEASON_THINGS, SEASON_WORDS,
-  SENSES, SENSE_SETS, SPACE_DESCRIBE, SPACE_NAMES, SPACE_WHO, TAME_SETS, WARM_COLD, WATER_ROWS, WATER_ROWS_2, WATER_STATES, WATER_WHERE, WEAR_SETS, WEATHER, WEATHER_SAY,
+  ALIVE_GRID, ALIVE_SETS, DAY_SAY, DAY_SET, DRAWN_STAGES, EXPLORE_KINDS, EXPLORE_SETS, FOOD_SETS, HABITAT_SET, MELT_OPTIONS, PLANT_LOG, RECYCLE_SAY,
+  SEASONS, SEASON_LABELS, SEASON_WORDS, SENSES, SENSE_SETS, SPACE_DESCRIBE, SPACE_WHO, WATER_STATES, WATER_WHERE, WEAR_SETS, WEATHER, WEATHER_SAY,
   WEEK_DAYS, isExploreItem,
   type Choice, type ChoiceSet, type CircleSet, type Cycle, type ExploreKind, type Season, type SentenceSet,
 } from './explore';
+import {
+  aliveSet, babySet, circleSetOf, coverSet, cycleSet, daySay, daySet, eatSet, foodSet, habitatSet, homeSet, matSet, meltRowsOf, moveSet, obsVariant, recycleSay,
+  recycleSet, seasonPool, senseSay, shuffledPairs, spaceDescribe, spacePairs, spaceWho, tameSet, warmColdRows, waterRows, wearSet, weatherPairs, weatherSay,
+} from './explore-sets';
+import { VARIANT_DEFAULT, currentVariant, vkey } from './variant';
 
 /**
  * „Explorarea mediului”: full pages in the „Jocuri” category (see activities.ts), seeded by the item:
@@ -34,6 +39,10 @@ import {
  * covering, domestic or wild, materials, recycling, day and night …; a sentence on the row where a picture alone would
  * not have one answer), a grid to circle in („Unde este apă?”, „Ce este viu?”), and two pages of their own:
  * "cycle:1–3" the stages of a life in order, "obs:1–3" the weather calendar and the plant diary (nothing to check).
+ *
+ * „Altă variantă” (variant.ts): the first variant of every item is the sheet as it was; the others draw their rows,
+ * pairs, pictures and sentences from the pools of explore-sets.ts, and give the drawings to label another look
+ * (mirrored, other colours, the boxes on the other side: labelSheetOf).
  *
  * The layouts are computed by exported functions, which the tests and the answers page read.
  */
@@ -127,6 +136,8 @@ const lower = (s: string) => s.toLocaleLowerCase('ro');
 const PROPER: [RegExp, string][] = [
   [/marea neagră/, 'Marea Neagră'], [/delta dunării/, 'Delta Dunării'], [/polul nord/, 'Polul Nord'], [/polul sud/, 'Polul Sud'],
   [/^soarele$/, 'Soarele'], [/^pământ(ul)?$/, 'Pământ$1'], [/^luna$/, 'Luna'], [/^lună$/, 'Lună'],
+  // the words of the other variants of „Cum sunt Pământul, Soarele și Luna?” (explore-sets.ts)
+  [/^soare(lui)?$/, 'Soare$1'], [/^pământului$/, 'Pământului'], [/^lunii$/, 'Lunii'],
 ];
 const proper = (s: string) => PROPER.reduce((t, [re, to]) => t.replace(re, to), lower(s));
 
@@ -179,6 +190,8 @@ export interface Labelling {
   targets: LabelTarget[];
   /** A drawing as wide as the page, with the boxes on it (the water cycle, the planets). */
   wide?: boolean;
+  /** Mirrored (another variant): the box of a wide drawing is given by its top right corner. */
+  flip?: boolean;
 }
 
 const GREEN = '#5DAA3C';
@@ -470,6 +483,83 @@ export const LABEL_SHEETS: Record<string, { pic: Labelling; instruction: string;
   'space:4': { pic: PLANETS_PIC, instruction: 'Scrie numele fiecărei planete în căsuța ei.', help: 'De la Soare spre margine: Mercur, Venus, Pământ, Marte, Jupiter, Saturn, Uranus, Neptun.', draw: 'Desenează o rachetă care zboară spre planeta pe care ai vrea să o vezi de aproape.' },
 };
 
+// ───────────────────────── the drawings to label, in the other variants ─────────────────────────
+
+/** The drawing mirrored left to right, inside its own width: the boxes change sides. */
+function mirrored(pic: Labelling): Labelling {
+  const mx = (p: Pt): Pt => ({ x: 2 * pic.x0 + pic.w - p.x, y: p.y });
+  return {
+    ...pic,
+    flip: true,
+    shapes: pic.shapes.map((sh) => ({ ...sh, pts: sh.pts.map(mx) })),
+    targets: pic.targets.map((t) => ({ ...t, at: t.at.map(mx), side: t.side === 'left' ? 'right' : 'left', ...(t.box ? { box: mx(t.box) } : {}) })),
+  };
+}
+
+/** The drawing with other colours (the petals, the fruit, the clothes, the hair …). */
+function recoloured(pic: Labelling, colours: Record<string, string>): Labelling {
+  return { ...pic, shapes: pic.shapes.map((sh) => ('fill' in sh ? { ...sh, fill: colours[sh.fill] ?? sh.fill } : { ...sh, color: colours[sh.color] ?? sh.color })) };
+}
+
+/** Five colourings of each drawing (the first: as drawn); with the drawing mirrored or not, ten looks. */
+const LOOK_COLOURS: Record<string, Record<string, string>[]> = {
+  'plant:1': [{}, { '#F06292': '#FFB300', '#E53935': '#FB8C00' }, { '#F06292': '#AB47BC', '#E53935': '#FDD835' }, { '#F06292': '#42A5F5' }, { '#F06292': '#FF7043', '#E53935': '#FB8C00' }],
+  'plant:2': [{}, { '#E53935': '#FB8C00' }, { '#E53935': '#8E24AA', [LEAF]: '#66BB6A' }, { '#E53935': '#FDD835' }, { '#E53935': '#C0CA33', [LEAF]: '#9CCC65' }],
+  'plant:3': [{}, { '#E53935': '#FDD835', '#B71C1C': '#F9A825' }, { '#E53935': '#F06292', '#B71C1C': '#AD1457' }, { '#E53935': '#AB47BC', '#B71C1C': '#6A1B9A' }, { '#E53935': '#FF7043', '#B71C1C': '#D84315' }],
+  'body:1': [
+    {}, { [SHIRT]: '#EF5350', [TROUSERS]: '#455A64', '#8D5524': '#3E2723', [SKIN]: '#E0AC69' }, { [SHIRT]: '#66BB6A', [TROUSERS]: '#5D4037', '#8D5524': '#F9A825' },
+    { [SHIRT]: '#FFCA28', [TROUSERS]: '#1565C0', '#8D5524': '#212121', [SKIN]: '#C68642' }, { [SHIRT]: '#AB47BC', [TROUSERS]: '#37474F', '#8D5524': '#BF360C', [SKIN]: '#F1C27D' },
+  ],
+  'body:2': [
+    {}, { [SKIN]: '#E0AC69', '#8D5524': '#212121', '#5D3A1A': '#212121' }, { '#8D5524': '#F9A825', '#5D3A1A': '#A1887F' }, { [SKIN]: '#C68642', '#8D5524': '#3E2723', '#5D3A1A': '#3E2723', '#C98E63': '#8D5524' },
+    { [SKIN]: '#F1C27D', '#8D5524': '#BF360C', '#5D3A1A': '#8D3A1A' },
+  ],
+  'water:4': [{}, { '#A5D6A7': '#C5E1A5', '#90CAF9': '#81D4FA' }, { '#A5D6A7': '#AED581', '#90CAF9': '#4FC3F7' }, { '#A5D6A7': '#DCEDC8', '#90CAF9': '#64B5F6' }, { '#A5D6A7': '#C0DCA0', '#90CAF9': '#80DEEA' }],
+};
+
+/** body:3 — the organs with two of them (the lungs, the kidneys) and the brain may be named from either side; the heart and the stomach from theirs. */
+const ORGAN_OTHER_SIDE: Record<string, LabelTarget> = {
+  CREIER: { word: 'CREIER', at: [{ x: 44, y: 17 }], side: 'left' },
+  PLĂMÂNI: { word: 'PLĂMÂNI', at: [{ x: 59, y: 55 }], side: 'right' },
+  RINICHI: { word: 'RINICHI', at: [{ x: 63, y: 88 }], side: 'right' },
+};
+
+/** space:4 — what to draw under the planets (nothing to check). */
+const PLANET_DRAWINGS = [
+  'Desenează o rachetă care zboară spre planeta pe care ai vrea să o vezi de aproape.',
+  'Desenează Pământul și Luna, care se învârte în jurul lui.',
+  'Desenează Soarele și planeta cea mai apropiată de el.',
+  'Desenează planeta cu inele mari și strălucitoare.',
+  'Desenează cea mai mare planetă și un astronaut care o privește.',
+];
+
+/** The planets with their boxes above and under them in turn, starting above (or under). */
+function planetsPic(under: boolean): Labelling {
+  return {
+    ...PLANETS_PIC,
+    targets: PLANET_DISCS.map(([word, x, r], i) => {
+      const above = (i % 2 === 0) !== under;
+      return { word, at: [{ x, y: above ? PLANET_Y - r + 1 : PLANET_Y + r - 1 }], side: 'right' as const, box: { x: 3 + Math.floor(i / 2) * 46, y: above ? 3 : 97 } };
+    }),
+  };
+}
+
+/** The drawing to label of an item in a variant: the first ten variants have ten different looks. */
+export function labelSheetOf(item: string, variant = currentVariant()): (typeof LABEL_SHEETS)[string] {
+  const sheet = LABEL_SHEETS[item];
+  if (variant === VARIANT_DEFAULT) return sheet;
+  const look = (variant - 1) % 10;
+  if (item === 'space:4') return { ...sheet, pic: planetsPic(look % 2 === 1), draw: PLANET_DRAWINGS[Math.floor(look / 2)] };
+  if (item === 'body:3') {
+    // the heart is on the left of the body: never mirrored; the brain, the lungs and the kidneys change sides, the outline its colour
+    const swap = ['CREIER', 'PLĂMÂNI', 'RINICHI'].filter((_, k) => (look % 8) & (1 << k));
+    const pic = { ...sheet.pic, targets: sheet.pic.targets.map((t) => (swap.includes(t.word) ? ORGAN_OTHER_SIDE[t.word] : t)) };
+    return { ...sheet, pic: look >= 8 ? recoloured(pic, { [BODY_TINT]: '#E3F2FD' }) : pic };
+  }
+  const coloured = recoloured(sheet.pic, LOOK_COLOURS[item][Math.floor(look / 2)]);
+  return { ...sheet, pic: look % 2 ? mirrored(coloured) : coloured };
+}
+
 /** A tree in the given season, `size` mm tall, its trunk's foot at (cx, bottom). */
 export function treeOps(season: Season, cx: number, bottom: number, size: number): DrawOp[] {
   const s = size / 40;
@@ -511,9 +601,10 @@ const labelItem = (key: string) => (key === 'plant' || key === 'body' ? `${key}:
  * The drawing in the middle, the boxes on its sides at the height of their part, the word bank above; for a wide
  * drawing (the water cycle, the planets) the boxes are on the drawing, where the data puts them.
  */
-export function labelLayout(key: string, top: number): LabelLayout {
+export function labelLayout(key: string, top: number, variant = currentVariant()): LabelLayout {
   const item = labelItem(key);
-  const pic = LABEL_SHEETS[item].pic;
+  const sheet = labelSheetOf(item, variant);
+  const pic = sheet.pic;
   const bankH = 20;
   const areaTop = top + bankH + 6;
   const roomW = pic.wide ? W - 2 * M : W - 2 * M - 2 * BOX_W - 16;
@@ -521,7 +612,7 @@ export function labelLayout(key: string, top: number): LabelLayout {
   const scale = Math.min(roomW / pic.w, roomH / pic.h);
   const ox = (W - pic.w * scale) / 2 - pic.x0 * scale;
   // a drawing with a box to draw in under it starts at the top; the others are in the middle of the room
-  const below = LABEL_SHEETS[item].draw;
+  const below = sheet.draw;
   const oy = below ? areaTop : areaTop + (roomH - pic.h * scale) / 2;
   const at = (p: Pt) => ({ x: ox + p.x * scale, y: oy + p.y * scale });
   const boxes: LabelLayout['boxes'] = [];
@@ -530,6 +621,7 @@ export function labelLayout(key: string, top: number): LabelLayout {
     for (const t of pic.targets) {
       const to = t.at.map(at);
       const b = at(t.box!);
+      if (pic.flip) b.x -= BOX_W;
       // the line leaves the box from the middle of the side that faces its part
       const cx = b.x + BOX_W / 2;
       const cy = b.y + BOX_H / 2;
@@ -553,7 +645,7 @@ export function labelLayout(key: string, top: number): LabelLayout {
   }
   // the word bank: the words shuffled so that no word sits above its own box's place in the list
   const words = pic.targets.map((t) => t.word);
-  const order = derangement(words.length, rng(seedOf(item === 'plant:1' || item === 'body:1' ? `label:${item.split(':')[0]}` : `label:${item}`)));
+  const order = derangement(words.length, rng(seedOf(vkey(item === 'plant:1' || item === 'body:1' ? `label:${item.split(':')[0]}` : `label:${item}`, variant))));
   const cardW = (W - 2 * M - 4 * (words.length - 1)) / words.length;
   const bank = order.map((k, i) => ({ word: words[k], x: M + i * (cardW + 4), y: top + 2, w: cardW, h: bankH - 4 }));
   return { ox, oy, scale, boxes, bank, ...(below ? { drawTop: oy + pic.h * scale + 8 } : {}) };
@@ -561,7 +653,7 @@ export function labelLayout(key: string, top: number): LabelLayout {
 
 function labelPage(config: WorksheetConfig, item: string, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const sheet = LABEL_SHEETS[item];
+  const sheet = labelSheetOf(item);
   const pic = sheet.pic;
   const top = frame(ops, config, exploreTitle(item), sheet.instruction, sheet.help ?? 'Poți și să decupezi cuvintele de sus și să le lipești în căsuțe.');
   const lay = labelLayout(item, top);
@@ -594,28 +686,31 @@ export interface MatchSide { picture?: string; word?: string; caption?: string }
 export interface MatchSet { title: string; instruction: string; help: string; left: MatchSide[]; right: MatchSide[]; names: string[] }
 
 /** The two columns of a matching sheet: `order[i]` is the left item whose partner is on row i, right. */
-export function matchSet(item: string): { set: MatchSet; order: number[] } {
+export function matchSet(item: string, variant = currentVariant()): { set: MatchSet; order: number[] } {
   const [kind, arg] = item.split(':') as [ExploreKind, string];
   const n = Number(arg);
   let set: MatchSet;
   const read = 'Un adult citește cuvintele, dacă este nevoie. Prima linie este exemplul.';
   if (kind === 'senses') {
-    set = { title: EXPLORE_KIND_TITLES.senses, instruction: 'Unește fiecare organ de simț cu simțul lui.', help: read, left: SENSES.map(([p, c]) => ({ picture: p, caption: c })), right: SENSES.map(([, , w]) => ({ word: w })), names: SENSES.map(([, c, w]) => `${c} – ${lower(w)}`) };
+    const pairs = shuffledPairs(item, SENSES, variant);
+    set = { title: EXPLORE_KIND_TITLES.senses, instruction: 'Unește fiecare organ de simț cu simțul lui.', help: read, left: pairs.map(([p, c]) => ({ picture: p, caption: c })), right: pairs.map(([, , w]) => ({ word: w })), names: pairs.map(([, c, w]) => `${c} – ${lower(w)}`) };
   } else if (kind === 'baby') {
-    const pairs = BABY_SETS[n - 1];
+    const pairs = babySet(n, variant);
     set = { title: EXPLORE_KIND_TITLES.baby, instruction: 'Unește fiecare animal cu numele puiului său.', help: read, left: pairs.map(([p, c]) => ({ picture: p, caption: c })), right: pairs.map(([, , w]) => ({ word: w })), names: pairs.map(([, c, w]) => `${c} – ${lower(w)}`) };
   } else if (kind === 'weather') {
-    set = { title: EXPLORE_KIND_TITLES.weather, instruction: 'Unește fiecare semn al vremii cu numele lui.', help: read, left: WEATHER.map(([p]) => ({ picture: p })), right: WEATHER.map(([, w]) => ({ word: w })), names: WEATHER.map(([, w]) => lower(w)) };
+    const pairs = weatherPairs(variant);
+    set = { title: EXPLORE_KIND_TITLES.weather, instruction: 'Unește fiecare semn al vremii cu numele lui.', help: read, left: pairs.map(([p]) => ({ picture: p })), right: pairs.map(([, w]) => ({ word: w })), names: pairs.map(([, w]) => lower(w)) };
   } else if (kind === 'eat') {
-    const pairs = EAT_SETS[n - 1];
+    const pairs = eatSet(n, variant);
     set = { title: EXPLORE_KIND_TITLES.eat, instruction: 'Unește fiecare animal cu hrana lui.', help: 'Spune ce mănâncă fiecare animal. Prima linie este exemplul.', left: pairs.map(([p, c]) => ({ picture: p, caption: c })), right: pairs.map(([, , q]) => ({ picture: q })), names: pairs.map(([, a, , b]) => `${a} – ${b}`) };
   } else if (kind === 'space') {
-    set = { title: exploreTitle(item), instruction: 'Unește fiecare imagine cu numele ei.', help: read, left: SPACE_NAMES.map(([p]) => ({ picture: p })), right: SPACE_NAMES.map(([, w]) => ({ word: w })), names: SPACE_NAMES.map(([, w]) => `${w.charAt(0)}${lower(w.slice(1))}`) };
+    const pairs = spacePairs(variant);
+    set = { title: exploreTitle(item), instruction: 'Unește fiecare imagine cu numele ei.', help: read, left: pairs.map(([p]) => ({ picture: p })), right: pairs.map(([, w]) => ({ word: w })), names: pairs.map(([, w]) => `${w.charAt(0)}${lower(w.slice(1))}`) };
   } else {
-    const wear = WEAR_SETS[n - 1];
+    const wear = wearSet(n, variant);
     set = { title: wear.title, instruction: wear.instruction, help: wear.help, left: wear.pairs.map(([p]) => ({ picture: p })), right: wear.pairs.map(([, , q]) => ({ picture: q })), names: wear.pairs.map(([, a, , b]) => `${a} – ${b}`) };
   }
-  return { set, order: derangement(set.left.length, rng(seedOf(item))) };
+  return { set, order: derangement(set.left.length, rng(seedOf(vkey(item, variant)))) };
 }
 
 function matchPage(config: WorksheetConfig, item: string, tier: Tier): PageOps {
@@ -704,15 +799,15 @@ const meltRows = (rows: [string, string, number][]): Rows => ({
 });
 
 /** The rows of a „circle the answer” sheet. */
-export function choiceRows(item: string): Rows {
+export function choiceRows(item: string, variant = currentVariant()): Rows {
   const [kind, arg] = item.split(':') as [ExploreKind, string];
   const n = Number(arg);
-  if (kind === 'home') return { set: HOME_SETS[n - 1], look: ['icon', 'icon', 'icon'] };
-  if (kind === 'move') return { set: MOVE_SETS[n - 1], look: ['icon', 'icon', 'icon', 'wave'] };
+  if (kind === 'home') return { set: homeSet(n, variant), look: ['icon', 'icon', 'icon'] };
+  if (kind === 'move') return { set: moveSet(n, variant), look: ['icon', 'icon', 'icon', 'wave'] };
   if (kind === 'season') {
     // two pictures of each season, shuffled, never two of one season in a row
-    const rand = rng(seedOf(item));
-    const picked = SEASONS.flatMap((s, si) => shuffle(SEASON_THINGS[s], rand).slice(0, 2).map(([picture, name]) => ({ picture, name, answer: si })));
+    const rand = rng(seedOf(vkey(item, variant)));
+    const picked = SEASONS.flatMap((s, si) => shuffle(seasonPool(s, variant), rand).slice(0, 2).map(([picture, name]) => ({ picture, name, answer: si })));
     let rows = shuffle(picked, rand);
     for (let t = 0; t < 50 && rows.some((r, i) => i > 0 && rows[i - 1].answer === r.answer); t++) rows = shuffle(picked, rand);
     return {
@@ -720,21 +815,21 @@ export function choiceRows(item: string): Rows {
       look: ['tree', 'tree', 'tree', 'tree'],
     };
   }
-  if (kind === 'water') return n === 1 ? stateRows(EXPLORE_KIND_TITLES.water, WATER_ROWS) : stateRows(EXPLORE_KIND_TITLES.water, WATER_ROWS_2);
-  if (kind === 'melt') return meltRows(n === 1 ? MELT_ROWS : MELT_ROWS_MORE[n - 2]);
-  if (kind === 'senses') return sentenceRows(SENSE_SETS[n - 2]);
+  if (kind === 'water') return stateRows(EXPLORE_KIND_TITLES.water, waterRows(n === 1 ? 1 : 3, variant));
+  if (kind === 'melt') return meltRows(meltRowsOf(n, variant));
+  if (kind === 'senses') return sentenceRows(senseSay(n as 2 | 3, variant));
   if (kind === 'weather') {
-    if (n === 3) return sentenceRows(WEATHER_SAY);
-    return wordLook({ title: exploreTitle(item), instruction: 'Încercuiește cum este vremea când ai nevoie de lucrul din imagine.', choices: words(['CALD', 'FRIG']), rows: WARM_COLD.map(([picture, name, answer]) => ({ picture, name, answer })) });
+    if (n === 3) return sentenceRows(weatherSay(variant));
+    return wordLook({ title: exploreTitle(item), instruction: 'Încercuiește cum este vremea când ai nevoie de lucrul din imagine.', choices: words(['CALD', 'FRIG']), rows: warmColdRows(variant).map(([picture, name, answer]) => ({ picture, name, answer })) });
   }
-  if (kind === 'cover') return wordLook(COVER_SETS[n - 1]);
-  if (kind === 'tame') return wordLook(TAME_SETS[n - 1]);
-  if (kind === 'alive') return wordLook(ALIVE_SETS[n - 2]);
-  if (kind === 'food') return wordLook(FOOD_SETS[n - 1]);
-  if (kind === 'mat') return wordLook(MAT_SETS[n - 1]);
-  if (kind === 'recycle') return n === 3 ? sentenceRows(RECYCLE_SAY) : wordLook(RECYCLE_SETS[n - 1]);
-  if (kind === 'day') return n === 1 ? wordLook(DAY_SET) : sentenceRows(DAY_SAY[n - 2]);
-  return sentenceRows(n === 1 ? SPACE_DESCRIBE : SPACE_WHO);
+  if (kind === 'cover') return wordLook(coverSet(n, variant));
+  if (kind === 'tame') return wordLook(tameSet(n, variant));
+  if (kind === 'alive') return wordLook(aliveSet(n as 2 | 3, variant));
+  if (kind === 'food') return wordLook(foodSet(n, variant));
+  if (kind === 'mat') return wordLook(matSet(n, variant));
+  if (kind === 'recycle') return n === 3 ? sentenceRows(recycleSay(variant)) : wordLook(recycleSet(n as 1 | 2, variant));
+  if (kind === 'day') return n === 1 ? wordLook(daySet(variant)) : sentenceRows(daySay(n as 2 | 3, variant));
+  return sentenceRows(n === 1 ? spaceDescribe(variant) : spaceWho(variant));
 }
 
 function waveOps(cx: number, cy: number, w: number): DrawOp {
@@ -746,8 +841,8 @@ function waveOps(cx: number, cy: number, w: number): DrawOp {
 export interface ChoiceBox { x: number; y: number; w: number; h: number }
 
 /** Where the picture and the choices of each row go (`top`: the top of the activity area). */
-export function choiceLayout(item: string, top: number): { rows: { cy: number; pic: number; boxes: ChoiceBox[]; textY?: number }[]; picX: number } {
-  const { set, sentences } = choiceRows(item);
+export function choiceLayout(item: string, top: number, variant = currentVariant()): { rows: { cy: number; pic: number; boxes: ChoiceBox[]; textY?: number }[]; picX: number } {
+  const { set, sentences } = choiceRows(item, variant);
   const rowH = (BOTTOM - top) / set.rows.length;
   const pic = Math.min(24, rowH - 7);
   const picX = M + 9 + pic / 2 + 2;
@@ -779,7 +874,7 @@ function choicePage(config: WorksheetConfig, item: string, tier: Tier): PageOps 
     ops.push({ t: 'circle', cx: M + 4.5, cy: row.cy, r: 4, fill: SOFT, stroke: CELL_STROKE, strokeWidth: 0.5 });
     ops.push({ t: 'text', x: M + 4.5, y: row.cy + 1.5, text: String(i + 1), size: 4.2, fill: INK, weight: 'bold', align: 'center' });
     ops.push({ t: 'rect', x: lay.picX - row.pic / 2 - 2, y: row.cy - row.pic / 2 - 2, w: row.pic + 4, h: row.pic + 4, rx: 4, fill: PAPER, stroke: CELL_STROKE, strokeWidth: 0.5 });
-    ops.push(...iconOps(r.picture, lay.picX, row.cy, row.pic));
+    ops.push(...(item.startsWith('season:') ? seasonPictureOps(r.picture, lay.picX, row.cy, row.pic) : iconOps(r.picture, lay.picX, row.cy, row.pic)));
     if (sentences && row.textY !== undefined) {
       const s = sentences[i];
       ops.push({ t: 'text', x: row.boxes[0].x, y: row.textY, text: s, size: fitSize(s, 4.2, W - M - row.boxes[0].x), fill: INK, weight: 'bold' });
@@ -820,7 +915,7 @@ export function habitatLayout(top: number): TableLayout {
 
 function habitatPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const set = HABITAT_SETS[n - 1];
+  const set = habitatSet(n);
   const top = frame(ops, config, set.title, set.instruction, 'Fiecare animal are un singur mediu de viață în tabel. Primul rând este exemplul.');
   const t = habitatLayout(top);
   const w = t.firstW + t.colW * set.choices.length;
@@ -863,12 +958,14 @@ const GRID_COLS = 4;
 const GRID_ROWS = 3;
 
 /** Twelve pictures: the five of the season and seven of the other seasons, shuffled. */
-export function seasonGrid(n: number, top: number): GridPicture[] {
+export function seasonGrid(n: number, top: number, variant = currentVariant()): GridPicture[] {
   const season = gridSeason(n);
-  const rand = rng(seedOf(`season:${n}`));
+  const rand = rng(seedOf(vkey(`season:${n}`, variant)));
   const others = SEASONS.filter((s) => s !== season);
-  const mine = SEASON_THINGS[season].map(([picture, name]) => ({ picture, name, season }));
-  const rest = shuffle(others.flatMap((s) => SEASON_THINGS[s].map(([picture, name]) => ({ picture, name, season: s }))), rand);
+  // another variant: five of the season, from its longer list
+  const own = seasonPool(season, variant);
+  const mine = (variant === VARIANT_DEFAULT ? own : shuffle(own, rand).slice(0, 5)).map(([picture, name]) => ({ picture, name, season }));
+  const rest = shuffle(others.flatMap((s) => seasonPool(s, variant).map(([picture, name]) => ({ picture, name, season: s }))), rand);
   // at least two of each other season, then any
   const picked = others.flatMap((s) => rest.filter((r) => r.season === s).slice(0, 2));
   for (const r of rest) if (picked.length < 7 && !picked.includes(r)) picked.push(r);
@@ -877,6 +974,14 @@ export function seasonGrid(n: number, top: number): GridPicture[] {
   const ch = (BOTTOM - top) / GRID_ROWS;
   const size = Math.min(34, cw - 14, ch - 14);
   return all.map((p, i) => ({ ...p, cx: M + (i % GRID_COLS + 0.5) * cw, cy: top + (Math.floor(i / GRID_COLS) + 0.5) * ch, size }));
+}
+
+/** The leaves that say „autumn” by their colour alone (a maple leaf is green all summer): in colour on an outline sheet too. */
+const AUTUMN_LEAVES = new Set(['🍂', '🍁']);
+
+/** A picture of the seasons sheets (picture-style.ts: the autumn leaves keep their colour). */
+function seasonPictureOps(picture: string, cx: number, cy: number, size: number): DrawOp[] {
+  return AUTUMN_LEAVES.has(picture) ? inColour(() => iconOps(picture, cx, cy, size)) : iconOps(picture, cx, cy, size);
 }
 
 function gridPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
@@ -888,7 +993,7 @@ function gridPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ch = (BOTTOM - top - 2) / GRID_ROWS;
   grid.forEach((p) => {
     ops.push({ t: 'rect', x: p.cx - cw / 2 + 2, y: p.cy - ch / 2 + 2, w: cw - 4, h: ch - 4, rx: 4, fill: PAPER, stroke: CELL_STROKE, strokeWidth: 0.5 });
-    ops.push(...iconOps(p.picture, p.cx, p.cy, p.size));
+    ops.push(...seasonPictureOps(p.picture, p.cx, p.cy, p.size));
   });
   const first = grid.find((p) => p.season === season)!;
   const r = first.size / 2 + 4;
@@ -905,8 +1010,8 @@ const CIRCLE_SETS: Record<string, CircleSet> = { 'water:2': WATER_WHERE, 'alive:
 export interface CirclePicture { picture: string; name: string; yes: boolean; cx: number; cy: number; size: number }
 
 /** The twelve pictures of a grid, shuffled, with their places. */
-export function circleGrid(item: string, top: number): CirclePicture[] {
-  const all = shuffle(CIRCLE_SETS[item].pictures, rng(seedOf(item)));
+export function circleGrid(item: string, top: number, variant = currentVariant()): CirclePicture[] {
+  const all = shuffle(circleSetOf(item as 'water:2' | 'alive:1', variant).pictures, rng(seedOf(vkey(item, variant))));
   const cw = (W - 2 * M) / GRID_COLS;
   const ch = (BOTTOM - top) / GRID_ROWS;
   const size = Math.min(34, cw - 14, ch - 14);
@@ -994,15 +1099,15 @@ export function stageOps(pic: string, cx: number, cy: number, size: number): Dra
 export interface CycleRow { cycle: Cycle; /** `order[i]`: the stage drawn at place i, left to right. */ order: number[]; cells: { x: number; y: number; w: number; h: number; box: { x: number; y: number; s: number } }[] }
 
 /** Three rows of four pictures, each row in another order than its own. */
-export function cycleLayout(n: number, top: number): CycleRow[] {
-  const set = CYCLE_SETS[n - 1];
+export function cycleLayout(n: number, top: number, variant = currentVariant()): CycleRow[] {
+  const set = cycleSet(n, variant);
   const rowH = (BOTTOM - top - 2) / set.length;
   const gap = 5;
   const x0 = M + 12;
   const w = (W - M - x0 - 3 * gap) / 4;
   return set.map((cycle, r) => {
     const y = top + 2 + r * rowH;
-    const order = derangement(4, rng(seedOf(`cycle:${n}:${r}`)));
+    const order = derangement(4, rng(seedOf(vkey(`cycle:${n}:${r}`, variant))));
     return { cycle, order, cells: order.map((_, i) => ({ x: x0 + i * (w + gap), y: y + 3, w, h: rowH - 6, box: { x: x0 + i * (w + gap) + w / 2 - 6, y: y + rowH - 3 - 15, s: 12 } })) };
   });
 }
@@ -1063,12 +1168,20 @@ export function obsGrid(n: number, top: number): ObsGrid {
 function obsPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
   const title = exploreTitle(`obs:${n}`);
+  // another variant: other days to count, another question and drawing; the diary of another seed
+  const ov = obsVariant(n);
   if (n === 3) {
-    const top = frame(ops, config, title, 'Pune o sămânță în pământ, ud-o și desenează ce vezi în zilele scrise.', 'Numără de fiecare dată frunzele. Planta are nevoie de apă, de lumină și de căldură.');
-    ops.push({ t: 'text', x: M, y: top + 7, text: 'Am pus în pământ o sămânță de', size: 4.4, fill: INK, weight: 'bold' });
-    ops.push({ t: 'line', x1: M + 72, y1: top + 8, x2: W - M, y2: top + 8, stroke: WRITE_LINE, strokeWidth: 0.4 });
+    const seed = ov.seed;
+    const sow = seed?.many ? 'Pune semințele în pământ, udă-le și desenează ce vezi în zilele scrise.' : 'Pune o sămânță în pământ, ud-o și desenează ce vezi în zilele scrise.';
+    const top = frame(ops, config, title, sow, 'Numără de fiecare dată frunzele. Planta are nevoie de apă, de lumină și de căldură.');
+    if (seed) ops.push({ t: 'text', x: M, y: top + 7, text: seed.text, size: 4.4, fill: INK, weight: 'bold' });
+    else {
+      ops.push({ t: 'text', x: M, y: top + 7, text: 'Am pus în pământ o sămânță de', size: 4.4, fill: INK, weight: 'bold' });
+      ops.push({ t: 'line', x1: M + 72, y1: top + 8, x2: W - M, y2: top + 8, stroke: WRITE_LINE, strokeWidth: 0.4 });
+    }
     const g = obsGrid(n, top);
-    PLANT_LOG.forEach((label, i) => {
+    const log = seed ? seed.days.map((d, i) => (i ? `Ziua ${d}` : `Ziua ${d}: am semănat`)) : PLANT_LOG;
+    log.forEach((label, i) => {
       const x = g.x + (i % 2) * g.cw + (i % 2 ? 3 : 0);
       const y = g.y + Math.floor(i / 2) * g.ch;
       const w = g.cw - 3;
@@ -1111,12 +1224,14 @@ function obsPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   ops.push({ t: 'text', x: M, y: y + 3, text: 'Semnele vremii', size: 4.2, fill: INK, weight: 'bold' });
   weatherLegend(ops, y + 6, legendH);
   y += 6 + legendH + 12;
-  let x = countLine(ops, M, y, 'Zile cu soare:', 16) + 8;
-  x = countLine(ops, x, y, 'Zile cu ploaie:', 16) + 8;
-  countLine(ops, x, y, 'Zile cu vânt:', 16);
+  let x = M;
+  ov.counts.forEach((label, k) => {
+    x = countLine(ops, x, y, label, 16) + 8;
+    if (k === 2) x = M;
+  });
   if (n === 1) {
-    countLine(ops, M, y + 13, 'Cum a fost vremea cel mai des?', 80);
-    ops.push({ t: 'text', x: M, y: y + 27, text: 'Desenează cum te-ai îmbrăcat într-o zi din această săptămână.', size: 4.2, fill: INK, weight: 'bold' });
+    countLine(ops, M, y + 13, ov.question, Math.min(80, W - 2 * M - ov.question.length * 4.2 * 0.56 - 2));
+    ops.push({ t: 'text', x: M, y: y + 27, text: ov.drawing, size: currentVariant() === VARIANT_DEFAULT ? 4.2 : fitSize(ov.drawing, 4.2, W - 2 * M), fill: INK, weight: 'bold' });
     ops.push({ t: 'rect', x: M, y: y + 31, w: W - 2 * M, h: BOTTOM - y - 31, rx: 4, fill: PAPER, stroke: INK, strokeWidth: 0.45 });
   }
   adultNote(ops, 'Vorbiți în fiecare zi despre vreme: ce se vede pe cer, dacă este cald sau frig, cum ne îmbrăcăm.');
@@ -1143,7 +1258,7 @@ export function exploreKeySection(item: string): KeySection | null {
   }
   if (isMatchItem(kind, n)) return { title, entries: matchSet(item).set.names, perLine: 2, numbered: true };
   if (kind === 'habitat') {
-    const set = HABITAT_SETS[n - 1];
+    const set = habitatSet(n);
     const word = proper;
     return { title, entries: set.rows.map((r) => `${r.name} – ${word(set.choices[r.answer].label)}`), perLine: 2, numbered: true };
   }

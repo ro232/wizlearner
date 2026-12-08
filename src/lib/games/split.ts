@@ -1,6 +1,6 @@
 import type { PhonoWord } from '@/lib/worksheet/phonology';
 import type { Level } from './catalog';
-import { makeRng, sample } from './rng';
+import { NO_RECENT, pickFresh, unlike, wordKeys, type Recent } from './recent';
 import { GAME_WORDS } from './words';
 
 /**
@@ -105,13 +105,15 @@ export function splitLayout(letters: number, width: number, breaks: readonly num
   return best!;
 }
 
-export function splitRound(level: Level, seed: number, size = SPLIT_ROUND): SplitItem[] {
-  const rng = makeRng(seed);
-  return sample(SPLIT_WORDS[level], size, rng).map((w) => ({
-    word: w.word,
-    picture: w.picture,
-    syllables: [...w.syllables],
-    letters: [...w.word],
-    breaks: breaksOf(w.syllables),
-  }));
+/** A session: words not seen in the last sessions of the level first, and none of the last sessions again (games/recent.ts). */
+export function splitRound(level: Level, seed: number, recent: Recent = NO_RECENT, size = SPLIT_ROUND): SplitItem[] {
+  return unlike(seed, recent, wordKeys, (rng, noise) =>
+    pickFresh(SPLIT_WORDS[level], size, (w) => w.word, recent, rng, noise).map((w) => ({
+      word: w.word,
+      picture: w.picture,
+      syllables: [...w.syllables],
+      letters: [...w.word],
+      breaks: breaksOf(w.syllables),
+    })),
+  );
 }

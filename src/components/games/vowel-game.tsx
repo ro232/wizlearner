@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
-import { VOWEL_LEVELS, vowelGrid, vowelRound, type FallingLetter } from '@/lib/games/rounds';
-import { Feedback, Tick, primaryButton, secondaryButton, type GameProps } from './ui';
+import { VOWEL_LEVELS, vowelGrid, vowelKeys, vowelRound, type FallingLetter } from '@/lib/games/rounds';
+import { Feedback, Tick, primaryButton, secondaryButton, useRound, type GameProps } from './ui';
 import styles from './games.module.css';
 
 /**
@@ -29,8 +29,9 @@ interface Live extends FallingLetter {
   nudge: number;
 }
 
-function FallingVowels({ level, seed, options, onFinish }: GameProps) {
-  const letters = useMemo(() => vowelRound(level, seed), [level, seed]);
+function FallingVowels({ level, seed, options, recent, onRound, onFinish }: GameProps) {
+  const letters = useMemo(() => vowelRound(level, seed, recent), [level, seed, recent]);
+  useRound(letters, vowelKeys, onRound);
   const total = letters.filter((l) => l.vowel).length;
   const speed = typeof options.speed === 'number' ? options.speed : 1;
   const fallMs = (FALL_S[level] / speed) * 1000;
@@ -172,8 +173,9 @@ function FallingVowels({ level, seed, options, onFinish }: GameProps) {
   );
 }
 
-function VowelGrid({ level, seed, onFinish }: GameProps) {
-  const cells = useMemo(() => vowelGrid(level, seed), [level, seed]);
+function VowelGrid({ level, seed, recent, onRound, onFinish }: GameProps) {
+  const cells = useMemo(() => vowelGrid(level, seed, recent), [level, seed, recent]);
+  useRound(cells, vowelKeys, onRound);
   const total = cells.filter((c) => c.vowel).length;
   const [found, setFound] = useState<number[]>([]);
   const [nudged, setNudged] = useState<{ i: number; n: number } | null>(null);

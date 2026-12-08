@@ -32,7 +32,7 @@ export default function TermsPage() {
       </ul>
 
       <h2>Imagini</h2>
-      <p>Imaginile de lângă cuvinte provin din Twemoji (licență CC-BY 4.0). Atribuirea apare în caiete și pe site și trebuie păstrată.</p>
+      <p>Imaginile de lângă cuvinte provin din Twemoji (licență CC-BY 4.0). Variantele în contur, de colorat, sunt adaptate de noi din aceste imagini. Atribuirea apare în caiete, pe fișele cu imagini în contur și pe site și trebuie păstrată.</p>
 
       <h2>Coduri de acces</h2>
       <p>Un cod de acces se poate activa o singură dată, pe un singur cont. Nu poate fi transferat după activare.</p>

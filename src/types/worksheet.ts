@@ -150,6 +150,11 @@ export interface WorksheetConfig {
    * (the sheets as they always were). Only the operator changes, never a „·” separator in a title or footer.
    */
   mulSign?: 'x';
+  /**
+   * „Imaginile” (hints/picture-style.ts): 'outline' prints every picture of the sheet as a black outline to colour in
+   * (it also saves ink); unset or 'color', the colour pictures (the sheets as they always were).
+   */
+  pictureStyle?: 'color' | 'outline';
   /** Clock sheets: ore fixe, also half hours (unset), also quarters, every 5 minutes. */
   mathClock?: 'hour' | 'half' | 'quarter' | 'five';
   /** Print the curriculum competence of the sheet for this class (grădiniță, CP, I, II); unset = no label. */

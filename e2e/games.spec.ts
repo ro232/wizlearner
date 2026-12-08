@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { expectNoSidewaysScroll, watchErrors } from './helpers';
-import { PHONO_WORDS } from '../src/lib/worksheet/phonology';
+import { GAME_WORDS } from '../src/lib/games/words';
 import { GAMES } from '../src/lib/games/catalog';
 
 /**
@@ -86,7 +86,7 @@ test.describe('Jocuri pe ecran', () => {
     await expect(game).toBeVisible();
     await expectNoSidewaysScroll(page);
     const word = (await game.getAttribute('data-word'))!;
-    const syllables = PHONO_WORDS.find((w) => w.word === word)!.syllables;
+    const syllables = GAME_WORDS.find((w) => w.word === word)!.syllables;
     expect(syllables.length).toBe(2);
     for (const s of syllables) await page.locator(`[data-tile="${s}"]:not([disabled])`).first().click();
     await expect(page.locator('[data-slots]')).toContainText(syllables.join(''));
@@ -145,7 +145,7 @@ test.describe('Jocuri pe ecran', () => {
     await expect(game).toBeVisible();
     await expectNoSidewaysScroll(page);
     const word = (await game.getAttribute('data-word'))!;
-    const syllables = PHONO_WORDS.find((w) => w.word === word)!.syllables;
+    const syllables = GAME_WORDS.find((w) => w.word === word)!.syllables;
     expect(syllables.length).toBe(2);
     await page.locator(`[data-gap="${[...syllables[0]].length}"]`).click();
     await expect(page.locator('[data-split]')).toHaveText(syllables.join('-'));
@@ -159,7 +159,7 @@ test.describe('Jocuri pe ecran', () => {
     await start(page, '/joaca/desparte');
     const game = page.locator('[data-split-game]');
     const word = (await game.getAttribute('data-word'))!;
-    const syllables = PHONO_WORDS.find((w) => w.word === word)!.syllables;
+    const syllables = GAME_WORDS.find((w) => w.word === word)!.syllables;
     const right = [...syllables[0]].length;
     const wrong = right === 1 ? 2 : 1;
     await page.locator(`[data-gap="${wrong}"]`).click();

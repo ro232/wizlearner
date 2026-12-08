@@ -1,6 +1,7 @@
 import type { PhonoWord } from '@/lib/worksheet/phonology';
 import type { Level } from './catalog';
-import { makeRng, sample, shuffle, type Rng } from './rng';
+import { shuffle, type Rng } from './rng';
+import { NO_RECENT, pickFresh, unlike, wordKeys, type Recent } from './recent';
 import { GAME_WORDS } from './words';
 
 /**
@@ -70,12 +71,14 @@ function distractorsFor(letters: string[], s: SpellSettings, rng: Rng): string[]
   return out;
 }
 
-export function spellRound(level: Level, seed: number, size = SPELL_ROUND): SpellItem[] {
-  const rng = makeRng(seed);
+/** A session: words not seen in the last sessions of the level first, and none of the last sessions again (games/recent.ts). */
+export function spellRound(level: Level, seed: number, recent: Recent = NO_RECENT, size = SPELL_ROUND): SpellItem[] {
   const s = SPELL_LEVELS[level];
-  return sample(SPELL_WORDS[level], size, rng).map((w) => {
-    const letters = [...w.word];
-    const keys = shuffle([...new Set(letters.slice(s.given)), ...distractorsFor(letters, s, rng)], rng);
-    return { word: w.word, picture: w.picture, letters, given: s.given, keys };
-  });
+  return unlike(seed, recent, wordKeys, (rng, noise) =>
+    pickFresh(SPELL_WORDS[level], size, (w) => w.word, recent, rng, noise).map((w) => {
+      const letters = [...w.word];
+      const keys = shuffle([...new Set(letters.slice(s.given)), ...distractorsFor(letters, s, rng)], rng);
+      return { word: w.word, picture: w.picture, letters, given: s.given, keys };
+    }),
+  );
 }

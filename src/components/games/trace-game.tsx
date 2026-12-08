@@ -4,10 +4,10 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointer
 import { clsx } from 'clsx';
 import type { Pt } from '@/lib/glyphs/types';
 import { polylineD } from '@/lib/glyphs/animation';
-import { traceRound } from '@/lib/games/rounds';
+import { traceKeys, traceRound } from '@/lib/games/rounds';
 import { traceLetter } from '@/lib/games/trace-targets';
 import { LETTER_GOOD, pathLength, retryHint, scoreStroke, strokeAccepted, weightedPrecision, type TraceTolerance } from '@/lib/games/trace-score';
-import { Feedback, RoundProgress, Tick, prefersReducedMotion, primaryButton, secondaryButton, type GameProps } from './ui';
+import { Feedback, RoundProgress, Tick, prefersReducedMotion, primaryButton, secondaryButton, useRound, type GameProps } from './ui';
 import styles from './games.module.css';
 
 /**
@@ -55,9 +55,10 @@ function arrowHead(pts: Pt[]): string | null {
   return [tip, { x: back.x - uy * w, y: back.y + ux * w }, { x: back.x + uy * w, y: back.y - ux * w }].map((p) => `${p.x},${p.y}`).join(' ');
 }
 
-export default function TraceGame({ level, seed, options, onFinish }: GameProps) {
-  const chosen = Array.isArray(options.letters) ? (options.letters as string[]) : ['A'];
-  const letters = useMemo(() => traceRound(chosen, seed), [chosen, seed]);
+export default function TraceGame({ level, seed, options, recent, onRound, onFinish }: GameProps) {
+  const chosen = useMemo(() => (Array.isArray(options.letters) ? (options.letters as string[]) : ['A']), [options.letters]);
+  const letters = useMemo(() => traceRound(chosen, seed, recent), [chosen, seed, recent]);
+  useRound(letters, traceKeys, onRound);
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<LetterResult[]>([]);
   const char = letters[index];

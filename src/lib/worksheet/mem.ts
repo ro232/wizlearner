@@ -26,8 +26,8 @@ import { times } from './mul-sign';
  *
  * „Altă variantă” (variant.ts): the first variant of every item is the sheet as it was written (the
  * constants below); the others are drawn by the `…Set(n, variant)` functions from the pools next to
- * them, under the rules their comments give. „Plan de lucru” and „Ce se întâmplă dacă…?” are each one
- * authored experiment: they have no other variant.
+ * them, under the rules their comments give. „Plan de lucru” and „Ce se întâmplă dacă…?” draw the experiments and
+ * the sentences of their other variants from plan-sets.ts.
  */
 
 export type MemKind = 'terms' | 'place' | 'coord' | 'sides' | 'solid' | 'regular' | 'sort2' | 'plan' | 'cause' | 'around' | 'pict' | 'more';

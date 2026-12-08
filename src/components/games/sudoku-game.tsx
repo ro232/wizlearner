@@ -3,9 +3,9 @@
 import { useMemo, useState } from 'react';
 import { clsx } from 'clsx';
 import type { GameLevel } from '@/lib/games/catalog';
-import { clashes, peersOf, sudokuPuzzle } from '@/lib/games/sudoku';
+import { clashes, peersOf, sudokuKeys, sudokuPuzzle } from '@/lib/games/sudoku';
 import { Picture, usePictures } from './pictures';
-import { Feedback, Tick, primaryButton, type GameProps } from './ui';
+import { Feedback, Tick, primaryButton, useRound, type GameProps } from './ui';
 import styles from './games.module.css';
 
 /**
@@ -16,8 +16,10 @@ import styles from './games.module.css';
  * a cell the right picture glows. Done well = a cell filled at the first try.
  */
 
-export default function SudokuGame({ level, seed, onFinish }: GameProps<GameLevel>) {
-  const { size, puzzle, solution, pictures: set } = useMemo(() => sudokuPuzzle(level, seed), [level, seed]);
+export default function SudokuGame({ level, seed, recent, onRound, onFinish }: GameProps<GameLevel>) {
+  const square = useMemo(() => sudokuPuzzle(level, seed, recent), [level, seed, recent]);
+  useRound(square, sudokuKeys, onRound);
+  const { size, puzzle, solution, pictures: set } = square;
   // 4 × 4 has 2 × 2 boxes too; 3 × 3 only rows and columns
   const boxes = size === 4;
   const pictures = usePictures();

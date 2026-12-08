@@ -45,6 +45,14 @@ export function isExploreItem(item: string): boolean {
   return !!m && m[1] in EXPLORE_SETS && Number(m[2]) <= EXPLORE_SETS[m[1] as ExploreKind];
 }
 
+/**
+ * „Altă variantă” (variant.ts): every „Explorarea mediului” sheet (explore-sets.ts), and the experiments of „Plan de
+ * lucru” and „Ce se întâmplă dacă…?” (plan-sets.ts). Here, in a file without imports, so that variant.ts can ask.
+ */
+export function hasMediuVariants(item: string): boolean {
+  return isExploreItem(item) || /^(plan|cause):[12]$/.test(item);
+}
+
 // ───────────────────────── labelling: plant, body ─────────────────────────
 
 /** The parts as they are written in the boxes and the word bank. */
