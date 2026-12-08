@@ -1,4 +1,5 @@
 import type { WorksheetConfig } from '@/types';
+import { hasMediuVariants } from './explore';
 import { hasReadingVariants } from './reading';
 import { hasSubjectVariants } from './subjects';
 
@@ -64,6 +65,7 @@ const SIR_VARIANT_ITEM = /^sirimg:[1-6]$/;
 
 export function hasVariants(item: string): boolean {
   if (FISE2_VARIANT_ITEM.test(item) || SIR_VARIANT_ITEM.test(item)) return true;
+  if (hasMediuVariants(item)) return true;
   if (hasReadingVariants(item)) return true;
   if (hasSubjectVariants(item)) return true;
   return VARIANT_ITEM.test(item);
