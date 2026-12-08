@@ -1,6 +1,7 @@
 import type { DrawOp, PageOps } from '@/lib/glyphs/types';
 import type { Tier, WorksheetConfig } from '@/types';
 import { iconOps } from '@/lib/hints/icons';
+import { currentPictureStyle } from '@/lib/hints/picture-style';
 import { INK, MUTED, PAPER } from './rows';
 import type { KeyExtra, KeySection } from './answer-key';
 import { BOTTOM, CELL_STROKE, H, M, SOFT, W, adultNote, fitSize, footer, frame, textRoom } from './page-kit';
@@ -92,7 +93,9 @@ function sudokuPage(config: WorksheetConfig, sheet: SudokuSheet, tier: Tier): Pa
     ops.push({ t: 'text', x: M + 5, y: top + 10, text: label, size: 4.2, fill: INK, weight: 'bold' });
     const x0 = M + 5 + textRoom(label, 4.2) + 6;
     pictures.forEach((pic, i) => ops.push(...iconOps(pic, x0 + 5 + i * 16, top + 8.5, 11)));
-    ops.push({ t: 'text', x: W - M - 5, y: top + 10, text: 'Poți și să colorezi căsuța cu culoarea imaginii.', size: fitSize('Poți și să colorezi căsuța cu culoarea imaginii.', 3.2, W - 2 * M - (x0 + pictures.length * 16 - M) - 8), fill: MUTED, align: 'right' });
+    // on an outline sheet (picture-style.ts) the pictures have no colour yet: the child gives each one a colour first
+    const tip = currentPictureStyle() === 'outline' ? 'Colorează imaginile, apoi căsuțele cu aceleași culori.' : 'Poți și să colorezi căsuța cu culoarea imaginii.';
+    ops.push({ t: 'text', x: W - M - 5, y: top + 10, text: tip, size: fitSize(tip, 3.2, W - 2 * M - (x0 + pictures.length * 16 - M) - 8), fill: MUTED, align: 'right' });
     top += 19;
   }
   const gap = 16;

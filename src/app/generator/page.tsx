@@ -21,7 +21,7 @@ import { PaywallModal } from '@/components/worksheet/paywall-modal';
 import { hasStoredSheet, useWorksheetStore } from '@/stores/worksheet-store';
 import { DEFAULT_CONFIG, type WorksheetConfig } from '@/types';
 import { generateWorksheetPDF, printWorksheetPDF } from '@/lib/pdf/actions';
-import { countWorksheetPages, hasContent } from '@/lib/worksheet/layout';
+import { hasContent, worksheetSummary } from '@/lib/worksheet/layout';
 import { configForSaving, defaultSheetName } from '@/lib/worksheet/saved';
 import { useAuth } from '@/hooks/use-auth';
 import { useDownload } from '@/hooks/use-download';
@@ -80,8 +80,9 @@ export default function GeneratorPage() {
     else toast(`Salvată în cont: ${name}`);
   };
 
-  const { empty, pages } = useMemo(
-    () => ({ empty: !hasContent(config, tier), pages: countWorksheetPages(config, tier) }),
+  // one build for the page count and for whether the sheet has pictures („Imaginile” is shown only then)
+  const { empty, pages, pictures } = useMemo(
+    () => ({ empty: !hasContent(config, tier), ...worksheetSummary(config, tier) }),
     [config, tier],
   );
 
@@ -515,7 +516,7 @@ export default function GeneratorPage() {
           </section>
 
           <section aria-label="Setări" className="order-2 lg:order-1 lg:w-[46%]">
-            <GeneratorControls onShowPaywall={() => setShowPaywall(true)} pages={empty ? 0 : pages} />
+            <GeneratorControls onShowPaywall={() => setShowPaywall(true)} pages={empty ? 0 : pages} pictures={empty ? false : pictures} />
           </section>
         </div>
       </main>

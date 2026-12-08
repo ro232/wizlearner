@@ -3,8 +3,9 @@
 import { useMemo, useState } from 'react';
 import { clsx } from 'clsx';
 import { syllableRound } from '@/lib/games/rounds';
+import { wordKeys } from '@/lib/games/recent';
 import { Picture, usePictures } from './pictures';
-import { Feedback, RoundProgress, Tick, primaryButton, type GameProps } from './ui';
+import { Feedback, RoundProgress, Tick, primaryButton, useRound, type GameProps } from './ui';
 import styles from './games.module.css';
 
 /**
@@ -14,8 +15,9 @@ import styles from './games.module.css';
  * was built without a wrong tap.
  */
 
-export default function SyllableGame({ level, seed, onFinish }: GameProps) {
-  const items = useMemo(() => syllableRound(level, seed), [level, seed]);
+export default function SyllableGame({ level, seed, recent, onRound, onFinish }: GameProps) {
+  const items = useMemo(() => syllableRound(level, seed, recent), [level, seed, recent]);
+  useRound(items, wordKeys, onRound);
   const pictures = usePictures();
   const [index, setIndex] = useState(0);
   const [placed, setPlaced] = useState<number[]>([]); // tile indexes, in order

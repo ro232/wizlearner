@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { clsx } from 'clsx';
-import { clockRound, clockWords, digital, handsWords, hourAngle, minuteAngle, type ClockTime } from '@/lib/games/clock';
-import { Feedback, RoundProgress, Tick, primaryButton, type GameProps } from './ui';
+import { clockKeys, clockRound, clockWords, digital, handsWords, hourAngle, minuteAngle, type ClockTime } from '@/lib/games/clock';
+import { Feedback, RoundProgress, Tick, primaryButton, useRound, type GameProps } from './ui';
 import styles from './games.module.css';
 
 /**
@@ -53,8 +53,9 @@ export function ClockFace({ time, className }: { time: ClockTime; className?: st
   );
 }
 
-export default function ClockGame({ level, seed, onFinish }: GameProps) {
-  const items = useMemo(() => clockRound(level, seed), [level, seed]);
+export default function ClockGame({ level, seed, recent, onRound, onFinish }: GameProps) {
+  const items = useMemo(() => clockRound(level, seed, recent), [level, seed, recent]);
+  useRound(items, clockKeys, onRound);
   const [index, setIndex] = useState(0);
   const [tried, setTried] = useState<number[]>([]);
   const [found, setFound] = useState(false);

@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { clsx } from 'clsx';
-import { memoryRound } from '@/lib/games/memory';
+import { memoryKeys, memoryRound } from '@/lib/games/memory';
 import { Picture, usePictures } from './pictures';
-import { Feedback, Tick, primaryButton, type GameProps } from './ui';
+import { Feedback, Tick, primaryButton, useRound, type GameProps } from './ui';
 import styles from './games.module.css';
 
 /**
@@ -16,8 +16,9 @@ import styles from './games.module.css';
 
 const BACK_AFTER = 1300;
 
-export default function MemoryGame({ level, seed, onFinish }: GameProps) {
-  const cards = useMemo(() => memoryRound(level, seed), [level, seed]);
+export default function MemoryGame({ level, seed, recent, onRound, onFinish }: GameProps) {
+  const cards = useMemo(() => memoryRound(level, seed, recent), [level, seed, recent]);
+  useRound(cards, memoryKeys, onRound);
   const pictures = usePictures();
   const [open, setOpen] = useState<number[]>([]);
   const [matched, setMatched] = useState<number[]>([]);

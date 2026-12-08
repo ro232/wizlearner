@@ -1,16 +1,19 @@
 import type { DrawOp, PageOps, Pt } from '@/lib/glyphs/types';
 import type { Tier, WorksheetConfig } from '@/types';
 import { iconOps, silhouetteOps } from '@/lib/hints/icons';
+import { inColour } from '@/lib/hints/picture-style';
 import { INK, MUTED, PAPER, guideOps, starPoints } from './rows';
 import type { KeySection } from './answer-key';
 import { BOTTOM, CELL_STROKE, H, M, SOFT, W, adultNote, derangement, exampleLine, exampleRing, exampleTag, fitSize, footer, frame, rng, seedOf, shuffle, textRoom } from './page-kit';
 import { rulingOps } from './reading-pages';
 import { treeOps } from './explore-pages';
 import {
-  BOOK_FORMS, BOOK_LEVELS, CLR_KINDS, CLR_SETS, COMPOSED_SIGNS, DRAWN_SIGNS, LISTEN_LEVELS, LISTEN_SETS, MESSAGE_SETS, NOTE_SETS, SIGN_CONTEXT_SETS, SIGN_MATCH,
-  SIGN_SET_LEVELS, STORIES, STORY_NAMES, WRITTEN_SETS, isClrItem,
-  type ClrKind, type ClrLevel, type DrawnSign, type ListenOption, type MessageSet, type Panel, type SignFrame,
+  BOOK_FORMS, BOOK_LEVELS, CLR_KINDS, CLR_SETS, COMPOSED_SIGNS, DRAWN_SIGNS, LISTEN_LEVELS, MESSAGE_SETS, NOTE_SETS, SIGN_MATCH,
+  SIGN_SET_LEVELS, STORY_NAMES, isClrItem,
+  type ClrKind, type ClrLevel, type DrawnSign, type ListenOption, type ListenQuestion, type MessageSet, type Panel, type SignFrame,
 } from './clr';
+import { bookCardOf, bookLogOf, listenOf, messageOf, noteOf, signContextOf, signMatchOf, storyOf, writtenOf, type BookRating } from './clr-variants';
+import { currentVariant, vkey } from './variant';
 
 /**
  * The „Comunicare” sheets that fill the gaps of the programme: full pages in the „Jocuri” category
@@ -102,8 +105,8 @@ export interface StoryLayout {
   titleTop: number;
 }
 
-export function storyLayout(n: number, top: number): StoryLayout {
-  const rand = rng(seedOf(`story:${n}`));
+export function storyLayout(n: number, top: number, variant = currentVariant()): StoryLayout {
+  const rand = rng(seedOf(vkey(`story:${n}`, variant)));
   const order = derangement(4, rand);
   const titles = shuffle([0, 1, 2], rand);
   const gap = 8;
@@ -175,6 +178,18 @@ function panelOps(p: Panel, x: number, y: number, w: number): DrawOp[] {
       for (const k of [-6, -1, 4]) ops.push({ t: 'line', x1: body.x - 4.6 * s, y1: body.y + k * s, x2: body.x + 4.6 * s, y2: body.y + (k + 1.5) * s, stroke: '#558B2F', strokeWidth: 0.3 });
     }
     if (e.kind === 'tree') ops.push(...treeOps(e.season ?? 'vara', at(e.x, e.y).x, at(e.x, e.y).y, e.s * s));
+    if (e.kind === 'egg') {
+      // a painted egg, a little narrower at the top
+      const c = at(e.x, e.y);
+      const rx = e.s * 0.36 * s;
+      const ry = e.s * 0.5 * s;
+      const egg = Array.from({ length: 28 }, (_, i) => {
+        const a = (i / 28) * 2 * Math.PI;
+        const sin = Math.sin(a);
+        return { x: c.x + rx * Math.cos(a) * (sin < 0 ? 0.86 : 1), y: c.y + ry * sin };
+      });
+      ops.push({ t: 'polygon', points: egg, fill: e.colour ?? '#D32F2F', stroke: '#5D2A1A', strokeWidth: 0.3 });
+    }
   }
   for (const pc of p.pics) ops.push(...iconOps(pc.e, at(pc.x, pc.y).x, at(pc.x, pc.y).y, pc.s * s));
   ops.push({ t: 'rect', x, y, w, h, rx: 3, stroke: INK, strokeWidth: 0.5 });
@@ -183,7 +198,7 @@ function panelOps(p: Panel, x: number, y: number, w: number): DrawOp[] {
 
 function storyPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const story = STORIES[n - 1];
+  const story = storyOf(n);
   const top = frame(ops, config, CLR_KIND_TITLES.story, 'Scrie în fiecare căsuță ce se întâmplă întâi, apoi, la sfârșit: 1, 2, 3, 4.', 'Privește imaginile și spune povestea. Căsuța cu 1 este exemplul.');
   const lay = storyLayout(n, top);
   lay.panels.forEach((pl, i) => {
@@ -237,7 +252,7 @@ function octagon(cx: number, cy: number, r: number): Pt[] {
 }
 
 const CODE_COLOURS: Partial<Record<SignFrame, string>> = { yellow: '#FFD600', orange: '#FB8C00', red: '#E53935' };
-const BIN_COLOURS: Partial<Record<SignFrame, [string, string]>> = { 'bin-yellow': ['#FBC02D', '#C49000'], 'bin-blue': ['#1E88E5', '#0D47A1'], 'bin-green': ['#43A047', '#1B5E20'] };
+const BIN_COLOURS: Partial<Record<SignFrame, [string, string]>> = { 'bin-yellow': ['#FBC02D', '#C49000'], 'bin-blue': ['#1E88E5', '#0D47A1'], 'bin-green': ['#43A047', '#1B5E20'], 'bin-brown': ['#8D6E63', '#4E342E'] };
 
 /** A sign made of a frame around a picture (COMPOSED_SIGNS), `size` mm across, centred on (cx, cy). */
 function composedOps(frame: SignFrame, e: string, cx: number, cy: number, size: number): DrawOp[] {
@@ -289,8 +304,16 @@ function composedOps(frame: SignFrame, e: string, cx: number, cy: number, size: 
   ];
 }
 
-/** A sign, `size` mm across, centred on (cx, cy): drawn (DRAWN_SIGNS), a frame around a picture, or a Twemoji picture. */
+/**
+ * A sign, `size` mm across, centred on (cx, cy): drawn (DRAWN_SIGNS), a frame around a picture, or a Twemoji picture.
+ * Always in colour, on an outline sheet too (picture-style.ts): a sign is known by its colours (the red ring, the
+ * blue disc, the yellow diamond), and the answers name them.
+ */
 export function signOps(sign: string, cx: number, cy: number, size: number): DrawOp[] {
+  return inColour(() => signOpsInColour(sign, cx, cy, size));
+}
+
+function signOpsInColour(sign: string, cx: number, cy: number, size: number): DrawOp[] {
   const composed = COMPOSED_SIGNS[sign];
   if (composed) return composedOps(composed.frame, composed.e, cx, cy, size);
   if (!(DRAWN_SIGNS as readonly string[]).includes(sign)) return iconOps(sign, cx, cy, size);
@@ -416,10 +439,10 @@ export interface SignMatchLayout {
   dotR: (i: number) => Pt;
 }
 
-export function signMatchLayout(n: number, top: number): SignMatchLayout {
-  const rows = SIGN_MATCH[n].length;
+export function signMatchLayout(n: number, top: number, variant = currentVariant()): SignMatchLayout {
+  const rows = signMatchOf(n, variant).length;
   const rowH = (BOTTOM - top - 2) / rows;
-  const order = derangement(rows, rng(seedOf(`sign:${n}`)));
+  const order = derangement(rows, rng(seedOf(vkey(`sign:${n}`, variant))));
   const cardW = 74;
   return {
     order,
@@ -432,7 +455,7 @@ export function signMatchLayout(n: number, top: number): SignMatchLayout {
 
 function signMatchPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const set = SIGN_MATCH[n];
+  const set = signMatchOf(n);
   const cp = SIGN_SET_LEVELS[n - 1] === 'CP';
   const top = frame(ops, config, CLR_KIND_TITLES.sign, 'Unește fiecare semn cu ce înseamnă.', cp ? 'Un adult citește cuvintele, dacă este nevoie. Prima linie este exemplul.' : 'Citește ce înseamnă fiecare semn. Prima linie este exemplul.');
   const lay = signMatchLayout(n, top);
@@ -470,10 +493,10 @@ const LETTERS = ['a', 'b', 'c'];
 
 export interface ContextRow { y: number; h: number; sign: { cx: number; cy: number; size: number }; options: { x: number; y: number }[] }
 
-export function signContextLayout(top: number, n = 3): ContextRow[] {
-  const rows = SIGN_CONTEXT_SETS[n].length;
-  const h = (BOTTOM - top - 2) / rows;
-  return SIGN_CONTEXT_SETS[n].map((_, i) => {
+export function signContextLayout(top: number, n = 3, variant = currentVariant()): ContextRow[] {
+  const set = signContextOf(n, variant);
+  const h = (BOTTOM - top - 2) / set.length;
+  return set.map((_, i) => {
     const y = top + 2 + i * h;
     const size = Math.min(26, h - 8);
     return { y, h, sign: { cx: M + 4 + size / 2, cy: y + h / 2, size }, options: [0, 1, 2].map((k) => ({ x: M + size + 16, y: y + 13 + k * 6.6 })) };
@@ -484,7 +507,7 @@ function signContextPage(config: WorksheetConfig, n: number, tier: Tier): PageOp
   const ops: DrawOp[] = [];
   const top = frame(ops, config, CLR_KIND_TITLES.sign, 'Privește semnul, citește întrebarea și încercuiește răspunsul potrivit.', 'Fiecare întrebare are un singur răspuns potrivit. Primul răspuns încercuit este exemplul.');
   const lay = signContextLayout(top, n);
-  SIGN_CONTEXT_SETS[n].forEach((q, i) => {
+  signContextOf(n).forEach((q, i) => {
     const row = lay[i];
     if (i > 0) ops.push({ t: 'line', x1: M, y1: row.y, x2: W - M, y2: row.y, stroke: CELL_STROKE, strokeWidth: 0.4 });
     ops.push(...signOps(q.sign, row.sign.cx, row.sign.cy, row.sign.size));
@@ -518,8 +541,8 @@ export interface NoteLayout {
   drawTop: number;
 }
 
-export function noteLayout(n: number, top: number): NoteLayout {
-  const set = NOTE_SETS[n - 1];
+export function noteLayout(n: number, top: number, variant = currentVariant()): NoteLayout {
+  const set = noteOf(n, variant);
   const lineH = 17;
   const card = { x: M, y: top + 2, w: W - 2 * M, h: 27 + set.lines.length * lineH };
   const lines = set.lines.map((line, i) => {
@@ -549,7 +572,7 @@ export function noteLayout(n: number, top: number): NoteLayout {
 
 function notePage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const set = NOTE_SETS[n - 1];
+  const set = noteOf(n);
   const top = frame(ops, config, `${CLR_KIND_TITLES.note}: ${set.title.toLocaleLowerCase('ro')}`, set.instruction, 'Un adult citește mesajul. Scrie cu litere mari de tipar pe rândurile goale.');
   const lay = noteLayout(n, top);
   const c = lay.card;
@@ -606,8 +629,8 @@ export interface MessageLayout {
   questionsTop: number;
 }
 
-export function messageLayout(n: number, top: number): MessageLayout {
-  const set = MESSAGE_SETS[n - 1];
+export function messageLayout(n: number, top: number, variant = currentVariant()): MessageLayout {
+  const set = messageOf(n, variant);
   const x = M + 14;
   const w = W - 2 * M - 28;
   const inner = w - 16;
@@ -653,7 +676,7 @@ export function messageLayout(n: number, top: number): MessageLayout {
 
 function messagePage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const set = MESSAGE_SETS[n - 1];
+  const set = messageOf(n);
   const top = frame(ops, config, `${CLR_KIND_TITLES.msg}: ${set.title.toLocaleLowerCase('ro')}`, `Citește ${MSG_NAMES[set.kind]}, apoi răspunde la întrebări.`, 'Încercuiește litera răspunsului potrivit. Primul răspuns încercuit este exemplul.');
   const lay = messageLayout(n, top);
   const c = lay.card;
@@ -716,13 +739,13 @@ export function writtenLayout(top: number): CardBox[] {
 }
 
 /** The cards with writing on them, numbered from 1 in reading order. */
-export function writtenAnswers(n: number): number[] {
-  return WRITTEN_SETS[n - 1].flatMap((c, i) => (c.word ? [i + 1] : []));
+export function writtenAnswers(n: number, variant = currentVariant()): number[] {
+  return writtenOf(n, variant).flatMap((c, i) => (c.word ? [i + 1] : []));
 }
 
 function writtenPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const cards = WRITTEN_SETS[n - 1];
+  const cards = writtenOf(n);
   const top = frame(ops, config, CLR_KIND_TITLES.written, 'Încercuiește cartonașele pe care este ceva scris.', 'Scrisul are litere. Desenele și formele nu sunt scris. Primul cartonaș încercuit este exemplul.');
   const boxes = writtenLayout(top);
   cards.forEach((card, i) => {
@@ -752,10 +775,8 @@ function writtenPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
 
 // ───────────────────────── Ascultă și răspunde (clasa pregătitoare, I, a II-a) ─────────────────────────
 
-type ListenQ = (typeof LISTEN_SETS)[number]['questions'][number];
-
 /** The answer of a question as the key gives it: „pe scaun (imaginea 2)”, „b) în iarbă”. */
-export function listenAnswer(q: ListenQ): string {
+export function listenAnswer(q: ListenQuestion): string {
   const o: ListenOption = q.options[q.answer];
   return typeof o === 'string' ? `${LETTERS[q.answer]}) ${o}` : `${o[1]} (imaginea ${q.answer + 1})`;
 }
@@ -763,8 +784,8 @@ export function listenAnswer(q: ListenQ): string {
 export interface ListenPictureRow { y: number; h: number; boxes: { x: number; y: number; w: number; h: number }[] }
 
 /** Clasa pregătitoare: one row per question, three pictures to choose from. */
-export function listenPictureLayout(n: number, top: number): ListenPictureRow[] {
-  const rows = LISTEN_SETS[n - 1].questions.length;
+export function listenPictureLayout(n: number, top: number, variant = currentVariant()): ListenPictureRow[] {
+  const rows = listenOf(n, variant).questions.length;
   const h = (BOTTOM - top - 2) / rows;
   const x0 = M + 16;
   const gap = 8;
@@ -780,7 +801,7 @@ const LISTEN_NOTE = 'Textul de citit și întrebările sunt pe pagina cadrului d
 /** The pupil's page: pictures to circle (clasa pregătitoare) or the questions with the answers a, b, c. */
 function listenPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const set = LISTEN_SETS[n - 1];
+  const set = listenOf(n);
   const level = LISTEN_LEVELS[n - 1];
   if (level === 'CP') {
     const top = frame(ops, config, CLR_KIND_TITLES.listen, 'Ascultă povestea, apoi întrebările. Încercuiește imaginea potrivită.', 'Un adult citește povestea de două ori, apoi câte o întrebare pentru fiecare rând de imagini.');
@@ -836,7 +857,7 @@ function listenPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
 /** The page of the adult: the text to read aloud, the questions (read aloud in clasa pregătitoare) and their answers. */
 function listenTeacherPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const set = LISTEN_SETS[n - 1];
+  const set = listenOf(n);
   const level = LISTEN_LEVELS[n - 1];
   const top = frame(
     ops, config, `Pentru cadrul didactic: ${clrLabel(`listen:${n}`)}`, 'Citiți textul cu voce tare, rar și clar, de două ori.',
@@ -900,42 +921,43 @@ export interface BookCardLayout {
   name?: { label: string; y: number };
   stars: { y: number };
   /** The baselines of the rows for the sentence of clasa a II-a. */
-  sentence?: { y: number; rows: number[] };
+  sentence?: { label: string; y: number; rows: number[] };
 }
 
 const BOOK_RULE_S = 0.1;
 
-export function bookCardLayout(n: number, top: number): BookCardLayout {
-  const level = BOOK_LEVELS[n - 1];
-  const labels = level === 'CP' ? ['Titlul cărții:'] : level === 'I' ? ['Titlul cărții:', 'Autorul:'] : ['Titlul cărții:', 'Autorul:', 'Personajele:'];
+export function bookCardLayout(n: number, top: number, variant = currentVariant()): BookCardLayout {
+  const spec = bookCardOf(n, variant);
+  const labels = spec.fields;
   const fields = labels.map((label, i) => ({ label, y: top + 9 + i * 12 }));
   const boxTop = top + 9 + labels.length * 12 + 2;
   // from the bottom up: the sentence (II), the stars, the name of the character (I, II)
-  const sentenceH = level === 'II' ? 8 + 2 * (150 * BOOK_RULE_S + 4) : 0;
+  const sentenceH = spec.sentence ? 8 + 2 * (150 * BOOK_RULE_S + 4) : 0;
   const starsH = 20;
-  const nameH = level === 'CP' ? 0 : 12;
+  const nameH = spec.name ? 12 : 0;
   const boxH = BOTTOM - boxTop - 6 - nameH - starsH - sentenceH;
   const gap = 6;
   const bw = (W - 2 * M - gap) / 2;
-  const names = level === 'CP' ? ['Desenează coperta cărții.', 'Desenează personajul care ți-a plăcut.'] : ['Desenează personajul care ți-a plăcut.', 'Desenează întâmplarea care ți-a plăcut.'];
-  const boxes = names.map((label, i) => ({ label, x: M + i * (bw + gap), y: boxTop + 6, w: bw, h: boxH }));
+  const boxes = spec.boxes.map((label, i) => ({ label, x: M + i * (bw + gap), y: boxTop + 6, w: bw, h: boxH }));
   let y = boxTop + 6 + boxH;
-  const name = level === 'CP' ? undefined : { label: 'Numele personajului:', y: y + 9 };
+  const name = spec.name ? { label: spec.name, y: y + 9 } : undefined;
   y += nameH;
   const stars = { y: y + 11 };
   y += starsH;
-  const sentence = level === 'II' ? { y: y + 5, rows: [0, 1].map((k) => y + 8 + 100 * BOOK_RULE_S + k * (150 * BOOK_RULE_S + 4)) } : undefined;
+  const sentence = spec.sentence ? { label: spec.sentence, y: y + 5, rows: [0, 1].map((k) => y + 8 + 100 * BOOK_RULE_S + k * (150 * BOOK_RULE_S + 4)) } : undefined;
   return { fields, boxes, name, stars, sentence };
+}
+
+/** The rating of a book, right-aligned at (right, cy): five stars 14 mm apart, or three faces to colour (happy, calm, sad) 13 mm apart. */
+function ratingOps(rating: BookRating, right: number, cy: number): DrawOp[] {
+  if (rating === 'stars') return Array.from({ length: 5 }, (_, i): DrawOp => ({ t: 'polygon', points: starPoints(right - (4 - i) * 14, cy, 6), stroke: '#D97706', strokeWidth: 0.5, fill: PAPER }));
+  return ([1, 0, -1] as const).flatMap((mood, j) => faceOps(right - (2 - j) * 13, cy, 5, mood));
 }
 
 function bookCardPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const level = BOOK_LEVELS[n - 1];
-  const top = frame(
-    ops, config, 'Fișa cărții',
-    level === 'CP' ? 'Desenează și colorează, apoi povestește despre carte.' : 'Completează fișa cărții pe care ai citit-o.',
-    level === 'CP' ? 'Un adult scrie titlul cărții. Copilul desenează, apoi spune cu vorbele lui ce s-a întâmplat în carte.' : 'Scrie titlul și autorul așa cum sunt pe copertă, cu literă mare la început.',
-  );
+  const spec = bookCardOf(n);
+  const top = frame(ops, config, 'Fișa cărții', spec.instruction, spec.help);
   const lay = bookCardLayout(n, top);
   const writeLine = (label: string, y: number) => {
     ops.push({ t: 'text', x: M, y, text: label, size: 4.6, fill: INK, weight: 'bold' });
@@ -947,35 +969,27 @@ function bookCardPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
     ops.push({ t: 'rect', x: b.x, y: b.y, w: b.w, h: b.h, rx: 4, fill: PAPER, stroke: INK, strokeWidth: 0.5 });
   }
   if (lay.name) writeLine(lay.name.label, lay.name.y);
-  ops.push({ t: 'text', x: M, y: lay.stars.y + 1.6, text: 'Cât de mult ți-a plăcut cartea? Colorează stelele.', size: 4.4, fill: INK, weight: 'bold' });
-  for (let i = 0; i < 5; i++) ops.push({ t: 'polygon', points: starPoints(W - M - 7 - (4 - i) * 14, lay.stars.y, 6), stroke: '#D97706', strokeWidth: 0.5, fill: PAPER });
+  // the stars (or the faces) take the right of the line, the question the rest
+  const right = W - M - 7;
+  const room = right - (spec.rating === 'stars' ? 4 * 14 + 6 : 2 * 13 + 5) - M;
+  const ratingSize = textRoom(spec.ratingText, 4.4) <= room ? 4.4 : fitSize(spec.ratingText, 4.4, room);
+  ops.push({ t: 'text', x: M, y: lay.stars.y + 1.6, text: spec.ratingText, size: ratingSize, fill: INK, weight: 'bold' });
+  ops.push(...ratingOps(spec.rating, right, lay.stars.y));
   if (lay.sentence) {
-    ops.push({ t: 'text', x: M, y: lay.sentence.y, text: 'Scrie o propoziție despre carte.', size: 4.4, fill: INK, weight: 'bold' });
+    ops.push({ t: 'text', x: M, y: lay.sentence.y, text: lay.sentence.label, size: 4.4, fill: INK, weight: 'bold' });
     for (const baseline of lay.sentence.rows) ops.push(...rulingOps('II', M, W - 2 * M, baseline, BOOK_RULE_S));
   }
-  if (level === 'CP') adultNote(ops, 'Întrebați copilul: Despre cine este cartea? Ce s-a întâmplat? Ce ți-a plăcut cel mai mult?');
+  if (spec.note) adultNote(ops, spec.note);
   footer(ops, tier);
   return { width: W, height: H, ops };
 }
 
-/** The columns of the reading log of each class: its title and its share of the width. */
-const LOG_COLUMNS: Record<ClrLevel, [string, number][]> = {
-  CP: [['Nr.', 0.08], ['Titlul cărții', 0.3], ['Un desen din carte', 0.36], ['Mi-a plăcut?', 0.26]],
-  I: [['Nr.', 0.08], ['Titlul cărții', 0.4], ['Autorul', 0.26], ['Mi-a plăcut?', 0.26]],
-  II: [['Nr.', 0.08], ['Titlul cărții și autorul', 0.3], ['O propoziție despre carte', 0.36], ['Mi-a plăcut?', 0.26]],
-};
-const LOG_ROWS: Record<ClrLevel, number> = { CP: 4, I: 6, II: 5 };
-
 function bookLogPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const level = BOOK_LEVELS[n - 1];
-  const top = frame(
-    ops, config, 'Jurnalul meu de lectură',
-    level === 'CP' ? 'După fiecare carte, desenează ceva din ea și colorează o față.' : level === 'I' ? 'După fiecare carte citită, scrie titlul și autorul, apoi colorează o față.' : 'După fiecare carte citită, scrie titlul, autorul și o propoziție, apoi colorează o față.',
-    'Fața veselă: mi-a plăcut mult. Fața liniștită: mi-a plăcut puțin. Fața tristă: nu mi-a plăcut.',
-  );
-  const cols = LOG_COLUMNS[level];
-  const rows = LOG_ROWS[level];
+  const spec = bookLogOf(n);
+  const top = frame(ops, config, 'Jurnalul meu de lectură', spec.instruction, spec.help);
+  const cols = spec.columns;
+  const rows = spec.rows;
   const x = M;
   const y = top + 3;
   const w = W - 2 * M;
@@ -984,25 +998,25 @@ function bookLogPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   ops.push({ t: 'rect', x, y, w, h: head + rows * rh, rx: 2, fill: PAPER });
   ops.push({ t: 'rect', x, y, w, h: head, rx: 2, fill: SOFT });
   let cx = x;
-  cols.forEach(([label, share], k) => {
+  cols.forEach(([label, share, kind], k) => {
     if (k) ops.push({ t: 'line', x1: cx, y1: y, x2: cx, y2: y + head + rows * rh, stroke: INK, strokeWidth: 0.4 });
     ops.push({ t: 'text', x: cx + (w * share) / 2, y: y + 6.6, text: label, size: fitSize(label, 4, w * share - 3), fill: INK, weight: 'bold', align: 'center' });
     for (let r = 0; r < rows; r++) {
       const ry = y + head + r * rh;
-      if (k === 0) ops.push({ t: 'text', x: cx + (w * share) / 2, y: ry + rh / 2 + 1.8, text: String(r + 1), size: 5, fill: MUTED, weight: 'bold', align: 'center' });
+      if (kind === 'num') ops.push({ t: 'text', x: cx + (w * share) / 2, y: ry + rh / 2 + 1.8, text: String(r + 1), size: 5, fill: MUTED, weight: 'bold', align: 'center' });
       // the lines to write on: not in the column of the drawing
-      const writes = k === 1 || (k === 2 && level !== 'CP');
-      if (writes) for (const f of rh > 30 ? [0.34, 0.62, 0.9] : [0.5, 0.88]) ops.push({ t: 'line', x1: cx + 3, y1: ry + rh * f, x2: cx + w * share - 3, y2: ry + rh * f, stroke: WRITE_LINE, strokeWidth: 0.3 });
-      if (k === 3) {
+      if (kind === 'write') for (const f of rh > 30 ? [0.34, 0.62, 0.9] : [0.5, 0.88]) ops.push({ t: 'line', x1: cx + 3, y1: ry + rh * f, x2: cx + w * share - 3, y2: ry + rh * f, stroke: WRITE_LINE, strokeWidth: 0.3 });
+      if (kind === 'rate') {
         const fr = Math.min(5.2, rh * 0.2, (w * share - 14) / 6.6);
-        ([1, 0, -1] as const).forEach((mood, j) => ops.push(...faceOps(cx + (w * share) / 2 + (j - 1) * fr * 2.6, ry + rh / 2, fr, mood)));
+        if (spec.rating === 'faces') ([1, 0, -1] as const).forEach((mood, j) => ops.push(...faceOps(cx + (w * share) / 2 + (j - 1) * fr * 2.6, ry + rh / 2, fr, mood)));
+        else for (let j = 0; j < 3; j++) ops.push({ t: 'polygon', points: starPoints(cx + (w * share) / 2 + (j - 1) * fr * 2.6, ry + rh / 2, fr * 1.15), stroke: '#D97706', strokeWidth: 0.5, fill: PAPER });
       }
     }
     cx += w * share;
   });
   for (let r = 0; r < rows; r++) ops.push({ t: 'line', x1: x, y1: y + head + r * rh, x2: x + w, y2: y + head + r * rh, stroke: INK, strokeWidth: r ? 0.4 : 0.6 });
   ops.push({ t: 'rect', x, y, w, h: head + rows * rh, rx: 2, stroke: INK, strokeWidth: 0.6 });
-  if (level === 'CP') adultNote(ops, 'Un adult scrie titlul. Copilul desenează ceva din carte, colorează fața potrivită și spune de ce.');
+  if (spec.note) adultNote(ops, spec.note);
   footer(ops, tier);
   return { width: W, height: H, ops };
 }
@@ -1010,27 +1024,30 @@ function bookLogPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
 // ───────────────────────── answers and entry point ─────────────────────────
 
 /** The answers of a „Comunicare” item, or null for the messages the child writes (note:1–3). */
-export function clrKeySection(item: string): KeySection | null {
+export function clrKeySection(item: string, variant = currentVariant()): KeySection | null {
   if (!isClrItem(item)) return null;
   const [kind, n] = parts(item);
   const title = clrLabel(item);
   if (kind === 'story') {
-    const lay = storyLayout(n, 0);
-    const story = STORIES[n - 1];
+    const lay = storyLayout(n, 0, variant);
+    const story = storyOf(n, variant);
     return {
       title,
       entries: [...lay.order.map((k, i) => `${POSITIONS[i]}: ${k + 1} – ${story.panels[k].caption}`), `Titlul: „${story.titles[0]}”`],
       perLine: 1,
     };
   }
-  if (kind === 'sign' && SIGN_MATCH[n]) return { title, entries: SIGN_MATCH[n].map(([s, w]) => `${signName(s)} – ${w}`), perLine: 2, numbered: true };
-  if (kind === 'sign') return { title, entries: SIGN_CONTEXT_SETS[n].map((q) => `${LETTERS[q.answer]}) ${q.options[q.answer]}`), perLine: 2, numbered: true };
-  if (kind === 'listen') return { title: `${title}: „${LISTEN_SETS[n - 1].title}”`, entries: LISTEN_SETS[n - 1].questions.map(listenAnswer), perLine: LISTEN_LEVELS[n - 1] === 'II' ? 1 : 2, numbered: true };
+  if (kind === 'sign' && SIGN_MATCH[n]) return { title, entries: signMatchOf(n, variant).map(([s, w]) => `${signName(s)} – ${w}`), perLine: 2, numbered: true };
+  if (kind === 'sign') return { title, entries: signContextOf(n, variant).map((q) => `${LETTERS[q.answer]}) ${q.options[q.answer]}`), perLine: 2, numbered: true };
+  if (kind === 'listen') {
+    const set = listenOf(n, variant);
+    return { title: `${title}: „${set.title}”`, entries: set.questions.map(listenAnswer), perLine: LISTEN_LEVELS[n - 1] === 'II' ? 1 : 2, numbered: true };
+  }
   if (kind === 'book') return null;
-  if (kind === 'msg') return { title, entries: MESSAGE_SETS[n - 1].questions.map((q) => `${LETTERS[q.answer]}) ${q.options[q.answer]}`), perLine: 2, numbered: true };
+  if (kind === 'msg') return { title, entries: messageOf(n, variant).questions.map((q) => `${LETTERS[q.answer]}) ${q.options[q.answer]}`), perLine: 2, numbered: true };
   if (kind === 'written') {
-    const yes = writtenAnswers(n);
-    return { title, entries: [`Se încercuiesc cartonașele ${yes.join(', ')} (${WRITTEN_SETS[n - 1].filter((c) => c.word).map((c) => c.word).join(', ')}).`], perLine: 1 };
+    const yes = writtenAnswers(n, variant);
+    return { title, entries: [`Se încercuiesc cartonașele ${yes.join(', ')} (${writtenOf(n, variant).filter((c) => c.word).map((c) => c.word).join(', ')}).`], perLine: 1 };
   }
   return null;
 }
@@ -1044,6 +1061,10 @@ const SIGN_NAMES: Record<string, string> = {
   'ban-run': 'omul care aleargă, tăiat', 'must-wash': 'săpunul în cerc albastru', '🚯': 'omul care aruncă, tăiat', '🚱': 'robinetul tăiat', '⚠️': 'triunghiul cu semnul exclamării',
   'ban-fire': 'flacăra tăiată', 'bin-plastic': 'pubela galbenă', 'bin-paper': 'pubela albastră', 'bin-glass': 'pubela verde', fragile: 'paharul crăpat', '☔': 'umbrela cu picături',
   thisup: 'cele două săgeți în sus',
+  // the signs of the other variants (clr-pool.ts)
+  '🛝': 'toboganul', '🧯': 'stingătorul roșu', '♿': 'scaunul cu rotile', '🚮': 'omul care aruncă la coș', '📵': 'telefonul tăiat', '🚳': 'bicicleta tăiată',
+  'ban-icecream': 'înghețata tăiată', 'ban-ball': 'mingea tăiată', 'ban-touch': 'mâna tăiată', 'ban-flower': 'floarea tăiată', 'bin-bio': 'pubela maro',
+  '❄️': 'fulgul de zăpadă', age3: 'cercul tăiat peste vârste',
 };
 function signName(sign: string): string {
   return SIGN_NAMES[sign] ?? sign;
