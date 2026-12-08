@@ -1,6 +1,7 @@
 import type { DrawOp, PageOps, Pt, Subpath } from '@/lib/glyphs/types';
 import type { Tier, WorksheetConfig } from '@/types';
 import { iconOps } from '@/lib/hints/icons';
+import { inColour } from '@/lib/hints/picture-style';
 import { INK, PAPER } from './rows';
 import type { KeySection } from './answer-key';
 import { BOTTOM, CELL_STROKE, H, M, SOFT, W, adultNote, derangement, exampleLine, exampleRing, exampleTag, fitSize, footer, frame, rng, seedOf, shuffle } from './page-kit';
@@ -779,7 +780,7 @@ function choicePage(config: WorksheetConfig, item: string, tier: Tier): PageOps 
     ops.push({ t: 'circle', cx: M + 4.5, cy: row.cy, r: 4, fill: SOFT, stroke: CELL_STROKE, strokeWidth: 0.5 });
     ops.push({ t: 'text', x: M + 4.5, y: row.cy + 1.5, text: String(i + 1), size: 4.2, fill: INK, weight: 'bold', align: 'center' });
     ops.push({ t: 'rect', x: lay.picX - row.pic / 2 - 2, y: row.cy - row.pic / 2 - 2, w: row.pic + 4, h: row.pic + 4, rx: 4, fill: PAPER, stroke: CELL_STROKE, strokeWidth: 0.5 });
-    ops.push(...iconOps(r.picture, lay.picX, row.cy, row.pic));
+    ops.push(...(item.startsWith('season:') ? seasonPictureOps(r.picture, lay.picX, row.cy, row.pic) : iconOps(r.picture, lay.picX, row.cy, row.pic)));
     if (sentences && row.textY !== undefined) {
       const s = sentences[i];
       ops.push({ t: 'text', x: row.boxes[0].x, y: row.textY, text: s, size: fitSize(s, 4.2, W - M - row.boxes[0].x), fill: INK, weight: 'bold' });
@@ -879,6 +880,14 @@ export function seasonGrid(n: number, top: number): GridPicture[] {
   return all.map((p, i) => ({ ...p, cx: M + (i % GRID_COLS + 0.5) * cw, cy: top + (Math.floor(i / GRID_COLS) + 0.5) * ch, size }));
 }
 
+/** The leaves that say „autumn” by their colour alone (a maple leaf is green all summer): in colour on an outline sheet too. */
+const AUTUMN_LEAVES = new Set(['🍂', '🍁']);
+
+/** A picture of the seasons sheets (picture-style.ts: the autumn leaves keep their colour). */
+function seasonPictureOps(picture: string, cx: number, cy: number, size: number): DrawOp[] {
+  return AUTUMN_LEAVES.has(picture) ? inColour(() => iconOps(picture, cx, cy, size)) : iconOps(picture, cx, cy, size);
+}
+
 function gridPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
   const season = gridSeason(n);
@@ -888,7 +897,7 @@ function gridPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ch = (BOTTOM - top - 2) / GRID_ROWS;
   grid.forEach((p) => {
     ops.push({ t: 'rect', x: p.cx - cw / 2 + 2, y: p.cy - ch / 2 + 2, w: cw - 4, h: ch - 4, rx: 4, fill: PAPER, stroke: CELL_STROKE, strokeWidth: 0.5 });
-    ops.push(...iconOps(p.picture, p.cx, p.cy, p.size));
+    ops.push(...seasonPictureOps(p.picture, p.cx, p.cy, p.size));
   });
   const first = grid.find((p) => p.season === season)!;
   const r = first.size / 2 + 4;

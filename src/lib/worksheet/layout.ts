@@ -14,6 +14,8 @@ import { buildEvaluationPages } from './evaluation';
 import { gameAnswerPages } from './game-keys';
 import { variantOf, withVariant } from './variant';
 import { mulSignOf, withMulSign } from './mul-sign';
+import { pictureStyleOf, withPictureStyle } from '@/lib/hints/picture-style';
+import { hasOutlinePicture, ICON_CREDIT_OUTLINE, picturesDrawn } from '@/lib/hints/icons';
 import { globalRows, rowsFor } from './item-rows';
 import { groupOf } from './letter-groups';
 import { isLesson, isLetterTest } from './lesson';
@@ -348,7 +350,8 @@ export function rowItems(config: WorksheetConfig, tier: Tier = 'full'): RowItem[
  * not on the answers page, and on an evaluation page the competences of the items on that page.
  */
 export function buildWorksheetPages(config: WorksheetConfig, tier: Tier): PageOps[] {
-  const pages: SheetPage[] = buildPagesWithoutCompetence(config, tier);
+  const built = buildPagesWithoutCompetence(config, tier);
+  const pages = pictureStyleOf(config) === 'outline' ? withPictureCredit(built) : built;
   const sheetLabel = sheetCompetenceLabel(config, config.curriculumLevel);
   return pages.map(({ answerKey, competenceItems, ...page }) => {
     const label = answerKey ? null : competenceItems ? sheetCompetenceLabel({ ...config, selectedItems: competenceItems }, config.curriculumLevel) : sheetLabel;
@@ -369,11 +372,26 @@ export function buildWorksheetPages(config: WorksheetConfig, tier: Tier): PageOp
 }
 
 /**
- * Every generator called while the pages are built draws the variant of this sheet (variant.ts) and prints
- * its multiplications with the sign of this sheet (mul-sign.ts).
+ * Every generator called while the pages are built draws the variant of this sheet (variant.ts), prints
+ * its multiplications with the sign of this sheet (mul-sign.ts) and draws its pictures in its style
+ * (hints/picture-style.ts: colour, or the outline to colour in).
  */
 function buildPagesWithoutCompetence(config: WorksheetConfig, tier: Tier): SheetPage[] {
-  return withMulSign(mulSignOf(config), () => withVariant(variantOf(config), () => buildSheetPages(config, tier)));
+  return withPictureStyle(pictureStyleOf(config), () => withMulSign(mulSignOf(config), () => withVariant(variantOf(config), () => buildSheetPages(config, tier))));
+}
+
+/**
+ * „Contur de colorat”: a page with outline pictures says, at its very foot, that they are adapted from Twemoji
+ * (CC-BY 4.0 asks that changes be indicated). Under the footer line (competence, page number), small and grey;
+ * the colour sheets are not touched.
+ */
+function withPictureCredit(pages: SheetPage[]): SheetPage[] {
+  return pages.map((page) => {
+    if (!hasOutlinePicture(page.ops)) return page;
+    const room = page.width - 24;
+    const size = Math.min(2, (2 * room) / Math.max(1, textWidthMm(ICON_CREDIT_OUTLINE, 2) * 1.04));
+    return { ...page, ops: [...page.ops, { t: 'text', x: page.width / 2, y: page.height - 5.5, text: ICON_CREDIT_OUTLINE, size, fill: '#94a3b8', align: 'center' } as DrawOp] };
+  });
 }
 
 function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
@@ -695,6 +713,13 @@ export function pageLayoutProblem(config: WorksheetConfig, tier: Tier): string |
 
 export function countWorksheetPages(config: WorksheetConfig, tier: Tier): number {
   return buildWorksheetPages(config, tier).length;
+}
+
+/** The pages of the sheet, and whether it has any picture (for „Imaginile”, shown only then): one build for both. */
+export function worksheetSummary(config: WorksheetConfig, tier: Tier): { pages: number; pictures: boolean } {
+  const before = picturesDrawn();
+  const pages = buildWorksheetPages(config, tier).length;
+  return { pages, pictures: picturesDrawn() > before };
 }
 
 /** True when the sheet has something to print (rows, words or activity pages). */

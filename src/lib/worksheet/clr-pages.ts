@@ -1,6 +1,7 @@
 import type { DrawOp, PageOps, Pt } from '@/lib/glyphs/types';
 import type { Tier, WorksheetConfig } from '@/types';
 import { iconOps, silhouetteOps } from '@/lib/hints/icons';
+import { inColour } from '@/lib/hints/picture-style';
 import { INK, MUTED, PAPER, guideOps, starPoints } from './rows';
 import type { KeySection } from './answer-key';
 import { BOTTOM, CELL_STROKE, H, M, SOFT, W, adultNote, derangement, exampleLine, exampleRing, exampleTag, fitSize, footer, frame, rng, seedOf, shuffle, textRoom } from './page-kit';
@@ -289,8 +290,16 @@ function composedOps(frame: SignFrame, e: string, cx: number, cy: number, size: 
   ];
 }
 
-/** A sign, `size` mm across, centred on (cx, cy): drawn (DRAWN_SIGNS), a frame around a picture, or a Twemoji picture. */
+/**
+ * A sign, `size` mm across, centred on (cx, cy): drawn (DRAWN_SIGNS), a frame around a picture, or a Twemoji picture.
+ * Always in colour, on an outline sheet too (picture-style.ts): a sign is known by its colours (the red ring, the
+ * blue disc, the yellow diamond), and the answers name them.
+ */
 export function signOps(sign: string, cx: number, cy: number, size: number): DrawOp[] {
+  return inColour(() => signOpsInColour(sign, cx, cy, size));
+}
+
+function signOpsInColour(sign: string, cx: number, cy: number, size: number): DrawOp[] {
   const composed = COMPOSED_SIGNS[sign];
   if (composed) return composedOps(composed.frame, composed.e, cx, cy, size);
   if (!(DRAWN_SIGNS as readonly string[]).includes(sign)) return iconOps(sign, cx, cy, size);

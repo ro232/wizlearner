@@ -36,6 +36,7 @@ import { Button } from '@/components/ui/button';
 import { MathPicker } from './math-picker';
 import { AnswerOptions } from './answer-options';
 import { MulSignChoice } from './mul-sign-choice';
+import { PictureStyleChoice } from './picture-style-choice';
 import { TraceStylePicker } from './trace-style-picker';
 import { PageLayoutPanel } from './page-layout-panel';
 import { DigitSquaresChoice } from './digit-squares-choice';
@@ -103,6 +104,8 @@ interface GeneratorControlsProps {
   onShowPaywall: () => void;
   /** Pages of the sheet as the preview has it (for „Ies N pagini”). */
   pages?: number;
+  /** Whether the sheet has pictures (layout.ts worksheetSummary): „Imaginile” is shown only then; unknown: shown. */
+  pictures?: boolean;
 }
 
 function SectionLabel({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
@@ -161,7 +164,7 @@ function SettingsGroup({ id, title, hint, open, onToggle, children }: { id: Grou
   );
 }
 
-export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsProps) {
+export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorControlsProps) {
   const {
     config, tier, setCategory, setAlphabet, setLetterMode, toggleItem, addItems, removeAllItems,
     addCustomWord, removeCustomWord, setDifficulty, setScript, setLetterSize, setVisibility,
@@ -843,7 +846,7 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
       </SettingsGroup>
 
       {/* Aspect: how the page and the letters look */}
-      <SettingsGroup id="aspect" title="Aspect" hint="literele de trasat, mărimea, fundalul" open={isOpen('aspect')} onToggle={toggleGroup}>
+      <SettingsGroup id="aspect" title="Aspect" hint="literele de trasat, mărimea, fundalul, imaginile" open={isOpen('aspect')} onToggle={toggleGroup}>
         {/* how the letters to trace look (shown, not named) */}
         <div className={traced ? undefined : 'hidden'}>
           <SectionLabel>Cum arată literele de trasat</SectionLabel>
@@ -873,6 +876,8 @@ export function GeneratorControls({ onShowPaywall, pages }: GeneratorControlsPro
             ))}
           </div>
         </div>
+        {/* „Imaginile”: colour or the outline to colour in (picture-style.ts); only on a sheet with pictures, or to switch back */}
+        {(pictures !== false || config.pictureStyle === 'outline') && <PictureStyleChoice />}
         <div>
           <SectionLabel>Culoarea liniilor</SectionLabel>
           <div className="flex gap-3">

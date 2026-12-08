@@ -1,6 +1,7 @@
 import type { DrawOp, PageOps } from '@/lib/glyphs/types';
 import type { Tier, WorksheetConfig } from '@/types';
 import { iconOps } from '@/lib/hints/icons';
+import { currentPictureStyle } from '@/lib/hints/picture-style';
 import { ACCENT, INK, MUTED, PAPER } from './rows';
 import type { KeyExtra, KeySection } from './answer-key';
 import { BOTTOM, CELL_STROKE, H, M, SOFT, W, adultNote, exampleRing, exampleTag, footer, frame } from './page-kit';
@@ -54,6 +55,19 @@ const HELP: Record<SirTask, string> = {
   mistake: 'Spune șirul cu voce tare și oprește-te unde nu se mai potrivește. Primul rând este exemplul.',
   middle: 'Găsește ce se repetă, apoi umple golul. Primul rând este exemplul; la sfârșit, inventează tu un șir.',
 };
+/**
+ * On an outline sheet (picture-style.ts) the pictures have no colour to copy into the box: the child colours them
+ * first, in colours of their own, then the box the same way.
+ */
+const HELP_OUTLINE: Partial<Record<SirTask, string>> = {
+  draw: 'Poți colora imaginile și căsuța cu aceeași culoare. Primul rând este exemplul.',
+};
+
+/** The help line of a task, for the picture style of the sheet being built. */
+export function sirHelp(task: SirTask): string {
+  return (currentPictureStyle() === 'outline' && HELP_OUTLINE[task]) || HELP[task];
+}
+
 /** The line for the adult, set by set. */
 const NOTES = [
   'Pentru adult: rugați copilul să spună șirul cu voce tare („măr, banană, măr, banană…”), apoi să arate ce urmează.',
@@ -163,7 +177,7 @@ export function sirRowOps(ops: DrawOp[], row: SirRow, lay: Pick<SirLayout, 'x0' 
 function sirPage(config: WorksheetConfig, sheet: SirSheet, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
   const { spec } = sheet;
-  const top = frame(ops, config, SIR_TITLE, INSTRUCTIONS[spec.task], HELP[spec.task]);
+  const top = frame(ops, config, SIR_TITLE, INSTRUCTIONS[spec.task], sirHelp(spec.task));
   const lay = sirLayout(sheet, top);
   sheet.rows.forEach((row, i) => {
     const band = lay.bands[i];

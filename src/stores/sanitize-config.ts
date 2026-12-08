@@ -207,6 +207,8 @@ export function sanitizeConfig(raw: unknown): WorksheetConfig {
   }
   // „Semnul înmulțirii”: only the cross is written (unset: the dot, as every sheet always had)
   if (r.mulSign === 'x') config.mulSign = 'x';
+  // „Imaginile”: only the outline is written (unset: the colour pictures, as every sheet always had)
+  if (r.pictureStyle === 'outline') config.pictureStyle = 'outline';
   if (r.mathClock === 'hour' || r.mathClock === 'half' || r.mathClock === 'quarter' || r.mathClock === 'five') config.mathClock = r.mathClock;
   if (r.curriculumLevel === 'presc' || r.curriculumLevel === 'CP' || r.curriculumLevel === 'I' || r.curriculumLevel === 'II' || r.curriculumLevel === 'III' || r.curriculumLevel === 'IV') config.curriculumLevel = r.curriculumLevel;
   if (wordPictures) config.wordPictures = wordPictures;

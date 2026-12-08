@@ -373,6 +373,122 @@ exports[`how every kind of sheet looks > comunicare-presc 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > contur-cartonase-silabe 1`] = `
+[
+  "7a42bec046b093a8",
+  "c32c2f13c0385c22",
+  "81ec75ee333bc725",
+  "fe85a911f656fade",
+]
+`;
+
+exports[`how every kind of sheet looks > contur-citire-cp 1`] = `
+[
+  "c4b8c1d2f396bb23",
+  "73bb28345620c9b8",
+  "ff5b240b3b33d5d2",
+  "6b8b6ca92ba8afc6",
+  "75b48c87df6c5a14",
+]
+`;
+
+exports[`how every kind of sheet looks > contur-culori-semne-regularitati 1`] = `
+[
+  "f80c01b143ed289e",
+  "e4293994131be030",
+  "e3286f034b19186a",
+  "1938469079e1946b",
+]
+`;
+
+exports[`how every kind of sheet looks > contur-evaluare 1`] = `
+[
+  "3109e5dde6f9f1d2",
+  "6a23c26c01a6cdf2",
+  "b61e8f315edc40e0",
+]
+`;
+
+exports[`how every kind of sheet looks > contur-explorare-arte 1`] = `
+[
+  "4295181003577fcd",
+  "3b900d12d8e30920",
+  "af51c75198876c46",
+  "5ac0a59805f266c2",
+  "5774d794e9cc8f95",
+  "7bf5ab5cd6be4b59",
+]
+`;
+
+exports[`how every kind of sheet looks > contur-jocuri-gradinita 1`] = `
+[
+  "53c3950b640e9aaf",
+  "df35a6fd57d27685",
+  "dcd56c18fc355ae9",
+  "65641eddd437587d",
+  "cfeb8108544c4612",
+  "3c3a549aa6dc5ff7",
+  "30312775bc424db9",
+  "71ed8233538c3af1",
+  "1538b34cffd0bba5",
+  "bce1892e86cd4504",
+]
+`;
+
+exports[`how every kind of sheet looks > contur-litere-cu-imagini 1`] = `
+[
+  "129aa037e1d45a4f",
+]
+`;
+
+exports[`how every kind of sheet looks > contur-matematica-10 1`] = `
+[
+  "8b14443d9edf1c23",
+  "b34136ae4c81ece4",
+  "53dc7dbee768eb79",
+  "8388bd3577cb9444",
+  "7befbaf5604db925",
+]
+`;
+
+exports[`how every kind of sheet looks > contur-siruri-cu-imagini 1`] = `
+[
+  "d4d50c205c96f2c5",
+  "44edcadfea80aae3",
+  "1a243007de3b03de",
+  "be3dbb541df24fe4",
+  "ec18d452edc16523",
+  "924f99d3707b9ddc",
+]
+`;
+
+exports[`how every kind of sheet looks > contur-socotim-cu-imagini 1`] = `
+[
+  "db08c49b429ad1c5",
+  "a1a34750dbfa39ae",
+  "052bba1f958ca888",
+  "8c76583a3d3d11b8",
+]
+`;
+
+exports[`how every kind of sheet looks > contur-sudoku-3x3 1`] = `
+[
+  "9d60f70943fc50ed",
+  "84893f3697f4a6c4",
+  "7d9bf756f65f4f87",
+]
+`;
+
+exports[`how every kind of sheet looks > contur-sunete-silabe 1`] = `
+[
+  "77dbcf075192c8fc",
+  "2c2df9af076aaeee",
+  "a4baafcd1be686df",
+  "c84739f5463f9ba9",
+  "76fcd05312caeab0",
+]
+`;
+
 exports[`how every kind of sheet looks > coperta-kdp-mana 1`] = `
 [
   "1f4f9e78fea76d66",

@@ -1,6 +1,7 @@
 import type { DrawOp, Glyph, GlyphDef, PageOps, Pt } from '@/lib/glyphs/types';
 import type { Tier, WorksheetConfig } from '@/types';
 import { iconOps, silhouetteOps } from '@/lib/hints/icons';
+import { currentPictureStyle } from '@/lib/hints/picture-style';
 import { textWidthMm } from '@/lib/book/text';
 import { renderGlyph, DEFAULT_GLYPH_STYLE } from '@/lib/glyphs/render';
 import { buildGlyph } from '@/lib/glyphs/geometry';
@@ -908,7 +909,8 @@ export function funKeySection(item: string, variant = currentVariant()): KeySect
     case 'maze':
       return { title, entries: ['Drumul corect este desenat la sfârșitul paginii de răspunsuri.'], perLine: 1 };
     case 'diff':
-      return { title, entries: sceneOf(n, variant).diffs.map((d) => d.desc), perLine: 2, numbered: true };
+      // on an outline sheet (picture-style.ts) the daisy that replaced the tulip is not yellow
+      return { title, entries: sceneOf(n, variant).diffs.map((d) => (currentPictureStyle() === 'outline' ? d.desc.replace('O floare galbenă', 'O altă floare') : d.desc)), perLine: 2, numbered: true };
     case 'shadow': {
       const set = shadowSet(n, variant);
       const { order } = shadowLayout(n, 0, variant);
