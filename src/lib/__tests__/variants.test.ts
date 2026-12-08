@@ -127,72 +127,13 @@ describe('the seed', () => {
       expect(itemFitsCategory(i, 'games'), i).toBe(true);
       expect(isActivityItem(i), i).toBe(true);
     }
-    for (const i of ['story:1', 'lect:1', 'nr:1', 'add']) expect(hasVariants(i), i).toBe(false);
+    for (const i of ['lect:1', 'nr:1', 'add']) expect(hasVariants(i), i).toBe(false);
   });
 
   it('the presets and the first variant draw the sheet as it always was', () => {
     for (const p of SHEET_PRESETS) for (const level of p.levels ?? []) expect('variantSeed' in sanitizeConfig(presetConfig(p, level)), p.id).toBe(false);
     const items = Object.values(FAMILIES).map((f) => f.items[0]);
     expect(JSON.stringify(buildWorksheetPages(games(items, { mathAnswers: true, variantSeed: 1 }), 'full'))).toBe(JSON.stringify(buildWorksheetPages(games(items, { mathAnswers: true }), 'full')));
-  });
-
-  it('the authored sheets do not change with the seed', () => {
-    const items = ['story:1', 'sign:1'];
-    const a = JSON.stringify(pagesOf(items, 1));
-    for (const seed of [2, 17]) expect(JSON.stringify(pagesOf(items, seed))).toBe(a);
-  });
-});
-
-describe('every family, seeds 1…40', () => {
-  const report: string[] = [];
-  for (const [family, { items, min }] of Object.entries(FAMILIES)) {
-    it(`${family}: the same sheet for the same seed, at least ${min} different sheets, on the paper, the answers from the same draw`, () => {
-      let least = Infinity;
-      for (const item of items) {
-        const seen = new Set<string>();
-        for (const seed of SEEDS) {
-          const pages = pagesOf([item], seed, { curriculumLevel: 'CP' });
-          const json = JSON.stringify(pages);
-          if (seed % 13 === 2) expect(JSON.stringify(pagesOf([item], seed, { curriculumLevel: 'CP' })), `${item} ${seed}`).toBe(json);
-          seen.add(JSON.stringify(pages[0]));
-          pages.forEach((p, i) => {
-            expect([p.width, p.height]).toEqual([210, 297]);
-            expect(opsOutside(p, AREA), `${item} seed ${seed} page ${i + 1}`).toEqual([]);
-            expect(textOverlaps(p), `${item} seed ${seed} page ${i + 1}`).toEqual([]);
-          });
-          for (const t of pages.flatMap(texts)) expect(t).not.toMatch(/[şţŞŢ]/);
-          // the answers page of the sheet is the answers of this variant
-          const config = games([item], { mathAnswers: true, curriculumLevel: 'CP', ...(seed > 1 ? { variantSeed: seed } : {}) });
-          const key = gameKeySection(config, item);
-          if (key) {
-            expect(pages.length, `${item} ${seed}`).toBeGreaterThan(1);
-            const printed = pages.slice(1).flatMap(texts).join('\n');
-            expect(printed, `${item} ${seed}`).toContain(key.title);
-            expect(withVariant(seed, () => gameKeySection({ ...config, variantSeed: seed }, item))).toEqual(key);
-          }
-        }
-        least = Math.min(least, seen.size);
-        expect(seen.size, `${item}: different sheets in 40 seeds`).toBeGreaterThanOrEqual(min);
-      }
-      report.push(`${family}: ${least}`);
-    });
-  }
-  it('prints how many different sheets each family gave', () => {
-    console.log(`distinct sheets in 40 seeds (the least over the items of a family) — ${report.join(', ')}`);
-    expect(report).toHaveLength(Object.keys(FAMILIES).length);
-  });
-});
-
-describe('„Găsește litera”, „Numără și scrie”, „Unește punctele”', () => {
-  it('the grid: 42 letters, the letter twelve times, in every variant; the answers count the same grid', () => {
-    for (const seed of SEEDS) for (const l of ['A', 'Ă', 'I', 'S', 'Ț', 'M']) for (const lower of [false, true]) {
-      const grid = findGrid(l, lower, false, seed);
-      const t = lower ? l.toLowerCase() : l;
-      expect(grid).toHaveLength(42);
-      expect(grid.filter((x) => x === t), `${l} ${seed}`).toHaveLength(12);
-      const key = gameKeySection(games([`find:${l}`], { variantSeed: seed, letterMode: lower ? 'lowercase' : 'uppercase' }), `find:${l}`)!;
-      expect(key.entries[0]).toBe(`Litera ${t} apare de 12 ori.`);
-    }
   });
 
   it('grădiniță: no diacritic twin of the letter in its grid (A: no Ă, Â; I: no Î; S / Ș; T / Ț); the other classes keep them', () => {

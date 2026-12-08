@@ -43,6 +43,14 @@ export function isClrItem(item: string): boolean {
   return !!m && Number(m[2]) <= CLR_SETS[m[1] as ClrKind];
 }
 
+/**
+ * „Altă variantă”: every „Comunicare” item has other sheets of the same kind (clr-variants.ts): other stories, signs,
+ * messages, texts to listen to, cards with and without writing, other prompts on the book card and the reading log.
+ */
+export function hasClrVariants(item: string): boolean {
+  return isClrItem(item);
+}
+
 /** The class each set of „Semne și simboluri” is written for. */
 export const SIGN_SET_LEVELS: ClrLevel[] = ['CP', 'I', 'II', 'CP', 'CP', 'I', 'I', 'II', 'II'];
 /** The class each set of „Ascultă și răspunde” is written for: six sets for each class. */
@@ -77,7 +85,15 @@ export interface PanelPic { e: string; x: number; y: number; s: number }
  * Things drawn in a panel: a snowball, a puddle, falling snow; a table (its top at y, `s` wide), a leaf with eggs,
  * a twig with a chrysalis hanging from it, a tree as it looks in a season (its foot at x, y; `s` tall).
  */
-export interface PanelExtra { kind: 'snowball' | 'puddle' | 'flakes' | 'table' | 'eggs' | 'chrysalis' | 'tree'; x: number; y: number; s: number; season?: 'primavara' | 'vara' | 'toamna' | 'iarna' }
+export interface PanelExtra {
+  kind: 'snowball' | 'puddle' | 'flakes' | 'table' | 'eggs' | 'chrysalis' | 'tree' | 'egg';
+  x: number;
+  y: number;
+  s: number;
+  season?: 'primavara' | 'vara' | 'toamna' | 'iarna';
+  /** A painted egg (`egg`, `s` tall): its colour. */
+  colour?: string;
+}
 export interface Panel {
   pics: PanelPic[];
   /** `floor`: indoors. */
@@ -222,7 +238,7 @@ export type DrawnSign = (typeof DRAWN_SIGNS)[number];
  * warning, its border in the colour of the code and a small warning triangle in its corner, `ghs` the red diamond of the dangerous
  * products, `bin-…` a recycling bin of that colour with what goes in it on its label.
  */
-export type SignFrame = 'ban' | 'must' | 'blue' | 'yellow' | 'orange' | 'red' | 'ghs' | 'bin-yellow' | 'bin-blue' | 'bin-green';
+export type SignFrame = 'ban' | 'must' | 'blue' | 'yellow' | 'orange' | 'red' | 'ghs' | 'bin-yellow' | 'bin-blue' | 'bin-green' | 'bin-brown';
 /** Signs made of a frame drawn around a Twemoji picture (clr-pages.ts signOps). */
 export const COMPOSED_SIGNS: Record<string, { frame: SignFrame; e: string }> = {
   'bike-lane': { frame: 'blue', e: '🚲' },
@@ -241,6 +257,14 @@ export const COMPOSED_SIGNS: Record<string, { frame: SignFrame; e: string }> = {
   'code-fog': { frame: 'yellow', e: '🌫️' },
   'ghs-toxic': { frame: 'ghs', e: '☠️' },
   'ghs-fire': { frame: 'ghs', e: '🔥' },
+  // the signs added for „Altă variantă” (clr-pool.ts)
+  'ban-icecream': { frame: 'ban', e: '🍦' },
+  'ban-ball': { frame: 'ban', e: '⚽' },
+  'ban-touch': { frame: 'ban', e: '✋' },
+  'ban-flower': { frame: 'ban', e: '🌷' },
+  'bin-bio': { frame: 'bin-brown', e: '🍌' },
+  'code-ice': { frame: 'yellow', e: '🧊' },
+  'code-frost': { frame: 'yellow', e: '❄️' },
 };
 
 /** Clasa pregătitoare and clasa I: join the sign with its meaning. [sign, meaning as printed]. */
