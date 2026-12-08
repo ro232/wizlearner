@@ -37,6 +37,8 @@ interface WorksheetState {
   setTraceDensity: (density: 'sparse' | 'normal' | 'dense') => void;
   /** „Semnul înmulțirii”: the cross „×” (true) or the dot „·” (false: the field is removed, the sheet as it always was). */
   setMulCross: (cross: boolean) => void;
+  /** „Imaginile”: the outline to colour in (the field set) or the colour pictures (the field removed, the sheet as it always was). */
+  setPictureStyle: (style: 'color' | 'outline') => void;
   newMathSet: () => void;
   /** „Altă variantă”: the next variant of the games on the sheet (worksheet/variant.ts); `first` goes back to the first one. */
   newVariant: (first?: boolean) => void;
@@ -202,6 +204,12 @@ export const useWorksheetStore = create<WorksheetState>()(persist((set) => ({
     const config = { ...state.config };
     if (cross) config.mulSign = 'x';
     else delete config.mulSign;
+    return { config };
+  }),
+  setPictureStyle: (style) => set((state) => {
+    const config = { ...state.config };
+    if (style === 'outline') config.pictureStyle = 'outline';
+    else delete config.pictureStyle;
     return { config };
   }),
   newMathSet: () => set((state) => ({ config: { ...state.config, mathSeed: (state.config.mathSeed ?? 1) + 1 } })),

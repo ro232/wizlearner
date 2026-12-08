@@ -1,5 +1,9 @@
 import type { DrawOp, Subpath } from '@/lib/glyphs/types';
+import { BRAND_NAME } from '@/lib/brand';
 import data from './icons.json';
+import { currentPictureStyle } from './picture-style';
+import { measureShape, outlineOps, overrideFor, type ShapeInfo } from './outline';
+import { COLOUR_SWATCHES } from './outline-overrides';
 
 /**
  * Pictures for the hint words ("avion" ✈️), as vector shapes so they print in the
@@ -17,6 +21,11 @@ const BOX = (data as { size: number }).size;
 
 export const ICON_CREDIT = 'Imagini: Twemoji © Twitter / X Corp. și contribuitorii, licență CC-BY 4.0.';
 export const ICON_CREDIT_EN = 'Pictures: Twemoji © Twitter / X Corp. and contributors, CC-BY 4.0 licence.';
+/**
+ * CC-BY 4.0 asks that changes be indicated: the credit of a sheet with outline pictures (printed at the foot of its
+ * pages, layout.ts) and of the site footer. The colour sheets and the book keep ICON_CREDIT as it was.
+ */
+export const ICON_CREDIT_OUTLINE = `Imagini: Twemoji © Twitter / X Corp. și contribuitorii, licență CC-BY 4.0; variantele în contur sunt adaptate de ${BRAND_NAME}.`;
 
 const cache = new Map<string, { fill: string; subpaths: Subpath[] }[]>();
 
@@ -59,8 +68,33 @@ export function hasIcon(emoji: string): boolean {
   return emoji in ICONS;
 }
 
+const measured = new Map<string, ShapeInfo[]>();
+
+function measuredFor(emoji: string, shapes: { fill: string; subpaths: Subpath[] }[]): ShapeInfo[] {
+  const hit = measured.get(emoji);
+  if (hit) return hit;
+  const info = shapes.map((s) => measureShape(s.fill, s.subpaths));
+  measured.set(emoji, info);
+  return info;
+}
+
+/** The outline groups drawn by iconOps (to find a page that needs the outline credit, layout.ts). */
+const OUTLINE_GROUPS = new WeakSet<DrawOp>();
+let drawn = 0;
+
+/** How many pictures iconOps has drawn so far (a build compares the count before and after: did the sheet have any?). */
+export function picturesDrawn(): number {
+  return drawn;
+}
+
+/** Whether `ops` hold an outline picture of iconOps, at any depth. */
+export function hasOutlinePicture(ops: DrawOp[]): boolean {
+  return ops.some((op) => OUTLINE_GROUPS.has(op) || (op.t === 'group' && hasOutlinePicture(op.ops)));
+}
+
 /**
- * Draw-ops for the picture of `emoji`, centred on (cx, cy), `size` mm across.
+ * Draw-ops for the picture of `emoji`, centred on (cx, cy), `size` mm across: the colour picture, or the outline to
+ * colour in while an outline sheet is built (picture-style.ts, outline.ts; COLOUR_SWATCHES stay in colour).
  * Falls back to the emoji character (screen only) when no picture exists.
  */
 export function iconOps(emoji: string, cx: number, cy: number, size: number): DrawOp[] {
@@ -68,7 +102,13 @@ export function iconOps(emoji: string, cx: number, cy: number, size: number): Dr
   if (!shapes) {
     return [{ t: 'text', x: cx, y: cy, text: emoji, size, fill: '#1e3a5f', align: 'center', baseline: 'middle', emoji: true }];
   }
+  drawn++;
   const scale = size / BOX;
+  if (currentPictureStyle() === 'outline' && !COLOUR_SWATCHES.has(emoji)) {
+    const group: DrawOp = { t: 'group', tx: cx - size / 2, ty: cy - size / 2, scale, ops: outlineOps(measuredFor(emoji, shapes), size, BOX, overrideFor(emoji)) };
+    OUTLINE_GROUPS.add(group);
+    return [group];
+  }
   return [
     {
       t: 'group',

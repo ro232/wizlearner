@@ -65,7 +65,7 @@ export function Footer() {
           </p>
           <p>
             Făcut pentru cei mici, în România · © 2026 {BRAND_NAME} · Imagini:{' '}
-            <a href="https://github.com/jdecked/twemoji" className={link} target="_blank" rel="noopener noreferrer">Twemoji</a>, CC-BY 4.0
+            <a href="https://github.com/jdecked/twemoji" className={link} target="_blank" rel="noopener noreferrer">Twemoji</a>, CC-BY 4.0; variantele în contur sunt adaptate de {BRAND_NAME}
           </p>
         </div>
       </div>
