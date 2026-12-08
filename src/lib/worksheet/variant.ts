@@ -1,5 +1,6 @@
 import type { WorksheetConfig } from '@/types';
 import { hasClrVariants } from './clr';
+import { hasSubjectVariants } from './subjects';
 
 /**
  * „Altă variantă”: the picture and logic sheets of „Jocuri” are drawn from their pools of pictures,
@@ -64,5 +65,6 @@ const SIR_VARIANT_ITEM = /^sirimg:[1-6]$/;
 export function hasVariants(item: string): boolean {
   if (FISE2_VARIANT_ITEM.test(item) || SIR_VARIANT_ITEM.test(item)) return true;
   if (hasClrVariants(item)) return true;
+  if (hasSubjectVariants(item)) return true;
   return VARIANT_ITEM.test(item);
 }

@@ -7,8 +7,13 @@ import { BOTTOM, CELL_STROKE, H, M, SOFT, W, adultNote, derangement, exampleLine
 import {
   CLASS_RULES, COUNTED, CUT_SETS, EMOTIONS, EMOTION_FACES, ENGLISH_SETS, FACES, HABITS, HYGIENE_OBJECTS, JOB_TOOLS, JOB_USES, LINES_SETS, LINE_NAMES,
   MODEL_SETS, PIXEL_COLOURS, SCISSORS, SITUATIONS, YES_NO, SUBJECT_KINDS, SUBJECT_SETS, SYMMETRY_SETS, isSubjectItem, symmetryFull,
-  type CutPiece, type LineKind, type SubjectKind,
+  type CutPiece, type CutSet, type LineKind, type LinesSet, type ModelSet, type SubjectKind, type SymmetrySet,
 } from './subjects';
+import {
+  ALL_LINE_KINDS, CUT_POOLS, EN_ANIMALS, EN_COLOURS, EN_COUNTED, EN_NUMBERS, FACE_POOL, HABIT_POOL, HYGIENE_NO, HYGIENE_YES, JOB_TOOL_POOL, JOB_USE_POOL,
+  ME_PROMPTS, MODEL_POOLS, RULE_POOL, SITUATION_POOL, SYMMETRY_POOLS,
+} from './subjects-pools';
+import { currentVariant, vkey } from './variant';
 
 /**
  * Sheets for Arte vizuale și abilități practice, Dezvoltare personală and Comunicare în limba modernă
@@ -26,6 +31,11 @@ import {
  * - "en:1–3"      Animals, Colours, Numbers — join the picture with the English word.
  *
  * The layouts are computed by exported functions, which the tests and the answers page read.
+ *
+ * „Altă variantă” (variant.ts): variant 1 is every sheet as it always was; the others take another drawing of the same
+ * size (sym, model, cut), other kinds of lines (lines), other faces, situations, habits, rules, objects, prompts, jobs
+ * and words (subjects-pools.ts), in another order. Every function reads the variant of the sheet being built, or the
+ * one it is given.
  */
 
 export const SUBJECT_KIND_TITLES: Record<SubjectKind, string> = {
@@ -56,13 +66,53 @@ const parse = (item: string) => {
   return { kind, n: Number(arg) };
 };
 
+// ───────────────────────── the sets of a variant ─────────────────────────
+
+/** Variant 1: the set of subjects.ts; variant 2 the first of its pool, then the next ones, round. */
+function fromPool<T>(first: T, pool: readonly T[], variant: number): T {
+  return variant === 1 ? first : pool[(variant - 2) % pool.length];
+}
+
+/** The drawing of a „Simetrie” sheet: the same squares in every variant, another picture. */
+export function symmetrySet(n: number, variant = currentVariant()): SymmetrySet {
+  return fromPool(SYMMETRY_SETS[n - 1], SYMMETRY_POOLS[n - 1], variant);
+}
+
+/** The drawing of a „Desenează după model” sheet: the same dots in every variant, another drawing. */
+export function modelSet(n: number, variant = currentVariant()): ModelSet {
+  return fromPool(MODEL_SETS[n - 1], MODEL_POOLS[n - 1], variant);
+}
+
+/** The picture of a „Decupează și lipește” sheet: about as many pieces in every variant. */
+export function cutSet(n: number, variant = currentVariant()): CutSet {
+  return fromPool(CUT_SETS[n - 1], CUT_POOLS[n - 1], variant);
+}
+
+/** The stripes of a „Linii și puncte” sheet: the same shape, as many stripes, other kinds of lines in another order. */
+export function linesSet(n: number, variant = currentVariant()): LinesSet {
+  const set = LINES_SETS[n - 1];
+  if (variant === 1) return set;
+  const rand = rng(seedOf(vkey(`lines:${n}`, variant)));
+  const stripes = shuffle(ALL_LINE_KINDS, rand).slice(0, set.stripes.length);
+  // the tip of the fir tree is narrow: its example is a fine pattern, never big marks of which only two would fit
+  const big: LineKind[] = ['circles', 'crosses', 'loops', 'grid'];
+  const fine = stripes.findIndex((k) => !big.includes(k));
+  if (set.shape === 'tree' && big.includes(stripes[0]) && fine > 0) [stripes[0], stripes[fine]] = [stripes[fine], stripes[0]];
+  return { ...set, stripes };
+}
+
+/** `counts[g]` entries of every group `g` of the pool, drawn at random. */
+function drawGroups<T>(pool: readonly T[], groupOf: (x: T) => number, counts: number[], rand: () => number): T[] {
+  return counts.flatMap((k, g) => shuffle(pool.filter((x) => groupOf(x) === g), rand).slice(0, k));
+}
+
 /** The title on the page (and in the answers). */
 export function subjectTitle(item: string): string {
   const { kind, n } = parse(item);
-  if (kind === 'sym') return `Simetrie: ${SYMMETRY_SETS[n - 1].name}`;
-  if (kind === 'model') return `Desenează după model: ${MODEL_SETS[n - 1].name}`;
-  if (kind === 'cut') return `Decupează și lipește: ${CUT_SETS[n - 1].name}`;
-  if (kind === 'lines') return `Linii și puncte: ${LINES_SETS[n - 1].name}`;
+  if (kind === 'sym') return `Simetrie: ${symmetrySet(n).name}`;
+  if (kind === 'model') return `Desenează după model: ${modelSet(n).name}`;
+  if (kind === 'cut') return `Decupează și lipește: ${cutSet(n).name}`;
+  if (kind === 'lines') return `Linii și puncte: ${linesSet(n).name}`;
   if (kind === 'feel') return n === 1 ? 'Emoțiile' : 'Cum se simte?';
   if (kind === 'en') return EN_TITLES[n - 1];
   return SUBJECT_KIND_TITLES[kind] ?? item;
@@ -96,8 +146,8 @@ function line(p: Pt[]): Subpath {
 export interface GridLayout { x0: number; y0: number; cell: number; rows: number; cols: number }
 
 /** The squares of a „Simetrie” sheet (`top`: the top of the activity area). */
-export function symmetryLayout(n: number, top: number): GridLayout {
-  const full = symmetryFull(SYMMETRY_SETS[n - 1]);
+export function symmetryLayout(n: number, top: number, variant = currentVariant()): GridLayout {
+  const full = symmetryFull(symmetrySet(n, variant));
   const rows = full.length;
   const cols = full[0].length;
   const cell = Math.min(20, (W - 2 * M) / cols, (BOTTOM - 6 - top - 6) / rows);
@@ -105,9 +155,9 @@ export function symmetryLayout(n: number, top: number): GridLayout {
 }
 
 /** The squares, the colours of the left half (the right half too when `whole`), the axis. */
-function symmetryOps(n: number, g: GridLayout, whole: boolean, axis = true): DrawOp[] {
+function symmetryOps(set: SymmetrySet, g: GridLayout, whole: boolean, axis = true): DrawOp[] {
   const ops: DrawOp[] = [];
-  const full = symmetryFull(SYMMETRY_SETS[n - 1]);
+  const full = symmetryFull(set);
   const half = g.cols / 2;
   full.forEach((row, r) =>
     [...row].forEach((ch, c) => {
@@ -127,8 +177,8 @@ function symmetryPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
   const top = frame(ops, config, subjectTitle(`sym:${n}`), 'Colorează în dreapta la fel ca în stânga, ca în oglindă.', 'Linia roșie punctată este axa de simetrie. Numără căsuțele de la axă, rând cu rând.');
   const g = symmetryLayout(n, top);
-  ops.push(...symmetryOps(n, g, false));
-  adultNote(ops, `Desenul complet: ${SYMMETRY_SETS[n - 1].name}. Fiecare căsuță colorată din stânga are pereche, la aceeași distanță de axă, în dreapta.`);
+  ops.push(...symmetryOps(symmetrySet(n), g, false));
+  adultNote(ops, `Desenul complet: ${symmetrySet(n).name}. Fiecare căsuță colorată din stânga are pereche, la aceeași distanță de axă, în dreapta.`);
   footer(ops, tier);
   return { width: W, height: H, ops };
 }
@@ -138,8 +188,8 @@ function symmetryPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
 export interface DotGrid { x0: number; y0: number; step: number; dots: number }
 
 /** The two dot grids: the model on top, the empty one underneath. */
-export function modelLayout(n: number, top: number): { model: DotGrid; copy: DotGrid } {
-  const { dots } = MODEL_SETS[n - 1];
+export function modelLayout(n: number, top: number, variant = currentVariant()): { model: DotGrid; copy: DotGrid } {
+  const { dots } = modelSet(n, variant);
   const label = 8;
   const step = Math.min(14, (BOTTOM - 6 - top - 2 * label - 14) / (2 * (dots - 1)), (W - 2 * M) / (dots - 1));
   const side = step * (dots - 1);
@@ -157,7 +207,7 @@ function dotOps(g: DotGrid, start: [number, number]): DrawOp[] {
 
 function modelPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const set = MODEL_SETS[n - 1];
+  const set = modelSet(n);
   const top = frame(ops, config, subjectTitle(`model:${n}`), 'Unește punctele de jos la fel ca în modelul de sus.', 'Punctul verde arată de unde începi.');
   const { model, copy } = modelLayout(n, top);
   const start = set.lines[0][0];
@@ -190,8 +240,8 @@ function contained(inner: CutPiece, outer: CutPiece): boolean {
 }
 
 /** Where the base picture and each piece go (`top`: the top of the activity area). */
-export function cutLayout(n: number, top: number): { bx: number; by: number; cutY: number; places: PiecePlace[] } {
-  const set = CUT_SETS[n - 1];
+export function cutLayout(n: number, top: number, variant = currentVariant()): { bx: number; by: number; cutY: number; places: PiecePlace[] } {
+  const set = cutSet(n, variant);
   const bx = (W - CUT_BOX.w) / 2;
   const by = top + 4;
   const cutY = by + CUT_BOX.h + 9;
@@ -240,7 +290,7 @@ const closed = (pts: Pt[]): Subpath => ({ ...line([...pts, pts[0]]) });
 
 function cutPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const set = CUT_SETS[n - 1];
+  const set = cutSet(n);
   const top = frame(ops, config, subjectTitle(`cut:${n}`), 'Decupează piesele de jos pe linia punctată și lipește-le pe desen.', 'Fiecare piesă are locul ei pe desen: aceeași formă, aceeași mărime.');
   const lay = cutLayout(n, top);
   ops.push({ t: 'rect', x: lay.bx - 4, y: lay.by - 3, w: CUT_BOX.w + 8, h: CUT_BOX.h + 5, rx: 4, fill: SOFT, stroke: CELL_STROKE, strokeWidth: 0.5 });
@@ -276,8 +326,8 @@ const SAMPLE_W = 24;
 const SHAPE_X0 = M + 64;
 
 /** The stripes of the shape (`top`: the top of the activity area). */
-export function linesLayout(n: number, top: number): { bands: Band[]; outline: Pt[]; extra: 'fringe' | 'trunk' } {
-  const set = LINES_SETS[n - 1];
+export function linesLayout(n: number, top: number, variant = currentVariant()): { bands: Band[]; outline: Pt[]; extra: 'fringe' | 'trunk' } {
+  const set = linesSet(n, variant);
   const k = set.stripes.length;
   const regionW = W - M - SHAPE_X0;
   if (set.shape === 'scarf') {
@@ -310,11 +360,14 @@ export function linesLayout(n: number, top: number): { bands: Band[]; outline: P
   };
 }
 
-/** The pattern of a kind of line, as dots and polylines filling the rectangle. */
-function pattern(kind: LineKind, x0: number, y0: number, x1: number, y1: number): { lines: Pt[][]; dots: Pt[]; rings: Pt[] } {
+interface Pattern { lines: Pt[][]; dots: Pt[]; rings: Pt[]; crosses: Pt[] }
+
+/** The pattern of a kind of line, as dots, rings, little crosses and polylines filling the rectangle. */
+function pattern(kind: LineKind, x0: number, y0: number, x1: number, y1: number): Pattern {
   const lines: Pt[][] = [];
   const dots: Pt[] = [];
   const rings: Pt[] = [];
+  const crosses: Pt[] = [];
   const s = 5;
   const run = (from: number, to: number, f: (u: number) => Pt) => {
     const pts: Pt[] = [];
@@ -340,7 +393,25 @@ function pattern(kind: LineKind, x0: number, y0: number, x1: number, y1: number)
     let row = 0;
     for (let y = y0 + 3.5; y < y1 - 2; y += 7, row++) for (let x = x0 + 3.5 + (row % 2) * 3.5; x < x1 - 2; x += 7) rings.push({ x, y });
   }
-  return { lines, dots, rings };
+  // the kinds of the other variants (subjects-pools.ts ALL_LINE_KINDS)
+  if (kind === 'oblique') for (let x = x0 - (y1 - y0) + s / 2; x < x1; x += s) lines.push([{ x, y: y1 }, { x: x + (y1 - y0), y: y0 }]);
+  if (kind === 'grid') {
+    for (let y = y0 + 3; y < y1; y += 6) lines.push([{ x: x0, y }, { x: x1, y }]);
+    for (let x = x0 + 3; x < x1; x += 6) lines.push([{ x, y: y0 }, { x, y: y1 }]);
+  }
+  if (kind === 'loops') {
+    // a row of loops, as in handwriting: forward along the row, round a small loop at the top of every step
+    for (let y = y0 + 4.6; y < y1 - 2.4; y += 8) {
+      const pts: Pt[] = [];
+      for (let t = 0; x0 + 0.8 * t - 2.2 * Math.sin(t) <= x1; t += 0.15) pts.push({ x: x0 + 0.8 * t - 2.2 * Math.sin(t), y: y - 2.2 * Math.cos(t) });
+      lines.push(pts);
+    }
+  }
+  if (kind === 'crosses') {
+    let row = 0;
+    for (let y = y0 + 3.5; y < y1 - 2; y += 7, row++) for (let x = x0 + 3.5 + (row % 2) * 3.5; x < x1 - 2; x += 7) crosses.push({ x, y });
+  }
+  return { lines, dots, rings, crosses };
 }
 
 /** The pattern inside a band only (`inset` mm from its edges): lines are cut where they leave it. */
@@ -375,20 +446,21 @@ function bandPattern(b: Band, inset: number) {
     }
     if (cur.length > 2) lines.push(cur);
   }
-  return { lines, dots: raw.dots.filter((p) => inside(p, 0.9)), rings: raw.rings.filter((p) => inside(p, 1.8)) };
+  return { lines, dots: raw.dots.filter((p) => inside(p, 0.9)), rings: raw.rings.filter((p) => inside(p, 1.8)), crosses: raw.crosses.filter((p) => inside(p, 1.8)) };
 }
 
-function patternOps(pt: { lines: Pt[][]; dots: Pt[]; rings: Pt[] }, colour: string): DrawOp[] {
+function patternOps(pt: Pattern, colour: string): DrawOp[] {
   return [
     ...pt.lines.map((pl) => ({ t: 'path', subpaths: [line(pl)], stroke: colour, strokeWidth: 0.6, cap: 'round' }) as DrawOp),
     ...pt.dots.map((p) => ({ t: 'circle', cx: p.x, cy: p.y, r: 0.75, fill: colour }) as DrawOp),
     ...pt.rings.map((p) => ({ t: 'circle', cx: p.x, cy: p.y, r: 1.6, stroke: colour, strokeWidth: 0.5 }) as DrawOp),
+    ...pt.crosses.map((p) => ({ t: 'path', subpaths: [line([{ x: p.x - 1.6, y: p.y }, { x: p.x + 1.6, y: p.y }]), line([{ x: p.x, y: p.y - 1.6 }, { x: p.x, y: p.y + 1.6 }])], stroke: colour, strokeWidth: 0.55, cap: 'round' }) as DrawOp),
   ];
 }
 
 function linesPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const set = LINES_SETS[n - 1];
+  const set = linesSet(n);
   const top = frame(ops, config, subjectTitle(`lines:${n}`), 'Decorează fiecare fâșie cu linia sau punctele de lângă ea.', 'Prima fâșie este exemplul. Apoi poți colora printre linii.');
   const lay = linesLayout(n, top);
   // the shape: a scarf with its fringe, or a fir tree on its trunk
@@ -429,7 +501,7 @@ function linesPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
 export interface ChoiceRow { picture: string; sentence?: string; answer: number }
 export interface ChoiceSheet { title: string; instruction: string; help: string; choices: { label: string; face?: string }[]; rows: ChoiceRow[]; names?: string[] }
 
-/** Shuffled rows, never three with the same answer one after the other. */
+/** Shuffled rows, never three with the same answer one after the other (`item`: the seed, vkey for another variant). */
 function mixed<T extends { answer: number }>(rows: T[], item: string): T[] {
   const rand = rng(seedOf(item));
   let out = shuffle(rows, rand);
@@ -437,39 +509,50 @@ function mixed<T extends { answer: number }>(rows: T[], item: string): T[] {
   return out;
 }
 
-/** The rows of a „circle the answer” sheet: the faces, the situations, the habits, the class rules. */
-export function choiceSheet(item: string): ChoiceSheet {
+/**
+ * The rows of a „circle the answer” sheet: the faces, the situations, the habits, the class rules. Another variant
+ * draws as many rows of each answer from the pool: two faces or situations of every emotion, four good habits and four
+ * not, five good rules and three not.
+ */
+export function choiceSheet(item: string, variant = currentVariant()): ChoiceSheet {
   const { kind, n } = parse(item);
   const yesNo = YES_NO.map(([label, face]) => ({ label, face }));
+  const first = variant === 1;
+  const seed = vkey(item, variant);
+  const rand = rng(seedOf(`${seed}:rows`));
   if (kind === 'feel' && n === 1) {
+    const faces = first ? FACES : drawGroups(FACE_POOL, (f) => f[1], [2, 2, 2, 2], rand);
     return {
       title: 'Emoțiile', instruction: 'Încercuiește emoția fiecărei fețe.', help: 'Un adult citește cuvintele, dacă este nevoie. Primul rând este exemplul.',
-      choices: EMOTIONS.map((label) => ({ label })), rows: mixed(FACES.map(([picture, answer]) => ({ picture, answer })), item),
+      choices: EMOTIONS.map((label) => ({ label })), rows: mixed(faces.map(([picture, answer]) => ({ picture, answer })), seed),
     };
   }
   if (kind === 'feel') {
+    const situations = first ? SITUATIONS : drawGroups(SITUATION_POOL, (x) => x[2], [2, 2, 2, 2], rand);
     return {
       title: 'Cum se simte?', instruction: 'Citește și încercuiește fața potrivită.', help: 'Un adult citește propozițiile, dacă este nevoie. Primul rând este exemplul.',
-      choices: EMOTIONS.map((label, i) => ({ label, face: EMOTION_FACES[i] })), rows: mixed(SITUATIONS.map(([picture, sentence, answer]) => ({ picture, sentence, answer })), item),
+      choices: EMOTIONS.map((label, i) => ({ label, face: EMOTION_FACES[i] })), rows: mixed(situations.map(([picture, sentence, answer]) => ({ picture, sentence, answer })), seed),
     };
   }
   if (kind === 'habit') {
+    const habits = first ? HABITS : drawGroups(HABIT_POOL, (h) => (h[2] ? 0 : 1), [4, 4], rand);
     return {
       title: SUBJECT_KIND_TITLES.habit, instruction: 'Citește și încercuiește: e bine sau nu e bine?', help: 'Un adult citește propozițiile, dacă este nevoie. Primul rând este exemplul.',
-      choices: yesNo, rows: mixed(HABITS.map(([picture, sentence, good]) => ({ picture, sentence, answer: good ? 0 : 1 })), item),
+      choices: yesNo, rows: mixed(habits.map(([picture, sentence, good]) => ({ picture, sentence, answer: good ? 0 : 1 })), seed),
     };
   }
+  const rules = first ? CLASS_RULES : drawGroups(RULE_POOL, (r) => (r[2] ? 0 : 1), [5, 3], rand);
   return {
     title: SUBJECT_KIND_TITLES.rules, instruction: 'În clasă: e bine sau nu e bine să faci așa? Încercuiește.', help: 'Un adult citește propozițiile, dacă este nevoie. Primul rând este exemplul.',
-    choices: yesNo, rows: mixed(CLASS_RULES.map(([picture, sentence, good]) => ({ picture, sentence, answer: good ? 0 : 1 })), item),
+    choices: yesNo, rows: mixed(rules.map(([picture, sentence, good]) => ({ picture, sentence, answer: good ? 0 : 1 })), seed),
   };
 }
 
 export interface ChoiceBox { x: number; y: number; w: number; h: number }
 
 /** Where the picture, the sentence and the choices of each row go. */
-export function choiceLayout(item: string, top: number): { picX: number; rows: { cy: number; pic: number; textY?: number; boxes: ChoiceBox[] }[] } {
-  const sheet = choiceSheet(item);
+export function choiceLayout(item: string, top: number, variant = currentVariant()): { picX: number; rows: { cy: number; pic: number; textY?: number; boxes: ChoiceBox[] }[] } {
+  const sheet = choiceSheet(item, variant);
   const k = sheet.choices.length;
   const rowH = (BOTTOM - top) / sheet.rows.length;
   const pic = Math.min(20, rowH - 6);
@@ -539,11 +622,16 @@ export interface GridPicture { picture: string; name: string; yes: boolean; cx: 
 const GRID_COLS = 4;
 const GRID_ROWS = 3;
 
-/** The twelve pictures, shuffled (the first one is never an object of hygiene: the example is not the first). */
-export function hygieneGrid(top: number): GridPicture[] {
-  const rand = rng(seedOf('hyg:1'));
-  let all = shuffle(HYGIENE_OBJECTS, rand);
-  for (let t = 0; t < 50 && all[0][2]; t++) all = shuffle(HYGIENE_OBJECTS, rand);
+/**
+ * The twelve pictures, shuffled (the first one is never an object of hygiene: the example is not the first). Another
+ * variant: the six objects of hygiene of the pool among six others drawn from the pool.
+ */
+export function hygieneGrid(top: number, variant = currentVariant()): GridPicture[] {
+  const rand = rng(seedOf(vkey('hyg:1', variant)));
+  const objects: [string, string, boolean][] =
+    variant === 1 ? HYGIENE_OBJECTS : [...HYGIENE_YES.map(([p, w]): [string, string, boolean] => [p, w, true]), ...shuffle(HYGIENE_NO, rand).slice(0, 6).map(([p, w]): [string, string, boolean] => [p, w, false])];
+  let all = shuffle(objects, rand);
+  for (let t = 0; t < 50 && all[0][2]; t++) all = shuffle(objects, rand);
   const cw = (W - 2 * M) / GRID_COLS;
   const ch = (BOTTOM - top) / GRID_ROWS;
   const size = Math.min(34, cw - 14, ch - 14);
@@ -573,8 +661,13 @@ function hygienePage(config: WorksheetConfig, tier: Tier): PageOps {
 
 export interface MeBox { x: number; y: number; w: number; h: number; label: string }
 
+/** The four prompts at the bottom of „Despre mine”: the first four of the pool, or four others for another variant. */
+export function mePrompts(variant = currentVariant()): string[] {
+  return variant === 1 ? ME_PROMPTS.slice(0, 4) : shuffle(ME_PROMPTS, rng(seedOf(vkey('me:1', variant)))).slice(0, 4);
+}
+
 /** The boxes of „Despre mine” (`top`: the top of the activity area). */
-export function meLayout(top: number): { portrait: MeBox; facts: MeBox[]; boxes: MeBox[] } {
+export function meLayout(top: number, variant = currentVariant()): { portrait: MeBox; facts: MeBox[]; boxes: MeBox[] } {
   const colW = (W - 2 * M - 6) / 2;
   const portrait = { x: M, y: top + 2, w: colW, h: 88, label: 'Așa arăt eu' };
   const fx = M + colW + 6;
@@ -582,7 +675,7 @@ export function meLayout(top: number): { portrait: MeBox; facts: MeBox[]; boxes:
   const facts = ['Mă numesc', 'Am … ani', 'Ochii mei', 'Părul meu'].map((label, i) => ({ x: fx, y: top + 2 + i * (fh + 2.67), w: colW, h: fh, label }));
   const y2 = top + 2 + 88 + 6;
   const bh = (BOTTOM - 2 - y2 - 6) / 2;
-  const boxes = ['Culoarea mea preferată', 'Jucăria mea preferată', 'Mâncarea mea preferată', 'Animalul meu preferat'].map((label, i) => ({ x: M + (i % 2) * (colW + 6), y: y2 + Math.floor(i / 2) * (bh + 6), w: colW, h: bh, label }));
+  const boxes = mePrompts(variant).map((label, i) => ({ x: M + (i % 2) * (colW + 6), y: y2 + Math.floor(i / 2) * (bh + 6), w: colW, h: bh, label }));
   return { portrait, facts, boxes };
 }
 
@@ -637,14 +730,58 @@ function mePage(config: WorksheetConfig, tier: Tier): PageOps {
 
 // ───────────────────────── join with a line ─────────────────────────
 
-export interface JoinSide { picture?: string; caption?: string; word?: string; count?: number }
+export interface JoinSide { picture?: string; caption?: string; word?: string; count?: number; /** what is counted (🍎 when not given) */ counted?: string }
 export interface JoinSheet { title: string; instruction: string; help: string; left: JoinSide[]; right: JoinSide[]; names: string[] }
 
+/** The two columns of another variant of a „join” sheet: other jobs' tools and uses, other English words. */
+function joinVariant(item: string, variant: number): JoinSheet {
+  const { kind, n } = parse(item);
+  const rand = rng(seedOf(`${vkey(item, variant)}:cards`));
+  const one = <T>(xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)];
+  if (kind === 'job') {
+    const rows = shuffle(JOB_TOOL_POOL, rand).map((j) => ({ ...j, tool: one(j.tools) }));
+    return {
+      title: SUBJECT_KIND_TITLES.job, instruction: 'Unește fiecare meserie cu unealta ei.', help: 'Spune numele meseriei și al uneltei. Prima linie este exemplul.',
+      left: rows.map((r) => ({ picture: r.person, caption: r.job })), right: rows.map((r) => ({ picture: r.tool[0], caption: r.tool[1] })), names: rows.map((r) => `${r.job} – ${r.tool[1]}`),
+    };
+  }
+  if (kind === 'jobuse') {
+    const rows = shuffle(JOB_USE_POOL, rand).map((j) => ({ ...j, use: one(j.uses) }));
+    return {
+      title: SUBJECT_KIND_TITLES.jobuse, instruction: 'Unește fiecare meserie cu ce face pentru ceilalți.', help: 'Un adult citește, dacă este nevoie. Prima linie este exemplul.',
+      left: rows.map((r) => ({ picture: r.person, caption: r.job })), right: rows.map((r) => ({ picture: r.use[1], word: r.use[0] })), names: rows.map((r) => `${r.job} – ${r.use[0]}`),
+    };
+  }
+  const help = 'Un adult citește cuvintele în engleză, copilul le repetă și unește. Prima linie este exemplul.';
+  if (n === 1) {
+    const pairs = shuffle(EN_ANIMALS, rand).slice(0, 6);
+    return {
+      title: subjectTitle(item), instruction: 'Unește fiecare imagine cu cuvântul în limba engleză.', help,
+      left: pairs.map(([p]) => ({ picture: p })), right: pairs.map(([, w]) => ({ word: w })), names: pairs.map(([, w, ro]) => `${ro} – ${w}`),
+    };
+  }
+  if (n === 2) {
+    const colours = shuffle(EN_COLOURS, rand).slice(0, 6).map((c) => ({ ...c, picture: one(c.pictures) }));
+    return {
+      title: subjectTitle(item), instruction: 'Unește fiecare imagine cu culoarea ei în limba engleză.', help,
+      left: colours.map((c) => ({ picture: c.picture })), right: colours.map((c) => ({ word: c.word })), names: colours.map((c) => `${c.ro} – ${c.word}`),
+    };
+  }
+  const counted = one(EN_COUNTED);
+  const numbers = shuffle(EN_NUMBERS.map((_, i) => i + 1), rand).slice(0, 6).sort((a, b) => a - b);
+  return {
+    title: subjectTitle(item), instruction: 'Unește fiecare imagine cu cuvântul în limba engleză.', help,
+    left: numbers.map((k) => ({ count: k, counted })), right: numbers.map((k) => ({ word: EN_NUMBERS[k - 1][0] })), names: numbers.map((k) => `${k} – ${EN_NUMBERS[k - 1][0]}`),
+  };
+}
+
 /** The two columns of a „join” sheet: meserii, la ce folosesc, the English words. */
-export function joinSheet(item: string): { sheet: JoinSheet; order: number[] } {
+export function joinSheet(item: string, variant = currentVariant()): { sheet: JoinSheet; order: number[] } {
   const { kind, n } = parse(item);
   let sheet: JoinSheet;
-  if (kind === 'job') {
+  if (variant !== 1) {
+    sheet = joinVariant(item, variant);
+  } else if (kind === 'job') {
     sheet = {
       title: SUBJECT_KIND_TITLES.job, instruction: 'Unește fiecare meserie cu unealta ei.', help: 'Spune numele meseriei și al uneltei. Prima linie este exemplul.',
       left: JOB_TOOLS.map(([p, c]) => ({ picture: p, caption: c })), right: JOB_TOOLS.map(([, , q, c]) => ({ picture: q, caption: c })), names: JOB_TOOLS.map(([, a, , b]) => `${a} – ${b}`),
@@ -662,14 +799,14 @@ export function joinSheet(item: string): { sheet: JoinSheet; order: number[] } {
       names: set.pairs.map(([p, w, ro]) => `${/^\d+$/.test(p) ? p : ro} – ${w}`),
     };
   }
-  return { sheet, order: derangement(sheet.left.length, rng(seedOf(item))) };
+  return { sheet, order: derangement(sheet.left.length, rng(seedOf(vkey(item, variant)))) };
 }
 
 const CARD_W = 88;
 
 /** Where the cards and the dots of a „join” sheet go. */
-export function joinLayout(item: string, top: number) {
-  const { sheet } = joinSheet(item);
+export function joinLayout(item: string, top: number, variant = currentVariant()) {
+  const { sheet } = joinSheet(item, variant);
   const rows = sheet.left.length;
   const gy = top + 2;
   const rowH = (BOTTOM - gy) / rows;
@@ -685,14 +822,14 @@ export function joinLayout(item: string, top: number) {
   };
 }
 
-function countOps(count: number, x: number, cy: number, w: number): DrawOp[] {
+function countOps(count: number, x: number, cy: number, w: number, counted = COUNTED): DrawOp[] {
   const per = 5;
   const lines = Math.ceil(count / per);
   const s = Math.min(8.6, (w - 4) / per);
   const ops: DrawOp[] = [];
   for (let i = 0; i < count; i++) {
     const r = Math.floor(i / per), c = i % per;
-    ops.push(...iconOps(COUNTED, x + 2 + s / 2 + c * s, cy + (r - (lines - 1) / 2) * (s + 0.6), s - 0.6));
+    ops.push(...iconOps(counted, x + 2 + s / 2 + c * s, cy + (r - (lines - 1) / 2) * (s + 0.6), s - 0.6));
   }
   return ops;
 }
@@ -709,7 +846,7 @@ function joinPage(config: WorksheetConfig, item: string, tier: Tier): PageOps {
     if (l.count) {
       const h = Math.min(lay.rowH - 6, 22);
       ops.push({ t: 'rect', x: lay.leftX, y: cy - h / 2, w: lay.leftW, h, rx: 4, fill: PAPER, stroke: CELL_STROKE, strokeWidth: 0.5 });
-      ops.push(...countOps(l.count, lay.leftX, cy, lay.leftW));
+      ops.push(...countOps(l.count, lay.leftX, cy, lay.leftW, l.counted));
     } else {
       const pcy = cy - (l.caption ? 2.5 : 0);
       ops.push({ t: 'rect', x: lay.leftX, y: pcy - lay.pic / 2 - 2, w: lay.leftW, h: lay.pic + 4 + (l.caption ? 5 : 0), rx: 4, fill: PAPER, stroke: CELL_STROKE, strokeWidth: 0.5 });
@@ -748,7 +885,7 @@ function joinPage(config: WorksheetConfig, item: string, tier: Tier): PageOps {
   const b = lay.dotR(order.indexOf(0));
   ops.push(exampleLine(a.x, a.y, b.x, b.y));
   exampleTag(ops, a.x + 3, a.y - 2.5);
-  if (item === 'en:2') adultNote(ops, 'Se tipărește color: pătratele au culorile cuvintelor.');
+  if (item === 'en:2') adultNote(ops, currentVariant() === 1 ? 'Se tipărește color: pătratele au culorile cuvintelor.' : 'Se tipărește color: fiecare imagine are culoarea unui cuvânt.');
   footer(ops, tier);
   return { width: W, height: H, ops };
 }
@@ -760,7 +897,7 @@ export function subjectKeySection(item: string): KeySection | null {
   if (!isSubjectItem(item)) return null;
   const { kind, n } = parse(item);
   const title = subjectLabel(item);
-  if (kind === 'sym') return { title, entries: [`Desenul complet (${SYMMETRY_SETS[n - 1].name}) este mai jos.`], perLine: 1 };
+  if (kind === 'sym') return { title, entries: [`Desenul complet (${symmetrySet(n).name}) este mai jos.`], perLine: 1 };
   if (kind === 'feel' || kind === 'habit' || kind === 'rules') {
     const sheet = choiceSheet(item);
     return {
@@ -781,18 +918,20 @@ export function subjectKeySection(item: string): KeySection | null {
 
 const KEY_COL = (W - 2 * M) / 2;
 
-/** The finished symmetric drawings, small, under the answers. */
-export function subjectKeyExtras(items: string[]): KeyExtra[] {
+/** The finished symmetric drawings, small, under the answers (of the sheet's variant, read when called). */
+export function subjectKeyExtras(items: string[], variant = currentVariant()): KeyExtra[] {
   const drawings = items.filter((i) => isSubjectItem(i) && i.startsWith('sym:')).map((item) => {
     const n = Number(item.split(':')[1]);
-    const full = symmetryFull(SYMMETRY_SETS[n - 1]);
+    const set = symmetrySet(n, variant);
+    const title = `Simetrie: ${set.name}`;
+    const full = symmetryFull(set);
     const cell = Math.min(6, (KEY_COL - 10) / full[0].length);
     const h = full.length * cell;
     return {
       height: h + 15,
       draw: (ops: DrawOp[], x0: number, top: number) => {
-        ops.push({ t: 'text', x: x0, y: top + 2, text: subjectTitle(item), size: 4, fill: INK, weight: 'bold' });
-        ops.push(...symmetryOps(n, { x0, y0: top + 7, cell, rows: full.length, cols: full[0].length }, true, false));
+        ops.push({ t: 'text', x: x0, y: top + 2, text: title, size: 4, fill: INK, weight: 'bold' });
+        ops.push(...symmetryOps(set, { x0, y0: top + 7, cell, rows: full.length, cols: full[0].length }, true, false));
       },
     };
   });
