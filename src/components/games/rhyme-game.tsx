@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import { clsx } from 'clsx';
-import { rhymeRound, type RhymeCard } from '@/lib/games/rhymes';
+import { rhymeKeys, rhymeRound, type RhymeCard } from '@/lib/games/rhymes';
 import { Picture, usePictures } from './pictures';
-import { Feedback, RoundProgress, Tick, primaryButton, type GameProps } from './ui';
+import { Feedback, RoundProgress, Tick, primaryButton, useRound, type GameProps } from './ui';
 import styles from './games.module.css';
 
 /**
@@ -14,8 +14,9 @@ import styles from './games.module.css';
  * done well when its first card found its partner without a wrong try.
  */
 
-export default function RhymeGame({ level, seed, onFinish }: GameProps) {
-  const boards = useMemo(() => rhymeRound(level, seed), [level, seed]);
+export default function RhymeGame({ level, seed, recent, onRound, onFinish }: GameProps) {
+  const boards = useMemo(() => rhymeRound(level, seed, recent), [level, seed, recent]);
+  useRound(boards, rhymeKeys, onRound);
   const total = boards.reduce((s, b) => s + b.length / 2, 0);
   const pictures = usePictures();
   const [board, setBoard] = useState(0);

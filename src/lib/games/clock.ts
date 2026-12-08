@@ -1,5 +1,6 @@
 import type { Level } from './catalog';
-import { makeRng, shuffle, type Rng } from './rng';
+import { shuffle, type Rng } from './rng';
+import { NO_RECENT, freshFirst, unlike, type Recent } from './recent';
 
 /**
  * „Cât este ceasul?”: a clock with hands and three times to choose from. The times are said as on the
@@ -95,19 +96,35 @@ function pickOptions(t: ClockTime, level: Level, rng: Rng): ClockTime[] {
   return shuffle([t, ...wrong], rng);
 }
 
-/** The times of a round: all different hours; level 2 has half hours too, level 3 every kind of its step. */
-export function clockTimesFor(level: Level, rng: Rng, count = CLOCK_ROUND): ClockTime[] {
+/** A time as the memory of the last sessions keeps it (games/recent.ts): „3:30”. */
+export const timeKey = digital;
+
+/**
+ * The times of a round: all different hours; level 2 has half hours too, level 3 every kind of its step.
+ * Each time is one of its kind not shown in the last sessions of the level, where there is one.
+ */
+export function clockTimesFor(level: Level, rng: Rng, count = CLOCK_ROUND, recent: Recent = NO_RECENT, noise = 0): ClockTime[] {
   const kinds: number[][] =
     level === 1 ? [[0]] : level === 2 ? [[30], [0], [30]] : [[15], [45], [5, 10, 20, 25], [35, 40, 50, 55], [30, 15, 45], [5, 10, 20, 25, 35, 40, 50, 55]];
-  const plan = Array.from({ length: count }, (_, i) => kinds[i % kinds.length]);
-  const hours = shuffle(Array.from({ length: 12 }, (_, i) => i + 1), rng);
-  return shuffle(plan, rng).map((ms, i) => ({ h: hours[i % 12], m: ms[Math.floor(rng() * ms.length)] }));
+  const plan = shuffle(Array.from({ length: count }, (_, i) => kinds[i % kinds.length]), rng);
+  const used = new Set<number>();
+  return plan.map((ms) => {
+    const free = Array.from({ length: 12 }, (_, i) => i + 1).filter((h) => !used.has(h) || used.size >= 12);
+    const t = freshFirst(free.flatMap((h) => ms.map((m) => ({ h, m }))), timeKey, recent, rng, noise)[0];
+    used.add(t.h);
+    return t;
+  });
 }
 
-export function clockRound(level: Level, seed: number, size = CLOCK_ROUND): ClockItem[] {
-  const rng = makeRng(seed);
-  return clockTimesFor(level, rng, size).map((time) => {
-    const options = pickOptions(time, level, rng);
-    return { time, options, answer: options.findIndex((o) => same(o, time)) };
-  });
+/** The items of a session, for its memory: the times. */
+export const clockKeys = (items: readonly ClockItem[]): string[] => items.map((i) => timeKey(i.time));
+
+/** A session: times not shown in the last sessions of the level first, and none of the last sessions again. */
+export function clockRound(level: Level, seed: number, recent: Recent = NO_RECENT, size = CLOCK_ROUND): ClockItem[] {
+  return unlike(seed, recent, clockKeys, (rng, noise) =>
+    clockTimesFor(level, rng, size, recent, noise).map((time) => {
+      const options = pickOptions(time, level, rng);
+      return { time, options, answer: options.findIndex((o) => same(o, time)) };
+    }),
+  );
 }

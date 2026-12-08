@@ -1,7 +1,8 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import type { GameLevel, Level, RoundResult } from '@/lib/games/catalog';
+import type { Recent } from '@/lib/games/recent';
 import { clsx as cn } from 'clsx';
 
 /** What every game receives from the shell; a game with the easier level 0 (sudoku) takes GameProps<GameLevel>. */
@@ -9,7 +10,16 @@ export interface GameProps<L extends GameLevel = Level> {
   level: L;
   seed: number;
   options: Record<string, unknown>;
+  /** What the last sessions of this level showed on this device (games/recent.ts), read when the session started. */
+  recent: Recent;
+  /** Tells the shell what this session shows, so the next one brings something else. */
+  onRound: (keys: readonly string[]) => void;
   onFinish: (result: RoundResult) => void;
+}
+
+/** Tells the shell, when a session starts, what it shows (its words, pictures, times…). */
+export function useRound<R>(round: R, keysOf: (round: R) => readonly string[], onRound: (keys: readonly string[]) => void) {
+  useEffect(() => onRound(keysOf(round)), [round, keysOf, onRound]);
 }
 
 /** „2 din 6” with a row of dots: the done ones filled. */

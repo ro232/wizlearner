@@ -67,7 +67,7 @@ export default function GamesHub() {
             <h2 id="adulti-titlu" className="text-lg font-bold text-ink">Pentru adulți</h2>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] text-slate-700">
               <li>Nivelul îl alegeți dumneavoastră, înainte de joc; jocul nu se face singur mai greu.</li>
-              <li>Fără cont, fără reclame și fără sunet. Nimic nu pleacă de pe dispozitiv: doar nivelul ales și ultimul rezultat rămân în browser.</li>
+              <li>Fără cont, fără reclame și fără sunet. Nimic nu pleacă de pe dispozitiv: doar nivelul ales, ultimul rezultat și ce a apărut în ultimele runde (ca următoarea să fie alta) rămân în browser.</li>
               <li>După ce pagina s-a deschis, jocul merge și fără internet.</li>
               <li>Câteva minute ajung. Literele de trasat sunt cele de pe fișe, cu aceeași ordine a liniilor; despărțirea în silabe urmează DOOM 3, ca pe fișe.</li>
             </ul>

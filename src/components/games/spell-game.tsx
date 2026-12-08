@@ -3,8 +3,9 @@
 import { useMemo, useState } from 'react';
 import { clsx } from 'clsx';
 import { spellRound } from '@/lib/games/spell';
+import { wordKeys } from '@/lib/games/recent';
 import { Picture, usePictures } from './pictures';
-import { Feedback, RoundProgress, Tick, primaryButton, type GameProps } from './ui';
+import { Feedback, RoundProgress, Tick, primaryButton, useRound, type GameProps } from './ui';
 import styles from './games.module.css';
 
 /**
@@ -14,8 +15,9 @@ import styles from './games.module.css';
  * written. Done well = written without a wrong tap.
  */
 
-export default function SpellGame({ level, seed, options, onFinish }: GameProps) {
-  const items = useMemo(() => spellRound(level, seed), [level, seed]);
+export default function SpellGame({ level, seed, options, recent, onRound, onFinish }: GameProps) {
+  const items = useMemo(() => spellRound(level, seed, recent), [level, seed, recent]);
+  useRound(items, wordKeys, onRound);
   const capitals = options.capitals === true;
   const show = (l: string) => (capitals ? l.toLocaleUpperCase('ro-RO') : l);
   const pictures = usePictures();
