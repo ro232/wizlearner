@@ -28,6 +28,7 @@ import { en2Items, en2ShortLabel } from '@/lib/worksheet/en2-pages';
 import { moreItems, moreShortLabel } from '@/lib/worksheet/more-pages';
 import { fise2Items, fise2ShortLabel } from '@/lib/worksheet/fise2-pages';
 import { sirItems, sirShortLabel } from '@/lib/worksheet/siruri-pages';
+import { ortItems, ortShortLabel } from '@/lib/worksheet/orto-pages';
 import { ProblemNamesField } from './problem-names-field';
 import { LIT_GROUP_TITLES, litItems, litShortLabel } from '@/lib/worksheet/lit-pages';
 import { LiteracyFields } from './literacy-fields';
@@ -88,6 +89,7 @@ const GAME_SECTIONS: { id: string; title: string; hint: string }[] = [
   { id: 'numere', title: 'Numără și unește punctele', hint: 'grădiniță, clasa pregătitoare' },
   { id: 'sortare', title: 'Sortare și orientare în spațiu', hint: 'grădiniță, clasa pregătitoare' },
   { id: 'citire', title: 'Citire și scriere', hint: 'clasa pregătitoare, clasa I, a II-a' },
+  { id: 'ortografie', title: 'Ortografie, punctuație, vocabular', hint: 'majuscula, sa / s-a, alfabetul, sens opus' },
   { id: 'distractive', title: 'Fișe distractive', hint: 'colorează, labirint, diferențe, umbre, sudoku' },
   { id: 'mediu', title: 'Explorarea mediului', hint: 'plante, animale, anotimpuri, apa' },
   { id: 'arte', title: 'Arte, dezvoltare personală, engleză', hint: 'simetrie, emoții, igienă, meserii' },
@@ -229,7 +231,7 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
       case 'prewrite':
         return [...PATTERN_IDS];
       case 'games':
-        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items(), ...sirItems()];
+        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items(), ...sirItems(), ...ortItems()];
       default:
         return [];
     }
@@ -552,6 +554,14 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
               { sec: 'mem', title: 'Matematică și explorare: compară grupurile', text: 'Două grupuri cu același fel de imagini: încercuiește-l pe cel mai mare (grădiniță); scrie câte sunt și <, > sau = (clasa pregătitoare).', items: allItems.filter((i) => i.startsWith('cmpg:')), cols: 'grid-cols-2', show: fise2ShortLabel },
               // „Șiruri cu imagini” (siruri-pages.ts): picture patterns for the little ones
               { sec: 'mem', title: 'Matematică și explorare: șiruri cu imagini', text: 'Imagini care se repetă (AB, AAB, ABB, ABC): încercuiește sau desenează ce urmează (grădiniță); continuă cu două imagini, găsește greșeala, ce lipsește din mijloc (CP), cu un rând de inventat.', items: allItems.filter((i) => i.startsWith('sirimg:')), cols: 'grid-cols-2 sm:grid-cols-3', show: sirShortLabel, tall: true },
+              // spelling, punctuation, the alphabet and vocabulary of CP–II (orto-pages.ts), as the programme lists them
+              { sec: 'ortografie', title: 'Ortografie: majuscula și semnele de punctuație', text: 'Litera mare la început de propoziție și la nume; punctul, semnul întrebării, linia de dialog (clasa I); semnul exclamării, virgula, două puncte (clasa a II-a).', items: ['scr:1', 'scr:2', 'scr:9'], cols: 'grid-cols-1 sm:grid-cols-3', show: ortShortLabel, tall: true },
+              { sec: 'ortografie', title: 'Ortografie: reguli de scriere (clasa a II-a)', text: 'Câte o regulă pe fișă: completează, alege forma corectă, corectează greșeala.', items: ['scr:3', 'scr:4', 'scr:5', 'scr:6', 'scr:7', 'scr:8'], cols: 'grid-cols-2 sm:grid-cols-3', show: ortShortLabel, tall: true },
+              { sec: 'ortografie', title: 'Grupurile de litere ce, ci, ge, gi, che, chi, ghe, ghi', text: 'Grupul lipsă sub imagine, cuvinte de sortat după grup, cuvinte de scris (clasa I); singular și plural, propoziții (clasa a II-a).', items: allItems.filter((i) => i.startsWith('grl:')), cols: 'grid-cols-2', show: ortShortLabel, tall: true },
+              { sec: 'ortografie', title: 'Grupurile de vocale oa, ea, ia, ie, ua, uă', text: 'Grupul lipsă sub imagine, cuvinte de încercuit, cuvântul imaginii (clasa I); completează, sortează, alege forma corectă (clasa a II-a).', items: allItems.filter((i) => i.startsWith('dif:')), cols: 'grid-cols-2', show: ortShortLabel, tall: true },
+              { sec: 'ortografie', title: 'Alfabetul și ordinea alfabetică', text: 'Literele care lipsesc din alfabet (31 de litere), vecinii unei litere, cuvinte de ordonat după prima literă (clasa I) și după a doua (clasa a II-a).', items: allItems.filter((i) => i.startsWith('abc:')), cols: 'grid-cols-2', show: ortShortLabel, tall: true },
+              { sec: 'ortografie', title: 'Vocabular: sens asemănător, sens opus, aceeași formă', text: 'Cu imagini la clasa pregătitoare; cuvinte de unit, de ales și de scris (clasa I, a II-a); cuvinte cu două înțelesuri (clasa a II-a).', items: allItems.filter((i) => i.startsWith('sens:')), cols: 'grid-cols-2 sm:grid-cols-3', show: ortShortLabel, tall: true },
+              { sec: 'ortografie', title: 'Despărțirea în silabe la capăt de rând', text: 'Despărțirea corectă de încercuit, toate felurile de despărțire, cuvântul scris la capăt de rând (clasa a II-a).', items: allItems.filter((i) => i.startsWith('desp:')), cols: 'grid-cols-1', show: ortShortLabel, tall: true },
               { sec: 'citire', title: 'Citire și scriere: careul de litere', text: 'Cuvinte ascunse în careu, cu imaginea lor alături: 6 × 6 pe orizontală și verticală (CP, clasa I); 8 × 8 și pe diagonală (clasa a II-a).', items: allItems.filter((i) => i.startsWith('careu:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel, tall: true },
               { sec: 'citire', title: 'Careul de litere: litera săptămânii', text: 'Cuvinte cu litera aleasă (întâi cele care încep cu ea); careul după clasa aleasă sus.', items: allItems.filter((i) => i.startsWith('careul:')), cols: 'grid-cols-6 sm:grid-cols-8', show: fise2ShortLabel, fold: true },
               { sec: 'distractive', title: 'Sudoku pentru copii', text: 'Patru sudoku pe pagină, fiecare cu o singură rezolvare: 3 × 3 cu imagini (grădiniță, CP), 4 × 4 cu imagini (CP), cu numere (clasa I), 6 × 6 (clasa a II-a); rezolvările, pe pagina de răspunsuri.', items: allItems.filter((i) => i.startsWith('sudoku:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel },

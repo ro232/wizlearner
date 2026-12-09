@@ -13,6 +13,8 @@ import { fise2Items, isPicMathItem } from '@/lib/worksheet/fise2-sets';
 import { picMathInstruction, picMathShortLabel } from '@/lib/worksheet/socotim-pages';
 import { isLitItem } from '@/lib/worksheet/lit-sets';
 import { litInstruction } from '@/lib/worksheet/lit-pages';
+import { isOrtItem } from '@/lib/worksheet/orto-sets';
+import { ortInstruction } from '@/lib/worksheet/orto-pages';
 
 /**
  * „Aranjarea paginii” (worksheet/compose.ts), in the generator under the chosen exercises: the teacher's instruction,
@@ -50,6 +52,7 @@ function ownInstruction(config: WorksheetConfig) {
     if (config.category === 'games' && /^miss:[1-6]$/.test(item)) return missInstruction(missN(item));
     if (config.category === 'games' && isPicMathItem(item)) return picMathInstruction(config, item);
     if (config.category === 'games' && isLitItem(item)) return litInstruction(config, item);
+    if (config.category === 'games' && isOrtItem(item)) return ortInstruction(item);
     return undefined;
   };
 }

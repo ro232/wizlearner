@@ -18,6 +18,7 @@ import { r34KeySection } from './r34-pages';
 import { moreKeySection } from './more-pages';
 import { fise2KeyExtras, fise2KeySection } from './fise2-pages';
 import { sirKeyExtras, sirKeySection } from './siruri-pages';
+import { ortKeySection } from './orto-pages';
 import { litKeySection } from './lit-pages';
 import { variantOf, withVariant } from './variant';
 import { mulSignOf, withMulSign } from './mul-sign';
@@ -48,6 +49,9 @@ function keySection(config: WorksheetConfig, item: string): KeySection | null {
   // „Șiruri cu imagini” (siruri-pages.ts)
   const sir = sirKeySection(item);
   if (sir) return sir;
+  // the spelling, punctuation and vocabulary sheets of CP–II (orto-pages.ts)
+  const ort = ortKeySection(item);
+  if (ort) return ort;
   const [kind, arg = ''] = item.split(':');
   const n = Number(arg);
   switch (kind) {

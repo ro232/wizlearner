@@ -4,6 +4,7 @@ import { hasMediuVariants } from './explore';
 import { isTraceVariantItem } from './trace-variant-items';
 import { hasReadingVariants } from './reading';
 import { hasSubjectVariants } from './subjects';
+import { hasOrtVariants } from './orto-sets';
 
 /**
  * „Altă variantă”: the picture and logic sheets of „Jocuri” are drawn from their pools of pictures,
@@ -72,5 +73,6 @@ export function hasVariants(item: string): boolean {
   if (isTraceVariantItem(item)) return true;
   if (hasReadingVariants(item)) return true;
   if (hasSubjectVariants(item)) return true;
+  if (hasOrtVariants(item)) return true;
   return VARIANT_ITEM.test(item);
 }

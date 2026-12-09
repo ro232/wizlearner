@@ -9,6 +9,7 @@ import { cleanProblemNames, isMoreItem } from '@/lib/worksheet/more-sets';
 import { sanitizePageLayout } from '@/lib/worksheet/compose';
 import { isFise2Item } from '@/lib/worksheet/fise2-sets';
 import { isSirItem } from '@/lib/worksheet/siruri-sets';
+import { isOrtItem } from '@/lib/worksheet/orto-sets';
 import { isLitItem } from '@/lib/worksheet/lit-sets';
 import { sanitizeLiteracy } from '@/lib/worksheet/lit-cloze';
 
@@ -92,6 +93,8 @@ export function itemFitsCategory(item: unknown, category: ContentCategory): item
       if (isFise2Item(item)) return true;
       // „Șiruri cu imagini” (siruri-sets.ts, no imports)
       if (isSirItem(item)) return true;
+      // spelling, punctuation, vocabulary of CP–II (orto-sets.ts, no imports)
+      if (isOrtItem(item)) return true;
       if (PHONO_ITEM.test(item)) return true;
       if (SORTING_ITEM.test(item)) return true;
       if (READING_ITEM.test(item) || WORD_ITEM.test(item)) return true;

@@ -14,6 +14,7 @@ import { isR34Item, r34SetLevel } from '@/lib/worksheet/r34';
 import { BOOK_LEVELS, LISTEN_LEVELS, SIGN_SET_LEVELS } from '@/lib/worksheet/clr';
 import { testPictureMode } from '@/lib/worksheet/letter-test';
 import { litItems, litKindOf, litSetLevel, type LitKind, type LitLevel } from '@/lib/worksheet/lit-sets';
+import { ortItems, ortSetLevel } from '@/lib/worksheet/orto-sets';
 
 /** The class picked in the generator. "presc" = grădiniță. */
 export type SchoolLevel = 'presc' | 'CP' | 'I' | 'II' | 'III' | 'IV';
@@ -628,6 +629,32 @@ for (const item of litItems()) {
   const rule: Rule = {};
   for (const level of own ? [own] : (['CP', 'I', 'II'] as const)) if (codes[level]) rule[level] = school(CLR, level, codes[level]!);
   RULES[item] = rule;
+}
+
+/**
+ * The spelling, punctuation and vocabulary sheets of CP–II (orto-sets.ts, orto-pages.ts): each set is written for one class and
+ * prints its code only there.
+ * - The capital letter and . ? — (clasa I): I 4.2 „Redactarea unor mesaje scurte, formate din cuvinte scrise cu litere de
+ *   mână…” (the sentences rewritten by hand with their capitals and signs, as „Alcătuiește propoziția”; contents „Scrierea cu
+ *   majusculă…”, „Punctul”, „Semnul întrebării”, „Linia de dialog”).
+ * - The rules of clasa a II-a (m before b and p, într-un…, sa / s-a, sau / s-au, â and î, x; ! , :): II 4.2 „Redactarea unor
+ *   mesaje simple, cu respectarea convențiilor de bază” (the spelling and the punctuation are those conventions; contents
+ *   „Ortografia”, „Punctuația”).
+ * - The groups of letters and the vowel groups: the word completed from its picture or its sound, as „Completează literele
+ *   care lipsesc” with a group: I 1.3 „Identificarea unor sunete, silabe, cuvinte în enunțuri rostite cu claritate”, II 1.3
+ *   „Identificarea sunetelor și silabelor în cuvinte și a cuvintelor în enunțuri rostite cu claritate”.
+ * - The line-end splits: II 1.3 (the syllables of the word; contents „Despărțirea cuvintelor în silabe la capăt de rând”).
+ * - The alphabet and the vocabulary (similar, opposite, same form): no specific competence names them (contents only, „fără
+ *   terminologie”), as „Sinonime, antonime, omonime” of clasa a III-a: no code.
+ */
+const ORT_CODES: Record<string, string> = {
+  'scr:1': '4.2', 'scr:2': '4.2', 'scr:3': '4.2', 'scr:4': '4.2', 'scr:5': '4.2', 'scr:6': '4.2', 'scr:7': '4.2', 'scr:8': '4.2', 'scr:9': '4.2',
+  'grl:1': '1.3', 'grl:2': '1.3', 'dif:1': '1.3', 'dif:2': '1.3', 'desp:1': '1.3',
+};
+for (const item of ortItems()) {
+  const level = ortSetLevel(item)!;
+  const code = ORT_CODES[item];
+  RULES[item] = code ? { [level]: school(CLR, level, code) } : {};
 }
 
 /**

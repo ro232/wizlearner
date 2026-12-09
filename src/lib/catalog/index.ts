@@ -52,6 +52,7 @@ import { moreItems } from '@/lib/worksheet/more-pages';
 import { isMoreItem, moreKindOf, moreSetLevel } from '@/lib/worksheet/more-sets';
 import { fise2Items, fise2KindOf, fise2SetLevel, isFise2Item } from '@/lib/worksheet/fise2-sets';
 import { isSirItem, sirItems, sirSetLevel } from '@/lib/worksheet/siruri-sets';
+import { isOrtItem, ortItems, ortKindOf, ortSetLevel } from '@/lib/worksheet/orto-sets';
 import { isLitItem, litItems, litKindOf, litSetLevel } from '@/lib/worksheet/lit-sets';
 import { itemConfig, itemParam, type ItemRef } from './item-link';
 import { entryConfig } from './entry-config';
@@ -65,7 +66,7 @@ export function gameItems(): string[] {
   return [
     ...ALPHABETS.ro.map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`),
     ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(),
-    ...fise2Items(), ...sirItems(),
+    ...fise2Items(), ...sirItems(), ...ortItems(),
   ];
 }
 
@@ -113,6 +114,8 @@ export function familyOf(ref: ItemRef): Family {
   if (isFise2Item(item)) return fise2KindOf(item)?.startsWith('careu') ? { family: 'Citire și scriere', subject: 'romana' } : fise2KindOf(item) === 'sudoku' ? { family: 'Fișe distractive', subject: 'jocuri' } : { family: 'Matematică și explorarea mediului', subject: 'matematica' };
   // „Șiruri cu imagini” with mathematics, next to „Modele și regularități” (siruri-sets.ts)
   if (isSirItem(item)) return { family: 'Matematică și explorarea mediului', subject: 'matematica' };
+  // spelling, punctuation and the alphabet; the vocabulary sheets on their own (orto-sets.ts)
+  if (isOrtItem(item)) return { family: ortKindOf(item) === 'sens' ? 'Vocabular' : 'Ortografie și punctuație', subject: 'romana' };
   // „Completează textul” with the reading sheets; „Vocalele”, „Cu ce sunet începe?”, „Lipește silabele” with the sounds and syllables
   if (isLitItem(item)) return { family: litKindOf(item) === 'cloze' ? 'Citire și scriere' : 'Sunete și silabe', subject: 'romana' };
   if (kind === 'find') return { family: 'Găsește litera', subject: 'romana' };
@@ -162,6 +165,8 @@ function ownLevel(item: string): SchoolLevel | null {
   if (isFise2Item(item)) return fise2SetLevel(item);
   // „Șiruri cu imagini”: grădiniță or clasa pregătitoare, by the set
   if (isSirItem(item)) return sirSetLevel(item);
+  // spelling, punctuation, vocabulary of CP–II: the class of the set
+  if (isOrtItem(item)) return ortSetLevel(item);
   // the literacy sheets (lit-sets.ts): the class of the set; the teacher's text follows the sheet's class
   if (isLitItem(item)) return litSetLevel(item);
   return readingSetLevel(item) ?? wordSetLevel(item) ?? clrSetLevel(item) ?? (isMemItem(item) ? memSetLevel(item) : null) ?? (isM34Item(item) ? m34SetLevel(item) : null) ?? (isR34Item(item) ? r34SetLevel(item) : null);
