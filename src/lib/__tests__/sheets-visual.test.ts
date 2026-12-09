@@ -187,6 +187,19 @@ sheet('sudoku-3x3-pregatitoare', { category: 'games', selectedItems: ['sudoku:8'
 // „Șiruri cu imagini” (siruri-pages.ts): the three sets of grădiniță and the three of clasa pregătitoare, with their answers
 sheet('siruri-cu-imagini-gradinita', { category: 'games', selectedItems: ['sirimg:1', 'sirimg:2', 'sirimg:3'], curriculumLevel: 'presc', mathAnswers: true });
 sheet('siruri-cu-imagini-pregatitoare', { category: 'games', selectedItems: ['sirimg:4', 'sirimg:5', 'sirimg:6'], curriculumLevel: 'CP', mathAnswers: true });
+// spelling, punctuation, the alphabet and vocabulary of CP–II (orto-pages.ts), each class, with their answers
+sheet('ortografie-clasa-1', { category: 'games', selectedItems: ['scr:1', 'scr:2'], curriculumLevel: 'I', mathAnswers: true });
+sheet('ortografie-clasa-2', { category: 'games', selectedItems: ['scr:3', 'scr:4', 'scr:5', 'scr:6', 'scr:7', 'scr:8', 'scr:9'], curriculumLevel: 'II', mathAnswers: true });
+sheet('grupuri-de-litere-clasa-1', { category: 'games', selectedItems: ['grl:1'], curriculumLevel: 'I', mathAnswers: true });
+sheet('grupuri-de-litere-clasa-2', { category: 'games', selectedItems: ['grl:2'], curriculumLevel: 'II', mathAnswers: true });
+sheet('grupuri-de-vocale-clasa-1', { category: 'games', selectedItems: ['dif:1'], curriculumLevel: 'I', mathAnswers: true });
+sheet('grupuri-de-vocale-clasa-2', { category: 'games', selectedItems: ['dif:2'], curriculumLevel: 'II', mathAnswers: true });
+sheet('alfabetul-clasa-1', { category: 'games', selectedItems: ['abc:1'], curriculumLevel: 'I', mathAnswers: true });
+sheet('alfabetul-clasa-2', { category: 'games', selectedItems: ['abc:2'], curriculumLevel: 'II', mathAnswers: true });
+sheet('vocabular-pregatitoare', { category: 'games', selectedItems: ['sens:1'], curriculumLevel: 'CP', mathAnswers: true });
+sheet('vocabular-clasa-1', { category: 'games', selectedItems: ['sens:2', 'sens:3'], curriculumLevel: 'I', mathAnswers: true });
+sheet('vocabular-clasa-2', { category: 'games', selectedItems: ['sens:4', 'sens:5', 'sens:6'], curriculumLevel: 'II', mathAnswers: true });
+sheet('despartirea-la-capat-de-rand', { category: 'games', selectedItems: ['desp:1'], curriculumLevel: 'II', mathAnswers: true });
 // „Imaginile: Contur de colorat” (hints/picture-style.ts): every picture as an outline to colour in, the credit at the foot of
 // the pages; the road signs, the colours in English and the coloured beads stay in colour; the help of the sudoku, of
 // „Șiruri cu imagini” and the daisy of the differences say what fits an uncoloured picture

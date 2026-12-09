@@ -1,5 +1,19 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`how every kind of sheet looks > alfabetul-clasa-1 1`] = `
+[
+  "8033ea12dfbedd7e",
+  "b11abe1402a8b60f",
+]
+`;
+
+exports[`how every kind of sheet looks > alfabetul-clasa-2 1`] = `
+[
+  "e175d6e37643ea46",
+  "ae72a6851aa0e9cc",
+]
+`;
+
 exports[`how every kind of sheet looks > arte-vizuale 1`] = `
 [
   "2fc4483803e2726e",
@@ -584,6 +598,13 @@ exports[`how every kind of sheet looks > cuvinte-varianta-5 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > despartirea-la-capat-de-rand 1`] = `
+[
+  "e790564b9e212c60",
+  "0d7acc9741ca12a3",
+]
+`;
+
 exports[`how every kind of sheet looks > dezvoltare-personala 1`] = `
 [
   "fed535e417ec6048",
@@ -899,6 +920,34 @@ exports[`how every kind of sheet looks > grupuri-de-litere 1`] = `
 [
   "579b766238092fa4",
   "b813ddcfcd2557a6",
+]
+`;
+
+exports[`how every kind of sheet looks > grupuri-de-litere-clasa-1 1`] = `
+[
+  "a6593736c2bf6826",
+  "7edf5f59a9fd3993",
+]
+`;
+
+exports[`how every kind of sheet looks > grupuri-de-litere-clasa-2 1`] = `
+[
+  "bc0fe4a67cbd3f73",
+  "61abf398f394e49c",
+]
+`;
+
+exports[`how every kind of sheet looks > grupuri-de-vocale-clasa-1 1`] = `
+[
+  "fc13d3e69452c489",
+  "36a9fde7e29995ba",
+]
+`;
+
+exports[`how every kind of sheet looks > grupuri-de-vocale-clasa-2 1`] = `
+[
+  "79cc7addf632095b",
+  "34121942f43f5053",
 ]
 `;
 
@@ -1405,6 +1454,28 @@ exports[`how every kind of sheet looks > orientare 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > ortografie-clasa-1 1`] = `
+[
+  "539f250cf4f2299c",
+  "bc764b828e0650ae",
+  "a6d885809670f833",
+]
+`;
+
+exports[`how every kind of sheet looks > ortografie-clasa-2 1`] = `
+[
+  "a1cebe7a4c82e42f",
+  "794d63c4767aaf45",
+  "eac5afe8e460fe76",
+  "e2a94f54678ce547",
+  "f3f25c9a8f688dc1",
+  "cfb5f8ff519652ba",
+  "19145471ae09076f",
+  "b1c9d5213e57b9e3",
+  "69993de428b93cb4",
+]
+`;
+
 exports[`how every kind of sheet looks > pare-si-impare 1`] = `
 [
   "6958cabef20e5f6d",
@@ -1775,6 +1846,30 @@ exports[`how every kind of sheet looks > varianta-12-scoala 1`] = `
   "6e19ab886784bafc",
   "0cef22e0592f4ed3",
   "87b0008cafe24235",
+]
+`;
+
+exports[`how every kind of sheet looks > vocabular-clasa-1 1`] = `
+[
+  "8e718900611694e0",
+  "8e28b8618330c591",
+  "896cd8ab90fb8e3e",
+]
+`;
+
+exports[`how every kind of sheet looks > vocabular-clasa-2 1`] = `
+[
+  "e7769d9d97b178ce",
+  "df7d22c0e4fac3c1",
+  "684c7ca059d1efc5",
+  "c84a579a0c990ec9",
+]
+`;
+
+exports[`how every kind of sheet looks > vocabular-pregatitoare 1`] = `
+[
+  "724ec0a0b0c825a4",
+  "48e6756fe00cdd81",
 ]
 `;
 

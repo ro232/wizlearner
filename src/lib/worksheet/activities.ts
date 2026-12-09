@@ -34,6 +34,8 @@ import { buildFise2Page, fise2Label } from './fise2-pages';
 import { isFise2Item } from './fise2-sets';
 import { buildSirPage, sirLabel } from './siruri-pages';
 import { isSirItem } from './siruri-sets';
+import { buildOrtPage, ortLabel } from './orto-pages';
+import { isOrtItem } from './orto-sets';
 import { buildLitPage, litLabel } from './lit-pages';
 import { isLitItem } from './lit-sets';
 import { currentVariant, vkey } from './variant';
@@ -57,12 +59,15 @@ export function isActivityItem(item: string): boolean {
   if (isFise2Item(item)) return true;
   // „Șiruri cu imagini” (siruri-sets.ts)
   if (isSirItem(item)) return true;
+  // the spelling, punctuation and vocabulary sheets of CP–II (orto-sets.ts)
+  if (isOrtItem(item)) return true;
   return /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tree))$/.test(item) || isPhonologyItem(item) || isSortingItem(item) || isReadingItem(item) || isWordItem(item) || isFunItem(item) || isExploreItem(item) || isClrItem(item) || isMemItem(item) || isSubjectItem(item) || isM34Item(item) || isR34Item(item) || isEn2Item(item) || isMoreItem(item) || isLitItem(item);
 }
 
 export function activityLabel(item: string): string {
   if (isFise2Item(item)) return fise2Label(item);
   if (isSirItem(item)) return sirLabel(item);
+  if (isOrtItem(item)) return ortLabel(item);
   if (isPhonologyItem(item)) return phonologyLabel(item);
   if (isSortingItem(item)) return sortingLabel(item);
   if (isReadingItem(item)) return readingLabel(item);
@@ -406,6 +411,12 @@ export function buildActivityPages(config: WorksheetConfig, tier: Tier, allowed:
     const sir = buildSirPage(config, item, tier);
     if (sir) {
       pages.push(sir);
+      continue;
+    }
+    // the spelling, punctuation and vocabulary sheets of CP–II (orto-pages.ts)
+    const ort = buildOrtPage(config, item, tier);
+    if (ort) {
+      pages.push(ort);
       continue;
     }
     // „Sunete și silabe” (phonology-pages.ts)
