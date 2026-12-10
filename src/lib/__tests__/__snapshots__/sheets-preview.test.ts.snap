@@ -204,6 +204,22 @@ exports[`how every kind of sheet looks > cartonase-silabe-comune 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > casa-numerelor-clasa-1 1`] = `
+[
+  "654ad7a48c3274bf",
+  "c2d796bd3e0e9c3f",
+  "8151df1f4cdd8169",
+]
+`;
+
+exports[`how every kind of sheet looks > casa-numerelor-pregatitoare 1`] = `
+[
+  "a1c47625cdcc6a94",
+  "72d745751f879754",
+  "3cd134bd034e046a",
+]
+`;
+
 exports[`how every kind of sheet looks > cifre 1`] = `
 [
   "f805548a94adeb98",
@@ -509,6 +525,20 @@ exports[`how every kind of sheet looks > coperta-kdp-mana 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > corpuri-in-jurul-nostru-clasa-1 1`] = `
+[
+  "7f3291fa105d903d",
+  "cbe6fba837d86477",
+]
+`;
+
+exports[`how every kind of sheet looks > corpuri-in-jurul-nostru-pregatitoare 1`] = `
+[
+  "e8b4f51e04807c22",
+  "df9201a6250ab257",
+]
+`;
+
 exports[`how every kind of sheet looks > cu-ce-sunet-incepe 1`] = `
 [
   "3a730457fb3ae807",
@@ -595,6 +625,52 @@ exports[`how every kind of sheet looks > cuvinte-varianta-5 1`] = `
   "1ccbb01d8b2deff1",
   "9d2f209255ed65eb",
   "06ce0ed9eeda477b",
+]
+`;
+
+exports[`how every kind of sheet looks > date-diagrame-cu-bare-clasa-2 1`] = `
+[
+  "6ba91643cb35cb63",
+  "fee90f609ffbbd09",
+]
+`;
+
+exports[`how every kind of sheet looks > date-tabele-clasa-1 1`] = `
+[
+  "63d8e95d76348415",
+  "aea348d0955490ee",
+]
+`;
+
+exports[`how every kind of sheet looks > descompunere-pana-la-100-clasa-1 1`] = `
+[
+  "da919483b00f15a9",
+  "fe4666b08fe0c56e",
+]
+`;
+
+exports[`how every kind of sheet looks > descompunere-pana-la-100-clasa-2 1`] = `
+[
+  "d95f5756d991cd9d",
+  "9d6838563277eddb",
+  "24d8119f20acf5f1",
+  "72d9e9d23877a27d",
+]
+`;
+
+exports[`how every kind of sheet looks > descompunerea-numerelor-clasa-1 1`] = `
+[
+  "c29a9ba6dba1d316",
+  "b2d0cff8c1be0932",
+  "1bc700a0a1778bf7",
+]
+`;
+
+exports[`how every kind of sheet looks > descompunerea-numerelor-pregatitoare 1`] = `
+[
+  "2f51daa37dd5d67d",
+  "32ffe87cce1cb732",
+  "6540d653037cf2f2",
 ]
 `;
 
@@ -1537,6 +1613,20 @@ exports[`how every kind of sheet looks > plansa-tabla-inmultirii-patrat 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > proba-operatiilor-clasa-1 1`] = `
+[
+  "05ffa60eb69cb71d",
+  "e75a376bfd5918df",
+]
+`;
+
+exports[`how every kind of sheet looks > proba-operatiilor-clasa-2 1`] = `
+[
+  "c7ea812096ad46e8",
+  "7ffbfc05e044008d",
+]
+`;
+
 exports[`how every kind of sheet looks > probleme-5 1`] = `
 [
   "2e587d75c33f3d67",
@@ -1797,6 +1887,23 @@ exports[`how every kind of sheet looks > test-che-mici 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > trecerea-peste-10-clasa-1 1`] = `
+[
+  "731661fdbf3f95b7",
+  "1e3839aa04874e87",
+  "cc1a0a3a06b6abbc",
+  "a47e9be3b8e0e7ba",
+]
+`;
+
+exports[`how every kind of sheet looks > trecerea-peste-10-pregatitoare 1`] = `
+[
+  "b3d685ff0bb657b2",
+  "f428dbd6efcb9c59",
+  "1d4c76892e3b4986",
+]
+`;
+
 exports[`how every kind of sheet looks > varianta-3-evaluare 1`] = `
 [
   "54862aba54683f9d",
@@ -1884,6 +1991,14 @@ exports[`how every kind of sheet looks > vocalele 1`] = `
   "41b97692c9dbf459",
   "4faad6cf389b0f81",
   "59a123a0d96790b0",
+]
+`;
+
+exports[`how every kind of sheet looks > zeci-si-unitati-clasa-1 1`] = `
+[
+  "cef7d991af0893b4",
+  "d20925c2d36139d2",
+  "8591738d4c9ca8d1",
 ]
 `;
 

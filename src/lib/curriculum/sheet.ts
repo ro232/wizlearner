@@ -15,6 +15,7 @@ import { BOOK_LEVELS, LISTEN_LEVELS, SIGN_SET_LEVELS } from '@/lib/worksheet/clr
 import { testPictureMode } from '@/lib/worksheet/letter-test';
 import { litItems, litKindOf, litSetLevel, type LitKind, type LitLevel } from '@/lib/worksheet/lit-sets';
 import { ortItems, ortSetLevel } from '@/lib/worksheet/orto-sets';
+import { m2Items, m2SetLevel } from '@/lib/worksheet/mate2-sets';
 
 /** The class picked in the generator. "presc" = grădiniță. */
 export type SchoolLevel = 'presc' | 'CP' | 'I' | 'II' | 'III' | 'IV';
@@ -655,6 +656,40 @@ for (const item of ortItems()) {
   const level = ortSetLevel(item)!;
   const code = ORT_CODES[item];
   RULES[item] = code ? { [level]: school(CLR, level, code) } : {};
+}
+
+/**
+ * The second lot of mathematics sheets of CP–II (mate2-sets.ts, mate2-pages.ts): each set is written for one class and prints
+ * its codes only there.
+ * - Casa numerelor, the branches, trecerea peste 10, the decomposition up to 100: the decompositions are additions and
+ *   subtractions („Adunarea și scăderea în concentrul 0 – 10”, „… 0 – 31 fără și cu trecere peste ordin, prin numărare / cu
+ *   suport intuitiv” in CP; „… 0 – 100, fără și cu trecere peste ordin” in clasa I and a II-a): CP 1.4 „Efectuarea de adunări
+ *   și scăderi în concentrul 0-31…”, I 1.4, II 1.4 „Efectuarea de adunări și scăderi, mental și în scris…”, as the other
+ *   addition sheets (add, missing).
+ * - 14 = 10 + 4 (desc:4) and the tens and units (zu): also the forming of numbers, I 1.1 „Scrierea, citirea și formarea
+ *   numerelor până la 100” (as „Formează numărul” of clasa a II-a, II 1.1).
+ * - Proba operațiilor: I contents „Proba adunării. Proba scăderii” (I 1.4); II „Proba înmulțirii. Proba împărțirii” (II 1.5
+ *   „Efectuarea de înmulțiri și împărțiri…”) with the additions and subtractions (II 1.4).
+ * - Date: I contents „Colectarea, citirea și înregistrarea datelor”, II „Organizarea și reprezentarea datelor (tabele,
+ *   grafice cu bare)”: I 5.1, II 5.1 „Sortarea, clasificarea și înregistrarea prin desene și tabele a unor date…” (as „Sortează
+ *   după două criterii”).
+ */
+const M2_CODES: Record<string, string[]> = {
+  'casa:1': ['1.4'], 'casa:2': ['1.4'], 'casa:3': ['1.4'], 'casa:4': ['1.4'],
+  'desc:1': ['1.4'], 'desc:2': ['1.4'], 'desc:3': ['1.4'], 'desc:4': ['1.1', '1.4'],
+  'zu:1': ['1.1'], 'zu:2': ['1.1'],
+  'p10:1': ['1.4'], 'p10:2': ['1.4'], 'p10:3': ['1.4'], 'p10:4': ['1.4'], 'p10:5': ['1.4'],
+  'dc:1': ['1.4'], 'dc:2': ['1.4'], 'dc:3': ['1.4'], 'dc:4': ['1.4'],
+  'proba:1': ['1.4'], 'proba:2': ['1.4', '1.5'],
+  'dtab:1': ['5.1'], 'dtab:2': ['5.1'],
+  // cub, cuboid, sferă (CP 2.2 „Identificarea … a unor corpuri geometrice (cub, cuboid, sferă) în obiecte…”); and the
+  // cylinder, the faces (I 2.2 „Recunoașterea unor figuri și corpuri geometrice în mediul apropiat…”)
+  'corp:1': ['2.2'], 'corp:2': ['2.2'],
+};
+for (const item of m2Items()) {
+  const level = m2SetLevel(item)!;
+  const codes = M2_CODES[item].map((c) => school(MEM, level, c));
+  RULES[item] = { [level]: codes.length === 1 ? codes[0] : codes };
 }
 
 /**

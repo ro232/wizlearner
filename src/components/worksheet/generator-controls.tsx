@@ -29,6 +29,7 @@ import { moreItems, moreShortLabel } from '@/lib/worksheet/more-pages';
 import { fise2Items, fise2ShortLabel } from '@/lib/worksheet/fise2-pages';
 import { sirItems, sirShortLabel } from '@/lib/worksheet/siruri-pages';
 import { ortItems, ortShortLabel } from '@/lib/worksheet/orto-pages';
+import { m2Items, m2ShortLabel } from '@/lib/worksheet/mate2-pages';
 import { ProblemNamesField } from './problem-names-field';
 import { LIT_GROUP_TITLES, litItems, litShortLabel } from '@/lib/worksheet/lit-pages';
 import { LiteracyFields } from './literacy-fields';
@@ -94,6 +95,7 @@ const GAME_SECTIONS: { id: string; title: string; hint: string }[] = [
   { id: 'mediu', title: 'Explorarea mediului', hint: 'plante, animale, anotimpuri, apa' },
   { id: 'arte', title: 'Arte, dezvoltare personală, engleză', hint: 'simetrie, emoții, igienă, meserii' },
   { id: 'comunicare', title: 'Comunicare', hint: 'povestea, semne, mesaje, ascultare' },
+  { id: 'descompuneri', title: 'Descompuneri, calcul și date', hint: 'casa numerelor, trecerea peste 10, proba' },
   { id: 'mem', title: 'Matematică și explorare', hint: 'grădiniță – clasa a II-a' },
   { id: 'en2', title: 'Evaluarea Națională, clasa a II-a', hint: 'teste de antrenament, cu barem' },
   { id: 'r34', title: 'Limba română, clasa a III-a și a IV-a', hint: 'lectură, ortografie, compunere' },
@@ -231,7 +233,7 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
       case 'prewrite':
         return [...PATTERN_IDS];
       case 'games':
-        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items(), ...sirItems(), ...ortItems()];
+        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items(), ...sirItems(), ...ortItems(), ...m2Items()];
       default:
         return [];
     }
@@ -554,6 +556,15 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
               { sec: 'mem', title: 'Matematică și explorare: compară grupurile', text: 'Două grupuri cu același fel de imagini: încercuiește-l pe cel mai mare (grădiniță); scrie câte sunt și <, > sau = (clasa pregătitoare).', items: allItems.filter((i) => i.startsWith('cmpg:')), cols: 'grid-cols-2', show: fise2ShortLabel },
               // „Șiruri cu imagini” (siruri-pages.ts): picture patterns for the little ones
               { sec: 'mem', title: 'Matematică și explorare: șiruri cu imagini', text: 'Imagini care se repetă (AB, AAB, ABB, ABC): încercuiește sau desenează ce urmează (grădiniță); continuă cu două imagini, găsește greșeala, ce lipsește din mijloc (CP), cu un rând de inventat.', items: allItems.filter((i) => i.startsWith('sirimg:')), cols: 'grid-cols-2 sm:grid-cols-3', show: sirShortLabel, tall: true },
+              // the second lot of mathematics of CP–II (mate2-pages.ts): decompositions, tens and units, proofs, data
+              { sec: 'descompuneri', title: 'Casa numerelor', text: 'Numărul pe acoperiș, pe fiecare etaj două numere care îl fac: până la 6 și până la 10 (clasa pregătitoare); cu 0 și până la 20 (clasa I).', items: allItems.filter((i) => i.startsWith('casa:')), cols: 'grid-cols-2', show: m2ShortLabel, tall: true },
+              { sec: 'descompuneri', title: 'Descompunerea numerelor', text: 'Numărul sus, două ramuri în jos: cu imagini în două grupuri (clasa pregătitoare); în mai multe feluri, 14 = 10 + 4 (clasa I).', items: allItems.filter((i) => i.startsWith('desc:')), cols: 'grid-cols-2', show: m2ShortLabel, tall: true },
+              { sec: 'descompuneri', title: 'Zeci și unități', text: 'Mănunchiuri de câte 10 bețișoare și bețișoare singure; 47 = 4 zeci și 7 unități = 40 + 7 (clasa I).', items: allItems.filter((i) => i.startsWith('zu:')), cols: 'grid-cols-2', show: m2ShortLabel, tall: true },
+              { sec: 'descompuneri', title: 'Trecerea peste 10', text: '4 + 8 = 4 + 6 + 2 = 10 + 2 = 12 și 14 − 7 = 14 − 4 − 3 = 10 − 3 = 7, cu ramurile sub al doilea număr; cu buline în cadrane de 10 (clasa pregătitoare).', items: allItems.filter((i) => i.startsWith('p10:')), cols: 'grid-cols-2 sm:grid-cols-3', show: m2ShortLabel, tall: true },
+              { sec: 'descompuneri', title: 'Adunarea și scăderea prin descompunere', text: '38 + 5 = 38 + 2 + 3 = 40 + 3 (clasa I); 36 + 27 = 36 + 20 + 7 = 56 + 7 = 63, 63 − 28 = 63 − 20 − 8 = 43 − 8 = 35 (clasa a II-a).', items: allItems.filter((i) => i.startsWith('dc:')), cols: 'grid-cols-2', show: m2ShortLabel, tall: true },
+              { sec: 'descompuneri', title: 'Proba operațiilor', text: 'Proba adunării prin scădere și a scăderii prin adunare (clasa I); și proba înmulțirii și a împărțirii (clasa a II-a); adevărat sau fals.', items: allItems.filter((i) => i.startsWith('proba:')), cols: 'grid-cols-2', show: m2ShortLabel, tall: true },
+              { sec: 'descompuneri', title: 'Date: tabele și diagrame cu bare', text: 'Numără imaginile și completează tabelul cu liniuțe (clasa I); tabelul după diagramă și diagrama după tabel (clasa a II-a).', items: allItems.filter((i) => i.startsWith('dtab:')), cols: 'grid-cols-2', show: m2ShortLabel, tall: true },
+              { sec: 'descompuneri', title: 'Corpuri geometrice în jurul nostru', text: 'Cub, cuboid, sferă (clasa pregătitoare); și cilindrul, câte fețe au (clasa I): încercuiește lucrurile cu aceeași formă.', items: allItems.filter((i) => i.startsWith('corp:')), cols: 'grid-cols-2', show: m2ShortLabel, tall: true },
               // spelling, punctuation, the alphabet and vocabulary of CP–II (orto-pages.ts), as the programme lists them
               { sec: 'ortografie', title: 'Ortografie: majuscula și semnele de punctuație', text: 'Litera mare la început de propoziție și la nume; punctul, semnul întrebării, linia de dialog (clasa I); semnul exclamării, virgula, două puncte (clasa a II-a).', items: ['scr:1', 'scr:2', 'scr:9'], cols: 'grid-cols-1 sm:grid-cols-3', show: ortShortLabel, tall: true },
               { sec: 'ortografie', title: 'Ortografie: reguli de scriere (clasa a II-a)', text: 'Câte o regulă pe fișă: completează, alege forma corectă, corectează greșeala.', items: ['scr:3', 'scr:4', 'scr:5', 'scr:6', 'scr:7', 'scr:8'], cols: 'grid-cols-2 sm:grid-cols-3', show: ortShortLabel, tall: true },

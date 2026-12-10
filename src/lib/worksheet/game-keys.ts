@@ -19,6 +19,7 @@ import { moreKeySection } from './more-pages';
 import { fise2KeyExtras, fise2KeySection } from './fise2-pages';
 import { sirKeyExtras, sirKeySection } from './siruri-pages';
 import { ortKeySection } from './orto-pages';
+import { m2KeySection } from './mate2-pages';
 import { litKeySection } from './lit-pages';
 import { variantOf, withVariant } from './variant';
 import { mulSignOf, withMulSign } from './mul-sign';
@@ -52,6 +53,9 @@ function keySection(config: WorksheetConfig, item: string): KeySection | null {
   // the spelling, punctuation and vocabulary sheets of CP–II (orto-pages.ts)
   const ort = ortKeySection(item);
   if (ort) return ort;
+  // the second lot of mathematics sheets of CP–II (mate2-pages.ts)
+  const m2 = m2KeySection(item);
+  if (m2) return m2;
   const [kind, arg = ''] = item.split(':');
   const n = Number(arg);
   switch (kind) {
