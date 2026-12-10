@@ -200,6 +200,22 @@ sheet('vocabular-pregatitoare', { category: 'games', selectedItems: ['sens:1'], 
 sheet('vocabular-clasa-1', { category: 'games', selectedItems: ['sens:2', 'sens:3'], curriculumLevel: 'I', mathAnswers: true });
 sheet('vocabular-clasa-2', { category: 'games', selectedItems: ['sens:4', 'sens:5', 'sens:6'], curriculumLevel: 'II', mathAnswers: true });
 sheet('despartirea-la-capat-de-rand', { category: 'games', selectedItems: ['desp:1'], curriculumLevel: 'II', mathAnswers: true });
+// the second lot of mathematics of CP–II (mate2-pages.ts): decompositions, tens and units, proofs, data, with their answers
+sheet('casa-numerelor-pregatitoare', { category: 'games', selectedItems: ['casa:1', 'casa:2'], curriculumLevel: 'CP', mathAnswers: true });
+sheet('casa-numerelor-clasa-1', { category: 'games', selectedItems: ['casa:3', 'casa:4'], curriculumLevel: 'I', mathAnswers: true });
+sheet('descompunerea-numerelor-pregatitoare', { category: 'games', selectedItems: ['desc:1', 'desc:2'], curriculumLevel: 'CP', mathAnswers: true });
+sheet('descompunerea-numerelor-clasa-1', { category: 'games', selectedItems: ['desc:3', 'desc:4'], curriculumLevel: 'I', mathAnswers: true });
+sheet('zeci-si-unitati-clasa-1', { category: 'games', selectedItems: ['zu:1', 'zu:2'], curriculumLevel: 'I', mathAnswers: true });
+sheet('trecerea-peste-10-pregatitoare', { category: 'games', selectedItems: ['p10:1', 'p10:2'], curriculumLevel: 'CP', mathAnswers: true });
+sheet('trecerea-peste-10-clasa-1', { category: 'games', selectedItems: ['p10:3', 'p10:4', 'p10:5'], curriculumLevel: 'I', mathAnswers: true });
+sheet('descompunere-pana-la-100-clasa-1', { category: 'games', selectedItems: ['dc:1'], curriculumLevel: 'I', mathAnswers: true });
+sheet('descompunere-pana-la-100-clasa-2', { category: 'games', selectedItems: ['dc:2', 'dc:3', 'dc:4'], curriculumLevel: 'II', mathAnswers: true });
+sheet('proba-operatiilor-clasa-1', { category: 'games', selectedItems: ['proba:1'], curriculumLevel: 'I', mathAnswers: true });
+sheet('proba-operatiilor-clasa-2', { category: 'games', selectedItems: ['proba:2'], curriculumLevel: 'II', mathAnswers: true });
+sheet('date-tabele-clasa-1', { category: 'games', selectedItems: ['dtab:1'], curriculumLevel: 'I', mathAnswers: true });
+sheet('date-diagrame-cu-bare-clasa-2', { category: 'games', selectedItems: ['dtab:2'], curriculumLevel: 'II', mathAnswers: true });
+sheet('corpuri-in-jurul-nostru-pregatitoare', { category: 'games', selectedItems: ['corp:1'], curriculumLevel: 'CP', mathAnswers: true });
+sheet('corpuri-in-jurul-nostru-clasa-1', { category: 'games', selectedItems: ['corp:2'], curriculumLevel: 'I', mathAnswers: true });
 // „Imaginile: Contur de colorat” (hints/picture-style.ts): every picture as an outline to colour in, the credit at the foot of
 // the pages; the road signs, the colours in English and the coloured beads stay in colour; the help of the sudoku, of
 // „Șiruri cu imagini” and the daisy of the differences say what fits an uncoloured picture

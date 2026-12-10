@@ -36,6 +36,8 @@ import { buildSirPage, sirLabel } from './siruri-pages';
 import { isSirItem } from './siruri-sets';
 import { buildOrtPage, ortLabel } from './orto-pages';
 import { isOrtItem } from './orto-sets';
+import { buildM2Page, m2Label } from './mate2-pages';
+import { isM2Item } from './mate2-sets';
 import { buildLitPage, litLabel } from './lit-pages';
 import { isLitItem } from './lit-sets';
 import { currentVariant, vkey } from './variant';
@@ -61,6 +63,8 @@ export function isActivityItem(item: string): boolean {
   if (isSirItem(item)) return true;
   // the spelling, punctuation and vocabulary sheets of CP–II (orto-sets.ts)
   if (isOrtItem(item)) return true;
+  // the second lot of mathematics sheets of CP–II (mate2-sets.ts)
+  if (isM2Item(item)) return true;
   return /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tree))$/.test(item) || isPhonologyItem(item) || isSortingItem(item) || isReadingItem(item) || isWordItem(item) || isFunItem(item) || isExploreItem(item) || isClrItem(item) || isMemItem(item) || isSubjectItem(item) || isM34Item(item) || isR34Item(item) || isEn2Item(item) || isMoreItem(item) || isLitItem(item);
 }
 
@@ -68,6 +72,7 @@ export function activityLabel(item: string): string {
   if (isFise2Item(item)) return fise2Label(item);
   if (isSirItem(item)) return sirLabel(item);
   if (isOrtItem(item)) return ortLabel(item);
+  if (isM2Item(item)) return m2Label(item);
   if (isPhonologyItem(item)) return phonologyLabel(item);
   if (isSortingItem(item)) return sortingLabel(item);
   if (isReadingItem(item)) return readingLabel(item);
@@ -417,6 +422,12 @@ export function buildActivityPages(config: WorksheetConfig, tier: Tier, allowed:
     const ort = buildOrtPage(config, item, tier);
     if (ort) {
       pages.push(ort);
+      continue;
+    }
+    // the second lot of mathematics sheets of CP–II: decompositions, tens and units, proofs, data (mate2-pages.ts)
+    const m2 = buildM2Page(config, item, tier);
+    if (m2) {
+      pages.push(m2);
       continue;
     }
     // „Sunete și silabe” (phonology-pages.ts)
