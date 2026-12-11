@@ -2,16 +2,17 @@ import { expect, test, type Page } from '@playwright/test';
 import { expectNoSidewaysScroll, expectPdfDownload, isPhone, watchErrors } from './helpers';
 
 /**
- * The home page: eight square tiles, the first one scrolls to the instant demo under them (a name
- * typed → the real sheet next to it → the PDF). The engine is loaded on demand; `data-ready` says
- * it is there.
+ * The home page's instant demo, under the class question and the tiles (a name typed → the real
+ * sheet next to it → the PDF). The engine is loaded on demand; `data-ready` says it is there.
  */
 const demo = (page: Page) => page.locator('[data-home-demo]');
 
-/** The first tile glides to the demo and puts the cursor in the field. */
+/** Scrolled down to the demo, the cursor in its field (as a tap on it does). */
 async function toDemo(page: Page) {
-  await page.locator('[data-tile="nume"]').click();
-  await expect(page.getByLabel('Numele copilului', { exact: true })).toBeFocused();
+  await page.locator('#fisa-cu-numele').evaluate((s) => s.scrollIntoView({ block: 'start' }));
+  const field = page.getByLabel('Numele copilului', { exact: true });
+  await field.focus();
+  await expect(field).toBeFocused();
 }
 
 /** The live preview's canvas, as an image (to see it change). */
@@ -24,7 +25,7 @@ test.describe('home demo', () => {
     // one headline; the demo is never an empty box
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(demo(page).locator('[data-demo-caption]')).toContainText('Maria');
-    // the first tile brings the field into view, big enough to tap, with the cursor in it
+    // down at the demo: the field is in view, big enough to tap
     await toDemo(page);
     const field = page.getByLabel('Numele copilului', { exact: true });
     await expect(field).toBeInViewport();
@@ -47,14 +48,14 @@ test.describe('home demo', () => {
     expect(errors).toEqual([]);
   });
 
-  test('on a phone, after the first tile, the field, the sheet and the button are on one screen, and the sheet opens whole', async ({ page }) => {
+  test('on a phone, at the demo, the field, the sheet and the button are on one screen, and the sheet opens whole', async ({ page }) => {
     test.skip(!isPhone(page), 'the strip is the phone layout; from a tablet up the whole sheet is beside the field');
     await page.goto('/', { waitUntil: 'networkidle' });
     await toDemo(page);
     await page.waitForFunction(() => Math.abs(document.getElementById('fisa-cu-numele')!.getBoundingClientRect().top) < 120);
     const strip = page.locator('[data-demo-preview]');
     const field = page.getByLabel('Numele copilului', { exact: true });
-    // the glide is smooth: measure only once the page has stopped moving, and all three boxes in the same frame
+    // measure only once the page has stopped moving, and all three boxes in the same frame
     const [f, s, b] = await page.evaluate(
       () =>
         new Promise<{ y: number; height: number }[]>((done) => {
@@ -129,7 +130,7 @@ test.describe('home demo', () => {
     await expect(page.locator('#demo-hint')).toContainText('Scrie întâi numele copilului');
   });
 
-  test('under the tiles the demo is for one child: the group has its own tile', async ({ page }) => {
+  test('the demo is for one child: the group has its own tile', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.locator('[data-demo-mode]')).toHaveCount(0);
     await expect(page.locator('[data-tile="grupa"]')).toHaveAttribute('href', '/grupa');
@@ -147,35 +148,5 @@ test.describe('home demo', () => {
     await expect(demo(page)).toHaveAttribute('data-ready', '', { timeout: 30_000 });
     await expect(field).toHaveValue('Luca');
     await expect(demo(page).locator('[data-demo-caption]')).toContainText('Pagina 1');
-  });
-});
-
-/** The „Litera săptămânii” tile depends on today's date: the day is fixed, so the week is known. */
-test.describe('home, this week', () => {
-  test('in a week of courses: the letters of both classes and the days of the week', async ({ page }) => {
-    const errors = watchErrors(page);
-    // Monday 7 December 2026: week 13 of courses
-    await page.clock.setFixedTime(new Date(2026, 11, 7, 10, 0, 0));
-    await page.goto('/', { waitUntil: 'networkidle' });
-    const tile = page.locator('[data-tile="saptamana"]');
-    await expect(tile).toHaveAttribute('href', '/saptamana');
-    await expect(tile.locator('[data-week-tile="13"]')).toBeVisible();
-    await expect(tile.locator('[data-week-letters="CP"]')).toHaveText('Â B');
-    await expect(tile.locator('[data-week-letters="I"]')).toHaveText('J V');
-    await expect(tile.locator('[data-tile-sub]')).toContainText('7–11 decembrie');
-    // read aloud: the letters, with their classes
-    await expect(tile).toHaveAccessibleName(/Litera săptămânii\s*7–11 decembrie\s*: Â și B la clasa pregătitoare, J și V la clasa I/);
-    await expectNoSidewaysScroll(page);
-    expect(errors).toEqual([]);
-  });
-
-  test('in a vacation: the letters of the first week after it', async ({ page }) => {
-    // Monday 28 December 2026: the winter vacation; courses start again with week 16
-    await page.clock.setFixedTime(new Date(2026, 11, 28, 10, 0, 0));
-    await page.goto('/', { waitUntil: 'networkidle' });
-    const tile = page.locator('[data-tile="saptamana"]');
-    await expect(tile.locator('[data-week-tile="16"]')).toBeVisible();
-    await expect(tile.locator('[data-tile-sub]')).toContainText('După vacanță');
-    await expect(tile.locator('[data-week-letters="CP"]')).not.toBeEmpty();
   });
 });

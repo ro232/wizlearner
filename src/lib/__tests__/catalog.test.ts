@@ -302,7 +302,8 @@ describe('/cauta on the site', () => {
     expect(FOOTER_LINKS as string[]).toContain('/cauta');
     expect(readFileSync('src/components/layout/navbar.tsx', 'utf8')).toContain('/cauta');
     expect(readFileSync('src/components/home/home-page.tsx', 'utf8')).toContain('/cauta');
-    expect(readFileSync('src/components/home/launcher.tsx', 'utf8')).toContain("href: '/cauta'");
+    expect(readFileSync('src/components/home/home-page.tsx', 'utf8')).toContain('action="/cauta"');
+    expect(readFileSync('src/lib/home-class.ts', 'utf8')).toContain('`/cauta?clasa=${id}`');
   });
 
   it('result pages with a search in the address are not indexed; the page itself is', () => {

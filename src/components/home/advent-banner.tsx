@@ -6,7 +6,7 @@ import { ArrowRight, CalendarDays } from 'lucide-react';
 import { adventBannerVisible } from '@/lib/advent-season';
 
 /**
- * SEASONAL (Advent 2026): the home page card that points to /advent. It hides itself from
+ * SEASONAL (Advent 2026): the home page card that points to /advent, between the tiles and the name demo. It hides itself from
  * 26 December 2026; after Christmas remove this file and its line in src/app/page.tsx.
  */
 export function AdventBanner() {
@@ -15,8 +15,8 @@ export function AdventBanner() {
   useEffect(() => setVisible(adventBannerVisible()), []);
   if (!visible) return null;
   return (
-    <section className="max-w-[1120px] mx-auto px-4 sm:px-6 pt-14 sm:pt-[72px]" aria-label="Calendarul de Advent">
-      <Link href="/advent" prefetch={false} className="group flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-line bg-white p-5 sm:p-6 text-ink transition-colors hover:border-line-strong">
+    <section className="max-w-[1120px] mx-auto px-4 sm:px-6 pb-10 sm:pb-12" aria-label="Calendarul de Advent">
+      <Link href="/advent" prefetch={false} className="group flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 rounded-2xl border border-line bg-white p-4 sm:p-5 text-ink transition-colors hover:border-line-strong">
         <span className="shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-xl bg-brand-soft" aria-hidden>
           <CalendarDays className="w-5 h-5 text-brand" />
         </span>

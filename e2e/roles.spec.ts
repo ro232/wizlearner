@@ -3,7 +3,7 @@ import { expectNoSidewaysScroll, expectPdfDownload, openMoreOptions, watchErrors
 
 /**
  * Two journeys on the same site: a teacher („cadru”) and a parent („părinte”). The role is chosen
- * on the home page (the two dashboard links by the square tiles), kept in this browser and picks
+ * on the home page (the two dashboard links by the headline, or under the tiles on a phone), kept in this browser and picks
  * the dashboard; the menu is the same for everyone.
  */
 const teacherLink = (page: Page) => page.getByRole('main').getByRole('link', { name: /^Panoul pentru cadre didactice/ });
@@ -34,32 +34,37 @@ async function expectSameMenu(page: Page) {
 }
 
 test.describe('role', () => {
-  test('the home page offers eight square tiles by task and the two dashboards; the menu is the usual one', async ({ page }) => {
+  test('the home page asks for the class, then offers three tiles and the two dashboards; the menu is the usual one', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { level: 1, name: 'Ce fișă faci azi?' })).toBeVisible();
-    await expect(page.locator('[data-tile]')).toHaveCount(8);
+    const classes = page.getByRole('group', { name: 'Ce clasă ai?' }).getByRole('link');
+    await expect(classes).toHaveCount(4);
+    for (const [id, name] of [['presc', 'Grădiniță'], ['CP', 'Pregătitoare'], ['I', 'Clasa I'], ['II', 'Clasa a II-a']]) {
+      const link = page.locator(`[data-class="${id}"]`);
+      await expect(link, name).toContainText(name);
+      await expect(link, name).toHaveAttribute('href', `/cauta?clasa=${id}`);
+      // on the first screen, big enough to hit
+      await expect(link, name).toBeInViewport();
+      expect((await link.boundingBox())!.height, name).toBeGreaterThanOrEqual(44);
+    }
+    await expect(page.getByRole('searchbox', { name: 'sau caută o fișă:' })).toBeInViewport();
+    await expect(page.locator('[data-tile]')).toHaveCount(3);
     for (const [id, name, href] of [
-      ['nume', 'Fișă cu numele copilului', '#fisa-cu-numele'],
-      ['grupa', 'Pentru toată grupa', '/grupa'],
-      ['litere', 'Litere', '/generator?item=letters%3AA&clasa=CP'],
-      ['cifre', 'Cifre și matematică', '/generator?item=numbers%3A1&clasa=presc'],
-      ['saptamana', 'Litera săptămânii', '/saptamana'],
-      ['cum-se-scrie', 'Cum se scriu literele', '/cum-se-scrie'],
-      ['evaluare', 'Evaluarea Națională II', '/evaluare-nationala-clasa-a-2-a'],
-      ['toate', 'Toate fișele', '/cauta'],
+      ['generator', 'Fă o fișă', '/generator'],
+      ['grupa', 'Fișe pentru toată grupa', '/grupa'],
+      ['joaca', 'Jocuri pe ecran', '/joaca'],
     ]) {
       const tile = page.locator(`[data-tile="${id}"]`);
       await expect(tile, name).toContainText(name);
       await expect(tile, name).toHaveAttribute('href', href);
-      // all the same size, and big enough to hit
-      const box = await tile.boundingBox();
-      expect(Math.abs(box!.width - box!.height), name).toBeLessThanOrEqual(1);
-      expect(box!.height, name).toBeGreaterThanOrEqual(150);
-      // a picture drawn by the sheet engine (the week's letters are text)
-      if (id === 'saptamana') continue;
+      expect((await tile.boundingBox())!.height, name).toBeGreaterThanOrEqual(100);
+    }
+    // the sheets of the first two tiles are pictures drawn by the sheet engine
+    for (const id of ['generator', 'grupa']) {
+      const tile = page.locator(`[data-tile="${id}"]`);
       await tile.scrollIntoViewIfNeeded();
-      await expect.poll(() => tile.locator('img').first().evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), { message: name }).toBe(true);
+      await expect.poll(() => tile.locator('img').first().evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), { message: id }).toBe(true);
     }
     await expect(teacherLink(page)).toHaveAttribute('href', '/panou/cadru');
     await expect(parentLink(page)).toHaveAttribute('href', '/panou/parinte');

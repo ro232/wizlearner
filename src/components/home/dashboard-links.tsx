@@ -5,7 +5,7 @@ import { Check } from 'lucide-react';
 import { ROLE_HOME, useRoleStore, type Role } from '@/stores/role-store';
 
 /**
- * By the square tiles: the two dashboards, as small links. A click remembers the role in this
+ * On the home page (by the headline on a computer, under the tiles on a phone): the two dashboards, as small links. A click remembers the role in this
  * browser (and on the profile, for a signed-in person), as the former role cards did; the one
  * chosen before carries a check mark. Plain links, so they work before the page's scripts load.
  */
