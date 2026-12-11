@@ -59,6 +59,8 @@ export default function BookPage() {
   const flip = (key: keyof BookConfig) => setConfig((c) => ({ ...c, [key]: !c[key] }));
 
   // No PDF is made without the embedded font (KDP would reject it): the error is shown instead.
+  // No „Descarcă Word” here (unlike the generator): KDP takes only a PDF of exact trim size and bleed,
+  // and the spine and the rotated proof text could not stay editable anyway.
   const run = (what: 'interior' | 'cover') =>
     runDownload(what, async () => {
       if (what === 'cover') {

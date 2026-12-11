@@ -18,10 +18,11 @@ export function isChunkLoadError(err: unknown): boolean {
 }
 
 /** What to tell the person when a download or a print did not work. */
-export function downloadErrorMessage(err: unknown): string {
+export function downloadErrorMessage(err: unknown, format: 'pdf' | 'word' = 'pdf'): string {
+  const file = format === 'word' ? 'fișierul Word' : 'PDF-ul';
   if (err instanceof FontLoadError || (err as { name?: string } | null)?.name === 'FontLoadError') {
-    return 'Nu am putut încărca fontul fișei, așa că nu am făcut PDF-ul. Verifică internetul și încearcă din nou.';
+    return `Nu am putut încărca fontul fișei, așa că nu am făcut ${file}. Verifică internetul și încearcă din nou.`;
   }
-  if (isChunkLoadError(err)) return 'Nu am putut încărca generatorul de PDF. Verifică internetul, reîncarcă pagina și încearcă din nou.';
-  return 'Nu am putut pregăti PDF-ul. Încearcă din nou.';
+  if (isChunkLoadError(err)) return `Nu am putut încărca generatorul de ${format === 'word' ? 'Word' : 'PDF'}. Verifică internetul, reîncarcă pagina și încearcă din nou.`;
+  return `Nu am putut pregăti ${file}. Încearcă din nou.`;
 }

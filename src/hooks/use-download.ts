@@ -30,7 +30,8 @@ export function useDownload<K extends string = 'download'>() {
         return true;
       } catch (err) {
         console.error('PDF failed', err);
-        const message = downloadErrorMessage(err);
+        // a job whose name says Word ('word', 'word-answers'…) makes a Word file: the message says so
+        const message = downloadErrorMessage(err, what.startsWith('word') ? 'word' : 'pdf');
         setError(message);
         toast(message, { error: true });
         return false;
