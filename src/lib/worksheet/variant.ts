@@ -12,6 +12,7 @@ import { hasCls1Variants } from './cls1-sets';
 import { hasCls1bVariants } from './cls1b-sets';
 import { hasCls2Variants } from './cls2-sets';
 import { hasM4Variants } from './mate4-sets';
+import { hasM5Variants } from './mate5-sets';
 
 /**
  * „Altă variantă”: the picture and logic sheets of „Jocuri” are drawn from their pools of pictures,
@@ -89,6 +90,7 @@ export function hasVariants(item: string): boolean {
   if (hasCls1bVariants(item)) return true;
   if (hasCls2Variants(item)) return true;
   if (hasM4Variants(item)) return true;
+  if (hasM5Variants(item)) return true;
   // the sets of clasa I added to older kinds with the fourth lot of mathematics
   if (/^(colsum:[78]|place:4|coord:4|sides:2|cmps:[67])$/.test(item)) return true;
   return VARIANT_ITEM.test(item);

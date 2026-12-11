@@ -22,6 +22,7 @@ import { cls1Items, cls1KindOf } from '@/lib/worksheet/cls1-sets';
 import { cls1bItems, cls1bKindOf } from '@/lib/worksheet/cls1b-sets';
 import { cls2Items, cls2KindOf } from '@/lib/worksheet/cls2-sets';
 import { m4Items, m4SetLevel } from '@/lib/worksheet/mate4-sets';
+import { m5Items, m5KindOf, m5SetLevel } from '@/lib/worksheet/mate5-sets';
 
 /** The class picked in the generator. "presc" = grădiniță. */
 export type SchoolLevel = 'presc' | 'CP' | 'I' | 'II' | 'III' | 'IV';
@@ -893,6 +894,35 @@ const M4_CODES: Record<string, string[]> = {
 for (const item of m4Items()) {
   const level = m4SetLevel(item)!;
   const codes = M4_CODES[item].map((c) => school(MEM, level, c));
+  RULES[item] = { [level]: codes.length === 1 ? codes[0] : codes };
+}
+
+/**
+ * The fifth lot of MEM sheets of clasa I–II (mate5-sets.ts): each set prints the codes of its class only.
+ * - comparisons with a choice: I 1.2 „Compararea numerelor în concentrul 0-100” and 1.6 (<, >, =);
+ * - the table of numbers and the hundred table, the nearest ten: I 1.1 „Scrierea, citirea și formarea numerelor până la 100”,
+ *   1.3 „Ordonarea numerelor… folosind poziționarea pe axa numerelor, estimări, aproximări”;
+ * - the family of operations, the unknown: I 1.4 „Efectuarea de adunări și scăderi, mental și în scris…” (contents „Proba
+ *   adunării. Proba scăderii”) and 1.6 „Utilizarea unor denumiri și simboluri matematice (termen, sumă…)”;
+ * - two-step problems: I 5.2 „Rezolvarea de probleme simple în care intervin operații de adunare sau scădere…” (contents
+ *   „Probleme care se rezolvă prin două operații de adunare și/sau scădere”);
+ * - lei și bani: I 6.3 / II 6.3 „Realizarea unor schimburi echivalente valoric…” (I contents „Leul (1 leu = 100 de bani);
+ *   monede și bancnote”); durations: I 6.2 „Utilizarea unor unități de măsură pentru determinarea și compararea duratelor…”;
+ * - orientation (the code of arrows, the lines, interior and exterior, left and right): I 2.1 „Orientarea și mișcarea în
+ *   spațiu… stânga, dreapta, orizontal, vertical, oblic, interior, exterior”; figures and solids: I 2.2 „Recunoașterea unor
+ *   figuri și corpuri geometrice…”;
+ * - the Sun and the Earth, energy, the evaluation of the environment: I 4.1 „Formularea rezultatelor unor observații,
+ *   folosind câțiva termeni științifici…” and 4.2 „Identificarea unor consecințe ale unor acțiuni, fenomene, procese simple”;
+ *   saving energy also I 3.2 „Manifestarea grijii pentru comportarea corectă în relație cu mediul natural”.
+ */
+const M5_CODES: Record<string, string[]> = {
+  cmpa: ['1.2', '1.6'], suta: ['1.1', '1.3'], famop: ['1.4', '1.6'], necun: ['1.4', '1.6'], prob2: ['5.2'], banim: ['6.3'], durata: ['6.2'],
+  sageti: ['2.1'], liniio: ['2.1'], intext: ['2.1'], stdr: ['2.1'], figpct: ['2.2'], evor: ['2.1'], evfig: ['2.2'],
+  evmed: ['4.1', '4.2'], terra: ['4.1', '4.2'], 'energ:1': ['4.1'], 'energ:2': ['3.2', '4.2'],
+};
+for (const item of m5Items()) {
+  const level = m5SetLevel(item)!;
+  const codes = (M5_CODES[item] ?? M5_CODES[m5KindOf(item)!]).map((c) => school(MEM, level, c));
   RULES[item] = { [level]: codes.length === 1 ? codes[0] : codes };
 }
 

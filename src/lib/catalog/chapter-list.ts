@@ -19,7 +19,7 @@ export const CHAPTERS: Record<SubjectId, string[]> = {
   ],
   mediu: [
     'Plantele și corpul omenesc', 'Animalele', 'Ființe vii', 'Anotimpurile și vremea', 'Apa', 'Formele de relief', 'Materiale și reciclare', 'Ziua, noaptea și spațiul',
-    'Forțe, mișcare și magneți', 'Electricitatea', 'Sunetele',
+    'Forțe, mișcare și magneți', 'Electricitatea', 'Sunetele', 'Energia', 'Evaluări',
   ],
   arte: ['Simetrie și desen după model', 'Decupaj, linii și puncte'],
   dezvoltare: ['Emoțiile și despre mine', 'Igienă și obiceiuri sănătoase', 'Meserii', 'Reguli în clasă'],
@@ -114,6 +114,11 @@ const CHAPTER_OF: Record<string, string> = {
   // ── lot 5, the clasa a II-a sheets (cls2-sets.ts)
   c2txt: 'Citire', c2scr: 'Povestea, semne și mesaje', c2comp: 'Scriere', c2desc: 'Scriere', c2gram: 'Vocabular', c2sil: 'Silabe',
   c2dic: 'Vocabular', c2carte: 'Ascultare și lectură', c2punct: 'Ortografie și punctuație',
+  // ── lot 5, MEM clasa I–II (mate5-sets.ts)
+  cmpa: 'Numerele: numărare, comparare, șiruri', suta: 'Numerele: numărare, comparare, șiruri', famop: 'Adunarea și scăderea', necun: 'Adunarea și scăderea',
+  prob2: 'Probleme', banim: 'Banii', durata: 'Timpul: ceasul și calendarul', figpct: 'Figuri și corpuri geometrice',
+  sageti: 'Sortare, comparare, orientare în spațiu', liniio: 'Sortare, comparare, orientare în spațiu', intext: 'Sortare, comparare, orientare în spațiu', stdr: 'Sortare, comparare, orientare în spațiu',
+  evor: 'Evaluări', evfig: 'Evaluări', evmed: 'Evaluări', terra: 'Ziua, noaptea și spațiul', energ: 'Energia',
 };
 
 /** The key of an entry in CHAPTER_OF. */

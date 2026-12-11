@@ -451,6 +451,11 @@ function layTask(task: M4Task, w: number, extra: number): Laid {
     }
   }
 }
+/** One task's height and drawing and its rows of items (the fifth lot mixes these tasks with its own: mate5-pages.ts). */
+export function m4LayTask(task: M4Task, w: number, extra: number): { height: number; rows: number; draw: (ops: DrawOp[], x: number, y: number) => void } {
+  return { ...layTask(task, w, extra), rows: rowsOf(task) };
+}
+
 /** How many rows of items a task has: the spare room of a page goes between them. */
 function rowsOf(task: M4Task): number {
   switch (task.t) {
