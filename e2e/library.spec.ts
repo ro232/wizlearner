@@ -119,7 +119,7 @@ test('„Descarcă” on a card downloads the sheet in the generator', async ({ 
   await page.goto('/cauta?q=adunari%200-31');
   await page.locator('[data-search-ready]').waitFor();
   const download = page.locator('[data-result="fisa:mate-adunari-31"] [data-action="descarca"]');
-  await expect(download).toHaveAttribute('href', '/generator?fisa=mate-adunari-31&clasa=CP&descarca=1');
+  await expect(download).toHaveAttribute('href', '/generator?fisa=mate-adunari-31&clasa=CP&descarca=1&raspunsuri=1');
   await expectPdfDownload(page, () => download.click());
   // the generator is left with the sheet open, the address clean
   await expect(page).toHaveURL(/\/generator$/);
@@ -145,7 +145,7 @@ test('a free sheet page downloads straight away from a card (?descarca=1)', asyn
 
 test('a „Fișe de lucru” page: „Descarcă”, „Personalizează” and „Fișe asemănătoare”', async ({ page }) => {
   await page.goto('/fise-de-lucru/clasa-1/adunari');
-  await expect(page.locator('main [data-action="descarca"]').first()).toHaveAttribute('href', /\/generator\?fisa=.+&clasa=I&descarca=1$/);
+  await expect(page.locator('main [data-action="descarca"]').first()).toHaveAttribute('href', /\/generator\?fisa=.+&clasa=I&descarca=1(&raspunsuri=1)?$/);
   await expect(page.locator('main [data-action="personalizeaza"]').first()).toHaveAttribute('href', /\/generator\?fisa=.+&clasa=I$/);
   await expect(page.getByRole('heading', { name: 'Fișe asemănătoare' })).toBeVisible();
   expect(await page.locator('#asemanatoare ~ ul [data-result]').count()).toBeGreaterThanOrEqual(4);

@@ -227,7 +227,9 @@ export default function GeneratorPage() {
     // „Litera săptămânii”: &litera=M (or M,U for „Găsește litera”) opens the preset on the week's letters
     const letters = preset ? parseLetterParam(params.get('litera')) : null;
     const start = (text?: LessonText) => {
-      const base = preset ? presetConfig(preset, level) : itemConfig(item!, level);
+      const plain = preset ? presetConfig(preset, level) : itemConfig(item!, level);
+      // „Descarcă” on a card of a sheet with answers (catalog/search.ts downloadHref): with its answers page
+      const base = params.get('raspunsuri') === '1' ? { ...plain, mathAnswers: true } : plain;
       const opened = sanitizeConfig((preset && letters && withWeekLetters(base, preset.id, letters, text)) || base);
       // an item the generator cannot draw is dropped by sanitizeConfig: the address is ignored
       if (!opened.selectedItems.length) {

@@ -261,10 +261,11 @@ export function entryHref(entry: CatalogEntry, level?: SchoolLevel): string {
 
 /**
  * „Descarcă”: the same sheet, downloaded as it opens (the generator's &descarca=1, with the plan's
- * usual rules; a free sheet with its own page downloads there).
+ * usual rules; a free sheet with its own page downloads there). A sheet listed „cu răspunsuri” downloads with its
+ * answers page (&raspunsuri=1: the generator turns „Pagină cu răspunsuri” on), as /preturi promises.
  */
 export function downloadHref(entry: CatalogEntry, level?: SchoolLevel): string {
-  return entry.seo ? `/fise/${entry.seo}?descarca=1` : `${entryHref(entry, level)}&descarca=1`;
+  return entry.seo ? `/fise/${entry.seo}?descarca=1` : `${entryHref(entry, level)}&descarca=1${entry.answers ? '&raspunsuri=1' : ''}`;
 }
 
 /** Where the card itself leads: the sheet's own page when it has one, else the generator. */
