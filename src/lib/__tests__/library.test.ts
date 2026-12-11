@@ -36,7 +36,13 @@ describe('„Fișe gata făcute” as a library', () => {
   it('each card has its three addresses: its page, „Descarcă” and „Personalizează”', () => {
     const add = byId.get('fisa:mate-adunari-31')!;
     expect(entryHref(add, 'CP')).toBe('/generator?fisa=mate-adunari-31&clasa=CP');
-    expect(downloadHref(add, 'CP')).toBe('/generator?fisa=mate-adunari-31&clasa=CP&descarca=1');
+    // a sheet with answers downloads with its answers page
+    expect(add.answers).toBe(true);
+    expect(downloadHref(add, 'CP')).toBe('/generator?fisa=mate-adunari-31&clasa=CP&descarca=1&raspunsuri=1');
+    const text = byId.get('games:c2txt:6');
+    if (text) expect(downloadHref(text, 'II')).toMatch(/&descarca=1&raspunsuri=1$/);
+    const noKey = [...byId.values()].find((e) => !e.seo && !e.answers)!;
+    expect(downloadHref(noKey)).toMatch(/&descarca=1$/);
     const theme = byId.get('seo:tema-craciun')!;
     expect([cardHref(theme), downloadHref(theme), entryHref(theme)]).toEqual(['/fise/tema-craciun', '/fise/tema-craciun?descarca=1', '/fise/tema-craciun?editeaza=1']);
     // a letter: its free page, in print or in handwriting by class

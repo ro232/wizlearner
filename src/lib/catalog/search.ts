@@ -140,6 +140,69 @@ export function words(text: string): string[] {
 const FILLER = new Set(['fisa', 'fise', 'fisele', 'fisa.', 'de', 'la', 'cu', 'pentru', 'si', 'in', 'a', 'al', 'ale', 'lucru', 'pdf', 'copii', 'copiii']);
 const CODE = /^([a-z]\.)?\d+\.\d+(\.\d+)?$/;
 
+/**
+ * The words teachers search with that the titles do not use (folded): each one also finds the sheets of the words it
+ * stands for, a little below a sheet that has the word itself. „grafisme” finds „Exerciții grafice”, „diftongi”
+ * „Grupurile de vocale”, „sunetul inițial” „Sunetul de la început”, „corpul omenesc” „Părțile corpului”.
+ */
+export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
+  grafism: ['grafice', 'grafica', 'urmareste'],
+  grafisme: ['grafice', 'grafica', 'urmareste'],
+  grafomotricitate: ['grafice', 'urmareste'],
+  motricitate: ['grafice', 'urmareste'],
+  diftong: ['vocale'],
+  diftongi: ['vocale'],
+  triftong: ['vocale'],
+  triftongi: ['vocale'],
+  initial: ['inceput', 'primul'],
+  initiala: ['inceput', 'primul'],
+  omenesc: ['corpului', 'omului'],
+  uman: ['corpului', 'omului'],
+  umane: ['corpului', 'omului'],
+  corp: ['omului'],
+  corpul: ['omului'],
+  sinonime: ['asemanator'],
+  antonime: ['opus'],
+  omonime: ['inteles', 'forma'],
+  substantiv: ['denumesc'],
+  substantive: ['denumesc'],
+  verb: ['actiuni'],
+  verbe: ['actiuni'],
+  adjectiv: ['insusiri'],
+  adjective: ['insusiri'],
+  despartire: ['silabe'],
+  despartirea: ['silabe'],
+  ortograme: ['sa', 'sau'],
+  punctuatie: ['punctul', 'semnul', 'semnele'],
+  punctuatia: ['punctul', 'semnul', 'semnele'],
+  lectura: ['citeste', 'citire'],
+  ciclul: ['circuitul'],
+  alimentatie: ['mananc'],
+  alimentatia: ['mananc'],
+  vietuitoare: ['animale', 'viu'],
+  clasificare: ['sorteaza', 'grupeaza'],
+  sortare: ['sorteaza'],
+  greutate: ['greu'],
+  masa: ['greu'],
+  capacitate: ['litrul'],
+  masurare: ['masoara', 'unitati'],
+  masuratori: ['masoara', 'unitati'],
+  predecesor: ['vecinii'],
+  succesor: ['vecinii'],
+  fractii: ['jumatate', 'sfert'],
+  ecuatii: ['necunoscut'],
+  ecuatie: ['necunoscut'],
+  emotii: ['simte'],
+  sentimente: ['simte'],
+  politete: ['politicos'],
+  ecologie: ['reciclam', 'natura'],
+  ora: ['ceasul', 'orele'],
+  orologiu: ['ceasul'],
+  pozitii: ['orientare'],
+  spatiala: ['orientare'],
+  forme: ['figuri'],
+};
+
 /** The words of a search that count. */
 export function queryTokens(q: string): string[] {
   return words(q).filter((w) => !FILLER.has(w));
@@ -236,7 +299,7 @@ export function search(prepared: Prepared[], filters: Filters): CatalogEntry[] {
     if (!matchesFilters(p.entry, filters)) return;
     let score = 0;
     for (const t of tokens) {
-      const s = tokenScore(t, p, filters.level);
+      const s = Math.max(tokenScore(t, p, filters.level), ...(SYNONYMS[t] ?? []).map((alt) => 0.9 * tokenScore(alt, p, filters.level)));
       if (!s) return;
       score += s;
     }
@@ -261,10 +324,11 @@ export function entryHref(entry: CatalogEntry, level?: SchoolLevel): string {
 
 /**
  * „Descarcă”: the same sheet, downloaded as it opens (the generator's &descarca=1, with the plan's
- * usual rules; a free sheet with its own page downloads there).
+ * usual rules; a free sheet with its own page downloads there). A sheet listed „cu răspunsuri” downloads with its
+ * answers page (&raspunsuri=1: the generator turns „Pagină cu răspunsuri” on), as /preturi promises.
  */
 export function downloadHref(entry: CatalogEntry, level?: SchoolLevel): string {
-  return entry.seo ? `/fise/${entry.seo}?descarca=1` : `${entryHref(entry, level)}&descarca=1`;
+  return entry.seo ? `/fise/${entry.seo}?descarca=1` : `${entryHref(entry, level)}&descarca=1${entry.answers ? '&raspunsuri=1' : ''}`;
 }
 
 /** Where the card itself leads: the sheet's own page when it has one, else the generator. */

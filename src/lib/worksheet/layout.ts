@@ -14,12 +14,13 @@ import { buildEvaluationPages } from './evaluation';
 import { gameAnswerPages } from './game-keys';
 import { variantOf, withVariant } from './variant';
 import { mulSignOf, withMulSign } from './mul-sign';
-import { taughtOf, taughtOk, taughtOrderOf, withTaught } from './taught';
+import { currentTaught, taughtOf, taughtOk, taughtOrderOf, withTaught } from './taught';
+import { READ_SENTENCES, READ_WORDS } from './cls1b-words';
 import { pictureStyleOf, withPictureStyle } from '@/lib/hints/picture-style';
 import { hasOutlinePicture, ICON_CREDIT_OUTLINE, picturesDrawn } from '@/lib/hints/icons';
 import { globalRows, rowsFor } from './item-rows';
 import { groupOf } from './letter-groups';
-import { isLesson, isLetterTest } from './lesson';
+import { LESSON_MAX_WORDS, hasLessonLetter, isLesson, isLetterTest } from './lesson';
 import { buildLetterTestPages } from './letter-test-pages';
 import { GROUP_HINTS, lessonCase, lessonSyllables, lessonTitle } from './lesson-text';
 import { clrTeacherPages } from './clr-pages';
@@ -73,6 +74,8 @@ const CAP_HEIGHT_MM: Record<string, number> = { small: 10, medium: 14, large: 19
  * Room for the heading of a part of „Lecția literei” (mm): more over a letter row, whose model has
  * stroke numbers and arrows above the letter.
  */
+/** The reading words of the first letters (cls1b-words.ts), joined („ma-ma” → „mama”): lesson words with „doar literele învățate”. */
+const READ_JOINED = READ_WORDS.map((w) => w.replace(/-/g, ''));
 const lessonTitleH = (row: RowItem): number => (!row.title ? 0 : row.word ? 5 : 9);
 const ROW_GAP_MM: Record<string, number> = { tight: 4, normal: 7, wide: 11 };
 
@@ -258,16 +261,28 @@ function lineGlyphs(text: string, cursive: boolean): Glyph[] {
  * one line), the words (one per row, from the lesson's words; „Altă variantă” starts further on in
  * the list), the sentence. A part with 0 rows, or with nothing to show, is left out. On the free
  * plan what has a letter of the full version is left out, as everywhere.
+ *
+ * „Doar literele învățate” (taught.ts): every syllable, word and sentence printed is made of the letters taught. The
+ * teacher's words and sentence that are not are left out; the words are made up to the rows asked with the reading words
+ * of the letter (cls1b-words.ts), the sentence is taken from the reading sentences with the letter. A word is not traced
+ * twice; a part left with nothing says so on the sheet (`note`).
  */
-function lessonRows(config: WorksheetConfig, tier: Tier): RowItem[] {
+function lessonContent(config: WorksheetConfig, tier: Tier): { rows: RowItem[]; note: string | null } {
+  // the setting of this sheet, also when the rows are asked outside a build (hasContent, the controls)
+  return withTaught(taughtOf(config), () => lessonContentNow(config, tier), taughtOrderOf(config));
+}
+
+function lessonContentNow(config: WorksheetConfig, tier: Tier): { rows: RowItem[]; note: string | null } {
   const lesson = config.lesson;
   const item = config.selectedItems[0];
-  if (!lesson || !item) return [];
+  if (!lesson || !item) return { rows: [], note: null };
+  const taught = currentTaught();
   const cursive = isCursive(config);
   // handwriting is not written in capitals at school (as for the words)
   const mode = cursive && config.letterMode === 'uppercase' ? 'paired' : config.letterMode;
   const { counts } = lesson;
   const rows: RowItem[] = [];
+  const left: string[] = [];
   const part = (title: string, n: number, make: (k: number) => RowItem[]) => {
     const start = rows.length;
     for (let k = 0; k < n; k++) rows.push(...make(k));
@@ -279,8 +294,9 @@ function lessonRows(config: WorksheetConfig, tier: Tier): RowItem[] {
     if (glyphs.length) part(groupOf(item) ? 'Grupul de litere' : 'Litera', counts.letter, () => [{ item, glyphs }]);
   }
   // 2. the syllables, all of them on each row
-  // „Doar literele învățate” (taught.ts): only the syllables made of the letters taught
-  const syllables = lessonSyllables(item).filter((x) => isWordAllowed(x, tier) && taughtOk(x));
+  const allSyllables = lessonSyllables(item).filter((x) => isWordAllowed(x, tier));
+  const syllables = allSyllables.filter((x) => taughtOk(x));
+  if (taught && counts.syll > 0 && allSyllables.length && !syllables.length) left.push('Silabe');
   if (syllables.length) {
     // „Altă variantă”: from the third variant on the syllables start further on (lessonSyllableTurn)
     const turn = lessonSyllableTurn(variantOf(config), syllables.length);
@@ -289,10 +305,19 @@ function lessonRows(config: WorksheetConfig, tier: Tier): RowItem[] {
     if (glyphs.length) part('Silabe', counts.syll, () => [{ item: text, glyphs, word: true }]);
   }
   // 3. the words, a different one on each row
-  const words = (lesson.words ?? []).filter((w) => isWordAllowed(w, tier));
+  let words = (lesson.words ?? []).filter((w) => isWordAllowed(w, tier) && taughtOk(w));
+  if (taught && words.length < counts.words) {
+    // made up to the rows asked with the reading words of the letter, the shortest first
+    const more = READ_JOINED.filter((w) => hasLessonLetter(w, item) && isWordAllowed(w, tier) && taughtOk(w) && !words.includes(w))
+      .sort((a, b) => [...a].length - [...b].length);
+    words = [...words, ...more].slice(0, Math.max(words.length, LESSON_MAX_WORDS));
+  }
+  if (taught && counts.words > 0 && !words.length) left.push('Cuvinte');
   if (words.length) {
     const offset = lessonWordOffset(variantOf(config), counts.words, words.length);
-    part('Cuvinte', counts.words, (k) => {
+    // with the setting on a word is not traced twice on the sheet (few words of the letters taught)
+    const n = taught ? Math.min(counts.words, words.length) : counts.words;
+    part('Cuvinte', n, (k) => {
       // a word the teacher typed with a capital (Mihai, Moș Crăciun) keeps it; the others are written small
       const w = words[(offset + k) % words.length];
       const text = wordInCase(w, mode, /\p{Lu}/u.test(w) ? 'name' : 'theme');
@@ -303,18 +328,25 @@ function lessonRows(config: WorksheetConfig, tier: Tier): RowItem[] {
     });
   }
   // 4. the sentence, the same on each row
-  const sentence = lesson.sentence?.trim();
+  let sentence = lesson.sentence?.trim();
+  if (taught && sentence && !taughtOk(sentence)) {
+    // one of the reading sentences with the letter, made of the letters taught (another for each variant)
+    const fit = READ_SENTENCES.filter((s) => hasLessonLetter(s, item) && isWordAllowed(s, tier) && taughtOk(s));
+    sentence = fit.length ? fit[(variantOf(config) - 1) % fit.length] : undefined;
+    if (!sentence && counts.sentence > 0) left.push('Propoziția');
+  }
   if (sentence && isWordAllowed(sentence, tier)) {
     const text = config.letterMode === 'uppercase' && !cursive ? lessonCase(sentence, 'uppercase') : sentence;
     const glyphs = lineGlyphs(text, cursive);
     if (glyphs.length) part('Propoziția', counts.sentence, () => [{ item: text, glyphs, word: true }]);
   }
-  return rows;
+  const note = taught && left.length ? `${left.join(', ')}: încă nu sunt destule cuvinte doar cu literele învățate (${[...taught.units].join(' ')}).` : null;
+  return { rows, note };
 }
 
 export function rowItems(config: WorksheetConfig, tier: Tier = 'full'): RowItem[] {
   if (config.category === 'games' || config.category === 'math') return [];
-  if (isLesson(config)) return lessonRows(config, tier);
+  if (isLesson(config)) return lessonContent(config, tier).rows;
   // words (and every item without its own count) get the count for all; an item may have its own (rowsByItem)
   const reps = globalRows(config);
   const cursive = isCursive(config);
@@ -472,10 +504,13 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
   const contentTop = margin + headerH + (instruction ? instructionHeight(instruction, contentW) : 0);
   const share = offered.share ? layout.share : 1;
   const split = share < 1 ? splitRoom(contentTop, H - margin - rewardH - footerH, share) : null;
-  const contentBottom = split ? split.first[1] : H - margin - rewardH - footerH;
+  const lesson = isLesson(config);
+  // „Doar literele învățate”: a part of the lesson left with no word says so at the foot of the page
+  const lessonNote = lesson ? lessonContent(config, tier).note : null;
+  const noteH = lessonNote ? 7 : 0;
+  const contentBottom = (split ? split.first[1] : H - margin - rewardH - footerH) - noteH;
 
   const rows = rowItems(config, tier);
-  const lesson = isLesson(config);
   // „Unde scrie copilul cifrele” (digit-squares.ts): digits on the squares of the math notebook. The grid decides the
   // rows: a page is then counted in rows of digits (each 1, as many as the grid holds), not in millimetres.
   const squares = digitSquaresOf(config);
@@ -707,6 +742,10 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
         });
       }
       ry += heightOf(row) - lessonTitleH(row) + rowGap + extraGap;
+    }
+
+    if (lessonNote && pageIndex === pages.length - 1) {
+      ops.push({ t: 'text', x: contentX, y: contentBottom + 5, text: lessonNote, size: Math.min(3.4, 3.4 * (contentW / Math.max(1, textWidthMm(lessonNote, 3.4) * 1.04))), fill: '#92400E', weight: 'bold' });
     }
 
     // reward box

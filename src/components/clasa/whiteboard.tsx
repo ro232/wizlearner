@@ -8,7 +8,7 @@ import { drawPageToCanvas } from '@/lib/glyphs/backends/canvas';
 import { buildWorksheetSheet } from '@/lib/worksheet/layout';
 import { track } from '@/lib/analytics';
 import {
-  MARKER_COLOR, PEN_COLORS, boardPages, drawStroke, drawStrokes, fitPage, swipeDirection, toPagePoint, type InkTool, type Stroke,
+  MARKER_COLOR, PEN_COLORS, answersPageFor, boardPages, withoutName, drawStroke, drawStrokes, fitPage, swipeDirection, toPagePoint, type InkTool, type Stroke,
 } from '@/lib/clasa/whiteboard-ink';
 
 interface WhiteboardProps {
@@ -22,8 +22,14 @@ interface WhiteboardProps {
 
 type Tool = InkTool | 'hand';
 
-/** The pupils' pages and the answers pages of the sheet (the answers asked for even when the sheet has them off). */
-function sheetPages(config: WorksheetConfig, tier: Tier, edited?: PageOps[]): { pupil: PageOps[]; answers: PageOps[] } {
+/**
+ * The pupils' pages and the answers pages of the sheet (the answers asked for even when the sheet has them off). On the
+ * board the whole class sees the sheet: never a child's name in its header.
+ */
+function sheetPages(withName: WorksheetConfig, tier: Tier, editedWithName?: PageOps[]): { pupil: PageOps[]; answers: PageOps[] } {
+  const name = withName.childName?.trim() ?? '';
+  const config: WorksheetConfig = name ? { ...withName, childName: '' } : withName;
+  const edited = name && editedWithName ? editedWithName.map((p) => ({ ...p, ops: withoutName(p.ops, name) })) : editedWithName;
   const own = buildWorksheetSheet(config, tier);
   const shown = edited && edited.length === own.pages.length ? edited : own.pages;
   const pupil = shown.filter((_, i) => !own.answerKey[i]);
@@ -235,11 +241,21 @@ export function Whiteboard({ open, onClose, config, tier, pages: edited }: White
   };
   const hasInk = !!current && (ink[current.key]?.length ?? 0) > 0;
 
+  // the pupil's page the answers were opened from, to come back to it
+  const answersFrom = useRef(0);
   const toggleAnswers = () => {
     const next = !showAnswers;
     setShowAnswers(next);
-    // on: straight to the first answers page; off: back to the pupils' pages
-    setIndex(next ? sheet.pupil.length : Math.min(at, sheet.pupil.length - 1));
+    const pupils = sheet.pupil.length;
+    if (next) {
+      // on: the answers page of the page in view (whiteboard-ink.ts answersPageFor)
+      const from = Math.min(at, pupils - 1);
+      answersFrom.current = from;
+      setIndex(pupils + answersPageFor(from, pupils, sheet.answers.length));
+    } else {
+      // off: back to the pupil's page it was opened from (or the page in view, when it is one)
+      setIndex(at < pupils ? at : answersFrom.current);
+    }
   };
 
   const toggleFull = () => {
@@ -282,7 +298,7 @@ export function Whiteboard({ open, onClose, config, tier, pages: edited }: White
               Pe tablă
               <span className="font-semibold text-slate-600" data-testid="whiteboard-page">
                 {' · '}
-                {current?.answer ? 'răspunsuri, ' : ''}pagina {at + 1} din {count}
+                {current?.answer ? `răspunsuri, pagina ${at - sheet.pupil.length + 1} din ${sheet.answers.length}` : `pagina ${at + 1} din ${sheet.pupil.length}`}
               </span>
             </h2>
             <div className="flex flex-wrap items-center gap-1.5">

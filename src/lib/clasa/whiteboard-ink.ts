@@ -1,4 +1,4 @@
-import type { PageOps } from '@/lib/glyphs/types';
+import type { DrawOp, PageOps } from '@/lib/glyphs/types';
 
 /**
  * „Deschide fișa pe tablă”: what the teacher draws over the page on the interactive whiteboard (pen, highlighter,
@@ -92,4 +92,23 @@ export function fitPage(page: Pick<PageOps, 'width' | 'height'>, areaW: number, 
 export function swipeDirection(dx: number, dy: number, minPx = 60): -1 | 0 | 1 {
   if (Math.abs(dx) < minPx || Math.abs(dx) < Math.abs(dy) * 1.5) return 0;
   return dx < 0 ? 1 : -1;
+}
+
+/** A text op with the child's name in the header („Nume: Ana”): the line to write on, as on a sheet without a name. */
+export function withoutName(ops: DrawOp[], name: string): DrawOp[] {
+  return ops.map((op) => {
+    if (op.t === 'group') return { ...op, ops: withoutName(op.ops, name) };
+    if (op.t !== 'text' || !/^(Nume|Name): /.test(op.text) || !op.text.includes(name)) return op;
+    return { ...op, text: op.text.replace(`: ${name}`, ': ______________') };
+  });
+}
+
+/**
+ * „Arată răspunsurile” on the pupil's page `at` (of `pupils`): which of the `answers` pages to open. The answers pages
+ * follow the pupils' pages in order, so the page in view opens the share that holds its answers (page 1 of 3 with one
+ * answers page opens it; page 3 of 4 with two answers pages, the second), not always the first or the last.
+ */
+export function answersPageFor(at: number, pupils: number, answers: number): number {
+  if (answers <= 1 || pupils <= 1) return 0;
+  return Math.min(answers - 1, Math.floor((Math.max(0, at) * answers) / pupils));
 }

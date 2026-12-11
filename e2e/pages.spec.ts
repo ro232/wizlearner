@@ -168,9 +168,11 @@ test('/capitole: the chapters by subject and class; a chapter opens on its sheet
   const n = Number(await chapter.getAttribute('data-count'));
   expect(n).toBeGreaterThanOrEqual(4);
   await chapter.locator('summary').click();
-  const links = chapter.locator('details a');
-  await expect(links).toHaveCount(n);
-  await expect(chapter.getByRole('link', { name: /^Litrul: mai mult sau mai puțin/ })).toHaveAttribute('href', '/generator?item=games%3Alitru%3A1&clasa=I');
+  // at most six sheets in place; a longer chapter ends with all its sheets in the library
+  const links = chapter.locator('details a:not([data-chapter-all])');
+  await expect(links).toHaveCount(Math.min(n, 6));
+  if (n > 6) await expect(chapter.locator('[data-chapter-all]')).toHaveAttribute('href', '/cauta?clasa=I&materie=matematica&capitol=masurari-lungime-masa-capacitate');
+  await expect(links.first()).toHaveAttribute('href', /^\/generator\?(item|fisa)=.+&clasa=I$/);
   expect((await chapter.locator('summary').boundingBox())!.height).toBeGreaterThanOrEqual(44);
   // the planets: clasa a II-a only
   await expect(page.locator('#mediu-II details a', { hasText: 'Planetele sistemului solar' })).toHaveCount(1);

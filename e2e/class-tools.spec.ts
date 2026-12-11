@@ -118,7 +118,7 @@ test('the sheet on the whiteboard: large, a pen line, the answers, the drawing c
   // the answers page after the pupils' page, the drawing stays with its page
   await board.getByTestId('whiteboard-answers').click();
   await expect(sheet).toHaveAttribute('data-answer', 'true');
-  await expect(board.getByTestId('whiteboard-page')).toContainText('răspunsuri, pagina 2 din 2');
+  await expect(board.getByTestId('whiteboard-page')).toContainText('răspunsuri, pagina 1 din 1');
   await expect.poll(() => inked(page)).toBe(0);
   await board.getByTestId('whiteboard-prev').click();
   await expect(sheet).not.toHaveAttribute('data-answer', 'true');

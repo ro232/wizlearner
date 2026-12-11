@@ -17,8 +17,7 @@ import { pageMetadata } from '@/lib/seo/metadata';
  * there. An address with a search or a filter (?q=…, ?clasa=…) is not indexed (next.config.mjs), the page itself is.
  */
 export const metadata: Metadata = pageMetadata({
-  title: 'Fișe gata făcute pe clase și materii, de descărcat',
-  absoluteTitle: true,
+  title: 'Fișe gata făcute pe clase și materii',
   description: `Peste ${sheetCountText().replace(/^peste /, '')} gata făcute, ${CLASS_SCOPE}: pe clase, materii și capitole, cu „Descarcă” și „Personalizează”. Caută după temă sau cod.`,
   path: '/cauta',
 });

@@ -475,7 +475,7 @@ function layout(blocks: Cls2Block[], top: number): { y: number; h: number }[] {
 
 function page(config: WorksheetConfig, p: Cls2Page, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const top = frame(ops, config, p.title, p.instruction, p.help) + 1;
+  const top = frame(ops, config, p.title, p.instruction, p.help, p.teacher) + 1;
   const lay = layout(p.blocks, top);
   p.blocks.forEach((b, i) => {
     if (i) ops.push({ t: 'line', x1: M, y1: lay[i].y - 2.6, x2: W - M, y2: lay[i].y - 2.6, stroke: CELL_STROKE, strokeWidth: 0.35 });

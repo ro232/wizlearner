@@ -286,8 +286,15 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           {/* on a computer: the search box (or its button), everywhere but on /cauta itself; the key resets it on a new page */}
           {!isCurrent(pathname, '/cauta') && <DesktopSearch key={pathname} onOpen={() => setMenu(null)} />}
-          {/* on a phone: straight to the search of „Fișe” (on a computer: the box above) */}
-          <Link href="/cauta" aria-label={SEARCH_LABEL} title={SEARCH_LABEL} aria-current={isCurrent(pathname, '/cauta') ? 'page' : undefined}
+          {/* on a phone: straight to the search of „Fișe”, its box ready to type in (#cauta-q; on /cauta itself, the box at
+              once); on a computer: the box above */}
+          <Link href="/cauta#cauta-q" aria-label={SEARCH_LABEL}
+            onClick={(ev) => {
+              const box = isCurrent(pathname, '/cauta') ? document.getElementById('cauta-q') : null;
+              if (!box) return;
+              ev.preventDefault();
+              box.focus();
+            }} title={SEARCH_LABEL} aria-current={isCurrent(pathname, '/cauta') ? 'page' : undefined}
             className={cn('lg:hidden inline-flex items-center justify-center h-11 min-w-11 rounded-lg px-2 text-ink hover:bg-paper', isCurrent(pathname, '/cauta') && topCurrent)}>
             <Search className="w-[18px] h-[18px]" aria-hidden />
           </Link>
@@ -350,7 +357,7 @@ export function Navbar() {
             {/* first in the phone menu: the search box (a plain form, so it works from any page, /cauta included) */}
             <form action="/cauta" method="get" role="search" aria-label={SEARCH_LABEL} className="sm:col-span-2 mb-3 flex gap-2">
               <label htmlFor="mm-cauta" className="sr-only">{SEARCH_LABEL}</label>
-              <input id="mm-cauta" type="search" name="q" placeholder="Caută: adunări, silabe, cum se scrie m…" autoComplete="off" enterKeyHint="search"
+              <input id="mm-cauta" type="search" name="q" placeholder="Caută: adunări, silabe…" autoComplete="off" enterKeyHint="search"
                 className="min-w-0 flex-1 h-12 rounded-xl border border-line-strong bg-white px-3 text-[15px] text-ink placeholder:text-slate-500" />
               <button type="submit" aria-label="Caută" className="shrink-0 w-12 h-12 rounded-xl border border-brand bg-brand text-white flex items-center justify-center">
                 <Search className="w-5 h-5" aria-hidden />

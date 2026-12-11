@@ -174,7 +174,11 @@ export const CITLIT_SENTENCES = 3;
 function citlit(unit: string, r: Rand): Cls1bTask[] {
   const units = taughtUnits(currentTaughtOrder(), unit) ?? new Set([unit]);
   const rows = citlitSyllables(unit, units).map((row) => shuffle(row, r));
-  const words = pick(citlitWords(unit, units), CITLIT_WORDS, r);
+  // the words of two syllables or more first: a word of one syllable is read whole (and printed once, cls1b-pages.ts);
+  // it makes up the list only when the letters taught give too few longer words (a m u n o: om, ou, nou)
+  const all = citlitWords(unit, units);
+  const long = all.filter((w) => w.split.includes('-'));
+  const words = long.length >= CITLIT_WORDS ? pick(long, CITLIT_WORDS, r) : [...pick(long, long.length, r), ...pick(all.filter((w) => !w.split.includes('-')), CITLIT_WORDS - long.length, r)];
   const fits = ALL_SENTENCES.filter((s) => isTaughtText(s, units));
   const own = shuffle(fits.filter((s) => hasUnit(s, unit)), r);
   const lines = [...own, ...shuffle(fits.filter((s) => !own.includes(s)), r)].slice(0, CITLIT_SENTENCES);

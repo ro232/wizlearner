@@ -17,6 +17,9 @@ import { DownloadError } from '@/components/worksheet/download-error';
 import { EmptyReason, SHOW_PICKER_EVENT } from '@/components/worksheet/empty-reason';
 import { SharePdfButton } from '@/components/worksheet/share-pdf-button';
 import { worksheetPagesPdfFile, worksheetPdfFile } from '@/lib/share-pdf';
+
+// „Editează pe fișă” opens with a click: its code is fetched after the page is ready, not before
+const SheetEditor = dynamic(() => import('@/components/editor/sheet-editor').then((m) => m.SheetEditor), { ssr: false });
 import { pagini } from '@/components/worksheet/plural';
 import { track } from '@/lib/analytics';
 import { logDownload } from '@/lib/projects';
@@ -32,7 +35,7 @@ import {
   printWorksheetPDF,
 } from '@/lib/pdf/actions';
 import { buildWorksheetSheet, hasContent, worksheetSummary } from '@/lib/worksheet/layout';
-import { SheetEditor } from '@/components/editor/sheet-editor';
+import dynamic from 'next/dynamic';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { NO_EDITS, applyEdits, downloadPages, editCount, exerciseEdited, hasEdits, sheetKey } from '@/lib/editor/sheet-edits';
 import {
@@ -227,7 +230,9 @@ export default function GeneratorPage() {
     // „Litera săptămânii”: &litera=M (or M,U for „Găsește litera”) opens the preset on the week's letters
     const letters = preset ? parseLetterParam(params.get('litera')) : null;
     const start = (text?: LessonText) => {
-      const base = preset ? presetConfig(preset, level) : itemConfig(item!, level);
+      const plain = preset ? presetConfig(preset, level) : itemConfig(item!, level);
+      // „Descarcă” on a card of a sheet with answers (catalog/search.ts downloadHref): with its answers page
+      const base = params.get('raspunsuri') === '1' ? { ...plain, mathAnswers: true } : plain;
       const opened = sanitizeConfig((preset && letters && withWeekLetters(base, preset.id, letters, text)) || base);
       // an item the generator cannot draw is dropped by sanitizeConfig: the address is ignored
       if (!opened.selectedItems.length) {

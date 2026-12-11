@@ -5,8 +5,11 @@ import { Presentation, Users } from 'lucide-react';
 import type { Tier, WorksheetConfig } from '@/types';
 import type { PageOps } from '@/lib/glyphs/types';
 import { useVariant } from '@/components/worksheet/variant-button';
-import { ClassVariantsDialog } from './class-variants-dialog';
-import { Whiteboard } from './whiteboard';
+import dynamic from 'next/dynamic';
+
+// opened with a click: their code (and the PDF of the variants) is fetched after the page is ready, not before
+const ClassVariantsDialog = dynamic(() => import('./class-variants-dialog').then((m) => m.ClassVariantsDialog), { ssr: false });
+const Whiteboard = dynamic(() => import('./whiteboard').then((m) => m.Whiteboard), { ssr: false });
 
 interface ClassToolsProps {
   config: WorksheetConfig;

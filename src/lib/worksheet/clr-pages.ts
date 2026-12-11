@@ -862,6 +862,7 @@ function listenTeacherPage(config: WorksheetConfig, n: number, tier: Tier): Page
   const top = frame(
     ops, config, `Pentru cadrul didactic: ${clrLabel(`listen:${n}`)}`, 'Citiți textul cu voce tare, rar și clar, de două ori.',
     level === 'CP' ? 'Copiii au doar pagina cu imagini. După text, citiți întrebările pe rând și lăsați timp pentru fiecare.' : 'Elevii au doar pagina cu întrebări. Răspunsurile corecte sunt trecute mai jos.',
+    true,
   );
   // large letters: the adult reads it aloud, at a glance
   const size = level === 'II' ? 5.4 : 6;

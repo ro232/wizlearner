@@ -199,6 +199,8 @@ function layOwn(task: Cls1bTask, w: number): Box | null {
           const cx = x + Math.floor(i / rows) * (half + 6);
           const cy = y + (i % rows) * pitch + pitch / 2;
           card(ops, cx, cy - pitch / 2 + 0.8, half, pitch - 1.6, SOFT);
+          // a word of one syllable is read whole at once: written once, without „glob → glob”
+          if (it.split === it.whole) return txt(ops, it.whole, cx + half / 2 + 5, cy, 6.4, half / 2 - 8);
           txt(ops, it.split, cx + 4, cy, 6, half / 2 - 6, INK, undefined);
           ops.push({ t: 'line', x1: cx + half / 2 - 2.5, y1: cy, x2: cx + half / 2 + 1.5, y2: cy, stroke: MUTED, strokeWidth: 0.5 });
           ops.push({ t: 'polygon', points: [{ x: cx + half / 2 + 1.5, y: cy - 1.2 }, { x: cx + half / 2 + 3, y: cy }, { x: cx + half / 2 + 1.5, y: cy + 1.2 }], fill: MUTED });
