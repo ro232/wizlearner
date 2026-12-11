@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Download, Loader2, Maximize2, Package, PackagePlus, Printer, Save } from 'lucide-react';
+import { Download, FileText, Loader2, Maximize2, Package, PackagePlus, Printer, Save } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Button } from '@/components/ui/button';
 import { GeneratorControls } from '@/components/worksheet/generator-controls';
@@ -20,7 +20,7 @@ import { logDownload } from '@/lib/projects';
 import { PaywallModal } from '@/components/worksheet/paywall-modal';
 import { hasStoredSheet, useWorksheetStore } from '@/stores/worksheet-store';
 import { DEFAULT_CONFIG, type WorksheetConfig } from '@/types';
-import { generateWorksheetPDF, printWorksheetPDF } from '@/lib/pdf/actions';
+import { generateWorksheetDocx, generateWorksheetPDF, printWorksheetPDF } from '@/lib/pdf/actions';
 import { hasContent, worksheetSummary } from '@/lib/worksheet/layout';
 import { configForSaving, defaultSheetName } from '@/lib/worksheet/saved';
 import { useAuth } from '@/hooks/use-auth';
@@ -52,7 +52,7 @@ let exampleOffered = false;
 
 export default function GeneratorPage() {
   const [showPaywall, setShowPaywall] = useState(false);
-  const { busy, error, run: runDownload } = useDownload<'download' | 'print'>();
+  const { busy, error, run: runDownload } = useDownload<'download' | 'print' | 'word'>();
   const config = useWorksheetStore((s) => s.config);
   const tier = useWorksheetStore((s) => s.tier);
   const { user, profile, loading: authLoading, profileError } = useAuth();
@@ -96,14 +96,18 @@ export default function GeneratorPage() {
   }, [config, tier, empty]);
   const hint = printHint && <p data-print-hint className="text-center text-xs font-semibold text-slate-700">{printHint}</p>;
 
+  // „Descarcă Word” follows the PDF's rules exactly: the same pages for the same plan (tier), made in
+  // the browser, and the same line in the download history (the settings without the child's name).
   const run = useCallback(
-    (what: 'download' | 'print') => {
+    (what: 'download' | 'print' | 'word') => {
       if (empty) return;
       void runDownload(what, async () => {
-        track(what === 'download' ? 'pdf_download' : 'pdf_print', { category: config.category, pages, tier });
+        track(what === 'download' ? 'pdf_download' : what === 'word' ? 'word_download' : 'pdf_print', { category: config.category, pages, tier });
         if (what === 'print') return printWorksheetPDF(config, tier);
-        await generateWorksheetPDF(config, tier);
+        if (what === 'word') await generateWorksheetDocx(config, tier);
+        else await generateWorksheetPDF(config, tier);
         void logDownload('sheet', defaultSheetName(config), configForSaving(config), pages);
+        if (what === 'word') return 'Fișa e descărcată în Word: textul se poate schimba, desenele rămân ca imagini.';
         return pages > 1 ? `Fișa e descărcată, ${pagini(pages)}.` : 'Fișa e descărcată. Spor la scris!';
       });
     },
@@ -414,6 +418,22 @@ export default function GeneratorPage() {
 
   const spinner = <Loader2 className="w-5 h-5 animate-spin" aria-hidden />;
 
+  // Word, next to the PDF (which stays the main button): the same sheet with text the teacher can change
+  const wordButton = (className: string, label: string) => (
+    <Button
+      variant="outline"
+      onClick={() => run('word')}
+      disabled={empty || busy !== null}
+      data-btn="word"
+      aria-label="Descarcă Word (text editabil)"
+      title="Descarcă fișa în Word: textul se poate schimba, desenele rămân imagini"
+      className={`rounded-xl border border-line-strong bg-white font-semibold text-ink hover:bg-paper gap-2 ${className}`}
+    >
+      {busy === 'word' ? spinner : <FileText className="w-5 h-5 shrink-0" aria-hidden />}
+      {busy === 'word' ? 'Se pregătește…' : label}
+    </Button>
+  );
+
   const actions = (
     <div className="flex gap-2">
       <Button
@@ -436,6 +456,8 @@ export default function GeneratorPage() {
         {busy === 'print' ? spinner : <Printer className="w-5 h-5" aria-hidden />}
         <span className="hidden sm:inline ml-2">{busy === 'print' ? 'Se pregătește…' : 'Printează'}</span>
       </Button>
+      {/* large screens: in the row; phones have it under the sheet (the bar at the bottom has no room) */}
+      {wordButton('hidden lg:inline-flex h-12 sm:h-14 px-4', 'Word')}
       <Button
         variant="outline"
         onClick={save}
@@ -494,6 +516,7 @@ export default function GeneratorPage() {
             {!empty && (
               <div className="lg:hidden flex flex-col gap-2">
                 {packButtons('')}
+                {wordButton('w-full h-12 text-sm', 'Descarcă Word (text editabil)')}
                 {homework('w-full h-12 text-sm')}
                 {/* phones and tablets that can share a file: the PDF straight to WhatsApp, e-mail… */}
                 <SharePdfButton makeFile={() => worksheetPdfFile(config, tier)} fileKey={shareKey} className="w-full" />

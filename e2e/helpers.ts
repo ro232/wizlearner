@@ -37,3 +37,15 @@ export async function expectPdfDownload(page: Page, click: () => Promise<unknown
 }
 
 export const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1000) < 700;
+
+/** Click and wait for the download; check it is a real Word file (a zip with the document in it). */
+export async function expectDocxDownload(page: Page, click: () => Promise<unknown>): Promise<Download> {
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 45_000 }), click()]);
+  expect(download.suggestedFilename()).toMatch(/\.docx$/);
+  const path = await download.path();
+  const bytes = await readFile(path!);
+  expect(bytes.subarray(0, 2).toString()).toBe('PK');
+  expect(bytes.includes(Buffer.from('word/document.xml')), 'no document in the .docx').toBe(true);
+  expect(bytes.length, 'Word file too small to hold a page picture').toBeGreaterThan(20_000);
+  return download;
+}
