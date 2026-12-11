@@ -132,7 +132,7 @@ function ellipse(cx: number, cy: number, rx: number, ry: number, n = 28): Pt[] {
   return Array.from({ length: n }, (_, i) => ({ x: cx + rx * Math.cos((i / n) * 2 * Math.PI), y: cy + ry * Math.sin((i / n) * 2 * Math.PI) }));
 }
 
-function panelOps(p: Panel, x: number, y: number, w: number): DrawOp[] {
+export function panelOps(p: Panel, x: number, y: number, w: number): DrawOp[] {
   const s = w / PANEL_W;
   const h = PANEL_H * s;
   const at = (px: number, py: number) => ({ x: x + px * s, y: y + py * s });
