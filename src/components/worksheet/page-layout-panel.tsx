@@ -29,6 +29,8 @@ import { isCls2Item } from '@/lib/worksheet/cls2-sets';
 import { cls2Instruction } from '@/lib/worksheet/cls2-pages';
 import { isM4Item } from '@/lib/worksheet/mate4-sets';
 import { m4Instruction } from '@/lib/worksheet/mate4-pages';
+import { isM5Item } from '@/lib/worksheet/mate5-sets';
+import { m5Instruction } from '@/lib/worksheet/mate5-pages';
 
 /**
  * „Aranjarea paginii” (worksheet/compose.ts), in the generator under the chosen exercises: the teacher's instruction,
@@ -74,6 +76,7 @@ function ownInstruction(config: WorksheetConfig) {
     if (config.category === 'games' && isCls1bItem(item)) return cls1bInstruction(item);
     if (config.category === 'games' && isCls2Item(item)) return cls2Instruction(item);
     if (config.category === 'games' && isM4Item(item)) return m4Instruction(item);
+    if (config.category === 'games' && isM5Item(item)) return m5Instruction(item);
     return undefined;
   };
 }

@@ -1035,6 +1035,11 @@ function layTask(task: StiTask, w: number): Laid {
 
 const GAP = 5;
 
+/** One task's height and drawing, `w` mm wide (the fifth lot of MEM sheets mixes these tasks with its own: mate5-pages.ts). */
+export function stiLayTask(task: StiTask, w: number): { height: number; draw: (ops: DrawOp[], x: number, y: number) => void } {
+  return layTask(task, w);
+}
+
 /** The tasks laid out from `top` to BOTTOM, the spare room spread between them. */
 export function stiLayout(sheet: StiSheet, top: number): { laid: Laid[]; ys: number[]; bottom: number } {
   const w = W - 2 * M;

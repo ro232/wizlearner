@@ -29,6 +29,7 @@ import { cls1bKeySection } from './cls1b-pages';
 // ── lot 5, clasa a II-a (cls2-pages.ts)
 import { cls2KeySection } from './cls2-pages';
 import { m4KeySection } from './mate4-pages';
+import { m5KeySection } from './mate5-pages';
 import { litKeySection } from './lit-pages';
 import { variantOf, withVariant } from './variant';
 import { mulSignOf, withMulSign } from './mul-sign';
@@ -84,6 +85,9 @@ function keySection(config: WorksheetConfig, item: string): KeySection | null {
   // the fourth lot of mathematics sheets of clasa I–II (mate4-pages.ts)
   const m4 = m4KeySection(item);
   if (m4) return m4;
+  // the fifth lot of MEM sheets of clasa I–II (mate5-pages.ts)
+  const m5 = m5KeySection(item);
+  if (m5) return m5;
   const [kind, arg = ''] = item.split(':');
   const n = Number(arg);
   switch (kind) {

@@ -313,10 +313,11 @@ export function circuitOps(c: Circuit, x: number, y: number, w: number, h: numbe
 
 const SKY = '#E0F2FE';
 const GRASS = '#BBE3A3';
-const FIELD = '#F3E3A0';
+/** The colours of a physical map: the plain green, the hills yellow to orange, the mountains brown, the waters blue. */
+const FIELD = '#9ED27F';
 const WATER = '#93C5FD';
 const ROCK = '#B08968';
-const HILL = '#8CCB6E';
+const HILL = '#F2C14E';
 const SAND = '#FDE68A';
 
 function tree(ops: DrawOp[], x: number, base: number, h: number, paint: Paint): void {
@@ -373,7 +374,7 @@ export function reliefOps(form: ReliefForm, x: number, y: number, w: number, h: 
     case 'deal': {
       ops.push({ t: 'rect', x, y: ground, w, h: y + h - ground, fill: GRASS });
       const back = style % 2 ? [0.0, 0.62] : [0.3, 1];
-      ops.push(poly(clippedHump(x + w * back[0] - w * 0.1, x + w * back[1] + w * 0.1, ground, y + h * 0.3, x, x + w), '#A8D88B'));
+      ops.push(poly(clippedHump(x + w * back[0] - w * 0.1, x + w * back[1] + w * 0.1, ground, y + h * 0.3, x, x + w), '#F6D98A'));
       ops.push(poly(clippedHump(x + w * (style % 2 ? 0.38 : -0.05), x + w * (style % 2 ? 1.05 : 0.62), ground, y + h * 0.4, x, x + w), HILL));
       // rows of a vineyard on the front hill
       const vx = x + w * (style % 2 ? 0.62 : 0.2);
@@ -396,7 +397,7 @@ export function reliefOps(form: ReliefForm, x: number, y: number, w: number, h: 
           y2 = g + ((edge - x1) / (x2 - x1)) * (y + h - g);
           x2 = edge;
         }
-        ops.push({ t: 'line', x1, y1: g, x2, y2, stroke: '#C9A227', strokeWidth: 0.35 });
+        ops.push({ t: 'line', x1, y1: g, x2, y2, stroke: '#5E9C3F', strokeWidth: 0.35 });
       }
       for (let i = 0; i < 3; i++) {
         const sx = x + w * (0.15 + i * 0.35) + (style % 3) * 1.2;
@@ -510,7 +511,7 @@ export function landscapeOps(l: Landscape, x: number, y: number, w: number, h: n
   ops.push(poly(field, paint.fill(FIELD), INK, 0.35));
   for (let i = 1; i < 5; i++) {
     const t = i / 5;
-    ops.push({ t: 'line', x1: fx0 + (fx1 - fx0) * t, y1: Y(0.84), x2: fx0 + (fx1 - fx0) * t + (l.mirror ? -1 : 1) * (t - 0.5) * 4, y2: Y(0.97), stroke: '#C9A227', strokeWidth: 0.3 });
+    ops.push({ t: 'line', x1: fx0 + (fx1 - fx0) * t, y1: Y(0.84), x2: fx0 + (fx1 - fx0) * t + (l.mirror ? -1 : 1) * (t - 0.5) * 4, y2: Y(0.97), stroke: '#5E9C3F', strokeWidth: 0.3 });
   }
   // the river: from the foot of the mountains, winding over the plain, into the sea
   const mid = [P(X(0.22), hz + h * 0.03), P(X(0.3), Y(0.62)), P(X(0.5), Y(0.68)), P(X(0.68), Y(0.74)), P(X(seaEdge - 0.05), Y(0.78))];

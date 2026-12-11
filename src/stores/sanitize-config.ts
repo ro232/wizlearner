@@ -17,6 +17,7 @@ import { isCls1Item } from '@/lib/worksheet/cls1-sets';
 import { isCls1bItem } from '@/lib/worksheet/cls1b-sets';
 import { isCls2Item } from '@/lib/worksheet/cls2-sets';
 import { isM4Item } from '@/lib/worksheet/mate4-sets';
+import { isM5Item } from '@/lib/worksheet/mate5-sets';
 import { isLitItem } from '@/lib/worksheet/lit-sets';
 import { sanitizeLiteracy } from '@/lib/worksheet/lit-cloze';
 import { cleanTaughtUpTo } from '@/lib/worksheet/taught';
@@ -121,6 +122,8 @@ export function itemFitsCategory(item: unknown, category: ContentCategory): item
       if (isCls2Item(item)) return true;
       // the fourth lot of mathematics sheets of clasa I–II (mate4-sets.ts, no imports)
       if (isM4Item(item)) return true;
+      // the fifth lot of MEM sheets of clasa I–II (mate5-sets.ts, no imports)
+      if (isM5Item(item)) return true;
       // the sets of clasa I added to older kinds with the fourth lot: calculează și colorează, numbers in words, the grid, sides
       if (LOT4_EXTRA_ITEM.test(item)) return true;
       if (PHONO_ITEM.test(item)) return true;
