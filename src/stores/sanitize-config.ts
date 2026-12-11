@@ -35,6 +35,8 @@ const CATEGORIES: readonly ContentCategory[] = ['letters', 'numbers', 'shapes', 
 // that only need the menu; a test checks they match MATH_TYPES and isActivityItem.
 const MATH_IDS: readonly string[] = [
   'cmp', 'add', 'sub', 'mix', 'addpic', 'missing', 'seq', 'nbr', 'money', 'problems',
+  // three terms (THREE_TERM_TYPES)
+  'three',
   // the other topics (TOPIC_MATH_TYPES): groups, multiplication, clock, calendar, measuring, fractions, shapes
   'groups', 'mul', 'div', 'mulmiss', 'tables', 'clock', 'clockdraw', 'week', 'months', 'calmonth', 'length', 'mass', 'ruler', 'units', 'frac', 'figures',
 ];
@@ -215,6 +217,8 @@ export function sanitizeConfig(raw: unknown): WorksheetConfig {
   // only „without the answers page” is kept, and only on an evaluation (unset: the answers page is printed)
   if (config.evaluation && r.evaluationAnswers === false) config.evaluationAnswers = false;
   if (r.mathCarry === 'without' || r.mathCarry === 'with' || r.mathCarry === 'mixed') config.mathCarry = r.mathCarry;
+  // „Cu trei termeni”: doar adunări or adunări și scăderi (unset: mixed)
+  if (r.mathThree === 'mix' || r.mathThree === 'add') config.mathThree = r.mathThree;
   if (typeof r.mathTable === 'number' && [0, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(r.mathTable)) config.mathTable = r.mathTable;
   // „Tabla adunării / înmulțirii” (number-tables.ts tablesOf reads it the same way): known values only
   if (r.mathTables && typeof r.mathTables === 'object' && !Array.isArray(r.mathTables)) {

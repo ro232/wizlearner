@@ -102,6 +102,8 @@ const RULES: Record<string, Rule> = {
   add: { CP: school(MEM, 'CP', '1.4'), I: school(MEM, 'I', '1.4'), II: school(MEM, 'II', '1.4'), III: school(MATE, 'III', '2.4'), IV: school(MATE, 'IV', '2.4') },
   sub: { CP: school(MEM, 'CP', '1.4'), I: school(MEM, 'I', '1.4'), II: school(MEM, 'II', '1.4'), III: school(MATE, 'III', '2.4'), IV: school(MATE, 'IV', '2.4') },
   mix: { CP: school(MEM, 'CP', '1.4'), I: school(MEM, 'I', '1.4'), II: school(MEM, 'II', '1.4'), III: school(MATE, 'III', '2.4'), IV: school(MATE, 'IV', '2.4') },
+  // three terms (5 + 3 − 2): the same competence as the other additions and subtractions, CP–II (drawn at most in 0–1000)
+  three: { CP: school(MEM, 'CP', '1.4'), I: school(MEM, 'I', '1.4'), II: school(MEM, 'II', '1.4') },
   addpic: { CP: school(MEM, 'CP', '1.4'), I: school(MEM, 'I', '1.4') },
   missing: { CP: school(MEM, 'CP', '1.4'), I: school(MEM, 'I', '1.4'), II: school(MEM, 'II', '1.4'), III: school(MATE, 'III', '2.4'), IV: school(MATE, 'IV', '2.4') },
   seq: { presc: presc('E', '2.1'), CP: school(MEM, 'CP', '1.3'), I: school(MEM, 'I', '1.3'), II: school(MEM, 'II', '1.3'), III: school(MATE, 'III', '2.3'), IV: school(MATE, 'IV', '2.3') },
@@ -966,13 +968,13 @@ function ruleKeys(config: WorksheetConfig): string[] {
 /** The four plane shapes the programme names for CP and clasa I. */
 const BASIC_SHAPES = new Set(['circle', 'square', 'triangle', 'rectangle']);
 /** CP additions and subtractions add or take away 1–5 elements: only the 0–10 sheets fit. */
-const CP_OPERATIONS = new Set(['add', 'sub', 'mix', 'addpic', 'missing', 'problems']);
+const CP_OPERATIONS = new Set(['add', 'sub', 'mix', 'addpic', 'missing', 'problems', 'three']);
 /**
  * Clasa a II-a, 0–1000: „Adunarea și scăderea în concentrul 0 – 1000, fără trecere peste ordin”
  * (contents of II 1.4). These sheets carry in 0–1000 when „cu” or „amestecat” is chosen: then no
  * II code (carrying with hundreds is clasa a III-a, 0–10 000). Unset is „fără” (math.ts defaultCarry).
  */
-const II_OPERATIONS = new Set(['add', 'sub', 'mix', 'missing']);
+const II_OPERATIONS = new Set(['add', 'sub', 'mix', 'missing', 'three']);
 /** II 6.3 only for the money sheet of 0–1000 (the one with 200 and 500 de lei). */
 const MONEY_II = 1000;
 

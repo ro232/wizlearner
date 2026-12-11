@@ -3,7 +3,7 @@ import { DEFAULT_CONFIG, type Tier, type WorksheetConfig } from '@/types';
 import type { DrawOp, PageOps } from '@/lib/glyphs/types';
 import { flattenOps } from '@/lib/glyphs/geometry';
 import { buildWorksheetPages } from '@/lib/worksheet/layout';
-import { MATH_TYPES, NUMBER_MATH_TYPES, PAID_MATH_TYPES, TOPIC_MATH_TYPES, mathExercises, rng, seedOf, type MathType } from '@/lib/worksheet/math';
+import { MATH_TYPES, NUMBER_MATH_TYPES, PAID_MATH_TYPES, THREE_TERM_TYPES, TOPIC_MATH_TYPES, mathExercises, rng, seedOf, type MathType } from '@/lib/worksheet/math';
 import { FREE_MATH_TABLE, MATH_TABLES, MUL_TYPES, groupsItems, groupsLimit, mulExercises, type MulType } from '@/lib/worksheet/multiply';
 import { CLOCK_STEPS, HOUR_HAND, MINUTE_HAND, clockTimes, digital, handsWords, hourAngle, minuteAngle, timeWords, type ClockStep } from '@/lib/worksheet/clock';
 import { DAYS, MONTHS, calmonthSheet, countWeekday, monthGrid, monthsSheet, seasonOf, weekSheet, weekdayOf } from '@/lib/worksheet/calendar-pages';
@@ -46,8 +46,8 @@ function keyEntries(pages: PageOps[], title: string): string[] {
 }
 
 describe('the topics are math items', () => {
-  it('MATH_TYPES are the number sheets and the topics; the saved ids, the paid ones and the evaluation items agree', () => {
-    expect(MATH_TYPES).toEqual([...NUMBER_MATH_TYPES, ...TOPIC_MATH_TYPES]);
+  it('MATH_TYPES are the number sheets, the three-term sheet and the topics; the saved ids, the paid ones and the evaluation items agree', () => {
+    expect(MATH_TYPES).toEqual([...NUMBER_MATH_TYPES, ...THREE_TERM_TYPES, ...TOPIC_MATH_TYPES]);
     for (const t of MATH_TYPES) expect(sanitizeConfig(cfg({ selectedItems: [t] })).selectedItems, t).toEqual([t]);
     for (const t of MATH_TYPES) expect(isItemAllowed(t, 'math', 'free'), t).toBe(!PAID_MATH_TYPES.includes(t));
     expect(PAID_MATH_TYPES).toEqual(['calmonth', 'units', 'frac']);

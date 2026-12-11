@@ -10,7 +10,7 @@ import type { ProgrammeId } from '@/lib/curriculum';
 import { ACCENT, INK, MUTED, PAPER } from './rows';
 import {
   FREE_MATH_RANGE, INSTRUCTIONS, bigBoxChars, grid, isBigRange, MATH_LABELS, PICTURES, exerciseOps, isMathType, mathCarryOf, mathExercises, mathRangeOf, picturesOps, typeRange,
-  problemAnswer, rng, seedOf, topicOptions, type Exercise, type MathRange, type MathType,
+  problemAnswer, rng, seedOf, topicOptions, mathThreeOf, type Exercise, type MathRange, type MathType,
 } from './math';
 import { isMulType } from './multiply';
 import { mulSignOf, shownSign, withMulSign } from './mul-sign';
@@ -184,12 +184,13 @@ function fit(text: string, size: number, room: number): number {
 // ───────────────────────── math items ─────────────────────────
 
 /** How many exercises of a type an evaluation asks (two columns, three rows; one column for the sequences). */
-const GRID_COUNT: Partial<Record<MathType, number>> = { cmp: 6, add: 6, sub: 6, mix: 6, missing: 6, nbr: 6, seq: 3, addpic: 3, mul: 6, div: 6, mulmiss: 6 };
+const GRID_COUNT: Partial<Record<MathType, number>> = { cmp: 6, add: 6, sub: 6, mix: 6, missing: 6, nbr: 6, seq: 3, addpic: 3, mul: 6, div: 6, mulmiss: 6, three: 6 };
 const GRID_PROMPT: Partial<Record<MathType, string>> = {
   cmp: 'Compară numerele. Scrie semnul potrivit: <, > sau =.',
   add: 'Calculează.',
   sub: 'Calculează.',
   mix: 'Calculează. Atenție la semn!',
+  three: 'Calculează pe rând, de la stânga la dreapta.',
   missing: 'Scrie numărul care lipsește.',
   nbr: 'Scrie vecinii fiecărui număr.',
   seq: INSTRUCTIONS.seq,
@@ -339,10 +340,12 @@ function mathBlocks(config: WorksheetConfig, tier: Tier): EvalBlock[] {
       return moneyBlock(pick, small);
     }
     // the first exercises of the ordinary page, with every sign among them (cmp: <, >, =; mix: +, −)
-    const page = mathExercises(type, range, seed, grid(type, range).count, carry);
+    const page = mathExercises(type, range, seed, grid(type, range).count, carry, 0, mathThreeOf(config));
     const n = GRID_COUNT[type] ?? 6;
-    const exercises = type === 'cmp' ? varied(page, n, (e) => e.answer) : type === 'mix' ? varied(page, n, (e) => e.cells[1] ?? '') : page.slice(0, n);
-    return gridBlock(type, exercises, range);
+    // three terms: with every pair of signs the page has (+ +, + −, − +, − −)
+    const exercises = type === 'cmp' ? varied(page, n, (e) => e.answer) : type === 'mix' ? varied(page, n, (e) => e.cells[1] ?? '') : type === 'three' ? varied(page, n, (e) => `${e.cells[1]}${e.cells[3]}`) : page.slice(0, n);
+    // three terms are drawn at most in 0–1000 (typeRange), laid out as such
+    return gridBlock(type, exercises, type === 'three' ? typeRange(type, range) : range);
   });
 }
 

@@ -243,6 +243,25 @@ test.describe('generator', () => {
     expect(errors).toEqual([]);
   });
 
+  test('math: „Cu trei termeni” among the usual exercises, additions only or mixed, the PDF', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/generator');
+    await page.locator('[data-ready]').waitFor();
+    await switchTo(page, /Matematică/);
+    // in view without opening „Toate exercițiile”
+    const three = page.getByRole('button', { name: /^Cu trei termeni/ });
+    await three.click();
+    await expect(three).toHaveAttribute('aria-pressed', 'true');
+    const options = page.locator('[data-three-options]');
+    await expect(options.getByRole('button', { name: 'Adunări și scăderi' })).toHaveAttribute('aria-pressed', 'true');
+    await options.getByRole('button', { name: 'Doar adunări' }).click();
+    await expect(options.getByRole('button', { name: 'Doar adunări' })).toHaveAttribute('aria-pressed', 'true');
+    for (const b of await options.getByRole('button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expectNoSidewaysScroll(page);
+    await expectPdfDownload(page, () => download(page).click());
+    expect(errors).toEqual([]);
+  });
+
   test('math: the tables, partial with half the results missing, answers, the PDF', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/generator');

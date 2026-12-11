@@ -36,6 +36,7 @@ interface WorksheetState {
   setCategory: (category: ContentCategory) => void;
   setMathRange: (range: number) => void;
   setMathCarry: (carry: 'without' | 'with' | 'mixed') => void;
+  setMathThree: (three: 'mix' | 'add') => void;
   setMathTable: (table: number) => void;
   setMathClock: (step: 'hour' | 'half' | 'quarter' | 'five') => void;
   /** „Tabla adunării / înmulțirii”: change some of its settings (the rest as they are, or the defaults). */
@@ -202,6 +203,7 @@ export const useWorksheetStore = create<WorksheetState>()(persist((set) => ({
   }),
   setMathRange: (mathRange) => set((state) => ({ config: { ...state.config, mathRange } })),
   setMathCarry: (mathCarry) => set((state) => ({ config: { ...state.config, mathCarry } })),
+  setMathThree: (mathThree) => set((state) => ({ config: { ...state.config, mathThree } })),
   setMathTable: (mathTable) => set((state) => ({ config: { ...state.config, mathTable } })),
   setMathClock: (mathClock) => set((state) => ({ config: { ...state.config, mathClock } })),
   setMathTables: (patch) => set((state) => ({ config: { ...state.config, mathTables: { op: 'mul', numbers: [2], version: 'full', missing: 5, ...state.config.mathTables, ...patch } } })),

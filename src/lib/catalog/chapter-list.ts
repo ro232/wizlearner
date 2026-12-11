@@ -59,6 +59,10 @@ const CHAPTER_OF: Record<string, string> = {
   zu: 'Numerele: numărare, comparare, șiruri', cmpg: 'Numerele: numărare, comparare, șiruri',
   'math:add': 'Adunarea și scăderea', 'math:sub': 'Adunarea și scăderea', 'math:mix': 'Adunarea și scăderea', 'math:addpic': 'Adunarea și scăderea',
   'math:missing': 'Adunarea și scăderea', 'fisa:mate-adunari-31': 'Adunarea și scăderea', 'fisa:mate-tabla-adunarii': 'Adunarea și scăderea',
+  // three terms (math.ts threeTerms): the item and its ready-made sheet of each class and range
+  'math:three': 'Adunarea și scăderea', 'fisa:mate-trei-termeni-10': 'Adunarea și scăderea', 'fisa:mate-trei-termeni-20': 'Adunarea și scăderea',
+  'fisa:mate-trei-termeni-20-cu': 'Adunarea și scăderea', 'fisa:mate-trei-termeni-100': 'Adunarea și scăderea', 'fisa:mate-trei-termeni-100-cu': 'Adunarea și scăderea',
+  'fisa:mate-trei-termeni-1000': 'Adunarea și scăderea',
   terms: 'Adunarea și scăderea', casa: 'Adunarea și scăderea', desc: 'Adunarea și scăderea', p10: 'Adunarea și scăderea', dc: 'Adunarea și scăderea',
   proba: 'Adunarea și scăderea', soc: 'Adunarea și scăderea', soct: 'Adunarea și scăderea', cmps: 'Adunarea și scăderea',
   'math:groups': 'Înmulțirea și împărțirea', 'math:mul': 'Înmulțirea și împărțirea', 'math:div': 'Înmulțirea și împărțirea', 'math:mulmiss': 'Înmulțirea și împărțirea',

@@ -22,7 +22,7 @@ import { flattenOps } from '@/lib/glyphs/geometry';
 import { SHEET_PRESETS, presetConfig, type SheetPreset } from '@/lib/curriculum/presets';
 import { SCHOOL_LEVELS, sheetCompetences, type SchoolLevel } from '@/lib/curriculum/sheet';
 import { COUNT_RANGES, DOT_SHAPES, DOT_SHAPE_LABELS, activityLabel, type DotShape } from '@/lib/worksheet/activities';
-import { MATH_LABELS, MATH_TYPES, isMathType } from '@/lib/worksheet/math';
+import { MATH_LABELS, MATH_TYPES, isMathType, isThreeSheetFree } from '@/lib/worksheet/math';
 import { tablesOf } from '@/lib/worksheet/number-tables';
 import { buildWorksheetPages } from '@/lib/worksheet/layout';
 import { gameKeySection } from '@/lib/worksheet/game-keys';
@@ -236,6 +236,8 @@ function hasAnswers(config: WorksheetConfig): boolean {
 }
 
 const isFree = (config: WorksheetConfig) => config.selectedItems.every((i) => isItemAllowed(i, config.category, 'free'));
+/** A ready-made sheet: its items, and a three-term sheet beyond 0–10 only when the free plan prints it whole (math.ts FREE_THREE_SHEETS). */
+const isFreeSheet = (config: WorksheetConfig) => isFree(config) && isThreeSheetFree(config);
 
 /** The classes a ready-made sheet is listed in: its own list, else every class where it prints a code (as /programa does). */
 function presetLevels(p: SheetPreset): SchoolLevel[] {
@@ -310,7 +312,7 @@ export function buildCatalog(): CatalogEntry[] {
       kind: p.evaluation ? 'evaluare' : 'fisa',
       levels: all,
       codes: codesByLevel(all, (l) => presetConfig(p, l)),
-      free: all.every((l) => isFree(presetConfig(p, l))),
+      free: all.every((l) => isFreeSheet(presetConfig(p, l))),
       answers: hasAnswers(config),
       preset: p.id,
     });
