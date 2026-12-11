@@ -10,7 +10,7 @@ test('the generator downloads the sheet as Word, next to the PDF', async ({ page
   await page.goto('/generator');
   await page.locator('[data-ready]').waitFor();
   await page.getByRole('button', { name: 'Litera săptămânii' }).click();
-  await expect(page.getByText('Pe fișă')).toBeVisible();
+  await expect(page.getByText('Pe fișă', { exact: true })).toBeVisible();
   const word = page.getByRole('button', { name: 'Descarcă Word (text editabil)' }).locator('visible=true');
   await expect(word).toHaveCount(1);
   const download = await expectDocxDownload(page, () => word.click());

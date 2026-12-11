@@ -4,6 +4,7 @@ import { forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
 import type { Tier, WorksheetConfig } from '@/types';
 import { buildWorksheetPages } from '@/lib/worksheet/layout';
+import type { PageOps } from '@/lib/glyphs/types';
 import { PagesPreview } from './pages-preview';
 
 interface PreviewDialogProps {
@@ -14,6 +15,8 @@ interface PreviewDialogProps {
   /** The page on screen, shared with the preview of the generator. */
   pageIndex: number;
   onPageChange: (index: number) => void;
+  /** The pages to show instead of the generated ones (the sheet with the teacher's edits on it). */
+  pages?: PageOps[];
 }
 
 /**
@@ -21,7 +24,7 @@ interface PreviewDialogProps {
  * closer (a button, or a double tap on the page), the pages one after another. A native <dialog>:
  * Esc closes it, focus stays inside and goes back where it was. The page is drawn only while open.
  */
-export function PreviewDialog({ open, onClose, config, tier, pageIndex, onPageChange }: PreviewDialogProps) {
+export function PreviewDialog({ open, onClose, config, tier, pageIndex, onPageChange, pages: given }: PreviewDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
@@ -67,7 +70,7 @@ export function PreviewDialog({ open, onClose, config, tier, pageIndex, onPageCh
     return () => observer.disconnect();
   }, [open]);
 
-  const pages = useMemo(() => (open ? buildWorksheetPages(config, tier) : []), [open, config, tier]);
+  const pages = useMemo(() => (!open ? [] : given ?? buildWorksheetPages(config, tier)), [open, given, config, tier]);
   const count = pages.length;
   const index = Math.max(0, Math.min(pageIndex, count - 1));
   const page = pages[index];

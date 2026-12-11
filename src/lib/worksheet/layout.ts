@@ -357,8 +357,20 @@ export function rowItems(config: WorksheetConfig, tier: Tier = 'full'): RowItem[
  * not on the answers page, and on an evaluation page the competences of the items on that page.
  */
 export function buildWorksheetPages(config: WorksheetConfig, tier: Tier): PageOps[] {
+  return buildWorksheetSheet(config, tier).pages;
+}
+
+/**
+ * The pages of `buildWorksheetPages`, and which of them are an answers page (the editor on the sheet
+ * warns that a key may no longer match an edited exercise page, and can leave it out of the download).
+ */
+export function buildWorksheetSheet(config: WorksheetConfig, tier: Tier): { pages: PageOps[]; answerKey: boolean[] } {
   const built = buildPagesWithoutCompetence(config, tier);
   const pages = pictureStyleOf(config) === 'outline' ? withPictureCredit(built) : built;
+  return { pages: withCompetence(config, pages), answerKey: pages.map((p) => !!p.answerKey) };
+}
+
+function withCompetence(config: WorksheetConfig, pages: SheetPage[]): PageOps[] {
   const sheetLabel = sheetCompetenceLabel(config, config.curriculumLevel);
   return pages.map(({ answerKey, competenceItems, ...page }) => {
     const label = answerKey ? null : competenceItems ? sheetCompetenceLabel({ ...config, selectedItems: competenceItems }, config.curriculumLevel) : sheetLabel;

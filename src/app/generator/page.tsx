@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Download, FileText, Loader2, Maximize2, Package, PackagePlus, Printer, Save } from 'lucide-react';
+import { AlertTriangle, Download, FileText, Loader2, Maximize2, Package, PackagePlus, PenLine, Printer, Save } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Button } from '@/components/ui/button';
 import { GeneratorControls } from '@/components/worksheet/generator-controls';
@@ -13,15 +13,33 @@ import { LockedNotice } from '@/components/worksheet/locked-notice';
 import { DownloadError } from '@/components/worksheet/download-error';
 import { EmptyReason } from '@/components/worksheet/empty-reason';
 import { SharePdfButton } from '@/components/worksheet/share-pdf-button';
-import { worksheetPdfFile } from '@/lib/share-pdf';
+import { worksheetPagesPdfFile, worksheetPdfFile } from '@/lib/share-pdf';
 import { pagini } from '@/components/worksheet/plural';
 import { track } from '@/lib/analytics';
 import { logDownload } from '@/lib/projects';
 import { PaywallModal } from '@/components/worksheet/paywall-modal';
 import { GENERATOR_START, hasStoredSheet, useWorksheetStore } from '@/stores/worksheet-store';
 import { type WorksheetConfig } from '@/types';
-import { generateWorksheetDocx, generateWorksheetPDF, printWorksheetPDF } from '@/lib/pdf/actions';
-import { hasContent, worksheetSummary } from '@/lib/worksheet/layout';
+import {
+  downloadWorksheetPagesDocx,
+  downloadWorksheetPagesPdf,
+  generateWorksheetDocx,
+  generateWorksheetPDF,
+  printPagesPdf,
+  printWorksheetPDF,
+} from '@/lib/pdf/actions';
+import { buildWorksheetSheet, hasContent, worksheetSummary } from '@/lib/worksheet/layout';
+import { SheetEditor } from '@/components/editor/sheet-editor';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { NO_EDITS, applyEdits, downloadPages, editCount, exerciseEdited, hasEdits, sheetKey } from '@/lib/editor/sheet-edits';
+import {
+  discardEdits,
+  markAnswersChecked,
+  restoreEdits,
+  setDropAnswers,
+  startEditing,
+  useSheetEdits,
+} from '@/stores/sheet-edits-store';
 import { configForSaving, defaultSheetName } from '@/lib/worksheet/saved';
 import { useAuth } from '@/hooks/use-auth';
 import { useDownload } from '@/hooks/use-download';
@@ -86,8 +104,8 @@ export default function GeneratorPage() {
     [config, tier],
   );
 
-  // a shared PDF is always the sheet as it is now
-  const shareKey = useMemo(() => `${tier}:${JSON.stringify(config)}`, [config, tier]);
+  // a shared PDF is always the sheet as it is now (with the edits on it, when there are some)
+  const baseShareKey = useMemo(() => `${tier}:${JSON.stringify(config)}`, [config, tier]);
 
   // an evaluation: which pages are the pupils' and which the teacher's (the class set is printed from the first ones)
   const printHint = useMemo(() => {
@@ -96,23 +114,69 @@ export default function GeneratorPage() {
   }, [config, tier, empty]);
   const hint = printHint && <p data-print-hint className="text-center text-xs font-semibold text-slate-700">{printHint}</p>;
 
+  // „Editează pe fișă” (components/editor, lib/editor/sheet-edits.ts): the teacher's changes to the text,
+  // laid over the pages of this very sheet (same settings, same plan: the key). They are in memory (and
+  // in this browser's session), never sent anywhere and never in the account. The preview, the PDF, the
+  // Word file and the print all draw the edited pages; other settings or „Altă variantă” drop them.
+  const currentKey = useMemo(() => sheetKey(config, tier), [config, tier]);
+  const editKey = useSheetEdits((s) => s.key);
+  const editHistory = useSheetEdits((s) => s.history);
+  const dropAnswers = useSheetEdits((s) => s.dropAnswers);
+  const editBase = useSheetEdits((s) => s.base);
+  const edits = editKey === currentKey ? editHistory.present : NO_EDITS;
+  const edited = !empty && hasEdits(edits);
+  const [editorOpen, setEditorOpen] = useState(false);
+  // the pages the PDF has, for the same plan: the editor can only change what may be downloaded anyway
+  const sheet = useMemo(() => ((edited || editorOpen) && !empty ? buildWorksheetSheet(config, tier) : null), [edited, editorOpen, empty, config, tier]);
+  const editedPages = useMemo(() => (sheet && edited ? applyEdits(sheet.pages, edits) : undefined), [sheet, edited, edits]);
+  const outPages = useMemo(() => (sheet && edited ? downloadPages(sheet.pages, sheet.answerKey, edits, dropAnswers) : null), [sheet, edited, edits, dropAnswers]);
+  const answersWarning = !!sheet && edited && sheet.answerKey.some(Boolean) && exerciseEdited(edits, sheet.answerKey);
+  const downloadCount = outPages?.length ?? pages;
+  const [answersAsk, setAnswersAsk] = useState<'download' | 'print' | 'word' | null>(null);
+  const [discardAsk, setDiscardAsk] = useState(false);
+  const [staleAsk, setStaleAsk] = useState(false);
+
   // „Descarcă Word” follows the PDF's rules exactly: the same pages for the same plan (tier), made in
   // the browser, and the same line in the download history (the settings without the child's name).
+  // An edited sheet: the edited pages, under the same rules (the history gets the settings only, never
+  // the edited text, which can hold a child's name). An exercise page edited while the sheet has an
+  // answers page: the teacher is asked first (`checked` once answered).
   const run = useCallback(
-    (what: 'download' | 'print' | 'word') => {
+    (what: 'download' | 'print' | 'word', checked = false) => {
       if (empty) return;
+      const st = useSheetEdits.getState();
+      const current = st.key === currentKey ? st.history.present : NO_EDITS;
+      const built = hasEdits(current) ? buildWorksheetSheet(config, tier) : null;
+      if (built && !checked && !st.dropAnswers && !st.answersChecked && built.answerKey.some(Boolean) && exerciseEdited(current, built.answerKey)) {
+        setAnswersAsk(what);
+        return;
+      }
+      const out = built ? downloadPages(built.pages, built.answerKey, current, st.dropAnswers) : null;
+      const count = out?.length ?? pages;
       void runDownload(what, async () => {
-        track(what === 'download' ? 'pdf_download' : what === 'word' ? 'word_download' : 'pdf_print', { category: config.category, pages, tier });
-        if (what === 'print') return printWorksheetPDF(config, tier);
-        if (what === 'word') await generateWorksheetDocx(config, tier);
-        else await generateWorksheetPDF(config, tier);
-        void logDownload('sheet', defaultSheetName(config), configForSaving(config), pages);
-        if (what === 'word') return 'Fișa e descărcată în Word: textul se poate schimba, desenele rămân ca imagini.';
-        return pages > 1 ? `Fișa e descărcată, ${pagini(pages)}.` : 'Fișa e descărcată. Spor la scris!';
+        track(what === 'download' ? 'pdf_download' : what === 'word' ? 'word_download' : 'pdf_print', { category: config.category, pages: count, tier, ...(out ? { count: editCount(current) } : {}) });
+        if (what === 'print') return out ? printPagesPdf(out) : printWorksheetPDF(config, tier);
+        if (what === 'word') await (out ? downloadWorksheetPagesDocx(out, config) : generateWorksheetDocx(config, tier));
+        else await (out ? downloadWorksheetPagesPdf(out, config) : generateWorksheetPDF(config, tier));
+        void logDownload('sheet', defaultSheetName(config), configForSaving(config), count);
+        const which = out ? 'Fișa modificată' : 'Fișa';
+        if (what === 'word') return `${which} e descărcată în Word: textul se poate schimba, desenele rămân ca imagini.`;
+        return count > 1 ? `${which} e descărcată, ${pagini(count)}.` : `${which} e descărcată. Spor la scris!`;
       });
     },
-    [empty, runDownload, config, tier, pages],
+    [empty, runDownload, config, tier, pages, currentKey],
   );
+
+  const openEditor = (at?: number) => {
+    if (empty) return;
+    startEditing(currentKey, config, tier);
+    if (at !== undefined) setPageIndex(at);
+    setEditorOpen(true);
+    track('sheet_editor_open', { category: config.category, pages });
+  };
+
+  // edits kept in this browser's session come back after a reload (they apply only to the same sheet)
+  useEffect(restoreEdits, []);
 
   // Opened from „Fișe pe programă” (/generator?fisa=…&clasa=…) or from „Caută fișe”
   // (/generator?item=<category>:<item>&clasa=…, catalog/item-link.ts): start from that sheet, for
@@ -166,6 +230,23 @@ export default function GeneratorPage() {
     setAutoDownload(false);
     run('download');
   }, [autoDownload, planKnown, run]);
+
+  // Other settings, another variant, another plan: the pages are made again and the edits (numbered
+  // texts of the old pages) no longer fit. Asked in the page: go back to the edited sheet, or let the
+  // edits go. Only once the saved sheet and the plan are known (a reload passes through the free plan
+  // while the account loads); edits restored from the session without their sheet simply stay unused.
+  const [sheetRestored, setSheetRestored] = useState(false);
+  useEffect(() => {
+    if (useWorksheetStore.persist.hasHydrated()) setSheetRestored(true);
+    else return useWorksheetStore.persist.onFinishHydration(() => setSheetRestored(true));
+  }, []);
+  useEffect(() => {
+    if (!planKnown || !sheetRestored || !editKey || editKey === currentKey) return;
+    const st = useSheetEdits.getState();
+    if (!st.base) return;
+    if (!hasEdits(st.history.present)) discardEdits();
+    else setStaleAsk(true);
+  }, [planKnown, sheetRestored, editKey, currentKey]);
 
   // A first visit starts with a filled example sheet. Only when nothing is kept in this browser
   // (a sheet made earlier, even one emptied on purpose, is never replaced), nothing was handed over
@@ -417,6 +498,63 @@ export default function GeneratorPage() {
   );
 
   const spinner = <Loader2 className="w-5 h-5 animate-spin" aria-hidden />;
+  const shareKey = outPages ? `${baseShareKey}:${JSON.stringify(edits)}:${dropAnswers}` : baseShareKey;
+  const editCountNow = editCount(edits);
+  const firstAnswersPage = sheet ? sheet.answerKey.findIndex(Boolean) : -1;
+
+  const editButton = (className: string) => (
+    <Button
+      variant="outline"
+      onClick={(e) => {
+        e.stopPropagation();
+        openEditor();
+      }}
+      disabled={empty}
+      data-action="edit"
+      title="Schimbă, șterge sau adaugă text direct pe fișă"
+      className={`rounded-xl border border-line-strong bg-white font-semibold text-ink hover:bg-paper gap-2 ${className}`}
+    >
+      <PenLine className="w-5 h-5 shrink-0" aria-hidden />
+      Editează pe fișă
+    </Button>
+  );
+
+  // compact: on a large screen the preview column has to fit the window with it
+  const editsBanner = edited && (
+    <div data-testid="edits-banner" className="space-y-1.5 rounded-2xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <p className="min-w-0 flex-1 font-semibold">
+          Fișa are modificările tale ({editCountNow === 1 ? 'o modificare' : `${editCountNow} modificări`}): descărcarea, Word-ul și printarea le includ.
+        </p>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => openEditor()} className="h-11 gap-1.5 rounded-xl bg-white px-3">
+            <PenLine className="h-4 w-4" aria-hidden /> Editează
+          </Button>
+          <Button variant="outline" onClick={() => setDiscardAsk(true)} className="h-11 rounded-xl bg-white px-3">
+            Renunță la modificări
+          </Button>
+        </div>
+      </div>
+      {answersWarning && (
+        <div data-testid="answers-warning" className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p className="flex min-w-0 flex-1 items-center gap-2 font-semibold">
+            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-700" aria-hidden />
+            Ai modificat fișa: verifică pagina cu răspunsuri
+          </p>
+          {firstAnswersPage >= 0 && !dropAnswers && (
+            <button type="button" onClick={() => openEditor(firstAnswersPage)} className="min-h-11 px-1 font-bold text-blue-800 underline underline-offset-2 hover:text-blue-950">
+              Editează răspunsurile
+            </button>
+          )}
+          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
+            <input type="checkbox" className="h-5 w-5 accent-brand" checked={!dropAnswers} onChange={(e) => setDropAnswers(!e.target.checked)} />
+            Descarcă și pagina cu răspunsuri
+          </label>
+        </div>
+      )}
+      <p className="text-xs text-amber-900">Pachetul și tema trimisă părinților folosesc fișa fără modificări.</p>
+    </div>
+  );
 
   // Word, next to the PDF (which stays the main button): the same sheet with text the teacher can change
   const wordButton = (className: string, label: string) => (
@@ -424,7 +562,7 @@ export default function GeneratorPage() {
       variant="outline"
       onClick={() => run('word')}
       disabled={empty || busy !== null}
-      data-btn="word"
+      data-action="word"
       aria-label="Descarcă Word (text editabil)"
       title="Descarcă fișa în Word: textul se poate schimba, desenele rămân imagini"
       className={`rounded-xl border border-line-strong bg-white font-semibold text-ink hover:bg-paper gap-2 ${className}`}
@@ -443,7 +581,7 @@ export default function GeneratorPage() {
         data-btn="primary"
       >
         {busy === 'download' ? spinner : <Download className="w-5 h-5" aria-hidden />}
-        {busy === 'download' ? 'Se pregătește…' : `Descarcă PDF${!empty && pages > 1 ? ` (${pagini(pages)})` : ''}`}
+        {busy === 'download' ? 'Se pregătește…' : `Descarcă PDF${!empty && downloadCount > 1 ? ` (${pagini(downloadCount)})` : ''}`}
       </Button>
       <Button
         variant="outline"
@@ -488,6 +626,7 @@ export default function GeneratorPage() {
           >
             <LockedNotice />
             {startBox}
+            {editsBanner}
             {/* phones: no big blank page while the sheet is empty, the choices come first */}
             <div
               ref={deskRef}
@@ -498,7 +637,8 @@ export default function GeneratorPage() {
               }}
               className={`relative rounded-2xl overflow-hidden desk border border-line p-4 sm:p-8 lg:p-3 xl:p-4 justify-center ${empty ? 'hidden lg:flex' : 'flex [&_[data-sheet]]:cursor-zoom-in'}`}
             >
-              <WorksheetPreview config={config} tier={tier} width={wide ? 760 : 420} pageIndex={pageIndex} onPageChange={setPageIndex} onDraw={onSheetDrawn} />
+              <WorksheetPreview config={config} tier={tier} width={wide ? 760 : 420} pageIndex={pageIndex} onPageChange={setPageIndex} onDraw={onSheetDrawn} pages={editedPages} />
+              {!empty && editButton('absolute top-2 left-2 hidden lg:inline-flex h-11 px-3 bg-white/95 shadow-sm')}
               {!empty && (
                 <button
                   type="button"
@@ -516,10 +656,11 @@ export default function GeneratorPage() {
             {!empty && (
               <div className="lg:hidden flex flex-col gap-2">
                 {packButtons('')}
+                {editButton('w-full h-12 text-sm')}
                 {wordButton('w-full h-12 text-sm', 'Descarcă Word (text editabil)')}
                 {homework('w-full h-12 text-sm')}
                 {/* phones and tablets that can share a file: the PDF straight to WhatsApp, e-mail… */}
-                <SharePdfButton makeFile={() => worksheetPdfFile(config, tier)} fileKey={shareKey} className="w-full" />
+                <SharePdfButton makeFile={() => (outPages ? worksheetPagesPdfFile(outPages, config) : worksheetPdfFile(config, tier))} fileKey={shareKey} className="w-full" />
               </div>
             )}
             {/* stays in view even when the column cannot shrink any further (a long notice, a very low window) */}
@@ -557,7 +698,123 @@ export default function GeneratorPage() {
         {actions}
       </div>
 
-      <PreviewDialog open={zoomOpen} onClose={() => setZoomOpen(false)} config={config} tier={tier} pageIndex={pageIndex} onPageChange={setPageIndex} />
+      <PreviewDialog open={zoomOpen} onClose={() => setZoomOpen(false)} config={config} tier={tier} pageIndex={pageIndex} onPageChange={setPageIndex} pages={editedPages} />
+
+      {sheet && (
+        <SheetEditor
+          open={editorOpen}
+          onClose={() => setEditorOpen(false)}
+          pages={sheet.pages}
+          answerKey={sheet.answerKey}
+          pageIndex={pageIndex}
+          onPageChange={setPageIndex}
+          onDownload={(what) => run(what)}
+          onDiscard={() => setDiscardAsk(true)}
+          busy={busy}
+          downloadCount={downloadCount}
+        />
+      )}
+
+      <ConfirmDialog
+        open={answersAsk !== null}
+        title="Ai modificat fișa: verifică pagina cu răspunsuri"
+        testId="answers-dialog"
+        onCancel={() => setAnswersAsk(null)}
+        actions={[
+          {
+            label: 'Editează răspunsurile',
+            testId: 'answers-edit',
+            onClick: () => {
+              setAnswersAsk(null);
+              openEditor(Math.max(0, firstAnswersPage));
+            },
+          },
+          {
+            label: 'Fără pagina cu răspunsuri',
+            testId: 'answers-drop',
+            onClick: () => {
+              const what = answersAsk;
+              setAnswersAsk(null);
+              setDropAnswers(true);
+              if (what) run(what, true);
+            },
+          },
+          {
+            label: 'Descarcă așa',
+            primary: true,
+            testId: 'answers-keep',
+            onClick: () => {
+              const what = answersAsk;
+              setAnswersAsk(null);
+              markAnswersChecked();
+              if (what) run(what, true);
+            },
+          },
+        ]}
+      >
+        <p>Pagina cu răspunsuri a fost făcută pentru fișa generată. Dacă ai schimbat numere sau cuvinte în exerciții, răspunsurile pot să nu se mai potrivească.</p>
+        <p>Poți corecta răspunsurile în editor (pagina cu răspunsuri e o pagină ca oricare alta) sau poți descărca fișa fără ea.</p>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={discardAsk}
+        title="Renunți la modificările de pe fișă?"
+        testId="discard-dialog"
+        onCancel={() => setDiscardAsk(false)}
+        actions={[
+          { label: 'Păstrează-le', onClick: () => setDiscardAsk(false) },
+          {
+            label: 'Renunță la modificări',
+            primary: true,
+            testId: 'discard-confirm',
+            onClick: () => {
+              setDiscardAsk(false);
+              discardEdits();
+              toast('Fișa a revenit la cum a fost generată.');
+            },
+          },
+        ]}
+      >
+        <p>Fișa revine la cum a fost generată. Pasul acesta nu se poate anula.</p>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={staleAsk}
+        title="Fișa s-a schimbat"
+        testId="stale-dialog"
+        onCancel={() => {
+          setStaleAsk(false);
+          if (editBase && editBase.tier === tier) useWorksheetStore.setState({ config: editBase.config });
+          else discardEdits();
+        }}
+        actions={[
+          ...(editBase && editBase.tier === tier
+            ? [
+                {
+                  label: 'Înapoi la fișa modificată',
+                  testId: 'stale-back',
+                  onClick: () => {
+                    setStaleAsk(false);
+                    useWorksheetStore.setState({ config: editBase.config });
+                  },
+                },
+              ]
+            : []),
+          {
+            label: 'Renunță la modificări',
+            primary: true,
+            testId: 'stale-discard',
+            onClick: () => {
+              setStaleAsk(false);
+              discardEdits();
+            },
+          },
+        ]}
+      >
+        <p>
+          Cu setările noi, fișa se face din nou. Modificările tale de pe fișă ({editCount(editHistory.present)}) erau pentru fișa de dinainte și nu se pot muta pe cea nouă.
+        </p>
+      </ConfirmDialog>
     </div>
   );
 }

@@ -16,7 +16,7 @@ test.describe('generator', () => {
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
     await page.getByRole('button', { name: 'Litera săptămânii' }).click();
-    await expect(page.getByText('Pe fișă')).toBeVisible();
+    await expect(page.getByText('Pe fișă', { exact: true })).toBeVisible();
     await expectPdfDownload(page, () => download(page).click());
     await expectNoSidewaysScroll(page);
     expect(errors).toEqual([]);
@@ -130,7 +130,7 @@ test.describe('generator', () => {
     await page.locator('[data-ready]').waitFor();
     // a click that does not scroll the page to the letter (the name field above the letters moved them lower)
     await page.getByRole('button', { name: 'A', exact: true }).first().dispatchEvent('click');
-    await expect(page.getByText('Pe fișă')).toBeVisible();
+    await expect(page.getByText('Pe fișă', { exact: true })).toBeVisible();
     await expect.poll(async () => (await download(page).boundingBox())!.y + (await download(page).boundingBox())!.height).toBeLessThanOrEqual(768);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
@@ -198,7 +198,7 @@ test.describe('generator', () => {
     await page.locator('[data-ready]').waitFor();
     await expect(page.getByRole('heading', { name: 'Fișa ta' })).toBeVisible();
     await page.getByRole('button', { name: 'Litera săptămânii' }).click();
-    await expect(page.getByText('Pe fișă')).toBeVisible();
+    await expect(page.getByText('Pe fișă', { exact: true })).toBeVisible();
     // leaving /preturi while it still preloads its links logs cancelled requests: not errors of the page
     expect(errors.filter((e) => !/RSC payload/.test(e))).toEqual([]);
   });
