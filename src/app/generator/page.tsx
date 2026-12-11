@@ -10,6 +10,7 @@ import { WorksheetPreview } from '@/components/worksheet/worksheet-preview';
 import { PreviewDialog, PreviewThumb } from '@/components/worksheet/preview-zoom';
 import { StageHeading } from '@/components/worksheet/stage-heading';
 import { VariantButton, VariantNote, useVariant } from '@/components/worksheet/variant-button';
+import { ClassTools } from '@/components/clasa/class-tools';
 import { QuickStart } from '@/components/worksheet/quick-start';
 import { LockedNotice } from '@/components/worksheet/locked-notice';
 import { DownloadError } from '@/components/worksheet/download-error';
@@ -684,6 +685,8 @@ export default function GeneratorPage() {
         </div>
       </div>
       {!empty && <VariantNote />}
+      {/* „Pentru clasă”: variants for every pupil in one PDF, the sheet on the whiteboard (components/clasa) */}
+      <ClassTools config={config} tier={tier} empty={empty} editedPages={editedPages} onShowPaywall={() => setShowPaywall(true)} />
       <p className="hidden text-center text-xs text-slate-600 lg:block">
         <kbd className="font-sans font-bold">{mac ? '⌘' : 'Ctrl'}+S</kbd> descarcă · <kbd className="font-sans font-bold">{mac ? '⌘' : 'Ctrl'}+P</kbd> printează · fișa se păstrează în acest browser
       </p>
