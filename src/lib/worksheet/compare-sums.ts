@@ -8,7 +8,9 @@
  * - cmps:2  I   0–20: a ± b ☐ c;
  * - cmps:3  I   0–100: a ± b ☐ c;
  * - cmps:4  II  0–100: a ± b ☐ c ± d (two sums, two differences, or one of each);
- * - cmps:5  II  0–1000: the same with hundreds.
+ * - cmps:5  II  0–1000: the same with hundreds;
+ * - cmps:6  I   0–20: a ± b ☐ c ± d (clasa I, „compară două sume”);
+ * - cmps:7  I   0–100: the same up to 100.
  *
  * The number stands on the right, or on the left in about one exercise of three („6 ☐ 3 + 4”); about one
  * in four is equal, so „=” is practised too; the other two are close (the result differs by 1–3 from the
@@ -33,6 +35,8 @@ export const CMPS_SPECS: CmpsSpec[] = [
   { max: 100, sub: true, two: false },
   { max: 100, sub: true, two: true },
   { max: 1000, sub: true, two: true },
+  { max: 20, sub: true, two: true },
+  { max: 100, sub: true, two: true },
 ];
 
 /** Exercises per page. */

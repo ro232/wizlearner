@@ -51,7 +51,8 @@ describe('the items', () => {
     expect(CLR).toHaveLength(Object.values(CLR_SETS).reduce((a, b) => a + b, 0));
     expect(MEMS).toHaveLength(Object.values(MEM_SETS).reduce((a, b) => a + b, 0));
     expect(CLR).toHaveLength(66);
-    expect(ALL).toHaveLength(94);
+    // place:4, coord:4, sides:2 (clasa I) came with the fourth lot of mathematics
+    expect(ALL).toHaveLength(97);
     expect(new Set(ALL).size).toBe(ALL.length);
     // at least twelve stories, eight sets of signs, eight messages to write and eight to read, six texts to listen to for each class
     expect([CLR_SETS.story, CLR_SETS.sign, CLR_SETS.note, CLR_SETS.msg]).toEqual([12, 9, 10, 9]);
@@ -73,7 +74,7 @@ describe('the items', () => {
       expect(isClrItem(`${k}:${n}`), `${k}:${n}`).toBe(n >= 1 && n <= CLR_SETS[k]);
       expect(itemFitsCategory(`${k}:${n}`, 'games'), `${k}:${n}`).toBe(n >= 1 && n <= CLR_SETS[k]);
     }
-    for (const no of ['story:13', 'sign:10', 'note:0', 'note:11', 'msg:10', 'written:3', 'listen:19', 'listen:01', 'book:7', 'terms:7', 'sides:2', 'regular:5', 'sort2:3', 'more:2', 'pict:3']) {
+    for (const no of ['story:13', 'sign:10', 'note:0', 'note:11', 'msg:10', 'written:3', 'listen:19', 'listen:01', 'book:7', 'terms:7', 'sides:3', 'regular:5', 'sort2:3', 'more:2', 'pict:3']) {
       expect(isClrItem(no) || isMemItem(no), no).toBe(false);
       expect(itemFitsCategory(no, 'games'), no).toBe(false);
     }
@@ -141,7 +142,7 @@ describe('the items', () => {
   it('free plan: set 1 of each kind and the first set of each class; the rest is the full plan', () => {
     expect(ALL.filter((i) => isItemAllowed(i, 'games', 'free'))).toEqual([
       'story:1', 'sign:1', 'sign:2', 'sign:3', 'note:1', 'msg:1', 'written:1', 'listen:1', 'listen:7', 'listen:13', 'book:1', 'book:2', 'book:3',
-      'terms:1', 'terms:3', 'terms:5', 'place:1', 'coord:1', 'sides:1', 'solid:1', 'regular:1', 'regular:3', 'sort2:1', 'plan:1', 'cause:1', 'around:1', 'pict:1', 'more:1',
+      'terms:1', 'terms:3', 'terms:5', 'place:1', 'place:4', 'coord:1', 'coord:4', 'sides:1', 'sides:2', 'solid:1', 'regular:1', 'regular:3', 'sort2:1', 'plan:1', 'cause:1', 'around:1', 'pict:1', 'more:1',
     ]);
     expect(hasContent(games(['story:2', 'sign:4', 'listen:2', 'book:4', 'terms:2', 'place:3']), 'free')).toBe(false);
     // the page of the adult only for a text the plan can draw

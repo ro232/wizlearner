@@ -45,6 +45,8 @@ import { isStiItem } from './stiinte-sets';
 // ── lot 4, clasa I (cls1-*.ts)
 import { buildCls1Page, cls1Label } from './cls1-pages';
 import { isCls1Item } from './cls1-sets';
+import { buildM4Page, m4Label } from './mate4-pages';
+import { isM4Item } from './mate4-sets';
 import { buildLitPage, litLabel } from './lit-pages';
 import { isLitItem } from './lit-sets';
 import { currentVariant, vkey } from './variant';
@@ -78,6 +80,8 @@ export function isActivityItem(item: string): boolean {
   if (isStiItem(item)) return true;
   // ── lot 4: the clasa I sheets (cls1-sets.ts)
   if (isCls1Item(item)) return true;
+  // the fourth lot of mathematics sheets of clasa I–II (mate4-sets.ts)
+  if (isM4Item(item)) return true;
   return /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tree))$/.test(item) || isPhonologyItem(item) || isSortingItem(item) || isReadingItem(item) || isWordItem(item) || isFunItem(item) || isExploreItem(item) || isClrItem(item) || isMemItem(item) || isSubjectItem(item) || isM34Item(item) || isR34Item(item) || isEn2Item(item) || isMoreItem(item) || isLitItem(item);
 }
 
@@ -90,6 +94,7 @@ export function activityLabel(item: string): string {
   if (isStiItem(item)) return stiLabel(item);
   // ── lot 4: the clasa I sheets (cls1-pages.ts)
   if (isCls1Item(item)) return cls1Label(item);
+  if (isM4Item(item)) return m4Label(item);
   if (isPhonologyItem(item)) return phonologyLabel(item);
   if (isSortingItem(item)) return sortingLabel(item);
   if (isReadingItem(item)) return readingLabel(item);
@@ -463,6 +468,12 @@ export function buildActivityPages(config: WorksheetConfig, tier: Tier, allowed:
     const cls1 = buildCls1Page(config, item, tier);
     if (cls1) {
       pages.push(cls1);
+      continue;
+    }
+    // the fourth lot of mathematics sheets of clasa I–II: 0–31, words, the number line, order, chains, pyramids, columns (mate4-pages.ts)
+    const m4 = buildM4Page(config, item, tier);
+    if (m4) {
+      pages.push(m4);
       continue;
     }
     // „Sunete și silabe” (phonology-pages.ts)

@@ -24,6 +24,7 @@ import { litruKeySection } from './litru-pages';
 import { stiKeySection } from './stiinte-pages';
 // ── lot 4, clasa I (cls1-pages.ts)
 import { cls1KeySection } from './cls1-pages';
+import { m4KeySection } from './mate4-pages';
 import { litKeySection } from './lit-pages';
 import { variantOf, withVariant } from './variant';
 import { mulSignOf, withMulSign } from './mul-sign';
@@ -69,6 +70,9 @@ function keySection(config: WorksheetConfig, item: string): KeySection | null {
   // ── lot 4: the clasa I sheets (cls1-pages.ts)
   const cls1 = cls1KeySection(item);
   if (cls1) return cls1;
+  // the fourth lot of mathematics sheets of clasa I–II (mate4-pages.ts)
+  const m4 = m4KeySection(item);
+  if (m4) return m4;
   const [kind, arg = ''] = item.split(':');
   const n = Number(arg);
   switch (kind) {

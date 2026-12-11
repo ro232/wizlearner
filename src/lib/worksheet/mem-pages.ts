@@ -12,6 +12,7 @@ import {
   growingCount, isMemItem, MINUS, moreRows, nextPicture, numberRow, pictCounts, placeSet, regularSet, ruleOf, sidesSet, sort2Set, termsSet, TIMES,
   type MemKind, type PlaneShape, type Solid, type TermSentence,
 } from './mem';
+import { MEM_SETS_I, placeSetI, shapeVertices, sidesSetI } from './mem';
 import { currentVariant, vkey } from './variant';
 import { times } from './mul-sign';
 import { PLAN_NOTE, causeSet, planSet } from './plan-sets';
@@ -50,17 +51,23 @@ const parts = (item: string): [MemKind, number] => {
   return [k as MemKind, Number(n)];
 };
 
+/** The sets of clasa I added with the fourth lot: their own names (the sets before them keep theirs). */
+const MEM_I_TITLES: Record<string, string> = { 'place:4': 'Numerele scrise cu litere până la 100', 'coord:4': 'Coordonate pe o rețea', 'sides:2': 'Laturi și vârfuri' };
+
 export function memShortLabel(item: string): string {
+  if (MEM_SETS_I.includes(item)) return 'Clasa I';
   const [kind, n] = parts(item);
   if (kind === 'terms') return `${LEVEL_TAG[termsSet(n).level]} (${n % 2 ? 1 : 2})`;
   if (kind === 'regular') return `${LEVEL_TAG[REGULAR_SETS[n - 1].level]} (${n % 2 ? 1 : 2})`;
   if (kind === 'plan') return PLAN_SETS[n - 1].title;
-  if (MEM_SETS[kind] === 1) return MEM_KIND_TITLES[kind];
+  if (MEM_SETS[kind] === 1 || kind === 'sides') return MEM_KIND_TITLES[kind];
   return `Setul ${n}`;
 }
 
 export function memLabel(item: string): string {
+  if (MEM_SETS_I.includes(item)) return `${MEM_I_TITLES[item]} (clasa I)`;
   const [kind, n] = parts(item);
+  if (kind === 'sides') return MEM_KIND_TITLES.sides;
   return MEM_SETS[kind] === 1 ? MEM_KIND_TITLES[kind] : `${MEM_KIND_TITLES[kind]} (${n})`;
 }
 
@@ -359,33 +366,71 @@ function placePage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   return { width: W, height: H, ops };
 }
 
+/** Clasa I (place:4): the numbers up to 100 in words to write with digits, and in digits to write with words. */
+function placePageI(config: WorksheetConfig, tier: Tier): PageOps {
+  const ops: DrawOp[] = [];
+  const set = placeSetI();
+  const top = frame(ops, config, MEM_I_TITLES['place:4'], 'Citește numerele scrise cu litere și scrie-le cu cifre; apoi invers.', 'Douăzeci și cinci = 25: întâi zecile, apoi unitățile. Unsprezece … nouăsprezece au o singură zece.');
+  heading(ops, top + 7, '1. Scrie numerele cu cifre.');
+  const pitch1 = 15;
+  set.toDigits.forEach((v, i) => {
+    const y = top + 22 + i * pitch1;
+    const words = numberWords(v);
+    ops.push({ t: 'text', x: M + 4, y, text: words, size: fitSize(words, 5.4, 120), fill: INK });
+    ops.push({ t: 'text', x: M + 130, y, text: '=', size: 5.6, fill: INK, weight: 'bold' });
+    box(ops, M + 138, y - 7, 20, 10);
+    if (i === 0) {
+      ops.push({ t: 'text', x: M + 148, y: y + 0.2, text: String(v), size: 6, fill: ACCENT, weight: 'bold', align: 'center' });
+      exampleTag(ops, M + 160, y - 1);
+    }
+  });
+  const top2 = top + 22 + set.toDigits.length * pitch1 + 6;
+  heading(ops, top2, '2. Scrie numerele cu litere.');
+  const pitch2 = Math.min(22, (BOTTOM - top2 - 16) / set.toWords.length);
+  set.toWords.forEach((v, i) => {
+    const y = top2 + 17 + i * pitch2;
+    ops.push({ t: 'text', x: M + 4, y, text: `${v} =`, size: 6, fill: INK, weight: 'bold' });
+    ops.push({ t: 'line', x1: M + 24, y1: y + 1, x2: W - M, y2: y + 1, stroke: INK, strokeWidth: 0.4 });
+  });
+  adultNote(ops, 'Pentru adult: citiți numerele cu voce tare; „paisprezece”, „șaisprezece” și „o sută” se scriu așa, cu litere.');
+  footer(ops, tier);
+  return { width: W, height: H, ops };
+}
+
 // ───────────────────────── Coordonate (clasa a II-a) ─────────────────────────
 
-export interface CoordLayout { x: number; y: number; cell: number; questionsTop: number }
+export interface CoordLayout { x: number; y: number; cell: number; questionsTop: number; size?: number }
 
-export function coordLayout(top: number): CoordLayout {
+/** The grid: 5 × 5 cells of 22 mm; clasa I (`size` 4) 4 × 4 cells of 26 mm. */
+export function coordLayout(top: number, size = COORD_ROWS): CoordLayout {
+  if (size !== COORD_ROWS) {
+    const big = 26;
+    return { x: (W - size * big) / 2 + 3, y: top + 3, cell: big, questionsTop: top + 3 + size * big + 16, size };
+  }
   const cell = 22;
   return { x: (W - 5 * cell) / 2 + 3, y: top + 3, cell, questionsTop: top + 3 + 5 * cell + 16 };
 }
 
 /** The centre of a cell: column 0–4 from the left, row 1–5 from the bottom. */
 export function cellCentre(lay: CoordLayout, col: number, row: number): Pt {
-  return { x: lay.x + (col + 0.5) * lay.cell, y: lay.y + (COORD_ROWS - row + 0.5) * lay.cell };
+  return { x: lay.x + (col + 0.5) * lay.cell, y: lay.y + ((lay.size ?? COORD_ROWS) - row + 0.5) * lay.cell };
 }
 
 function coordPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
   const set = coordSet(n);
-  const top = frame(ops, config, MEM_KIND_TITLES.coord, 'Privește tabelul și răspunde.', 'Litera arată coloana, numărul arată rândul: B3 este căsuța din coloana B și rândul 3.');
-  const lay = coordLayout(top);
-  const g = 5 * lay.cell;
+  // clasa I (coord:4): a grid of 4 × 4, its own title; the others as they always were
+  const size = set.size ?? 5;
+  const top = frame(ops, config, n === 4 ? MEM_I_TITLES['coord:4'] : MEM_KIND_TITLES.coord, 'Privește tabelul și răspunde.', size === 5 ? 'Litera arată coloana, numărul arată rândul: B3 este căsuța din coloana B și rândul 3.' : 'Litera arată coloana, numărul arată rândul: B3 este căsuța din coloana B, pe rândul 3.');
+  const lay = coordLayout(top, size);
+  const g = size * lay.cell;
   ops.push({ t: 'rect', x: lay.x, y: lay.y, w: g, h: g, fill: PAPER });
-  for (let k = 0; k <= 5; k++) {
-    ops.push({ t: 'line', x1: lay.x + k * lay.cell, y1: lay.y, x2: lay.x + k * lay.cell, y2: lay.y + g, stroke: INK, strokeWidth: k % 5 ? 0.35 : 0.6 });
-    ops.push({ t: 'line', x1: lay.x, y1: lay.y + k * lay.cell, x2: lay.x + g, y2: lay.y + k * lay.cell, stroke: INK, strokeWidth: k % 5 ? 0.35 : 0.6 });
+  for (let k = 0; k <= size; k++) {
+    ops.push({ t: 'line', x1: lay.x + k * lay.cell, y1: lay.y, x2: lay.x + k * lay.cell, y2: lay.y + g, stroke: INK, strokeWidth: k % size ? 0.35 : 0.6 });
+    ops.push({ t: 'line', x1: lay.x, y1: lay.y + k * lay.cell, x2: lay.x + g, y2: lay.y + k * lay.cell, stroke: INK, strokeWidth: k % size ? 0.35 : 0.6 });
   }
-  COORD_COLS.forEach((c, k) => ops.push({ t: 'text', x: lay.x + (k + 0.5) * lay.cell, y: lay.y + g + 5.6, text: c, size: 5, fill: '#B45309', weight: 'bold', align: 'center' }));
-  for (let r = 1; r <= COORD_ROWS; r++) ops.push({ t: 'text', x: lay.x - 4, y: lay.y + (COORD_ROWS - r + 0.5) * lay.cell + 1.8, text: String(r), size: 5, fill: '#B45309', weight: 'bold', align: 'center' });
+  COORD_COLS.slice(0, size).forEach((c, k) => ops.push({ t: 'text', x: lay.x + (k + 0.5) * lay.cell, y: lay.y + g + 5.6, text: c, size: 5, fill: '#B45309', weight: 'bold', align: 'center' }));
+  for (let r = 1; r <= size; r++) ops.push({ t: 'text', x: lay.x - 4, y: lay.y + (size - r + 0.5) * lay.cell + 1.8, text: String(r), size: 5, fill: '#B45309', weight: 'bold', align: 'center' });
   for (const p of set.placed) {
     const c = cellCentre(lay, p.col, p.row);
     ops.push(...iconOps(p.picture, c.x, c.y, lay.cell - 7));
@@ -591,6 +636,48 @@ function sidesPage(config: WorksheetConfig, tier: Tier): PageOps {
       ops.push({ t: 'text', x: px + 7, y: py + 5, text: w, size: 4, fill: INK, weight: 'bold', align: 'center' });
     });
   });
+  footer(ops, tier);
+  return { width: W, height: H, ops };
+}
+
+/** Clasa I (sides:2): the table of sides and vertices, then ten shapes to colour by their vertices and sides. */
+function sidesPageI(config: WorksheetConfig, tier: Tier): PageOps {
+  const ops: DrawOp[] = [];
+  const set = sidesSetI();
+  const top = frame(ops, config, MEM_I_TITLES['sides:2'], 'Numără laturile și vârfurile fiecărei figuri.', 'Latura este o linie dreaptă a figurii; vârful este colțul în care se întâlnesc două laturi.');
+  heading(ops, top + 6, '1. Câte laturi și câte vârfuri are figura?');
+  const rowH = 17;
+  const cols = { shape: M, name: M + 34, sides: M + 80, corners: M + 134 };
+  const first = top + 18;
+  ops.push({ t: 'text', x: cols.name, y: first - 3, text: 'Figura', size: 4, fill: LIGHT, weight: 'bold' });
+  ops.push({ t: 'text', x: cols.sides, y: first - 3, text: 'Laturi', size: 4, fill: LIGHT, weight: 'bold' });
+  ops.push({ t: 'text', x: cols.corners, y: first - 3, text: 'Vârfuri', size: 4, fill: LIGHT, weight: 'bold' });
+  set.rows.forEach((r, i) => {
+    const y = first + i * rowH;
+    const cy = y + rowH / 2;
+    ops.push({ t: 'line', x1: M, y1: y, x2: W - M, y2: y, stroke: CELL_STROKE, strokeWidth: 0.4 });
+    ops.push(...planeOps(r.shape, cols.shape + 13, cy, rowH - 3, r.look));
+    ops.push({ t: 'text', x: cols.name, y: cy + 1.7, text: PLANE_FACTS[r.shape][0], size: 4.8, fill: INK, weight: 'bold' });
+    box(ops, cols.sides, cy - 5, 14, 10);
+    box(ops, cols.corners, cy - 5, 14, 10);
+    if (i === 0) {
+      ops.push({ t: 'text', x: cols.sides + 7, y: cy + 2.2, text: String(PLANE_FACTS[r.shape][1]), size: 6, fill: ACCENT, weight: 'bold', align: 'center' });
+      ops.push({ t: 'text', x: cols.corners + 7, y: cy + 2.2, text: String(PLANE_FACTS[r.shape][2]), size: 6, fill: ACCENT, weight: 'bold', align: 'center' });
+      exampleTag(ops, cols.corners + 16, cy + 1);
+    }
+  });
+  const tilesTop = first + set.rows.length * rowH + 8;
+  heading(ops, tilesTop + 4, '2. Colorează cu roșu figurile cu 3 vârfuri și cu albastru figurile cu 4 laturi.');
+  const tw = (W - 2 * M - 4 * 5) / 5;
+  const th = Math.min(40, (BOTTOM - tilesTop - 12 - 5) / 2);
+  set.colour.forEach((c, i) => {
+    const x = M + (i % 5) * (tw + 5);
+    const y = tilesTop + 11 + Math.floor(i / 5) * (th + 5);
+    ops.push({ t: 'rect', x, y, w: tw, h: th, rx: 3, fill: PAPER, stroke: CELL_STROKE, strokeWidth: 0.5 });
+    ops.push({ t: 'text', x: x + 2.5, y: y + 5, text: String(i + 1), size: 3.6, fill: LIGHT, weight: 'bold' });
+    ops.push(...planeOps(c.shape, x + tw / 2, y + th / 2 + 1.5, Math.min(tw, th) - 9, c.look, PAPER));
+  });
+  adultNote(ops, 'Pentru adult: cercul nu are laturi și nici vârfuri, așa că rămâne necolorat; pătratul și dreptunghiul au câte 4 laturi.');
   footer(ops, tier);
   return { width: W, height: H, ops };
 }
@@ -1163,6 +1250,10 @@ export function memKeySection(item: string, variant = currentVariant()): KeySect
       };
     }
     case 'place': {
+      if (n === 4) {
+        const s = placeSetI(variant);
+        return { title, entries: [...s.toDigits.map((v) => `${numberWords(v)} = ${v}`), ...s.toWords.map((v) => `${v} = ${numberWords(v)}`)], perLine: 1, numbered: true };
+      }
       const set = placeSet(n, variant);
       return {
         title,
@@ -1189,6 +1280,20 @@ export function memKeySection(item: string, variant = currentVariant()): KeySect
       };
     }
     case 'sides': {
+      if (n === 2) {
+        const s = sidesSetI(variant);
+        return {
+          title,
+          entries: [
+            ...s.rows.map((r) => `${PLANE_FACTS[r.shape][0]}: ${PLANE_FACTS[r.shape][1]} laturi, ${PLANE_FACTS[r.shape][2]} vârfuri`),
+            `roșu (3 vârfuri): ${s.colour.map((c, i) => (shapeVertices(c.shape) === 3 ? i + 1 : 0)).filter(Boolean).join(', ')}`,
+            `albastru (4 laturi): ${s.colour.map((c, i) => (shapeVertices(c.shape) === 4 ? i + 1 : 0)).filter(Boolean).join(', ')}`,
+            `necolorate (cercul): ${s.colour.map((c, i) => (shapeVertices(c.shape) === 0 ? i + 1 : 0)).filter(Boolean).join(', ')}`,
+          ],
+          perLine: 1,
+          numbered: true,
+        };
+      }
       const set = sidesSet(variant);
       return {
         title,
@@ -1278,9 +1383,9 @@ export function buildMemPage(config: WorksheetConfig, item: string, tier: Tier):
   const [kind, n] = parts(item);
   switch (kind) {
     case 'terms': return termsPage(config, n, tier);
-    case 'place': return placePage(config, n, tier);
+    case 'place': return n === 4 ? placePageI(config, tier) : placePage(config, n, tier);
     case 'coord': return coordPage(config, n, tier);
-    case 'sides': return sidesPage(config, tier);
+    case 'sides': return n === 2 ? sidesPageI(config, tier) : sidesPage(config, tier);
     case 'solid': return solidPage(config, tier);
     case 'regular': return regularPage(config, n, tier);
     case 'sort2': return sort2Page(config, n, tier);

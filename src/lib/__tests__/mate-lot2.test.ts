@@ -85,8 +85,8 @@ function holds(line: string): void {
 }
 
 describe('the items', () => {
-  it('25 sets, each for one class, keys of their own, parsed, kept by the store, drawn, labelled', () => {
-    expect(ITEMS).toHaveLength(25);
+  it('26 sets (dtab:3 came with the fourth lot), each for one class, keys of their own, parsed, kept by the store, drawn, labelled', () => {
+    expect(ITEMS).toHaveLength(26);
     for (const item of ITEMS) {
       expect(isM2Item(item), item).toBe(true);
       expect(itemFitsCategory(item, 'games'), item).toBe(true);
@@ -97,7 +97,7 @@ describe('the items', () => {
       expect(m2ShortLabel(item), item).toMatch(/^(CP|Clasa I|Clasa a II-a): /);
       for (const other of [isMemItem, isM34Item, isOrtItem, isLitItem, isSirItem, isR34Item, isClrItem, isWordItem, isMoreItem, isFise2Item, isReadingItem]) expect(other(item), item).toBe(false);
     }
-    for (const bad of ['casa:0', 'casa:5', 'desc:5', 'zu:3', 'p10:6', 'dc:5', 'proba:3', 'dtab:3', 'corp:3', 'casa', 'p10:1:2']) expect(isM2Item(bad), bad).toBe(false);
+    for (const bad of ['casa:0', 'casa:5', 'desc:5', 'zu:3', 'p10:6', 'dc:5', 'proba:3', 'dtab:4', 'corp:3', 'casa', 'p10:1:2']) expect(isM2Item(bad), bad).toBe(false);
     expect(ITEMS.filter((i) => m2SetLevel(i) === 'CP')).toEqual(['casa:1', 'casa:2', 'desc:1', 'desc:2', 'p10:1', 'p10:2', 'corp:1']);
   });
 
@@ -117,7 +117,7 @@ describe('the items', () => {
       'p10:1': ['1.4'], 'p10:2': ['1.4'], 'p10:3': ['1.4'], 'p10:4': ['1.4'], 'p10:5': ['1.4'],
       'dc:1': ['1.4'], 'dc:2': ['1.4'], 'dc:3': ['1.4'], 'dc:4': ['1.4'],
       'proba:1': ['1.4'], 'proba:2': ['1.4', '1.5'],
-      'dtab:1': ['5.1'], 'dtab:2': ['5.1'],
+      'dtab:1': ['5.1'], 'dtab:2': ['5.1'], 'dtab:3': ['5.1'],
       'corp:1': ['2.2'], 'corp:2': ['2.2'],
     };
     for (const item of ITEMS) {
@@ -129,14 +129,14 @@ describe('the items', () => {
 
   it('in the catalogue, in the class of the set, with answers, with the mathematics sheets', () => {
     const entries = catalog().filter((e) => e.item && isM2Item(e.item.replace(/^games:/, '')));
-    expect(entries).toHaveLength(25);
+    expect(entries).toHaveLength(26);
     for (const e of entries) {
       const item = e.item!.replace(/^games:/, '');
       expect(e.levels, item).toEqual([m2SetLevel(item)]);
       expect(e.answers, item).toBe(true);
       expect(e.family).toBe('Matematică și explorarea mediului');
       expect(e.free).toBe(isFreeM2Item(item));
-      expect(e.title, item).toMatch(/^(Casa numerelor|Descompunerea numerelor|Zeci și unități|Trecerea peste 10|Adunări|Scăderi|Proba|Date|Tabele|Corpuri)/);
+      expect(e.title, item).toMatch(/^(Casa numerelor|Descompunerea numerelor|Zeci și unități|Trecerea peste 10|Adunări|Scăderi|Proba|Date|Tabele|Diagrama|Corpuri)/);
     }
   }, 120_000);
 });
