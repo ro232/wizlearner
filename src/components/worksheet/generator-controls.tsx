@@ -31,6 +31,7 @@ import { sirItems, sirShortLabel } from '@/lib/worksheet/siruri-pages';
 import { ortItems, ortShortLabel } from '@/lib/worksheet/orto-pages';
 import { m2Items, m2ShortLabel } from '@/lib/worksheet/mate2-pages';
 import { litruItems, litruShortLabel } from '@/lib/worksheet/litru-pages';
+import { STI_GROUPS, stiItems, stiShortLabel } from '@/lib/worksheet/stiinte-pages';
 import { ProblemNamesField } from './problem-names-field';
 import { LIT_GROUP_TITLES, litItems, litShortLabel } from '@/lib/worksheet/lit-pages';
 import { LiteracyFields } from './literacy-fields';
@@ -234,7 +235,7 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
       case 'prewrite':
         return [...PATTERN_IDS];
       case 'games':
-        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items(), ...sirItems(), ...ortItems(), ...m2Items(), ...litruItems()];
+        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items(), ...sirItems(), ...ortItems(), ...m2Items(), ...litruItems(), ...stiItems()];
       default:
         return [];
     }
@@ -504,6 +505,8 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
                 ['ziua, noaptea și spațiul', 'Ziua sau noaptea, părțile zilei; Pământul, Soarele și Luna; planetele.', ['day:', 'space:']],
                 ['observ și notez', 'Calendarul vremii pe o săptămână sau pe o lună și jurnalul unei plante: de completat zi de zi, fără răspunsuri.', ['obs:']],
               ] as const).map(([title, text, kinds]) => ({ sec: 'mediu', title: `Explorarea mediului: ${title}`, text, items: allItems.filter((i) => kinds.some((k) => i.startsWith(k))), cols: 'grid-cols-2 sm:grid-cols-3', show: exploreShortLabel, fold: true })),
+              // the science sheets of CP–II (stiinte-pages.ts): forces, magnets, electricity, sounds, relief, health, skeleton
+              ...STI_GROUPS.map(({ title, text, kinds }) => ({ sec: 'mediu', title: `Explorarea mediului: ${title}`, text, items: allItems.filter((i) => kinds.some((k) => i.startsWith(`${k}:`))), cols: 'grid-cols-1 sm:grid-cols-2', show: stiShortLabel, fold: true, tall: true })),
               // Arte vizuale și abilități practice, Dezvoltare personală, limba engleză (subjects-pages.ts)
               ...([
                 ['Arte vizuale', 'sym', 'Jumătate de desen pe pătrățele, cealaltă jumătate de colorat ca în oglindă; desenul complet, pe pagina de răspunsuri.'],

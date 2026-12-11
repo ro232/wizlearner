@@ -17,6 +17,7 @@ import { litItems, litKindOf, litSetLevel, type LitKind, type LitLevel } from '@
 import { ortItems, ortSetLevel } from '@/lib/worksheet/orto-sets';
 import { m2Items, m2SetLevel } from '@/lib/worksheet/mate2-sets';
 import { litruItems } from '@/lib/worksheet/litru-sets';
+import { stiItems, stiSetLevel } from '@/lib/worksheet/stiinte-sets';
 
 /** The class picked in the generator. "presc" = grădiniță. */
 export type SchoolLevel = 'presc' | 'CP' | 'I' | 'II' | 'III' | 'IV';
@@ -704,6 +705,48 @@ for (const item of m2Items()) {
  * litres and millilitres (units).
  */
 for (const item of litruItems()) RULES[item] = { I: [school(MEM, 'I', '6.1'), school(MEM, 'I', '6.4')] };
+
+/**
+ * The science sheets of CP–II (stiinte-sets.ts, stiinte-pages.ts): each set is written for the class whose contents it covers
+ * and prints its codes only there, as the „Explorarea mediului” sheets of the same class do (explore: CP 4.1, 4.2, 5.1;
+ * I 4.1, 4.2; II 4.1, 5.1). 3.2 („Manifestarea grijii…”) is an attitude a sheet cannot show, so no sheet prints it.
+ * - Clasa pregătitoare („Efecte observabile ale forțelor: împingere, tragere”; „Mișcarea corpurilor și schimbarea formei:
+ *   deformare, rupere”; „Electricitate: aparate care utilizează electricitatea și reguli de siguranță…”; „Unde și vibrații:
+ *   producerea sunetelor”; „Igiena corpului”). Pushing or pulling, with electricity or without, the sound from nature or
+ *   from a thing, wash or not: sorting by the criterion given, CP 5.1; the drawing of what the child pulls, hears or has at
+ *   home and the rules said with „nu”: CP 4.1 „Formularea unor observații … reprezentări prin desene și operatorii logici
+ *   „și”, „nu””; what the force does (if I pull the paper hard, then it tears) and when the hands are washed (after the
+ *   toilet, then): CP 4.2 „Identificarea relațiilor de tipul „dacă... atunci…” între două evenimente succesive”.
+ * - Clasa I („Căderea liberă a corpurilor”; „Forme de energie (lumina, căldura electricitatea), surse de energie…”; „Unde și
+ *   vibrații: producerea și propagarea sunetelor”; „Scheletul și organe majore … la animale”): the bones and the organs
+ *   named on the drawing, lungs or gills, the legs counted: I 4.1 „Formularea rezultatelor unor observații, folosind câțiva
+ *   termeni științifici, reprezentări prin desene…” (as the organs, body:3); what falls first, what a battery or the
+ *   socket does, how far a sound carries: also I 4.2 „Identificarea unor consecințe ale unor acțiuni, fenomene, procese
+ *   simple”.
+ * - Clasa a II-a („Forțe exercitate de magneți”; „Electricitate: corpuri și materiale care conduc electricitatea”; „Unde și
+ *   vibrații: intensitatea și tăria sunetelor”; „Forme de relief: munți, dealuri, câmpii”; „Menținerea stării de sănătate…”;
+ *   „Boli provocate de virusuri - metode de prevenție și tratare”): the plan of work of the magnet and the circuit drawn with
+ *   the names of its parts, the forms of relief written on the drawing: II 4.1 „Descrierea unui plan de lucru folosind
+ *   câțiva termeni științifici, reprezentări prin desene…”; what the poles do, whether the bulb lights, loud sounds and the
+ *   ears, how illness is prevented: II 4.2 „Formularea unor consecințe rezultate în urma observării unor relații, fenomene,
+ *   procese simple”; what the magnet attracts, what conducts, healthy or not: II 5.1 „Sortarea, clasificarea și
+ *   înregistrarea prin desene și tabele a unor date…” (as the table of habitats).
+ */
+const STI_CODES: Record<string, string[]> = {
+  'forta:1': ['4.1', '5.1'], 'forta:2': ['4.2'], 'forta:3': ['4.1', '4.2'],
+  'magnet:1': ['4.1', '5.1'], 'magnet:2': ['4.2'],
+  'elec:1': ['4.1', '5.1'], 'elec:2': ['4.1', '4.2'], 'elec:3': ['4.1', '4.2'], 'elec:4': ['4.2', '5.1'],
+  'sunet:1': ['4.1', '5.1'], 'sunet:2': ['4.1', '4.2'], 'sunet:3': ['4.2'],
+  'relief:1': ['4.1'], 'relief:2': ['4.1'],
+  'sanat:1': ['4.2', '5.1'], 'sanat:2': ['4.2', '5.1'], 'sanat:3': ['4.2'],
+  'schelet:1': ['4.1'],
+  'corpan:1': ['4.1'], 'corpan:2': ['4.1'],
+};
+for (const item of stiItems()) {
+  const level = stiSetLevel(item)!;
+  const codes = STI_CODES[item].map((c) => school(MEM, level, c));
+  RULES[item] = { [level]: codes.length === 1 ? codes[0] : codes };
+}
 
 /**
  * ── Clasa a III-a și a IV-a: the Matematică sheets (m34.ts) and the Limba și literatura română sheets (r34.ts). Each set is

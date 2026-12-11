@@ -220,6 +220,16 @@ sheet('corpuri-in-jurul-nostru-clasa-1', { category: 'games', selectedItems: ['c
 sheet('litrul-clasa-1', { category: 'games', selectedItems: ['litru:1', 'litru:2'], curriculumLevel: 'I', mathAnswers: true });
 sheet('litrul-clasa-1-varianta-2', { category: 'games', selectedItems: ['litru:1', 'litru:2'], curriculumLevel: 'I', mathAnswers: true, variantSeed: 2 });
 sheet('litrul-clasa-1-varianta-5', { category: 'games', selectedItems: ['litru:1', 'litru:2'], curriculumLevel: 'I', mathAnswers: true, variantSeed: 5 });
+// the science sheets of CP–II (stiinte-pages.ts): forces, magnets, electricity, sounds, relief, health, the skeleton, with the
+// answers; two other variants of each class
+for (const [name, level, items] of [
+  ['stiinte-pregatitoare', 'CP', ['forta:1', 'forta:2', 'elec:1', 'sunet:1', 'sanat:1']],
+  ['stiinte-clasa-1', 'I', ['forta:3', 'elec:2', 'sunet:2', 'schelet:1', 'corpan:1', 'corpan:2']],
+  ['stiinte-clasa-2', 'II', ['magnet:1', 'magnet:2', 'elec:3', 'elec:4', 'sunet:3', 'relief:1', 'relief:2', 'sanat:2', 'sanat:3']],
+] as const) {
+  sheet(name, { category: 'games', selectedItems: [...items], curriculumLevel: level, mathAnswers: true });
+  for (const v of [2, 5]) sheet(`${name}-varianta-${v}`, { category: 'games', selectedItems: [...items], curriculumLevel: level, mathAnswers: true, variantSeed: v });
+}
 // „Imaginile: Contur de colorat” (hints/picture-style.ts): every picture as an outline to colour in, the credit at the foot of
 // the pages; the road signs, the colours in English and the coloured beads stay in colour; the help of the sudoku, of
 // „Șiruri cu imagini” and the daisy of the differences say what fits an uncoloured picture
