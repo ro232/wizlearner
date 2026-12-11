@@ -45,6 +45,8 @@ export const FREE_LIMITS = {
   maxDownloadsPerDay: 2,
   maxCloudSave: 0,
   templates: 2,
+  /** „Variante pentru clasă” (lib/clasa/class-variants.ts): variants in one PDF on the free plan (the full plan: 30). */
+  classVariants: 4,
 } as const;
 
 export const STARTER_LIMITS = {
