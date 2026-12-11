@@ -88,6 +88,12 @@ export function LessonPanel({ pages, onShowPaywall }: { pages?: number; onShowPa
     const suggested = new Set([...list.words, ...READ_JOINED]);
     const own = (lesson.words ?? []).filter((w) => !suggested.has(w));
     setWords([...own, ...lessonWords(suggestPool.filter((w) => !own.includes(w)))].slice(0, LESSON_MAX_WORDS));
+    // a sentence with letters not taught yet: the first suggestion made of the letters taught
+    const current = lesson.sentence?.trim();
+    if (current && !fits(current) && data && key) {
+      const next = [...(data.sentences[key] ?? []), ...(taught ? READ_SENTENCES.filter((s) => hasLessonLetter(s, item)) : [])].find(fits);
+      if (next) setSentence(next);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of the setting
   }, [taughtKey]);
 
@@ -183,7 +189,9 @@ export function LessonPanel({ pages, onShowPaywall }: { pages?: number; onShowPa
           className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         <p id="lesson-sentence-help" className="mt-1 text-[11px] text-slate-500" aria-live="polite">
-          {fit !== null && fit < LESSON_SENTENCE_SMALL
+          {sentence.trim() && !fits(sentence)
+            ? <span data-sentence-untaught className="font-semibold text-amber-700">Propoziția are și litere neînvățate: pe fișă intră una cu literele învățate (alege din sugestii) sau niciuna.</span>
+            : fit !== null && fit < LESSON_SENTENCE_SMALL
             ? <span data-sentence-long className="font-semibold text-amber-700">Propoziția e lungă: pe rând, literele ies mici. Scurteaz-o pentru litere mari.</span>
             : `Una singură, de cel mult ${LESSON_SENTENCE_MAX} de semne; se scrie pe un rând, cu tot cu , ? ! și punct.`}
         </p>
@@ -230,7 +238,7 @@ export function LessonPanel({ pages, onShowPaywall }: { pages?: number; onShowPa
             </div>
             <p id="lesson-own-help" className="mt-1 text-[11px]" aria-live="polite">
               {ownError ? <span data-own-error className="font-semibold text-amber-700">{ownError}</span>
-                : untaught.length > 0 ? <span data-untaught className="text-amber-700">{`${untaught.slice(0, 3).join(', ')}${untaught.length > 3 ? ' …' : ''} ${untaught.length === 1 ? 'are' : 'au'} și litere neînvățate; ${untaught.length === 1 ? 'se scrie' : 'se scriu'} oricum.`}</span>
+                : untaught.length > 0 ? <span data-untaught className="text-amber-700">{`${untaught.slice(0, 3).join(', ')}${untaught.length > 3 ? ' …' : ''} ${untaught.length === 1 ? 'are' : 'au'} și litere neînvățate: nu intră pe fișă.`}</span>
                 : missing.length > 0 ? <span className="text-slate-500">{`${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ' …' : ''} ${missing.length === 1 ? 'nu are' : 'nu au'} ${groupOf(item) ? 'grupul' : 'litera'} lecției; ${missing.length === 1 ? 'se scrie' : 'se scriu'} oricum.`}</span>
                 : null}
             </p>
