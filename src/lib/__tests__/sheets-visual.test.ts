@@ -234,7 +234,8 @@ for (const [name, level, items] of [
 // the pages; the road signs, the colours in English and the coloured beads stay in colour; the help of the sudoku, of
 // „Șiruri cu imagini” and the daisy of the differences say what fits an uncoloured picture
 const contur = (name: string, patch: Partial<WorksheetConfig>) => sheet(`contur-${name}`, { ...patch, pictureStyle: 'outline' });
-contur('litere-cu-imagini', { letterMode: 'paired', selectedItems: ['Aa', 'Mm', 'Șș'], customWords: ['casa'] });
+// the pictures beside the letters are asked for here („Imagini lângă litere”): the sample is of their outline
+contur('litere-cu-imagini', { letterMode: 'paired', selectedItems: ['Aa', 'Mm', 'Șș'], customWords: ['casa'], showLetterIcons: true });
 contur('sunete-silabe', { category: 'games', selectedItems: ['sound:A', 'first:1', 'syl:1', 'split:1'], curriculumLevel: 'CP', mathAnswers: true });
 contur('citire-cp', { category: 'games', selectedItems: ['read:match:1', 'read:gap:1', 'read:draw:1', 'read:copy:1'], curriculumLevel: 'CP', mathAnswers: true });
 contur('jocuri-gradinita', { category: 'games', selectedItems: ['count:10', 'sort:1', 'odd:4', 'pos:1', 'diff:1', 'trace:3', 'shadow:1', 'maze:1'], curriculumLevel: 'presc', mathAnswers: true });

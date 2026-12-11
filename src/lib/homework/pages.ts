@@ -46,6 +46,7 @@ export function homeworkPages(hw: Homework, rawName: string): PageOps[] {
       script: g.script,
       difficulty: g.difficulty,
       withFindPages: g.withFind,
+      letterPictures: g.letterPictures !== false,
       ...(g.curriculumLevel ? { curriculumLevel: g.curriculumLevel } : {}),
       ...(g.variantSeed ? { variantSeed: g.variantSeed } : {}),
     }).pages;

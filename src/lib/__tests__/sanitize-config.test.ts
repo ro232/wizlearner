@@ -90,8 +90,10 @@ describe('projects reopened from the account', () => {
     expect(sanitizeWorkbookProject({ book: 'upper', level: 'nope', withWords: 'x' })).toEqual({ book: 'upper', level: 'beginner', withWords: true, name: '' });
     expect(sanitizeWorkbookProject({ book: 'zzz' })?.book).toBe('upper');
     expect(sanitizeNameProject({ name: 42, mode: 'x', kind: 'book' })).toEqual({ name: '', mode: 'paired', script: 'print', kind: 'book' });
-    expect(sanitizeGroupProject({ themeId: 5, letters: 'ZX', difficulty: 'nope' })).toEqual({ themeId: undefined, letters: [], letterMode: 'uppercase', script: 'print', difficulty: 'beginner', withFind: true });
-    expect(sanitizeGroupProject({ themeId: 'familia', letters: ['Z', 'X', 'Q', 7], letterMode: 'paired', script: 'cursive', difficulty: 'advanced', withFind: false })).toEqual({ themeId: 'familia', letters: ['Z', 'X'], letterMode: 'paired', script: 'cursive', difficulty: 'advanced', withFind: false });
+    // a group sheet saved before „Imagini lângă litere” became something to ask for had the pictures: it opens with them
+    expect(sanitizeGroupProject({ themeId: 5, letters: 'ZX', difficulty: 'nope' })).toEqual({ themeId: undefined, letters: [], letterMode: 'uppercase', script: 'print', difficulty: 'beginner', withFind: true, letterPictures: true });
+    expect(sanitizeGroupProject({ themeId: 'familia', letters: ['Z', 'X', 'Q', 7], letterMode: 'paired', script: 'cursive', difficulty: 'advanced', withFind: false, letterPictures: false })).toEqual({ themeId: 'familia', letters: ['Z', 'X'], letterMode: 'paired', script: 'cursive', difficulty: 'advanced', withFind: false, letterPictures: false });
+    expect(sanitizeGroupProject({ letterPictures: 'da' })?.letterPictures).toBe(true);
     for (const g of [null, undefined, 3, 'x']) {
       expect(sanitizeWorkbookProject(g)).toBeNull();
       expect(sanitizeNameProject(g)).toBeNull();
@@ -107,6 +109,9 @@ describe('projects reopened from the account', () => {
     expect(parseGroupDraft('{')).toBeNull();
     expect(parseGroupDraft('[]')).toBeNull();
     const d = parseGroupDraft(JSON.stringify({ namesText: 'Ana\nLuca', week: 'x', letters: [1, 'A'], levels: [], script: 'cursive', difficulty: 'zz' }));
-    expect(d).toMatchObject({ namesText: 'Ana\nLuca', week: null, letters: ['A'], levels: {}, script: 'cursive', difficulty: 'beginner', letterMode: 'uppercase', withFind: false, groupName: '' });
+    expect(d).toMatchObject({ namesText: 'Ana\nLuca', week: null, letters: ['A'], levels: {}, script: 'cursive', difficulty: 'beginner', letterMode: 'uppercase', withFind: false, letterPictures: false, groupName: '' });
+    // what the teacher is working on now follows the new rule (no pictures unless ticked), whenever the draft was written
+    expect(parseGroupDraft(JSON.stringify({ letterPictures: true }))?.letterPictures).toBe(true);
+    expect(parseGroupDraft(JSON.stringify({ letterPictures: 'x' }))?.letterPictures).toBe(false);
   });
 });

@@ -850,7 +850,7 @@ export const TOPICS: Topic[] = [
           presc: 'La grădiniță, copilul recunoaște literele și încearcă să le scrie, mai ales pe cele din numele lui. Fișa îi arată cu puncte numerotate și săgeți de unde pornește fiecare linie a literei, iar „Găsește litera” îl pune să o caute printre litere care seamănă.',
           CP: 'La clasa pregătitoare, programa cere trasarea contururilor literelor de tipar. Copilul scrie litera mare și pe cea mică pe liniatură, cu ordinea corectă a liniilor, pregătind astfel scrisul de mână din clasa I.',
         }),
-        'Alfabetul e cel românesc, cu Ă, Â, Î, Ș și Ț, iar Ș și Ț au virguliță dedesubt, nu sedilă. Fișa se deschide cu A, B și C; în generator alegi orice litere, doar mari, doar mici sau perechi (Aa, Bb), și pui numele copilului în antet.',
+        'Alfabetul e cel românesc, cu Ă, Â, Î, Ș și Ț, iar Ș și Ț au virguliță dedesubt, nu sedilă. Fișa se deschide cu A, B și C; în generator alegi orice litere, doar mari, doar mici sau perechi (Aa, Bb), pui numele copilului în antet și, dacă vrei, adaugi o imagine lângă fiecare literă (avion la A, balon la B).',
         'Pentru litera săptămânii ai și câte o fișă gratuită pentru fiecare literă, cu un cuvânt și o imagine, în lista de mai jos. Educatoarele și învățătorii le folosesc după ce litera a fost auzită, rostită și găsită în cuvinte.',
       ],
       description: by(c, {

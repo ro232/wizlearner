@@ -12,9 +12,8 @@ import {
 } from '@/lib/worksheet/lesson';
 
 /**
- * What the generator starts from (a first visit, „De la zero”): the default sheet without the picture
- * beside each letter (avion, balon…). The teacher adds it with „Imagini lângă litere”. The ready-made
- * sheets keep DEFAULT_CONFIG, so their pictures and their variants stay as they are.
+ * What the generator starts from (a first visit, „De la zero”): the default sheet. Like every ready-made sheet it has
+ * no picture beside each letter (avion, balon…): the teacher adds it with „Imagini lângă litere”.
  */
 export const GENERATOR_START: WorksheetConfig = { ...DEFAULT_CONFIG, showLetterIcons: false };
 

@@ -84,7 +84,6 @@ function letterSheet(upper: string): SeoSheet {
       customWords: word ? [word] : [],
       wordPictures: word && hint ? { [word]: hint.emoji } : undefined,
       customTitle: `Litera ${upper}${lower}`,
-      showLetterIcons: true,
       repetitionsPerItem: 2,
     },
   };
@@ -115,7 +114,6 @@ function handwritingSheet(upper: string): SeoSheet {
       customWords: word ? [word] : [],
       wordPictures: word && hint ? { [word]: hint.emoji } : undefined,
       customTitle: `Litera ${upper}${lower} de mână`,
-      showLetterIcons: true,
       repetitionsPerItem: 2,
     },
   };
@@ -175,7 +173,6 @@ function themeSheet(id: string): SeoSheet {
       customWords: words,
       wordPictures: Object.fromEntries(t.words.map((w) => [w.word, w.emoji])),
       customTitle: `Tema: ${t.title}`,
-      showLetterIcons: true,
       fillPage: false,
       rowsPerPage: 6,
       repetitionsPerItem: 1,

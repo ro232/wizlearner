@@ -54,6 +54,8 @@ export default function GroupPage() {
   const [difficulty, setDifficulty] = useState<Difficulty>('beginner');
   // „Pachetul săptămânii” is an extra: by default one sheet per child, as on the home page
   const [withFind, setWithFind] = useState(false);
+  // „Imagini lângă litere”: the picture beside each letter of the week (avion, balon…), only when asked for
+  const [letterPictures, setLetterPictures] = useState(false);
   // „Altă variantă” of the „Găsește litera” pages (1: the first)
   const [variantSeed, setVariantSeed] = useState(1);
   const [curriculumLevel, setCurriculumLevel] = useState<SchoolLevel | undefined>(undefined);
@@ -100,6 +102,7 @@ export default function GroupPage() {
       setScript(draft.script);
       setDifficulty(draft.difficulty);
       setWithFind(draft.withFind);
+      setLetterPictures(draft.letterPictures);
       setCurriculumLevel(draft.curriculumLevel);
     } else if (saved[0]) {
       openGroup(saved[0]);
@@ -120,6 +123,8 @@ export default function GroupPage() {
       setScript(project.script);
       setDifficulty(project.difficulty);
       setWithFind(project.withFind);
+      // a sheet saved while the letters had their pictures opens with them
+      setLetterPictures(project.letterPictures);
       setVariantSeed(project.variantSeed ?? 1);
     } else if (draft && draft.writtenInWeek === now) {
       setWeek(draft.week && SCHOOL_YEAR[draft.week - 1] ? draft.week : null);
@@ -139,8 +144,8 @@ export default function GroupPage() {
   // …and is written back at every change. Nothing here is sent anywhere.
   useEffect(() => {
     if (!restored) return;
-    storeGroupDraft({ namesText, groupName, groupId, levels, week, writtenInWeek: weekOfSchoolYear(new Date()), themeId, letters, letterMode, script, difficulty, withFind, ...(curriculumLevel ? { curriculumLevel } : {}) });
-  }, [restored, namesText, groupName, groupId, levels, week, themeId, letters, letterMode, script, difficulty, withFind, curriculumLevel]);
+    storeGroupDraft({ namesText, groupName, groupId, levels, week, writtenInWeek: weekOfSchoolYear(new Date()), themeId, letters, letterMode, script, difficulty, withFind, letterPictures, ...(curriculumLevel ? { curriculumLevel } : {}) });
+  }, [restored, namesText, groupName, groupId, levels, week, themeId, letters, letterMode, script, difficulty, withFind, letterPictures, curriculumLevel]);
 
   const list = useMemo(() => parseNameList(namesText), [namesText]);
   const names = list.names;
@@ -150,9 +155,9 @@ export default function GroupPage() {
   const previewNames = names.length ? names.slice(0, limit) : ['Ana'];
   const previewKeys = names.length ? list.keys.slice(0, limit) : ['Ana'];
   const { pages } = useMemo(
-    () => buildGroupPages({ names: previewNames, keys: previewKeys, themeId, letters, letterMode, script, difficulty, levels, withFindPages: withFind, curriculumLevel, variantSeed }),
+    () => buildGroupPages({ names: previewNames, keys: previewKeys, themeId, letters, letterMode, script, difficulty, levels, withFindPages: withFind, curriculumLevel, variantSeed, letterPictures }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [previewKeys.join('\n'), themeId, letters, letterMode, script, difficulty, levels, withFind, curriculumLevel, variantSeed],
+    [previewKeys.join('\n'), themeId, letters, letterMode, script, difficulty, levels, withFind, curriculumLevel, variantSeed, letterPictures],
   );
 
   // The plan follows the class: CP / grădiniță or clasa I have different textbook orders.
@@ -227,7 +232,7 @@ export default function GroupPage() {
       const planPart = week ? `-sapt-${week}` : '';
       await downloadPagesPdf(pages, `fise-grupa${planPart}-${themeId ?? 'litere'}.pdf`);
       // history keeps the settings only, never the children's names
-      void logDownload('group', `Grupă: ${copii(count)}${themeId ? ` · ${themeById(themeId)?.title ?? themeId}` : ''}`, { themeId, letters, letterMode, script, difficulty, withFind, ...(variantSeed > 1 ? { variantSeed } : {}) }, pages.length);
+      void logDownload('group', `Grupă: ${copii(count)}${themeId ? ` · ${themeById(themeId)?.title ?? themeId}` : ''}`, { themeId, letters, letterMode, script, difficulty, withFind, letterPictures, ...(variantSeed > 1 ? { variantSeed } : {}) }, pages.length);
       setLeftOut(overFree ? names.length - count : 0);
       return overFree
         ? `Gata: fișele primilor ${count} copii.`
@@ -413,6 +418,13 @@ export default function GroupPage() {
               )}
             </div>
 
+            {letters.length > 0 && (
+              <label className="flex items-center gap-3 cursor-pointer min-h-[44px]" data-group-letter-pictures>
+                <input type="checkbox" checked={letterPictures} onChange={() => setLetterPictures((v) => !v)} className="w-4 h-4" />
+                <span className="text-sm text-slate-700">Imagini lângă litere (avion, balon…)</span>
+              </label>
+            )}
+
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <span className={`${label} mb-2`}>Scriem</span>
@@ -500,7 +512,7 @@ export default function GroupPage() {
             </button>
             {/* The same sheet for the parents: no list of names goes along, each parent types their own child's name. */}
             <HomeworkButton
-              build={() => ({ kind: 'group', group: { themeId, letters, letterMode, script, difficulty, withFind, ...(curriculumLevel ? { curriculumLevel } : {}), ...(variantSeed > 1 ? { variantSeed } : {}) } })}
+              build={() => ({ kind: 'group', group: { themeId, letters, letterMode, script, difficulty, withFind, ...(curriculumLevel ? { curriculumLevel } : {}), ...(variantSeed > 1 ? { variantSeed } : {}), ...(letterPictures ? {} : { letterPictures: false as const }) } })}
               level={curriculumLevel}
               category="letters"
               disabled={busy}

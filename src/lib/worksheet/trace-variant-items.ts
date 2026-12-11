@@ -24,14 +24,18 @@ export function isTraceVariantItem(item: string): boolean {
 
 const TRACED = new Set(['letters', 'numbers', 'shapes', 'prewrite']);
 
-/** A tracing sheet with something on it (not „Lecția literei” or its test, which have their own variants). */
+/**
+ * A tracing sheet with something on it (not „Lecția literei” or its test, which have their own variants). Whether the
+ * sheet as it is set really has another variant (a page of single rows of letters without their pictures has none) is
+ * asked of trace-variant-check.ts, which builds it.
+ */
 export function hasTraceVariants(config: Pick<WorksheetConfig, 'category' | 'selectedItems' | 'lesson'>): boolean {
   if (!TRACED.has(config.category) || (config.category === 'letters' && config.lesson)) return false;
   return config.selectedItems.some(isTraceVariantItem);
 }
 
 /** What changes from one variant to the next, for the line beside the button. */
-export function traceVariantNote(config: Pick<WorksheetConfig, 'category' | 'curriculumLevel' | 'script' | 'fontStyle' | 'alphabet'>): string {
+export function traceVariantNote(config: Pick<WorksheetConfig, 'category' | 'curriculumLevel' | 'script' | 'fontStyle' | 'alphabet' | 'showLetterIcons'>): string {
   switch (config.category) {
     case 'numbers':
       return 'aceleași numere, alte imagini de numărat și rânduri de găsit numărul.';
@@ -40,8 +44,11 @@ export function traceVariantNote(config: Pick<WorksheetConfig, 'category' | 'cur
     case 'prewrite':
       return 'aceleași elemente grafice, alte drumuri între imagini.';
     default: {
-      const school = config.alphabet === 'ro' && (config.script === 'cursive' || config.fontStyle === 'cursive' || (!!config.curriculumLevel && config.curriculumLevel !== 'presc'));
-      return school ? 'aceeași literă, alte imagini, silabe și cuvinte.' : 'aceeași literă, alte imagini și elemente grafice.';
+      const cursive = config.script === 'cursive' || config.fontStyle === 'cursive';
+      const school = config.alphabet === 'ro' && (cursive || (!!config.curriculumLevel && config.curriculumLevel !== 'presc'));
+      // the pictures change only where the sheet has them („Imagini lângă litere”)
+      if (config.showLetterIcons) return school ? 'aceeași literă, alte imagini, silabe și cuvinte.' : 'aceeași literă, alte imagini și elemente grafice.';
+      return school ? 'aceeași literă, alte silabe și cuvinte.' : cursive ? 'aceeași literă, alte elemente grafice.' : 'aceeași literă, alte elemente grafice și rânduri de găsit litera.';
     }
   }
 }

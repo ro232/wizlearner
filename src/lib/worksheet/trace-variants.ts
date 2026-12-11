@@ -9,6 +9,7 @@ import { shownWithWord } from '@/lib/hints/picture-words';
 import { GROUP_LISTS, LETTER_LISTS } from '@/lib/curriculum/data/cuvinte';
 import { isItemAllowed } from '@/lib/access';
 import { TEST_PICTURES } from './letter-test';
+import { LOOKALIKES, LOWER_LOOKALIKES, diacriticTwins } from './activities';
 import { GROUP_HINTS, lessonCase, lessonSyllables } from './lesson-text';
 import { groupOf } from './letter-groups';
 import { lessonLetter } from './lesson';
@@ -26,11 +27,14 @@ import type { RowItem } from './layout';
  * same items, as many rows on each page, the same letter size, ruling, level, arrows, left hand, background, squares)
  * and changes what the rows of each item hold. The item keeps a row on every page it has, before any word or row to
  * find it in (only its graphic elements may come before it):
- * - letters, grădiniță (and a sheet without a class): another picture beside the letter on each row, and rows of the
- *   graphic elements the letter is made of (linii, zigzag, cercuri …) before it;
- * - letters, clasa pregătitoare and clasa I (handwriting): other pictures, a row of the letter's syllables and rows of
- *   short words with it (at the start, inside or at the end of the word), from the ready-made lists of the letter
- *   (curriculum/data/cuvinte.ts) and the pictured words of the letter test (letter-test.ts TEST_PICTURES);
+ * - letters, grădiniță (and a sheet without a class): rows of the graphic elements the letter is made of (linii, zigzag,
+ *   cercuri …) before it; with „Imagini lângă litere”, another picture beside the letter on each row; without the
+ *   pictures (as every sheet starts), a row where the letter is found among letters that look like it („Încercuiește
+ *   litera A.”), so a sheet that has no picture to change still has other variants;
+ * - letters, clasa pregătitoare and clasa I (handwriting): a row of the letter's syllables and rows of short words with
+ *   it (at the start, inside or at the end of the word), from the ready-made lists of the letter
+ *   (curriculum/data/cuvinte.ts) and the pictured words of the letter test (letter-test.ts TEST_PICTURES); with
+ *   „Imagini lângă litere”, other pictures beside the letter and the picture of each word;
  * - digits and numbers: a group of pictures to count before the model (in a row, as on a die, in pairs, by fives, in
  *   a ten-frame), and a row where the number is found among others („Încercuiește cifra 3.”);
  * - shapes: a picture of a thing of that shape (minge, cort, ușă …), rows of the shape small (between the middle line and
@@ -39,6 +43,8 @@ import type { RowItem } from './layout';
  *   linia”, fun.ts TRACE_PAIRS: the bee to the flower).
  * Which variant gets which rows is counted, not drawn at random, so variants 2… of a sheet are all different sheets
  * until every combination has been shown. A page whose new rows would no longer fit gets its rows back.
+ * A letter that has one row on its page, without the pictures, has nothing to change: a sheet of such rows only has no
+ * other variant, and the generator hides the button (trace-variant-check.ts).
  * „Lecția literei” keeps its own variants (layout.ts lessonRows): the next words of its list, and from the third variant
  * on its syllables in another order (lessonWordOffset, lessonSyllableTurn).
  */
@@ -51,7 +57,7 @@ export type CountStyle = 'line' | 'dice' | 'pairs' | 'five' | 'frame';
 /** The forms of a graphic element: as always, smaller (between the middle line and the baseline), wider apart, the other way. */
 export type PathForm = 'base' | 'small' | 'wide' | 'alt';
 
-/** A row trace-variants.ts draws itself. */
+/** A row trace-variants.ts draws itself (`find`: the numbers, or the letters, among which the target is found). */
 export type VariantRow =
   | { kind: 'count'; n: number; icon: string; style: CountStyle }
   | { kind: 'find'; numbers: string[]; target: string }
@@ -206,6 +212,43 @@ function warmsOf(item: string, k: { key: string; upper: string }): PatternId[] {
   return (small ? SMALL_WARMS[k.key] : LETTER_WARMS[k.upper]) ?? [];
 }
 
+/** Signs drawn the same in print: a capital I is never among the letters around a small l, nor the other way (letter-test-pages.ts). */
+const SAME_SIGN: Record<string, string> = { I: 'l', l: 'I' };
+const ANY_LETTERS = [...'ABCDEFGHIJKLMNOPRSTUVZ'];
+
+/**
+ * The forms of a letter item to find on a row of print letters: „A”, „a”, or both for „Aa”. Null for anything else
+ * (a group of letters has its words, and is taught at school).
+ */
+function findForms(item: string): string[] | null {
+  const ch = [...item];
+  if (ch.length < 1 || ch.length > 2 || groupOf(item) || !ch.every((c) => /^\p{L}$/u.test(c) && !!getGlyph(c))) return null;
+  return ch.length === 2 && ch[0].toLocaleLowerCase('ro') !== ch[1] ? null : ch;
+}
+
+/**
+ * The letters among which the child finds the letter: mostly those that look like it (as „Găsește litera”,
+ * activities.ts), in the case of the forms looked for, of the sheet's alphabet and plan. Never the same letter in the
+ * other case, a sign drawn the same, or the letter with another diacritic (A among Ă and Â is not a mistake of looking
+ * at five).
+ */
+function letterLookAlikes(forms: string[], ok: (x: string) => boolean): string[] {
+  const l = forms[0].toLocaleLowerCase('ro');
+  const L = l.toLocaleUpperCase('ro');
+  const twins = new Set(diacriticTwins(L).flatMap((x) => [x, x.toLocaleLowerCase('ro')]));
+  const fits = (x: string) => x.toLocaleLowerCase('ro') !== l && !twins.has(x) && !forms.some((t) => SAME_SIGN[t] === x) && !!getGlyph(x) && ok(x);
+  const up = LOOKALIKES[L] ?? [];
+  const low = LOWER_LOOKALIKES[l] ?? up.map((x) => x.toLocaleLowerCase('ro'));
+  const any = shuffle(ANY_LETTERS, rng(seedOf(`trace-find-others:${l}`)));
+  return forms.flatMap((form) => {
+    const small = form === l && l !== L;
+    const near = (small ? low : up).filter(fits).slice(0, 4);
+    // two letters that do not look like it (as in the grid of „Găsește litera”), more when few look like it
+    const rest = any.map((x) => (small ? x.toLocaleLowerCase('ro') : x)).filter((x) => fits(x) && !near.includes(x)).slice(0, Math.max(2, 5 - near.length));
+    return [...near, ...rest];
+  });
+}
+
 // ───────────────────────── shapes ─────────────────────────
 
 /** Things of each shape, each picture read at once as that thing (the words of the pictured lists where they have one). */
@@ -299,14 +342,18 @@ function lookAlikes(target: string, ok: (x: string) => boolean): string[] {
   return out;
 }
 
-/** Twelve numbers to circle in, `target` once in each three, so the row shows it at least twice however much of it fits. */
-function findSequence(target: string, others: string[], rand: () => number): string[] {
+/**
+ * Twelve numbers to circle in, `target` once in each three, so the row shows it at least twice however much of it fits.
+ * Several forms to find (the capital and the small letter of „Aa”) take turns, one in each three.
+ */
+function findSequence(target: string | string[], others: string[], rand: () => number): string[] {
+  const targets = typeof target === 'string' ? [target] : target;
   const out: string[] = [];
   let last = '';
   for (let b = 0; b < 4; b++) {
     const at = Math.floor(rand() * 3);
     for (let i = 0; i < 3; i++) {
-      if (i === at) out.push(target);
+      if (i === at) out.push(targets[b % targets.length]);
       else {
         const pool = others.filter((x) => x !== last);
         out.push((pool.length ? pool : others)[Math.floor(rand() * (pool.length ? pool.length : others.length))]);
@@ -440,6 +487,12 @@ const BASE_TEMPLATES: Record<Kind, string[]> = {
   prewrite: ['IIII'],
 };
 
+/**
+ * … and, on a letter sheet without the pictures beside the letters (grădiniță), the plans with a row to find the letter
+ * in. They come after the plans above, so the variants such a sheet already had stay the sheets they were.
+ */
+const LETTER_FIND_TEMPLATES = ['IIFI', 'IIIF', 'IFII', 'aIFI', 'bIFI', 'aIIF', 'bIIF'];
+
 const WARM = 'abc';
 
 /** A plan is a sheet: the item first (or after its graphic elements), never ending on a graphic element. */
@@ -490,7 +543,8 @@ function specOf(item: string, row: RowItem, ctx: VaryContext): ItemSpec {
   const pool = ro && config.showLetterIcons ? letterHints(item) : [];
   const hints = pool.length === 1 && pool[0].word === own?.word ? [] : pool;
   const spec: ItemSpec = { ...base, kind: school ? 'school' : 'presc', hints, itemChanges: hints.length > 0 };
-  if (!school) return { ...spec, warms: k && !k.group ? warmsOn(warmsOf(item, k)) : [] };
+  // without the pictures a letter of grădiniță is also found among others (print letters; handwriting is of the school)
+  if (!school) return { ...spec, warms: k && !k.group ? warmsOn(warmsOf(item, k)) : [], find: !config.showLetterIcons && !ctx.cursive && !!findForms(item) };
   const syllables = lessonSyllables(item).filter((x) => ctx.allowed(x));
   const words = letterWords(item, ctx.cursive ? 'hand' : 'cp', ctx.allowed).map((w) => (config.showLetterIcons ? w : { word: w.word, place: w.place }));
   return { ...spec, syllables, words };
@@ -507,8 +561,11 @@ function plansOf(spec: ItemSpec, m: number): string[] {
           : ch === 'W' ? spec.words.length > 0
             : ch === 's' ? !!spec.small
               : ch === 'F' ? spec.find : false);
-  const plans = [...new Set(BASE_TEMPLATES[spec.kind].map(make))].filter((t) => validPlan(t) && usable(t) && (spec.itemChanges || /[^I]/.test(t)));
-  return shuffle(plans, rng(seedOf(`trace-plan:${spec.kind}:${spec.item}:${m}`)));
+  const fits = (t: string) => validPlan(t) && usable(t) && (spec.itemChanges || /[^I]/.test(t));
+  const plans = shuffle([...new Set(BASE_TEMPLATES[spec.kind].map(make))].filter(fits), rng(seedOf(`trace-plan:${spec.kind}:${spec.item}:${m}`)));
+  if (spec.kind !== 'presc' || !spec.find) return plans;
+  const more = [...new Set(LETTER_FIND_TEMPLATES.map(make))].filter((t) => fits(t) && !plans.includes(t));
+  return [...plans, ...shuffle(more, rng(seedOf(`trace-plan-find:${spec.item}:${m}`)))];
 }
 
 // ───────────────────────── the pages ─────────────────────────
@@ -668,6 +725,17 @@ function makeRow(role: string, plan: string, row: RowItem, spec: ItemSpec, c: nu
     if (!words.length) return null;
     const w = words[turn.word++ % words.length];
     return ctx.wordRow(w.word, w.picture);
+  }
+  if (role === 'F' && spec.kind !== 'numbers') {
+    const forms = findForms(row.item);
+    if (!forms) return null;
+    const en = config.alphabet !== 'ro';
+    const ok = (x: string) => isItemAllowed(x, 'letters', ctx.tier) && !(en && /[ăâîșț]/i.test(x));
+    const others = letterLookAlikes(forms, ok);
+    if (!others.length) return null;
+    const letters = findSequence(forms, others, rng(seedOf(`trace-find-letter:${row.item}:${c}:${plan}:${turn.find++}`)));
+    const title = forms.length > 1 ? `Încercuiește literele ${forms[0]} și ${forms[1]}.` : `Încercuiește litera ${forms[0]}.`;
+    return { item: row.item, glyphs: row.glyphs, title, drawn: { kind: 'find', numbers: letters, target: forms[0] } };
   }
   if (role === 'F') {
     const target = row.item;

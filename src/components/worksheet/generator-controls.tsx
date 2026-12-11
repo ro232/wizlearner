@@ -769,8 +769,10 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
       {traced && (lesson ? <LessonPanel pages={pages} onShowPaywall={onShowPaywall} /> : <ItemRows pages={pages} />)}
       {/* 2c. „Aranjarea paginii”: the instruction, the columns, how much of the page the exercise takes (compose.ts) */}
       <PageLayoutPanel onShowPaywall={onShowPaywall} />
-      {config.category === 'letters' && !lesson && (
-        // the pictures beside the letters (avion, balon…): here, where the letters are chosen, not hidden under „Avansat”
+      {config.category === 'letters' && !config.lesson?.test && (
+        // the pictures beside the letters (avion, balon…): here, where the letters are chosen, not hidden under „Avansat”.
+        // No sheet starts with them, so the box is on every letter sheet that can have them: the tracing sheets and
+        // „Lecția literei” (its letter rows); „Test scurt” has its own pictures, which are the exercise
         <label className="flex items-center gap-3 cursor-pointer hover:bg-slate-50 p-2 -mx-2 rounded-lg transition-colors min-h-[44px]">
           <input type="checkbox" checked={config.showLetterIcons} onChange={toggleEmoji} className="w-4 h-4 rounded border-slate-300 cursor-pointer" />
           <span className="text-sm text-slate-700">Imagini lângă litere (avion, balon…)</span>

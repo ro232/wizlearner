@@ -33,6 +33,11 @@ export interface HomeworkGroup {
   curriculumLevel?: SchoolLevel;
   /** „Altă variantă” of the „Găsește litera” pages, so the parent prints the teacher's variant. */
   variantSeed?: number;
+  /**
+   * `false`: no picture beside the letters of the week (how the sheets are made unless the teacher asks for them).
+   * Absent in the links sent before that, whose sheets had the pictures: they keep them.
+   */
+  letterPictures?: false;
 }
 
 export type HomeworkSheet =
