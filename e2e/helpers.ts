@@ -49,3 +49,46 @@ export async function expectDocxDownload(page: Page, click: () => Promise<unknow
   expect(bytes.length, 'Word file too small to hold a page picture').toBeGreaterThan(20_000);
   return download;
 }
+
+/** The groups inside „Mai multe opțiuni” on /generator. */
+export type MoreGroup = 'randuri' | 'cuvinte' | 'raspunsuri' | 'nivel' | 'aspect' | 'avansat';
+
+/**
+ * The generator in steps: everything past the few choices of step 2 waits closed in „Mai multe opțiuni”.
+ * Opens it (if closed) and, when given, one of its groups (if closed). Both are remembered in the browser.
+ */
+export async function openMoreOptions(page: Page, group?: MoreGroup) {
+  const toggle = page.locator('[data-more-toggle]');
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  if (!group) return;
+  const details = page.locator(`details[data-group="${group}"]`);
+  if ((await details.getAttribute('open')) === null) await details.locator('summary').click();
+  await expect(details).toHaveAttribute('open', '');
+}
+
+/** „Alege literele”: the grid of letters waits closed behind the letters already on the sheet; opens it. */
+export async function openLetterPicker(page: Page) {
+  const toggle = page.locator('[data-letter-picker-toggle]');
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+}
+
+/** A sheet opened from the library shows the sheet first: „Schimbă setările” brings back steps 1 and 2. */
+export async function openSettings(page: Page) {
+  const toggle = page.locator('[data-change-settings]');
+  if ((await toggle.count()) && (await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+}
+
+/** „Mai multe” in step 3 (save, pack, homework, share): opens the small menu. */
+export async function openMoreActions(page: Page) {
+  const toggle = page.locator('[data-more-actions]');
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+}
+
+/** A ready-made start („Litera săptămânii”…): above the example sheet they wait behind „Alte exemple”. */
+export async function startFrom(page: Page, title: string) {
+  const toggle = page.locator('[data-quick-start-toggle]');
+  if ((await toggle.count()) && (await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+  await page.getByRole('button', { name: title, exact: true }).click();
+}

@@ -21,19 +21,20 @@ export function classLine(levels: SchoolLevel[]): string {
  * One sheet of the library: its real page 1 (a small static picture, app/miniaturi, loaded when it
  * comes near the screen), the title, the class, and two actions: „Descarcă” (the sheet as it is) and
  * „Personalizează” (the generator, with this sheet open). The picture and the title lead to the
- * sheet's own page where it has one. No state and no handlers: the same card on the search page
+ * sheet's own page where it has one. No state and no handlers: the same card in the library
  * (in the browser) and on the static pages (/fise-de-sezon, „Fișe asemănătoare”).
  *
- * `level` is the class it opens in (a class section, a chosen class); `classes` shows all its
- * classes instead of that one (search results, the seasonal page).
+ * `level` is the class it opens in (a chosen class); `classes` shows all its classes instead of
+ * that one (no class chosen, the seasonal page). `display` replaces „flex” where a card of a first
+ * row is hidden on a narrow screen („hidden sm:flex”).
  */
-export function LibraryCard({ entry, level, classes = false, hideOnPhone = false }: { entry: CatalogEntry; level?: SchoolLevel; classes?: boolean; hideOnPhone?: boolean }) {
+export function LibraryCard({ entry, level, classes = false, hideOnPhone = false, display }: { entry: CatalogEntry; level?: SchoolLevel; classes?: boolean; hideOnPhone?: boolean; display?: string }) {
   const at = openLevel(entry, level);
   const badge = classes ? classLine(entry.levels) : CLASSES.find((c) => c.id === at)?.label ?? '';
   const own = cardHref(entry, level);
   const generator = !own.startsWith('/generator');
   return (
-    <li data-result={entry.id} data-level={at} className={`${hideOnPhone ? 'hidden sm:flex' : 'flex'} min-w-0 flex-col rounded-2xl border border-line bg-white`}>
+    <li data-result={entry.id} data-level={at} className={`${display ?? (hideOnPhone ? 'hidden sm:flex' : 'flex')} min-w-0 flex-col rounded-2xl border border-line bg-white`}>
       <Link href={own} prefetch={false} data-card-link={generator ? 'pagina' : 'generator'} className="group block rounded-t-2xl px-2.5 pt-2.5 sm:px-3 sm:pt-3">
         <span className="block rounded-lg bg-paper p-2 sm:p-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG built with the site: no optimiser needed */}

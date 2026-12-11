@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoSidewaysScroll, expectPdfDownload, watchErrors } from './helpers';
+import { expectNoSidewaysScroll, expectPdfDownload, openMoreOptions, watchErrors } from './helpers';
 
 /**
  * Two journeys on the same site: a teacher („cadru”) and a parent („părinte”). The role is chosen
- * on the home page (the two dashboard links by the square tiles), kept in this browser and picks
+ * on the home page (the two dashboard links by the headline, or under the tiles on a phone), kept in this browser and picks
  * the dashboard; the menu is the same for everyone.
  */
 const teacherLink = (page: Page) => page.getByRole('main').getByRole('link', { name: /^Panoul pentru cadre didactice/ });
@@ -18,10 +18,10 @@ async function openMenu(page: Page) {
 async function closeMenu(page: Page) {
   if (narrow(page)) await page.getByRole('button', { name: 'Închide meniul' }).click();
 }
-const navLink = (page: Page, name: string) => mainNav(page).getByRole('link', { name: new RegExp(`^${name}`) }).first();
+const navLink = (page: Page, name: string) => mainNav(page).getByRole('link', { name: new RegExp(`^${name}$|^${name}\\s`) }).first();
 
 /** The one menu: the same entries with or without a role, and nothing of the old role menus. */
-const MENU = ['Fă o fișă', 'Fișe gata făcute', 'Cum se scriu literele'];
+const MENU = ['Fișe', 'Fă o fișă', 'Jocuri'];
 const OLD = ['Panou', 'Grupa mea', 'Fișă cu nume', 'Pe programă', 'Toate uneltele'];
 
 async function expectSameMenu(page: Page) {
@@ -34,32 +34,37 @@ async function expectSameMenu(page: Page) {
 }
 
 test.describe('role', () => {
-  test('the home page offers eight square tiles by task and the two dashboards; the menu is the usual one', async ({ page }) => {
+  test('the home page asks for the class, then offers three tiles and the two dashboards; the menu is the usual one', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { level: 1, name: 'Ce fișă faci azi?' })).toBeVisible();
-    await expect(page.locator('[data-tile]')).toHaveCount(8);
+    const classes = page.getByRole('group', { name: 'Ce clasă ai?' }).getByRole('link');
+    await expect(classes).toHaveCount(4);
+    for (const [id, name] of [['presc', 'Grădiniță'], ['CP', 'Pregătitoare'], ['I', 'Clasa I'], ['II', 'Clasa a II-a']]) {
+      const link = page.locator(`[data-class="${id}"]`);
+      await expect(link, name).toContainText(name);
+      await expect(link, name).toHaveAttribute('href', `/cauta?clasa=${id}`);
+      // on the first screen, big enough to hit
+      await expect(link, name).toBeInViewport();
+      expect((await link.boundingBox())!.height, name).toBeGreaterThanOrEqual(44);
+    }
+    await expect(page.getByRole('searchbox', { name: 'sau caută o fișă:' })).toBeInViewport();
+    await expect(page.locator('[data-tile]')).toHaveCount(3);
     for (const [id, name, href] of [
-      ['nume', 'Fișă cu numele copilului', '#fisa-cu-numele'],
-      ['grupa', 'Pentru toată grupa', '/grupa'],
-      ['litere', 'Litere', '/generator?item=letters%3AA&clasa=CP'],
-      ['cifre', 'Cifre și matematică', '/generator?item=numbers%3A1&clasa=presc'],
-      ['saptamana', 'Litera săptămânii', '/saptamana'],
-      ['cum-se-scrie', 'Cum se scriu literele', '/cum-se-scrie'],
-      ['evaluare', 'Evaluarea Națională II', '/evaluare-nationala-clasa-a-2-a'],
-      ['toate', 'Toate fișele', '/cauta'],
+      ['generator', 'Fă o fișă', '/generator'],
+      ['grupa', 'Fișe pentru toată grupa', '/grupa'],
+      ['joaca', 'Jocuri pe ecran', '/joaca'],
     ]) {
       const tile = page.locator(`[data-tile="${id}"]`);
       await expect(tile, name).toContainText(name);
       await expect(tile, name).toHaveAttribute('href', href);
-      // all the same size, and big enough to hit
-      const box = await tile.boundingBox();
-      expect(Math.abs(box!.width - box!.height), name).toBeLessThanOrEqual(1);
-      expect(box!.height, name).toBeGreaterThanOrEqual(150);
-      // a picture drawn by the sheet engine (the week's letters are text)
-      if (id === 'saptamana') continue;
+      expect((await tile.boundingBox())!.height, name).toBeGreaterThanOrEqual(100);
+    }
+    // the sheets of the first two tiles are pictures drawn by the sheet engine
+    for (const id of ['generator', 'grupa']) {
+      const tile = page.locator(`[data-tile="${id}"]`);
       await tile.scrollIntoViewIfNeeded();
-      await expect.poll(() => tile.locator('img').first().evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), { message: name }).toBe(true);
+      await expect.poll(() => tile.locator('img').first().evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), { message: id }).toBe(true);
     }
     await expect(teacherLink(page)).toHaveAttribute('href', '/panou/cadru');
     await expect(parentLink(page)).toHaveAttribute('href', '/panou/parinte');
@@ -78,8 +83,10 @@ test.describe('role', () => {
     await expectSameMenu(page);
 
     const main = page.getByRole('main');
-    for (const [name, href] of [['Fișe pentru grupă cu nume', '/grupa'], ['Fă o fișă', '/generator'], ['Fișe gata făcute', '/cauta'], ['Fișe pe programă', '/programa'], ['Planificare', '/planificare'], ['Evaluarea Națională II', '/evaluare-nationala-clasa-a-2-a'], ['Caiete de lucru', '/caiete'], ['Planșe și diplome', '/planse'], ['Litera săptămânii', '/saptamana'], ['Cum se scriu literele', '/cum-se-scrie']]) {
-      await expect(main.getByRole('link', { name: new RegExp(`^${name}`) }).first(), name).toHaveAttribute('href', href);
+    for (const [name, href] of [['Fișe pentru grupă cu nume', '/grupa'], ['Fă o fișă', '/generator'], ['Fișe', '/cauta'], ['Fișe pe programă', '/programa'], ['Planificare', '/planificare'], ['Evaluarea Națională II', '/evaluare-nationala-clasa-a-2-a'], ['Caiete de lucru', '/caiete'], ['Planșe și diplome', '/planse'], ['Litera săptămânii', '/saptamana'], ['Cum se scriu literele', '/cum-se-scrie']]) {
+      // „Fișe” alone: its card reads „Fișe Toate fișele…”, not „Fișe pentru grupă…”
+      const exact = name === 'Fișe' ? /^Fișe\s+Toate/ : new RegExp(`^${name}`);
+      await expect(main.getByRole('link', { name: exact }).first(), name).toHaveAttribute('href', href);
     }
     // „Temă pentru părinți” is switched off: no card about it
     await expect(page.locator('[data-soon-card]').filter({ hasText: 'Teme trimise părinților' })).toHaveCount(0);
@@ -223,9 +230,10 @@ test.describe('generator by role', () => {
     await expect(page.locator('[data-quick-start="example"]')).toBeVisible();
     await expect(page.getByText('Fișa e goală')).toHaveCount(0);
     await expectPdfDownload(page, () => page.getByRole('button', { name: /^Descarcă PDF/ }).last().click());
-    // the settings come in four groups; „Aspect” and „Avansat” start closed (fewer controls on a first visit)
-    for (const id of ['continut', 'nivel']) await expect(group(page, id)).toHaveAttribute('open', '');
-    for (const id of ['aspect', 'avansat']) await expect(group(page, id)).not.toHaveAttribute('open', '');
+    // the generator in steps: everything past step 2 waits closed in „Mai multe opțiuni”, and so do its groups
+    await expect(page.locator('[data-more-toggle]')).toHaveAttribute('aria-expanded', 'false');
+    await openMoreOptions(page);
+    for (const id of ['randuri', 'nivel', 'aspect', 'avansat']) await expect(group(page, id)).not.toHaveAttribute('open', '');
     await group(page, 'avansat').locator('summary').click();
     await expect(page.getByLabel('Pentru stângaci')).toBeVisible();
     await expectNoSidewaysScroll(page);
@@ -243,32 +251,37 @@ test.describe('generator by role', () => {
     await expect(page.locator('[data-quick-start="empty"]')).toBeVisible();
     // a sheet of the visitor's own stays as it was
     await page.getByRole('button', { name: 'Cifrele 1–5' }).click();
-    await expect(page.getByRole('button', { name: 'Scoate 3' })).toBeVisible();
+    const three = page.locator('#alege').getByRole('button', { name: '3', exact: true });
+    await expect(three).toHaveAttribute('aria-pressed', 'true');
     await page.reload();
     await page.locator('[data-ready]').waitFor();
-    await expect(page.getByRole('button', { name: 'Scoate 3' })).toBeVisible();
+    await expect(three).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-quick-start]')).toHaveCount(0);
   });
 
   test('a sheet asked for in the address wins over the example', async ({ page }) => {
     await page.goto('/generator?item=math:add&clasa=CP');
     await page.locator('[data-ready]').waitFor();
-    await expect(page.getByText('Pe fișă', { exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Scoate Adunări' })).toBeVisible();
+    // the sheet first, with what it is in one line, and the download beside it
+    await expect(page.locator('[data-opened-summary]')).toContainText('Adunări');
+    await expect(page.getByRole('button', { name: /^Descarcă PDF/ }).locator('visible=true')).toBeInViewport();
     await expect(page.locator('[data-quick-start]')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Scoate A', exact: true })).toHaveCount(0);
+    await expect(page.locator('[data-chosen-letters]')).toHaveCount(0);
+    // its settings on request
+    await expect(page.locator('#alege')).toBeHidden();
+    await page.locator('[data-change-settings]').click();
+    await expect(page.getByRole('button', { name: /^Adunări 3/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('for a parent „Nivel” starts closed too, and names the class, not the programme', async ({ page }) => {
+  test('for a parent „Nivel și clasă” names the class, not the programme', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await parentLink(page).click();
     await expect(page).toHaveURL(/\/panou\/parinte$/);
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
-    await expect(group(page, 'continut')).toHaveAttribute('open', '');
-    await expect(group(page, 'aspect')).not.toHaveAttribute('open', '');
+    await openMoreOptions(page);
     await expect(group(page, 'nivel')).not.toHaveAttribute('open', '');
-    await expect(group(page, 'avansat')).not.toHaveAttribute('open', '');
+    await expect(group(page, 'nivel')).toContainText('clasa lui');
     await group(page, 'nivel').locator('summary').click();
     await expect(group(page, 'nivel')).toHaveAttribute('open', '');
     await expect(group(page, 'nivel').getByText('Clasa copilului')).toBeVisible();

@@ -8,6 +8,7 @@ import { countOf, fise } from '@/components/worksheet/plural';
 import { CHAPTERS_PATH, chapterTree } from '@/lib/catalog/chapters';
 import { CLASS_SCOPE, SOON_LEVELS_NOTE } from '@/lib/features';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { LibraryLink } from '@/components/search/library-link';
 
 /**
  * „Toate capitolele”: every sheet of the library in its chapter, by subject, then by class (lib/catalog/chapters.ts), each
@@ -38,6 +39,7 @@ export default function ChaptersPage() {
               Toate fișele, pe materii și clase: {capitole(chapters)}, fiecare cu numărul lui de fișe. Apasă pe un capitol ca să-i vezi
               fișele; fiecare se deschide în generator, gata de descărcat.
             </p>
+            <LibraryLink className="mt-4" />
             {/* phones: one line that scrolls sideways inside itself */}
             <nav aria-label="Materiile" className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
               {tree.map((s) => (
@@ -93,7 +95,7 @@ export default function ChaptersPage() {
             </section>
           ))}
           <p className="mt-12 text-slate-700">
-            Cauți o fișă anume? Mergi la <Link href="/cauta" className="font-bold underline">{PAGE_NAMES['/cauta'].toLocaleLowerCase('ro')}</Link>. Pe teme, cu
+            Cauți o fișă anume? Vezi <Link href="/cauta" className="font-bold underline">toate fișele, cu filtre</Link>. Pe teme, cu
             explicații: <Link href="/fise-de-lucru" className="font-bold underline">{PAGE_NAMES['/fise-de-lucru'].toLocaleLowerCase('ro')}</Link>.
           </p>
           <p className="mt-3 text-sm text-slate-600">{SOON_LEVELS_NOTE}.</p>

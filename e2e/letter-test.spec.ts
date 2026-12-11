@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoSidewaysScroll, expectPdfDownload, isPhone, watchErrors } from './helpers';
+import { expectNoSidewaysScroll, expectPdfDownload, isPhone, openLetterPicker, openSettings, watchErrors } from './helpers';
 
 /**
  * „Test scurt” after a letter (letter-test-panel.tsx, letter-test-pages.ts): the third kind of letter sheet. On the free
@@ -19,6 +19,8 @@ test.describe('test scurt după literă', () => {
     const errors = watchErrors(page);
     await page.goto('/generator?fisa=test-litera&clasa=CP');
     await page.locator('[data-ready]').waitFor();
+    await openSettings(page);
+    await openLetterPicker(page);
     const panel = page.locator('[data-letter-test-panel]');
     await expect(panel).toBeVisible();
     await expect(kind(page, /Test scurt/)).toHaveAttribute('aria-pressed', 'true');
@@ -56,13 +58,16 @@ test.describe('test scurt după literă', () => {
     const errors = watchErrors(page);
     await page.goto('/generator?fisa=lectia-literei&clasa=CP');
     await page.locator('[data-ready]').waitFor();
+    await openSettings(page);
+    await openLetterPicker(page);
     const free = (await page.getByRole('button', { name: 'M (varianta completă)', exact: true }).count()) > 0;
     if (free) await letter(page, 'C').click();
     await expect(page.locator('[data-lesson-panel]')).toBeVisible();
     for (const name of [/Litere la alegere/, /Lecția literei/, /Test scurt/]) {
       const box = await kind(page, name).boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);
-      if (isPhone(page)) expect(box!.width).toBeGreaterThan(200);
+      // three side by side, on a phone too
+      if (isPhone(page)) expect(box!.width).toBeGreaterThan(90);
     }
     await kind(page, /Test scurt/).click();
     await expect(page.locator('[data-letter-test-panel]')).toBeVisible();

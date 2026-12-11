@@ -11,11 +11,12 @@ import { SEASONS, SEASON_ROOT, seasonById } from '@/lib/catalog/seasons';
 import { breadcrumbJsonLd } from '@/lib/seo/landing';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { PAGE_NAMES } from '@/components/layout/nav-items';
+import { LibraryLink } from '@/components/search/library-link';
 
 /**
  * „Fișe de sezon”: one page per season (Crăciun, Mărțișor, Paște, 1 Iunie, școala, toamna) with the
  * sheets picked for it (catalog/seasons.ts), for the people who look for them on Google weeks ahead.
- * Static: the same cards as „Fișe gata făcute” (/cauta), with their real page 1.
+ * Static: the same cards as „Fișe” (/cauta), with their real page 1.
  */
 export const dynamicParams = false;
 
@@ -50,6 +51,7 @@ export default async function SeasonPage(props: { params: Promise<{ sezon: strin
             <h1 className="mt-4 text-4xl sm:text-5xl font-bold leading-tight text-ink">{season.h1}</h1>
             <p className="mt-4 text-lg sm:text-xl leading-relaxed text-slate-700 max-w-2xl">{season.intro}</p>
             <p className="mt-3 text-sm font-bold text-slate-600">De folosit: {season.when} · {cards.length} fișe</p>
+            <LibraryLink filters={{ season: season.id }} className="mt-4" />
           </div>
         </section>
 
@@ -74,7 +76,7 @@ export default async function SeasonPage(props: { params: Promise<{ sezon: strin
               ))}
             </ul>
             <Link href="/cauta" className="mt-6 inline-flex min-h-11 items-center font-bold text-brand underline decoration-brand/30 underline-offset-4">
-              Toate fișele gata făcute <ArrowRight className="w-4 h-4 ml-1" aria-hidden />
+              Toate fișele, pe clase și materii <ArrowRight className="w-4 h-4 ml-1" aria-hidden />
             </Link>
           </div>
         </section>

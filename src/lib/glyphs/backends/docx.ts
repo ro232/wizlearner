@@ -68,7 +68,7 @@ const BASELINE_EM = 1.2;
 const twips = (mm: number) => Math.round(mm * TWIPS_PER_MM);
 
 /** Text the docx can carry as editable text (emoji are dropped, rotated text goes into the picture). */
-const editable = (op: TextOp) => !op.emoji && !op.rotate;
+export const isEditableText = (op: TextOp) => !op.emoji && !op.rotate;
 
 /** The page's ops split into the picture (everything but its text) and the text ops. */
 export function splitPage(page: PageOps): { picture: PageOps; texts: TextOp[] } {
@@ -76,7 +76,7 @@ export function splitPage(page: PageOps): { picture: PageOps; texts: TextOp[] } 
   const texts: TextOp[] = [];
   for (const op of flattenOps(page.ops)) {
     if (op.t !== 'text') picture.push(op);
-    else if (editable(op)) texts.push(op);
+    else if (isEditableText(op)) texts.push(op);
     else if (!op.emoji) picture.push(op);
   }
   return { picture: { width: page.width, height: page.height, ops: picture }, texts };

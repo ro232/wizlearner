@@ -4,7 +4,7 @@ import { routeMetadata } from '@/lib/seo/metadata';
 
 export const metadata: Metadata = routeMetadata('/');
 
-/** The home page: the eight square tiles, then the name demo the first tile leads to (components/home/home-page.tsx). */
+/** The home page: „Ce clasă ai?”, a search box, three tiles and the name demo (components/home/home-page.tsx). */
 export default function Home() {
   return <HomePage />;
 }

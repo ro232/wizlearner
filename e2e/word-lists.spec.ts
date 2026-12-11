@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { expectNoSidewaysScroll, expectPdfDownload, watchErrors } from './helpers';
+import { expectNoSidewaysScroll, expectPdfDownload, openMoreOptions, watchErrors } from './helpers';
 
 /**
  * „Cuvinte de trasat”: the ready-made lists and the two options (word-lists.tsx). On the free plan
@@ -20,6 +20,8 @@ async function freshSheet(page: Page) {
   await page.goto('/generator');
   await page.locator('[data-ready]').waitFor();
   await page.getByRole('button', { name: 'De la zero' }).click();
+  // the words to trace wait in „Mai multe opțiuni”
+  await openMoreOptions(page, 'cuvinte');
 }
 
 test.describe('word lists', () => {

@@ -5,8 +5,7 @@ import { libraryEntries } from '@/lib/catalog/library';
 import { CHAPTERS, CHAPTERS_PATH, chapterKey, chapterOf, chapterTree } from '@/lib/catalog/chapters';
 import { entryHref, SUBJECTS } from '@/lib/catalog/search';
 import { isLiveLevel } from '@/lib/features';
-import { FOOTER_LINKS } from '@/components/layout/footer';
-import { PAGE_NAMES } from '@/components/layout/nav-items';
+import { LIBRARY_MORE, PAGE_NAMES } from '@/components/layout/nav-items';
 import sitemap from '@/app/sitemap';
 
 /**
@@ -77,12 +76,12 @@ describe('Toate capitolele', () => {
     expect(where('games:litru:1')).toEqual(['I Măsurări: lungime, masă, capacitate']);
   });
 
-  it('a page of its own: named once, in the footer, in the sitemap, linked from „Fișe pe clase și teme” and from /cauta', () => {
+  it('a page of its own: named once, in the sitemap, linked from „Fișe pe clase și teme” and from the last line of „Fișe” (/cauta)', () => {
     expect(PAGE_NAMES[CHAPTERS_PATH]).toBe('Toate capitolele');
-    expect(FOOTER_LINKS).toContain(CHAPTERS_PATH);
+    expect(LIBRARY_MORE).toContain(CHAPTERS_PATH);
     expect(sitemap().some((e) => e.url.endsWith(CHAPTERS_PATH))).toBe(true);
     expect(readFileSync('src/app/fise-de-lucru/page.tsx', 'utf8')).toContain('href="/capitole"');
-    expect(readFileSync('src/app/cauta/page.tsx', 'utf8')).toContain("'/capitole'");
+    expect(readFileSync('src/app/cauta/page.tsx', 'utf8')).toContain('LIBRARY_MORE.map(');
     const page = readFileSync('src/app/capitole/page.tsx', 'utf8');
     expect(page).toContain('chapterTree()');
     expect(page).not.toMatch(/'use client'/);

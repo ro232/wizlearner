@@ -1,4 +1,5 @@
 import type { Tier, WorksheetConfig } from '@/types';
+import type { PageOps } from '@/lib/glyphs/types';
 
 /**
  * „Trimite fișa”: the PDF handed to the phone's share sheet (Web Share API with a file), so a
@@ -32,6 +33,13 @@ export async function worksheetPdfFile(config: WorksheetConfig, tier: Tier): Pro
   const pdf = await sheet();
   const fonts = await pdf.loadEmbeddedFonts();
   return toFile(pdf.createWorksheetPdf(config, tier, fonts).output('blob'), pdf.safeFilename(pdf.worksheetFilename(config)));
+}
+
+/** Given pages (the sheet with the teacher's edits) as the file of that worksheet. */
+export async function worksheetPagesPdfFile(pages: PageOps[], config: WorksheetConfig): Promise<File> {
+  const pdf = await sheet();
+  const fonts = await pdf.loadEmbeddedFonts();
+  return toFile(pdf.createPagesPdf(pages, fonts).output('blob'), pdf.safeFilename(pdf.worksheetFilename(config)));
 }
 
 export type ShareResult = 'shared' | 'cancelled' | 'needs-tap';

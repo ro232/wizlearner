@@ -9,6 +9,7 @@ import { LandingCrumbs } from '@/components/seo/landing-crumbs';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { CLASS_NAME, LANDING_CLASSES, LANDING_ROOT, breadcrumbJsonLd, landingClass } from '@/lib/seo/landing';
 import { countOf } from '@/components/worksheet/plural';
+import { LibraryLink } from '@/components/search/library-link';
 
 export const dynamicParams = false;
 
@@ -59,6 +60,8 @@ export default async function LandingClassPage(props: { params: Promise<{ clasa:
                 </>
               )}
             </p>
+            {/* the library has only the classes on offer: clasa a III-a and a IV-a open it without a class */}
+            <LibraryLink filters={isLiveLevel(c.cls.level) ? { level: c.cls.level } : undefined} />
           </div>
         </section>
 

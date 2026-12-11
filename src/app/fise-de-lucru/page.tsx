@@ -6,6 +6,7 @@ import { Footer } from '@/components/layout/footer';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { LIVE_LANDING_CLASSES, LANDING_INDEX } from '@/lib/seo/landing';
 import { SOON_LEVELS_NOTE } from '@/lib/features';
+import { LibraryLink } from '@/components/search/library-link';
 
 export const metadata: Metadata = pageMetadata({ title: LANDING_INDEX.title, absoluteTitle: true, description: LANDING_INDEX.description, path: LANDING_INDEX.path });
 
@@ -26,6 +27,7 @@ export default function LandingIndexPage() {
               fișele pe competențe? Vezi <Link href="/programa" className="font-bold underline">Fișe pe programă</Link>. Toate
               fișele, pe capitole: <Link href="/capitole" className="font-bold underline">toate capitolele</Link>.
             </p>
+            <LibraryLink className="mt-5" />
           </div>
         </section>
 

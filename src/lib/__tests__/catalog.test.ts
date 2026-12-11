@@ -38,7 +38,7 @@ function opened(href: string) {
   return { level, config: sanitizeConfig(preset ? presetConfig(preset, level) : itemConfig(item!, level)) };
 }
 
-describe('the catalogue behind „Caută fișe”', () => {
+describe('the catalogue behind „Fișe” (/cauta)', () => {
   it('has every item of the generator exactly once', () => {
     const items = catalogItems().map(itemParam);
     expect(new Set(items).size).toBe(items.length);
@@ -302,16 +302,17 @@ describe('/cauta on the site', () => {
     expect(FOOTER_LINKS as string[]).toContain('/cauta');
     expect(readFileSync('src/components/layout/navbar.tsx', 'utf8')).toContain('/cauta');
     expect(readFileSync('src/components/home/home-page.tsx', 'utf8')).toContain('/cauta');
-    expect(readFileSync('src/components/home/launcher.tsx', 'utf8')).toContain("href: '/cauta'");
+    expect(readFileSync('src/components/home/home-page.tsx', 'utf8')).toContain('action="/cauta"');
+    expect(readFileSync('src/lib/home-class.ts', 'utf8')).toContain('`/cauta?clasa=${id}`');
   });
 
   it('result pages with a search in the address are not indexed; the page itself is', () => {
     const config = readFileSync('next.config.mjs', 'utf8');
     const rule = config.split('\n').find((l) => l.includes("source: '/cauta'")) ?? '';
-    for (const key of ['q', 'clasa', 'materie', 'tip', 'gratuite', 'raspunsuri', 'raft', 'sezon']) expect(rule, key).toContain(`'${key}'`);
+    for (const key of ['q', 'clasa', 'materie', 'tip', 'gratuite', 'gratuit', 'raspunsuri', 'raft', 'sezon', 'capitol']) expect(rule, key).toContain(`'${key}'`);
     expect(rule).toContain("value: 'noindex, follow'");
     // … and those are all the parameters a search can put in the address
-    expect(Array.from(new URLSearchParams(filtersToQuery({ q: 'x', level: 'I', subject: 'romana', kind: 'fisa', free: true, answers: true, shelf: 'grafisme', season: 'craciun' })).keys())).toEqual(['q', 'clasa', 'materie', 'tip', 'gratuite', 'raspunsuri', 'raft', 'sezon']);
+    expect(Array.from(new URLSearchParams(filtersToQuery({ q: 'x', level: 'I', subject: 'romana', kind: 'fisa', free: true, answers: true, shelf: 'grafisme', season: 'craciun', chapter: 'silabe' })).keys())).toEqual(['q', 'clasa', 'materie', 'tip', 'gratuite', 'raspunsuri', 'raft', 'sezon', 'capitol']);
     const page = readFileSync('src/app/cauta/page.tsx', 'utf8');
     expect(page).toContain("path: '/cauta'");
     expect(page).not.toContain('noindex: true');

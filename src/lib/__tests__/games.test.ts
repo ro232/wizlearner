@@ -188,11 +188,11 @@ describe('rounds are decided by the seed', () => {
 });
 
 describe('catalogue', () => {
-  it('the hub is in the menu („Pentru clasă”), the footer and the sitemap, with every game', async () => {
+  it('the hub is in the menu („Jocuri”), the footer and the sitemap, with every game', async () => {
     const { navHrefs, PAGE_NAMES } = await import('@/components/layout/nav-items');
     const { FOOTER_LINKS } = await import('@/components/layout/footer');
     const sitemap = (await import('@/app/sitemap')).default;
-    expect(PAGE_NAMES['/joaca']).toBe('Jocuri pe ecran');
+    expect(PAGE_NAMES['/joaca']).toBe('Jocuri');
     expect(navHrefs()).toContain('/joaca');
     expect(FOOTER_LINKS).toContain('/joaca');
     const urls = sitemap().map((e) => e.url);

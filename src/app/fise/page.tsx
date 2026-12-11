@@ -4,6 +4,7 @@ import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { KIND_TITLES, SEO_SHEETS, type SeoKind } from '@/lib/seo/catalog';
 import { pageMetadata } from '@/lib/seo/metadata';
+import { LibraryLink } from '@/components/search/library-link';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Fișe de lucru gratuite pentru grădiniță și clasa I',
@@ -36,6 +37,7 @@ export default function SheetsIndexPage() {
               Cauți fișe pe clasă și temă (adunări clasa I, sunetul inițial, ceasul)? Vezi{' '}
               <Link href="/fise-de-lucru" className="font-bold underline">fișele de lucru pe clase</Link>.
             </p>
+            <LibraryLink filters={{ free: true }} className="mt-5" />
           </div>
         </section>
         {kinds.map((k) => (

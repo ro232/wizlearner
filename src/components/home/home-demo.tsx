@@ -10,7 +10,7 @@ import { namePrefillHref, PREFILL_MAX } from '@/lib/name-prefill';
 import { DEMO_DOWNLOAD_BTN, SAMPLE_NAME } from './demo-samples';
 
 /**
- * The home page's instant demo, under the square tiles: a name typed → the real name sheet of /nume
+ * The home page's instant demo, under the class question and the tiles: a name typed → the real name sheet of /nume
  * with that name, next to it, and a button that downloads it. One child only: the group has its own
  * tile (/grupa).
  *

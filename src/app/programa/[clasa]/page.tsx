@@ -8,6 +8,7 @@ import { Footer } from '@/components/layout/footer';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { CLASS_PAGES, classCoverage, classEvaluations, classPage, coverageCount, presetHref } from '@/lib/curriculum/presets';
 import { needsDe } from '@/components/worksheet/plural';
+import { LibraryLink } from '@/components/search/library-link';
 
 export const dynamicParams = false;
 
@@ -59,6 +60,7 @@ export default async function ClassCurriculumPage(props: { params: Promise<{ cla
               Pentru fiecare {word} din programă vezi fișele care îl lucrează. Deschizi fișa în generator, pui literele sau numele
               copilului și o descarci; codul se tipărește jos, pe fiecare pagină.
             </p>
+            <LibraryLink filters={isLiveLevel(c.level) ? { level: c.level } : undefined} className="mt-4" />
             <p className="mt-3 text-sm font-bold text-ink">
               Avem fișe pentru {withSheets} din {total}{apart.length > 0 ? ' competențe de limba română și matematică' : c.level === 'III' || c.level === 'IV' ? `${needsDe(total) ? ' de' : ''} competențe de limba română și matematică` : ''}.
             </p>

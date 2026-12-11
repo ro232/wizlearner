@@ -93,6 +93,12 @@ function Segment({ active, disabled, onClick, children, label }: { active: boole
   );
 }
 
+/** Whether „Aranjarea paginii” has anything to offer for this sheet (the panel renders nothing otherwise). */
+export function hasPageLayout(config: WorksheetConfig): boolean {
+  const options = layoutOptions(config, defaultColsOf(config));
+  return !!(options.instruction || options.cols || options.share);
+}
+
 export function PageLayoutPanel({ onShowPaywall }: { onShowPaywall: () => void }) {
   const config = useWorksheetStore((s) => s.config);
   const tier = useWorksheetStore((s) => s.tier);
@@ -141,12 +147,12 @@ export function PageLayoutPanel({ onShowPaywall }: { onShowPaywall: () => void }
             data-instruction />
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
             {instruction.trim() !== suggestion && (
-              <button type="button" onClick={() => setPageLayout({ instruction: suggestion })} className="min-h-8 text-left font-bold text-blue-700 underline underline-offset-2" data-use-suggestion>
+              <button type="button" onClick={() => setPageLayout({ instruction: suggestion })} className="min-h-11 text-left font-bold text-blue-700 underline underline-offset-2" data-use-suggestion>
                 Folosește „{suggestion.length > 48 ? `${suggestion.slice(0, 46)}…` : suggestion}”
               </button>
             )}
             {instruction && (
-              <button type="button" onClick={() => setPageLayout({ instruction: undefined })} className="min-h-8 font-bold text-slate-600 underline underline-offset-2">
+              <button type="button" onClick={() => setPageLayout({ instruction: undefined })} className="min-h-11 font-bold text-slate-600 underline underline-offset-2">
                 Șterge
               </button>
             )}

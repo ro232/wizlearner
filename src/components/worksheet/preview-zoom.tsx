@@ -4,6 +4,7 @@ import { forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
 import type { Tier, WorksheetConfig } from '@/types';
 import { buildWorksheetPages } from '@/lib/worksheet/layout';
+import type { PageOps } from '@/lib/glyphs/types';
 import { PagesPreview } from './pages-preview';
 
 interface PreviewDialogProps {
@@ -14,6 +15,8 @@ interface PreviewDialogProps {
   /** The page on screen, shared with the preview of the generator. */
   pageIndex: number;
   onPageChange: (index: number) => void;
+  /** The pages to show instead of the generated ones (the sheet with the teacher's edits on it). */
+  pages?: PageOps[];
 }
 
 /**
@@ -21,7 +24,7 @@ interface PreviewDialogProps {
  * closer (a button, or a double tap on the page), the pages one after another. A native <dialog>:
  * Esc closes it, focus stays inside and goes back where it was. The page is drawn only while open.
  */
-export function PreviewDialog({ open, onClose, config, tier, pageIndex, onPageChange }: PreviewDialogProps) {
+export function PreviewDialog({ open, onClose, config, tier, pageIndex, onPageChange, pages: given }: PreviewDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
@@ -67,7 +70,7 @@ export function PreviewDialog({ open, onClose, config, tier, pageIndex, onPageCh
     return () => observer.disconnect();
   }, [open]);
 
-  const pages = useMemo(() => (open ? buildWorksheetPages(config, tier) : []), [open, config, tier]);
+  const pages = useMemo(() => (!open ? [] : given ?? buildWorksheetPages(config, tier)), [open, given, config, tier]);
   const count = pages.length;
   const index = Math.max(0, Math.min(pageIndex, count - 1));
   const page = pages[index];
@@ -182,8 +185,8 @@ interface PreviewThumbProps {
 }
 
 /**
- * Phones and tablets: a small copy of the sheet that stays in a corner while the settings scroll, so
- * every change is seen at once. A tap opens the sheet on the whole screen. The canvas is filled by
+ * Phones and tablets: a small copy of the sheet in the bar at the bottom, beside „Descarcă PDF”, while the
+ * settings scroll: every change is seen at once and nothing on the page is covered. A tap opens the sheet on the whole screen. The canvas is filled by
  * the generator from the big preview (one drawing of the sheet, copied), not drawn a second time.
  */
 export const PreviewThumb = forwardRef<HTMLCanvasElement, PreviewThumbProps>(function PreviewThumb({ shown, updating, changed, onOpen }, canvasRef) {
@@ -196,14 +199,13 @@ export const PreviewThumb = forwardRef<HTMLCanvasElement, PreviewThumbProps>(fun
       tabIndex={shown ? 0 : -1}
       data-testid="preview-thumb"
       data-updating={updating || undefined}
-      className={`absolute bottom-full mb-2 w-[96px] rounded-md bg-white p-1 shadow-xl ring-1 transition-[opacity,transform,box-shadow] duration-200 motion-reduce:transition-none ${
+      className={`relative w-[54px] shrink-0 rounded-md bg-white p-0.5 shadow-md ring-1 transition-shadow duration-200 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
         updating ? 'ring-2 ring-brand' : changed ? 'ring-2 ring-pencil' : 'ring-line-strong'
-      } ${shown ? 'visible translate-y-0 opacity-100' : 'invisible pointer-events-none translate-y-3 opacity-0'}`}
-      style={{ right: 'max(0.75rem, env(safe-area-inset-right))' }}
+      } ${shown ? '' : 'hidden'}`}
     >
-      <canvas ref={canvasRef} width={96} height={136} className={`block h-auto w-full rounded-[2px] bg-white transition-opacity duration-150 ${updating ? 'opacity-60' : 'opacity-100'}`} />
+      <canvas ref={canvasRef} width={100} height={141} className={`block h-auto w-full rounded-[2px] bg-white transition-opacity duration-150 ${updating ? 'opacity-60' : 'opacity-100'}`} />
       {updating && (
-        <span aria-hidden className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 animate-spin rounded-full border-[3px] border-brand/30 border-t-brand motion-reduce:animate-none" />
+        <span aria-hidden className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 animate-spin rounded-full border-[3px] border-brand/30 border-t-brand motion-reduce:animate-none" />
       )}
       {changed && !updating && <span aria-hidden className="absolute -right-1.5 -top-1.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-pen" />}
       <span className="sr-only" aria-live="polite">

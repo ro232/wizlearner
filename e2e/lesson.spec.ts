@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoSidewaysScroll, expectPdfDownload, watchErrors } from './helpers';
+import { expectNoSidewaysScroll, expectPdfDownload, openLetterPicker, openMoreOptions, openSettings, watchErrors } from './helpers';
 
 /**
  * „Lecția literei” (lesson-panel.tsx) and „Grupuri de litere” in the letter picker. On the free plan
@@ -13,13 +13,19 @@ const pageCount = async (page: Page) => {
   return text === 'Iese o pagină' ? 1 : Number(/Ies (\d+)/.exec(text)?.[1]);
 };
 const letter = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).first();
+/** A ready-made sheet opens with the sheet first: its settings, then the grid of letters. */
+async function openLesson(page: Page, url: string) {
+  await page.goto(url);
+  await page.locator('[data-ready]').waitFor();
+  await openSettings(page);
+  await openLetterPicker(page);
+}
 const locked = async (page: Page, name: string) => (await page.getByRole('button', { name: `${name} (varianta completă)`, exact: true }).count()) > 0;
 
 test.describe('lecția literei', () => {
   test('the ready-made lesson: a letter, a suggested sentence, a count, the PDF', async ({ page }) => {
     const errors = watchErrors(page);
-    await page.goto('/generator?fisa=lectia-literei&clasa=CP');
-    await page.locator('[data-ready]').waitFor();
+    await openLesson(page, '/generator?fisa=lectia-literei&clasa=CP');
     const panel = page.locator('[data-lesson-panel]');
     await expect(panel).toBeVisible();
     await expect(page.locator('[data-sheet-kind]').getByRole('button', { name: /Lecția literei/ })).toHaveAttribute('aria-pressed', 'true');
@@ -69,8 +75,7 @@ test.describe('lecția literei', () => {
 
   test('„Cuvintele tale”: own words typed, mixed with the suggestions or instead of them', async ({ page }) => {
     const errors = watchErrors(page);
-    await page.goto('/generator?fisa=lectia-literei&clasa=CP');
-    await page.locator('[data-ready]').waitFor();
+    await openLesson(page, '/generator?fisa=lectia-literei&clasa=CP');
     const panel = page.locator('[data-lesson-panel]');
     const free = await locked(page, 'M');
     // on the free plan, C (free) and words of free letters only (A–E)
@@ -127,8 +132,7 @@ test.describe('lecția literei', () => {
 
   test('„Altă variantă” traces the next words; back to free letters', async ({ page }) => {
     const errors = watchErrors(page);
-    await page.goto('/generator?fisa=lectia-literei&clasa=CP');
-    await page.locator('[data-ready]').waitFor();
+    await openLesson(page, '/generator?fisa=lectia-literei&clasa=CP');
     await expect(page.locator('[data-lesson-panel]')).toBeVisible();
     test.skip(await locked(page, 'M'), 'free plan: the lesson of M is in the full version');
     await page.locator('[data-variant-button]').click();
@@ -137,6 +141,7 @@ test.describe('lecția literei', () => {
     await page.locator('[data-sheet-kind]').getByRole('button', { name: /Litere la alegere/ }).click();
     await expect(page.locator('[data-lesson-panel]')).toHaveCount(0);
     await letter(page, 'A').click();
+    await openMoreOptions(page, 'randuri');
     await expect(page.locator('[data-item-rows] li')).toHaveCount(2);
     await expectNoSidewaysScroll(page);
     expect(errors).toEqual([]);
@@ -148,6 +153,9 @@ test('a group of letters in the free picker: chosen like a letter, with its own 
   await page.goto('/generator');
   await page.locator('[data-ready]').waitFor();
   await page.getByRole('button', { name: 'De la zero' }).click();
+  // „De la zero” opens the grid of letters
+  await expect(page.locator('[data-letter-picker-toggle]')).toHaveAttribute('aria-expanded', 'true');
+  await openMoreOptions(page, 'randuri');
   const groups = page.locator('[data-letter-groups]');
   await expect(groups.getByRole('button')).toHaveCount(8);
   const che = groups.getByRole('button', { name: /^Grupul CHE/ });

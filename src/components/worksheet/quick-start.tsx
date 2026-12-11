@@ -1,45 +1,61 @@
 'use client';
 
-import { Sparkles } from 'lucide-react';
+import { useId, useState } from 'react';
+import { ChevronDown, Sparkles } from 'lucide-react';
 import { useWorksheetStore } from '@/stores/worksheet-store';
 import { PRESETS } from '@/lib/worksheet/presets';
 import { track } from '@/lib/analytics';
 
 /**
- * Shown while the sheet is empty: one tap starts from a ready-made sheet, so nobody faces a blank
- * page. On phones it takes the place of the big empty preview, so the choices are on the first screen.
- * With `example` it sits above the example sheet a first visit starts with, and offers the others.
+ * The ready-made starts. While the sheet is empty they are in view: one tap starts from a finished
+ * sheet, so nobody faces a blank page (on phones they take the place of the big empty preview).
+ * With `example` (the sheet a first visit starts with) they wait behind one quiet line, „Alte exemple”:
+ * the example is already there, the other starts are for who asks.
  */
 export function QuickStart({ className = '', example = false }: { className?: string; example?: boolean }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
   const start = (id: string) => {
     const p = PRESETS.find((x) => x.id === id);
     if (!p) return;
     useWorksheetStore.setState({ config: p.config });
     track('quick_start', { preset: id });
   };
-  // Large screens: one compact line above the preview (a short label, the starts in a row that slides
-  // sideways), so the sheet keeps its height. Phones: the example's starts slide sideways too.
-  const row = example ? '-mx-4 flex-nowrap overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0' : 'flex-wrap';
+  const shown = !example || open;
   return (
-    <div className={`rounded-2xl bg-white border border-line p-4 sm:p-5 lg:flex lg:items-center lg:gap-3 lg:px-3 lg:py-2.5 ${className}`} data-quick-start={example ? 'example' : 'empty'}>
-      <p className="flex items-center gap-2 font-bold text-ink lg:shrink-0 lg:text-sm">
-        <Sparkles className="w-4 h-4 shrink-0 text-pen" aria-hidden />
-        <span className="lg:sr-only">{example ? 'Am pus o fișă de exemplu. Schimb-o din setări sau pornește de la alta:' : 'Fișa e goală. Pornește de la una gata făcută:'}</span>
-        <span className="hidden lg:inline" aria-hidden>{example ? 'Exemplu. Sau pornește de la:' : 'Pornește de la:'}</span>
-      </p>
-      <div className={`mt-3 flex gap-2 lg:mt-0 lg:min-w-0 lg:flex-1 lg:flex-nowrap lg:overflow-x-auto lg:mx-0 lg:px-0 lg:py-0.5 ${row}`}>
+    <div className={`rounded-2xl border border-line bg-white ${example ? 'px-3 py-1.5' : 'p-4 sm:p-5 lg:px-4 lg:py-3'} ${className}`} data-quick-start={example ? 'example' : 'empty'}>
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <p className={`flex min-w-0 items-center gap-2 text-ink ${example ? 'text-sm font-semibold' : 'font-bold'}`}>
+          <Sparkles className="h-4 w-4 shrink-0 text-pen" aria-hidden />
+          {example ? 'Aceasta e o fișă de exemplu.' : 'Fișa e goală. Pornește de la una gata făcută:'}
+        </p>
+        {example && (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={id}
+            onClick={() => setOpen((o) => !o)}
+            data-quick-start-toggle
+            className="-mr-1 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-bold text-blue-700 hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
+          >
+            Alte exemple
+            <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+          </button>
+        )}
+      </div>
+      <div id={id} className={shown ? `flex flex-wrap gap-2 ${example ? 'pb-1.5 pt-1' : 'mt-3'}` : 'hidden'}>
         {PRESETS.map((p) => (
           <button
             key={p.id}
             type="button"
             onClick={() => start(p.id)}
-            className="shrink-0 h-11 lg:h-9 px-4 lg:px-3 rounded-xl border border-line bg-paper font-bold text-ink lg:text-sm hover:bg-pencil/40 focus-visible:outline focus-visible:outline-2"
+            className="h-11 shrink-0 rounded-xl border border-line bg-paper px-4 text-sm font-bold text-ink hover:bg-pencil/40 focus-visible:outline focus-visible:outline-2"
           >
             {p.title}
           </button>
         ))}
       </div>
-      {!example && <p className="mt-3 text-sm text-slate-600 lg:hidden">sau alege mai jos literele, cifrele ori formele pe care le exersați.</p>}
+      {!example && <p className="mt-3 text-sm text-slate-600 lg:hidden">sau alege mai sus literele, cifrele ori formele pe care le exersați.</p>}
     </div>
   );
 }
