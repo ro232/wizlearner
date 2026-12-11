@@ -11,6 +11,13 @@ import {
   hasLessonLetter, type LessonSection,
 } from '@/lib/worksheet/lesson';
 
+/**
+ * What the generator starts from (a first visit, „De la zero”): the default sheet without the picture
+ * beside each letter (avion, balon…). The teacher adds it with „Imagini lângă litere”. The ready-made
+ * sheets keep DEFAULT_CONFIG, so their pictures and their variants stay as they are.
+ */
+export const GENERATOR_START: WorksheetConfig = { ...DEFAULT_CONFIG, showLetterIcons: false };
+
 interface WorksheetState {
   config: WorksheetConfig;
   tier: Tier;
@@ -160,7 +167,7 @@ function startLesson(c: WorksheetConfig): WorksheetConfig {
 }
 
 export const useWorksheetStore = create<WorksheetState>()(persist((set) => ({
-  config: { ...DEFAULT_CONFIG },
+  config: { ...GENERATOR_START },
   tier: OPEN_ACCESS ? 'full' : 'free',
   language: 'en',
   nameSlot: null,
@@ -480,7 +487,7 @@ export const useWorksheetStore = create<WorksheetState>()(persist((set) => ({
   }),
   setCustomTitle: (customTitle) => set((state) => ({ config: { ...state.config, customTitle } })),
   setSchoolName: (schoolName) => set((state) => ({ config: { ...state.config, schoolName } })),
-  resetConfig: () => set({ nameSlot: null, squaresBackground: null, config: { ...DEFAULT_CONFIG } }),
+  resetConfig: () => set({ nameSlot: null, squaresBackground: null, config: { ...GENERATOR_START } }),
   setTier: (tier) => set({ tier: OPEN_ACCESS ? 'full' : tier }),
   setLanguage: (language) => set({ language }),
 }), {
