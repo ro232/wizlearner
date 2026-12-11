@@ -17,7 +17,8 @@ export const FUN_SETS = 6;
 export type FunKind = 'color' | 'colsum' | 'maze' | 'diff' | 'trace' | 'shadow';
 export const FUN_KINDS: FunKind[] = ['color', 'colsum', 'maze', 'diff', 'trace', 'shadow'];
 
-const FUN_ITEM = /^(color|colsum|maze|diff|trace|shadow):[1-6]$/;
+// colsum:7–8: „Calculează și colorează” of clasa I (results up to 20 and up to 100), added with the fourth lot of mathematics
+const FUN_ITEM = /^((color|colsum|maze|diff|trace|shadow):[1-6]|colsum:[78])$/;
 
 export function isFunItem(item: string): boolean {
   return FUN_ITEM.test(item);

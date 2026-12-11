@@ -52,7 +52,7 @@ export type M2Task =
   | { t: 'chain'; heading: string; items: Chain[] }
   | { t: 'check'; heading: string; items: Check[] }
   | { t: 'count'; heading: string; kinds: DataKind[]; scene: { k: number; col: number; row: number }[]; cols: number; rows: number }
-  | { t: 'bars'; heading: string; kinds: DataKind[]; inTable: boolean[]; max: number }
+  | { t: 'bars'; heading: string; kinds: DataKind[]; inTable: boolean[]; max: number; cells?: boolean }
   | { t: 'ask'; heading: string; items: Ask[]; kinds: DataKind[] }
   | { t: 'solids'; heading: string; rows: { solid: Solid; objects: SolidObject[] }[] };
 
@@ -75,7 +75,7 @@ export const M2_TITLES: Record<M2Kind, string[]> = {
   p10: ['Trecerea peste 10: adunări cu buline', 'Trecerea peste 10: scăderi cu buline', 'Trecerea peste 10: adunări', 'Trecerea peste 10: scăderi', 'Trecerea peste 10: adunări și scăderi'],
   dc: ['Adunări și scăderi prin descompunere până la 100', 'Adunări prin descompunere', 'Scăderi prin descompunere', 'Adunări și scăderi prin descompunere'],
   proba: ['Proba adunării și a scăderii', 'Proba operațiilor'],
-  dtab: ['Date: numără și înregistrează', 'Tabele și diagrame cu bare'],
+  dtab: ['Date: numără și înregistrează', 'Tabele și diagrame cu bare', 'Diagrama cu bare'],
   corp: ['Corpuri geometrice în jurul nostru', 'Corpuri geometrice în jurul nostru'],
 };
 
@@ -87,7 +87,7 @@ export const M2_SHORT: Record<M2Kind, string[]> = {
   p10: ['adunarea cu buline', 'scăderea cu buline', 'adunarea', 'scăderea', 'adunări și scăderi'],
   dc: ['până la 100, la zeci', 'adunarea', 'scăderea', 'adunări și scăderi'],
   proba: ['adunarea și scăderea', 'toate operațiile'],
-  dtab: ['numără și înregistrează', 'tabel și diagramă cu bare'],
+  dtab: ['numără și înregistrează', 'tabel și diagramă cu bare', 'diagrama cu bare'],
   corp: ['cub, cuboid, sferă', 'și cilindrul; fețele'],
 };
 
@@ -592,6 +592,22 @@ function dtabSheet(n: number, r: Rand): Omit<M2Sheet, 'item' | 'level'> {
       tasks: [
         { t: 'count', heading: 'Numără și completează tabelul.', kinds, scene, cols, rows },
         { t: 'ask', heading: 'Răspunde.', items: dataAsks(r, kinds, true), kinds },
+      ],
+    };
+  }
+  if (n === 3) {
+    // clasa I („Colectarea, citirea și înregistrarea datelor”): counts up to 8; two bars to colour after the table, two
+    // numbers to read on the chart
+    const { theme, kinds } = dataKinds(r, 4, 1, 8);
+    const inTable = shuffle([true, true, false, false], r);
+    return {
+      title: 'Diagrama cu bare',
+      instruction: `${theme.scene}: câte sunt din fiecare?`,
+      help: 'Fiecare pătrățel al barei înseamnă 1. Colorează bara după tabel sau citește numărul pe diagramă.',
+      note: 'Pentru adult: copilul numără pătrățelele de jos în sus; unde bara lipsește, colorează atâtea pătrățele câte arată tabelul.',
+      tasks: [
+        { t: 'bars', heading: 'Completează tabelul și colorează barele care lipsesc.', kinds, inTable, max: 8, cells: true },
+        { t: 'ask', heading: 'Răspunde.', items: dataAsks(r, kinds, false), kinds },
       ],
     };
   }

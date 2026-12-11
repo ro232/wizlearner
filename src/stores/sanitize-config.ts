@@ -13,6 +13,7 @@ import { isOrtItem } from '@/lib/worksheet/orto-sets';
 import { isM2Item } from '@/lib/worksheet/mate2-sets';
 import { isLitruItem } from '@/lib/worksheet/litru-sets';
 import { isStiItem } from '@/lib/worksheet/stiinte-sets';
+import { isM4Item } from '@/lib/worksheet/mate4-sets';
 import { isLitItem } from '@/lib/worksheet/lit-sets';
 import { sanitizeLiteracy } from '@/lib/worksheet/lit-cloze';
 
@@ -47,6 +48,8 @@ const READING_ITEM = /^read:((match|draw|fill|order):([1-9]|1[0-6])|(gap|copy):(
 const WORD_ITEM = /^(miss:[1-6]|(anag|sent):[1-4])$/;
 // the fun preschool sheets (fun.ts: isFunItem) and „Explorarea mediului” (explore.ts: isExploreItem)
 const FUN_ITEM = /^(color|colsum|maze|diff|trace|shadow):[1-6]$/;
+// the sets of clasa I added to older kinds with the fourth lot of mathematics (fun.ts colsum:7–8, mem.ts MEM_SETS_I)
+const LOT4_EXTRA_ITEM = /^(colsum:[78]|place:4|coord:4|sides:2)$/;
 const EXPLORE_ITEM = /^((plant|body|senses|home|habitat|move|baby|weather|wear|melt|cycle|cover|eat|tame|alive|food|mat|recycle|day|obs):[1-3]|(water|space):[1-4]|season:[1-7])$/;
 // Arte vizuale, Dezvoltare personală, limba engleză (subjects.ts: isSubjectItem)
 const SUBJECT_ITEM = /^((sym|model|en):[1-3]|(cut|lines|feel):[12]|(me|hyg|habit|job|jobuse|rules):1)$/;
@@ -104,6 +107,10 @@ export function itemFitsCategory(item: unknown, category: ContentCategory): item
       if (isLitruItem(item)) return true;
       // the science sheets of CP–II (stiinte-sets.ts, no imports)
       if (isStiItem(item)) return true;
+      // the fourth lot of mathematics sheets of clasa I–II (mate4-sets.ts, no imports)
+      if (isM4Item(item)) return true;
+      // the sets of clasa I added to older kinds with the fourth lot: calculează și colorează, numbers in words, the grid, sides
+      if (LOT4_EXTRA_ITEM.test(item)) return true;
       if (PHONO_ITEM.test(item)) return true;
       if (SORTING_ITEM.test(item)) return true;
       if (READING_ITEM.test(item) || WORD_ITEM.test(item)) return true;

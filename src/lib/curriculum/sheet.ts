@@ -18,6 +18,7 @@ import { ortItems, ortSetLevel } from '@/lib/worksheet/orto-sets';
 import { m2Items, m2SetLevel } from '@/lib/worksheet/mate2-sets';
 import { litruItems } from '@/lib/worksheet/litru-sets';
 import { stiItems, stiSetLevel } from '@/lib/worksheet/stiinte-sets';
+import { m4Items, m4SetLevel } from '@/lib/worksheet/mate4-sets';
 
 /** The class picked in the generator. "presc" = grădiniță. */
 export type SchoolLevel = 'presc' | 'CP' | 'I' | 'II' | 'III' | 'IV';
@@ -250,6 +251,9 @@ const RULES: Record<string, Rule> = {
   'cmps:3': { I: [school(MEM, 'I', '1.2'), school(MEM, 'I', '1.4')] },
   'cmps:4': { II: [school(MEM, 'II', '1.2'), school(MEM, 'II', '1.4')] },
   'cmps:5': { II: [school(MEM, 'II', '1.2'), school(MEM, 'II', '1.4')] },
+  // two sums of clasa I (the fourth lot of mathematics)
+  'cmps:6': { I: [school(MEM, 'I', '1.2'), school(MEM, 'I', '1.4')] },
+  'cmps:7': { I: [school(MEM, 'I', '1.2'), school(MEM, 'I', '1.4')] },
   // ── the other math topics (multiply.ts, clock.ts, calendar-pages.ts, measure.ts, fractions.ts, figures.ts)
   // „Grupe egale”: CP 1.5 „Efectuarea de adunări repetate/ scăderi repetate prin numărare și reprezentări
   // obiectuale în concentrul 0-31”, I 1.5 the same „…în concentrul 0-100”; in 0–1000 the sheet also writes the
@@ -290,7 +294,10 @@ const RULES: Record<string, Rule> = {
   // Anotimpurile: durată”) and II 6.2, not CP
   months: { I: school(MEM, 'I', '6.2'), II: school(MEM, 'II', '6.2') },
   // a month's calendar: II („…anul (calendarul)”) only
-  calmonth: { II: school(MEM, 'II', '6.2') },
+  // the month's calendar: also clasa I, I 6.2 „Utilizarea unor unități de măsură pentru determinarea și compararea duratelor
+  // unor activități cotidiene” (contents „Unități de măsură pentru timp: ora, ziua, săptămâna, luna; calendarul”), added with
+  // the fourth lot of mathematics
+  calmonth: { I: school(MEM, 'I', '6.2'), II: school(MEM, 'II', '6.2') },
   // lengths in cubes or paper clips: CP 6.1 „Utilizarea unor măsuri neconvenționale pentru determinarea și
   // compararea lungimilor”, I 6.1 „…compararea capacităților și a lungimilor”, II 6.1 „…compararea maselor,
   // lungimilor și capacităților”; preschool E 2.2 „Demonstrează familiarizarea cu informații despre mărime,
@@ -324,6 +331,9 @@ const RULES: Record<string, Rule> = {
   // mulțime dată”; not preschool (no behaviour names operations, as for the math sheets).
   color: { presc: presc('E', '2.1'), CP: school(MEM, 'CP', '1.1') },
   colsum: { CP: school(MEM, 'CP', '1.4') },
+  // „Calculează și colorează” of clasa I (results up to 20 and up to 100), added with the fourth lot of mathematics: I 1.4
+  'colsum:7': { I: school(MEM, 'I', '1.4') },
+  'colsum:8': { I: school(MEM, 'I', '1.4') },
   // the dashed lines from picture to picture are pre-writing, as the „Elemente grafice” sheets: D 3.4
   // „Asimilează unele elemente ale scrisului…”, CLR CP 4.1 „Trasarea elementelor grafice și a contururilor
   // literelor, folosind resurse variate”. The maze, the differences and the shadows: no behaviour or competence
@@ -513,6 +523,13 @@ const RULES: Record<string, Rule> = {
   // „cerc”, „Axa de simetrie”). Not „solid”: its „cuboid” is named „paralelipiped” in the III contents.
   sides: { II: school(MEM, 'II', '2.2'), III: school(MATE, 'III', '3.2') },
   solid: { II: school(MEM, 'II', '2.2') },
+  // the sets of clasa I added with the fourth lot of mathematics (mem.ts MEM_SETS_I): the numbers up to 100 in words and in
+  // digits, I 1.1 „Scrierea, citirea și formarea numerelor până la 100”; the grid of 4 × 4, I 2.1 „Orientarea și mișcarea în
+  // spațiu în raport cu repere/direcții date…”; sides and vertices of the square, rectangle, triangle, circle, I 2.2
+  // „Recunoașterea unor figuri și corpuri geometrice în mediul apropiat și în reprezentări plane accesibile”
+  'place:4': { I: school(MEM, 'I', '1.1') },
+  'coord:4': { I: school(MEM, 'I', '2.1') },
+  'sides:2': { I: school(MEM, 'I', '2.2') },
   // patterns and regularities: I 3.1 „Rezolvarea de probleme prin observarea unor regularități din mediul
   // apropiat”; II 3.1 „Rezolvarea de probleme în cadrul unor investigații, prin observarea și generalizarea unor
   // modele sau regularități din mediul apropiat” (the rule written, the figures that grow)
@@ -685,7 +702,7 @@ const M2_CODES: Record<string, string[]> = {
   'p10:1': ['1.4'], 'p10:2': ['1.4'], 'p10:3': ['1.4'], 'p10:4': ['1.4'], 'p10:5': ['1.4'],
   'dc:1': ['1.4'], 'dc:2': ['1.4'], 'dc:3': ['1.4'], 'dc:4': ['1.4'],
   'proba:1': ['1.4'], 'proba:2': ['1.4', '1.5'],
-  'dtab:1': ['5.1'], 'dtab:2': ['5.1'],
+  'dtab:1': ['5.1'], 'dtab:2': ['5.1'], 'dtab:3': ['5.1'],
   // cub, cuboid, sferă (CP 2.2 „Identificarea … a unor corpuri geometrice (cub, cuboid, sferă) în obiecte…”); and the
   // cylinder, the faces (I 2.2 „Recunoașterea unor figuri și corpuri geometrice în mediul apropiat…”)
   'corp:1': ['2.2'], 'corp:2': ['2.2'],
@@ -745,6 +762,34 @@ const STI_CODES: Record<string, string[]> = {
 for (const item of stiItems()) {
   const level = stiSetLevel(item)!;
   const codes = STI_CODES[item].map((c) => school(MEM, level, c));
+  RULES[item] = { [level]: codes.length === 1 ? codes[0] : codes };
+}
+
+/**
+ * The fourth lot of mathematics sheets of clasa I–II (mate4-sets.ts, mate4-pages.ts): each set is written for one class and
+ * prints its codes only there, as the second lot (M2_CODES).
+ * - 0–31 with two digits, the chains, the pyramids, the machine, the column: I 1.4 „Efectuarea de adunări și scăderi, mental
+ *   și în scris, în concentrul 0-100…” (contents „Adunarea și scăderea în concentrul 0 – 31 / 0 – 100, fără și cu trecere peste
+ *   ordin”); the column of clasa a II-a: II 1.4.
+ * - The sentences in words: also I 1.6 „Utilizarea unor denumiri și simboluri matematice (termen, sumă, total, diferență…)”.
+ * - „Scrie numerele care…”: I 1.1 „Scrierea, citirea și formarea numerelor până la 100” and I 1.2 „Compararea numerelor…”.
+ * - The number line and the ordering: I 1.3 „Ordonarea numerelor în concentrul 0 -100, folosind poziționarea pe axa numerelor…”;
+ *   the jumps on the line are additions and subtractions (1.4); ordering compares (1.2).
+ */
+const M4_CODES: Record<string, string[]> = {
+  'o31:1': ['1.4'], 'o31:2': ['1.4'], 'o31:3': ['1.4'], 'o31:4': ['1.4'], 'o31:5': ['1.4'],
+  'enunt:1': ['1.4', '1.6'], 'enunt:2': ['1.4', '1.6'],
+  'scrie:1': ['1.1', '1.2'], 'scrie:2': ['1.1', '1.2'], 'scrie:3': ['1.1', '1.2'],
+  'axa:1': ['1.3', '1.4'], 'axa:2': ['1.3', '1.4'],
+  'ord:1': ['1.2', '1.3'], 'ord:2': ['1.2', '1.3'], 'ord:3': ['1.2', '1.3'],
+  'lant:1': ['1.4'], 'lant:2': ['1.4'],
+  'pir:1': ['1.4'], 'pir:2': ['1.4'],
+  'masina:1': ['1.4'], 'masina:2': ['1.4'],
+  'colv:1': ['1.4'], 'colv:2': ['1.4'], 'colv:3': ['1.4'],
+};
+for (const item of m4Items()) {
+  const level = m4SetLevel(item)!;
+  const codes = M4_CODES[item].map((c) => school(MEM, level, c));
   RULES[item] = { [level]: codes.length === 1 ? codes[0] : codes };
 }
 

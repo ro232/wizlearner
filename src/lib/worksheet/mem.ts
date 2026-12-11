@@ -12,6 +12,8 @@ import { times } from './mul-sign';
  * - "place:1–3"   Formează numărul (II 1.1): hundreds, tens and units drawn, numbers in digits and words;
  * - "coord:1–3"   Coordonate (II 2.1): a 5 × 5 grid, columns A–E, rows 1–5;
  * - "sides:1"     Laturi, vârfuri, axa de simetrie (II 2.2, plane shapes);
+ * - added with the fourth lot of mathematics, for clasa I: "place:4" the numbers up to 100 in words and in digits (I 1.1),
+ *   "coord:4" a 4 × 4 grid, columns A–D, rows 1–4 (I 2.1), "sides:2" sides and vertices, the shapes to colour (I 2.2);
  * - "solid:1"     Corpuri geometrice (II 2.2): cub, cuboid, cilindru, sferă, con;
  * - "regular:1–4" Modele și regularități (MEM 3.1): sets 1–2 clasa I, 3–4 clasa a II-a;
  * - "sort2:1–2"   Sortare după două criterii (I 5.1; II 5.1, the table);
@@ -32,9 +34,11 @@ import { times } from './mul-sign';
 
 export type MemKind = 'terms' | 'place' | 'coord' | 'sides' | 'solid' | 'regular' | 'sort2' | 'plan' | 'cause' | 'around' | 'pict' | 'more';
 export const MEM_KINDS: MemKind[] = ['terms', 'place', 'coord', 'sides', 'solid', 'regular', 'sort2', 'plan', 'cause', 'around', 'pict', 'more'];
-export const MEM_SETS: Record<MemKind, number> = { terms: 6, place: 3, coord: 3, sides: 1, solid: 1, regular: 4, sort2: 2, plan: 2, cause: 2, around: 1, pict: 2, more: 1 };
+export const MEM_SETS: Record<MemKind, number> = { terms: 6, place: 4, coord: 4, sides: 2, solid: 1, regular: 4, sort2: 2, plan: 2, cause: 2, around: 1, pict: 2, more: 1 };
 
-const MEM_ITEM = /^(terms:[1-6]|(place|coord):[1-3]|regular:[1-4]|(sort2|plan|cause|pict):[12]|(sides|solid|around|more):1)$/;
+const MEM_ITEM = /^(terms:[1-6]|(place|coord):[1-4]|regular:[1-4]|(sort2|plan|cause|pict|sides):[12]|(solid|around|more):1)$/;
+/** The sets of clasa I added with the fourth lot of mathematics (their own class, free as the first set of a class). */
+export const MEM_SETS_I = ['place:4', 'coord:4', 'sides:2'];
 
 export function isMemItem(item: string): boolean {
   return MEM_ITEM.test(item);
@@ -46,6 +50,7 @@ export function isFreeMemItem(item: string): boolean {
   const [kind, arg] = item.split(':');
   if (kind === 'terms') return ['1', '3', '5'].includes(arg);
   if (kind === 'regular') return ['1', '3'].includes(arg);
+  if (MEM_SETS_I.includes(item)) return true;
   return arg === '1';
 }
 
@@ -55,6 +60,7 @@ export function memSetLevel(item: string): 'CP' | 'I' | 'II' | null {
   const n = Number(arg);
   if (kind === 'terms') return n <= 2 ? 'CP' : n <= 4 ? 'I' : 'II';
   if (kind === 'regular') return n <= 2 ? 'I' : 'II';
+  if (MEM_SETS_I.includes(item)) return 'I';
   return null;
 }
 
@@ -317,11 +323,14 @@ export interface CoordSet {
   whereIs: number[];
   /** „Desenează un cerc în căsuța D2.”: empty cells. */
   draw: { what: string; col: number; row: number }[];
+  /** Columns and rows of the grid (clasa I: 4; unset: 5). */
+  size?: number;
 }
 
 export const cellName = (col: number, row: number) => `${COORD_COLS[col]}${row}`;
 
 export function coordSet(n: number, variant = currentVariant()): CoordSet {
+  if (n === 4) return coordSetI(variant);
   const rand = memSeed(vkey(`coord:${n}`, variant));
   const cells = Array.from({ length: 25 }, (_, i) => ({ col: i % 5, row: Math.floor(i / 5) + 1 }));
   const shuffle = <T,>(xs: T[]) => {
@@ -337,6 +346,95 @@ export function coordSet(n: number, variant = currentVariant()): CoordSet {
   const placed = pics.map(([picture, name], i) => ({ picture, name, ...spots[i] }));
   const draws = shuffle(COORD_DRAW).slice(0, 2).map((what, i) => ({ what, ...spots[7 + i] }));
   return { placed, whatIn: [0, 1, 2], whereIs: [3, 4, 5], draw: draws };
+}
+
+/** Clasa I (coord:4): a grid of 4 × 4, columns A–D, rows 1–4; six pictures, three to name, three to find, two to draw. */
+function coordSetI(variant: number): CoordSet {
+  const rand = memSeed(vkey('coord:4', variant));
+  const cells = Array.from({ length: 16 }, (_, i) => ({ col: i % 4, row: Math.floor(i / 4) + 1 }));
+  const spots = mixed(rand, cells);
+  const pics = mixed(rand, COORD_PICTURES).slice(0, 6);
+  const placed = pics.map(([picture, name], i) => ({ picture, name, ...spots[i] }));
+  const draws = mixed(rand, COORD_DRAW).slice(0, 2).map((what, i) => ({ what, ...spots[6 + i] }));
+  return { placed, whatIn: [0, 1, 2], whereIs: [3, 4, 5], draw: draws, size: 4 };
+}
+
+// ───────────────────────── Numerele în cuvinte (clasa I, place:4) ─────────────────────────
+
+export interface PlaceSetI {
+  /** Written in words: the child writes the digits. */
+  toDigits: number[];
+  /** Written in digits: the child writes the words. */
+  toWords: number[];
+}
+
+/**
+ * The numbers of „Numerele scrise cu litere” (clasa I, 0–100): in words, one of 11–19, a round ten, two of the other tens and
+ * units, one under 10 or 100 itself, and one more of 11–19 or with the units 1 or 2 („douăzeci și unu”, „… și doi”); in
+ * digits, a number of 11–19, a round ten and two others. No number twice on the sheet.
+ */
+export function placeSetI(variant = currentVariant()): PlaceSetI {
+  const rand = memSeed(vkey('place:4', variant));
+  const seen = new Set<number>();
+  const fresh = (make: () => number): number => {
+    for (;;) {
+      const v = make();
+      if (seen.has(v)) continue;
+      seen.add(v);
+      return v;
+    }
+  };
+  // the numbers of 20–99 of a list each with other tens
+  let tens = new Set<number>();
+  const tensFree = (make: () => number): number => {
+    for (;;) {
+      const v = make();
+      if (seen.has(v) || tens.has(Math.floor(v / 10))) continue;
+      seen.add(v);
+      tens.add(Math.floor(v / 10));
+      return v;
+    }
+  };
+  const teen = () => fresh(() => int(rand, 11, 19));
+  const round = () => tensFree(() => int(rand, 2, 9) * 10);
+  const other = () => tensFree(() => int(rand, 2, 9) * 10 + int(rand, 1, 9));
+  const tricky = () => tensFree(() => int(rand, 2, 9) * 10 + int(rand, 1, 2));
+  const toDigits = mixed(rand, [teen(), round(), other(), other(), rand() < 0.5 ? fresh(() => int(rand, 0, 9)) : fresh(() => 100), rand() < 0.5 ? teen() : tricky()]);
+  tens = new Set<number>();
+  const toWords = mixed(rand, [teen(), round(), other(), tricky()]);
+  return { toDigits, toWords };
+}
+
+// ───────────────────────── Laturi și vârfuri (clasa I, sides:2) ─────────────────────────
+
+/** A shape to colour by its vertices or its sides: the shape and how it is drawn. */
+export type ColourShape = { shape: 'triangle' | 'square' | 'rectangle' | 'circle' | 'right-triangle'; look: number };
+const COLOUR_SHAPES: ColourShape[] = [
+  { shape: 'triangle', look: 0 }, { shape: 'triangle', look: 1 }, { shape: 'right-triangle', look: 0 },
+  { shape: 'square', look: 0 }, { shape: 'square', look: 1 }, { shape: 'rectangle', look: 0 }, { shape: 'rectangle', look: 1 },
+  { shape: 'circle', look: 0 },
+];
+/** The vertices of a shape to colour (a right triangle has 3, as any triangle). */
+export const shapeVertices = (s: ColourShape['shape']) => (s === 'circle' ? 0 : s === 'triangle' || s === 'right-triangle' ? 3 : 4);
+
+export interface SidesSetI { rows: typeof SIDES_ROWS; colour: ColourShape[] }
+
+/**
+ * Clasa I: five shapes to count the sides and vertices of (every kind among them, the first never the circle) and ten shapes
+ * to colour — red the ones with 3 vertices, blue the ones with 4 sides — at least three of each, one or two circles (neither).
+ */
+export function sidesSetI(variant = currentVariant()): SidesSetI {
+  const rand = memSeed(vkey('sides:2', variant));
+  const one = (shape: string) => pick(rand, SIDES_POOL.filter((r) => r.shape === shape));
+  let rows = [one('triangle'), one('rectangle'), one('square'), one('circle')];
+  rows.push(pick(rand, SIDES_POOL.filter((r) => r.shape !== 'circle' && !rows.includes(r))));
+  do rows = mixed(rand, rows); while (rows[0].shape === 'circle');
+  for (;;) {
+    const colour = Array.from({ length: 10 }, () => pick(rand, COLOUR_SHAPES));
+    const three = colour.filter((c) => shapeVertices(c.shape) === 3).length;
+    const four = colour.filter((c) => shapeVertices(c.shape) === 4).length;
+    if (three >= 3 && four >= 3 && 10 - three - four >= 1 && 10 - three - four <= 2) return { rows, colour };
+  }
 }
 
 // ───────────────────────── Laturi și vârfuri; corpuri (clasa a II-a) ─────────────────────────

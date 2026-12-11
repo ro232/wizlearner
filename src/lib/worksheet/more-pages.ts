@@ -48,7 +48,7 @@ const SET_NAMES: Record<Exclude<MoreKind, 'errl'>, string[]> = {
   kids: ['0–10', '0–20', '0–100', '0–100, grupe egale'],
   kidw: ['0–10', '0–20', '0–100', '0–100, grupe egale'],
   par: ['perechi', 'șiruri până la 20', 'pare 1–10', 'pare 1–20', 'sortează până la 20', 'șiruri până la 100', 'pare 1–100', 'sortează până la 100'],
-  cmps: ['sumă și număr, 0–10', 'sumă și număr, 0–20', 'sumă și număr, 0–100', 'două sume, 0–100', 'două sume, 0–1000'],
+  cmps: ['sumă și număr, 0–10', 'sumă și număr, 0–20', 'sumă și număr, 0–100', 'două sume, 0–100', 'două sume, 0–1000', 'două sume, 0–20', 'două sume, 0–100'],
 };
 
 export { moreItems };

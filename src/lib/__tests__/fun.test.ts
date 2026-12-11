@@ -30,7 +30,8 @@ const ITEMS = funItems();
 
 describe('the items', () => {
   it('are activities with a label, and the store keeps exactly these', () => {
-    expect(ITEMS).toHaveLength(FUN_KINDS.length * FUN_SETS);
+    // and „Calculează și colorează” of clasa I (colsum:7–8, the fourth lot of mathematics)
+    expect(ITEMS).toHaveLength(FUN_KINDS.length * FUN_SETS + 2);
     for (const i of ITEMS) {
       expect(isFunItem(i), i).toBe(true);
       expect(isActivityItem(i), i).toBe(true);
@@ -88,7 +89,7 @@ describe('the items', () => {
   });
 
   it('free plan: set 1 of each; the rest in the paid plan', () => {
-    expect(ITEMS.filter((i) => isItemAllowed(i, 'games', 'free'))).toEqual(FUN_KINDS.map((k) => `${k}:1`));
+    expect(ITEMS.filter((i) => isItemAllowed(i, 'games', 'free'))).toEqual([...FUN_KINDS.map((k) => `${k}:1`), 'colsum:7']);
     for (const i of ITEMS) expect(isItemAllowed(i, 'games', 'full')).toBe(true);
     expect(hasContent(games(['maze:2', 'diff:6']), 'free')).toBe(false);
     expect(buildWorksheetPages(games(['color:1', 'color:2', 'maze:1', 'maze:3']), 'free')).toHaveLength(2);
