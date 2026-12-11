@@ -57,7 +57,7 @@ const TWINS: Record<string, string[]> = { a: ['ă', 'â'], ă: ['a', 'â'], â: 
  * Is the letter `l` (small) heard as itself at position `k` of `word`? Not in a group (the c, g, e, i, h of ce, chi …),
  * not in a diphthong (ea, oa, ie …), not as the short i at the end of a word (arici).
  */
-function heardAt(word: string, k: number, l: string): boolean {
+export function heardAt(word: string, k: number, l: string): boolean {
   const ch = [...word];
   if (ch[k] !== l) return false;
   const prev = ch[k - 1] ?? '';

@@ -162,7 +162,7 @@ function line(p: Pt[]): Subpath {
 }
 
 /** Shapes and strokes in picture units → ops in mm. */
-function drawn(shapes: (Shape | Stroke)[], ox: number, oy: number, s: number): DrawOp[] {
+export function drawn(shapes: (Shape | Stroke)[], ox: number, oy: number, s: number): DrawOp[] {
   const at = (p: Pt) => ({ x: ox + p.x * s, y: oy + p.y * s });
   return shapes.map((sh) =>
     'fill' in sh

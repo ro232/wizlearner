@@ -21,7 +21,9 @@ import { currentVariant, vkey } from './variant';
  * - "color:1–6"   Colorează după cod — a drawing in regions, each with its number (1–5), and the
  *                 legend with the colour's swatch AND its name (the print may be black and white);
  * - "colsum:1–6"  Calculează și colorează — the same drawings, an addition or subtraction (result 1–5,
- *                 second number 1–5) in each region instead of the number (clasa pregătitoare);
+ *                 second number 1–5) in each region instead of the number (clasa pregătitoare); "colsum:7–8" the
+ *                 same for clasa I, results up to 20 and up to 100, the results in the legend (the fourth lot of
+ *                 mathematics: the drawing changes with the variant);
  * - "maze:1–6"    Labirint — a perfect maze (one path only) in 6 × 6, 9 × 9 or 12 × 12 cells, from the
  *                 picture above the entrance to the picture under the exit;
  * - "diff:1–6"    Găsește diferențele — one scene twice, the second with 3–5 differences (a picture
@@ -52,13 +54,18 @@ const SET_NUMBERS = Array.from({ length: FUN_SETS }, (_, i) => String(i + 1));
 
 /** Every item, in picker order. */
 export function funItems(): string[] {
-  return FUN_KINDS.flatMap((k) => SET_NUMBERS.map((n) => `${k}:${n}`));
+  return [...FUN_KINDS.flatMap((k) => SET_NUMBERS.map((n) => `${k}:${n}`)), ...COLSUM_I];
 }
+
+/** „Calculează și colorează” of clasa I: results up to 20, up to 100. */
+const COLSUM_I = ['colsum:7', 'colsum:8'];
+const colsumMax = (n: number) => (n === 7 ? 20 : 100);
 
 /** The short name of a set, for its button in the picker. */
 export function funShortLabel(item: string): string {
   const [kind, arg] = item.split(':') as [FunKind, string];
   const i = Number(arg) - 1;
+  if (COLSUM_I.includes(item)) return `clasa I, rezultate până la ${colsumMax(i + 1)}`;
   if (kind === 'color' || kind === 'colsum') return COLOUR_PICTURES[i]?.short ?? arg;
   if (kind === 'maze') return MAZE_SETS[i]?.short ?? arg;
   if (kind === 'diff') return SCENES[i]?.short ?? arg;
@@ -334,6 +341,111 @@ function colourKey(n: number, sums: boolean, variant: number): string[] {
     const names = [...new Set(pic.regions.filter((r) => r.code === code).map((r) => r.name))];
     const exercises = [...new Set(pic.regions.map((r, k) => (r.code === code ? texts[k] : '')).filter(Boolean))];
     return `${code} – ${COLOUR_NAMES[key]}: ${names.join(', ')}${sums ? ` (${exercises.join(', ')})` : ''}`;
+  });
+}
+
+// ───────────────────────── „Calculează și colorează”, clasa I ─────────────────────────
+
+export interface ColourSheetI {
+  pic: ColourPicture;
+  /** The result of each colour of the legend (in the order of the palette), increasing. */
+  values: number[];
+  /** The exercise of each region („12+5”, „47−23”), its result the value of the region's colour. */
+  sums: string[];
+}
+
+/**
+ * Clasa I (colsum:7 up to 20, colsum:8 up to 100): the drawing goes round the six drawings with the variant, its colours under
+ * other numbers; the legend gives a result for each colour (different results, in increasing order), each region an addition
+ * or a subtraction with that result, every number within the range, never a negative one.
+ */
+export function colourSheetI(n: number, variant = currentVariant()): ColourSheetI {
+  const max = colsumMax(n);
+  const rand = rng(seedOf(vkey(`colsum:${n}`, variant)));
+  const at = ((variant - 1) % FUN_SETS) + 1;
+  const pic = colourPicture(at, variant);
+  const pool = Array.from({ length: max === 20 ? 15 : 80 }, (_, i) => (max === 20 ? 6 : 20) + i);
+  const values = shuffle(pool, rand).slice(0, pic.palette.length).sort((a, b) => a - b);
+  const sums = pic.regions.map((r) => {
+    const v = values[r.code - 1];
+    for (;;) {
+      if (rand() < 0.5) {
+        // a + b = v, both at least 2 (up to 100: the second of two digits two times in three)
+        const b = max === 20 ? 2 + Math.floor(rand() * (v - 3)) : rand() < 0.67 && v >= 22 ? 10 + Math.floor(rand() * (v - 20)) : 2 + Math.floor(rand() * 8);
+        if (b >= 2 && v - b >= 2) return `${v - b}+${b}`;
+      } else {
+        // a − b = v, a at most the range
+        const room = max - v;
+        if (room < 2) continue;
+        const b = max === 20 ? 2 + Math.floor(rand() * Math.min(8, room - 1)) : rand() < 0.67 && room >= 10 ? 10 + Math.floor(rand() * (room - 9)) : 2 + Math.floor(rand() * Math.min(8, room - 1));
+        if (b >= 2 && v + b <= max) return `${v + b}−${b}`;
+      }
+    }
+  });
+  return { pic, values, sums };
+}
+
+const SUM_SIZE_I = 3.6;
+
+/** Where the drawing and the exercises go, as colourLayout (`top`: the top of the activity area). */
+export function colourLayoutI(n: number, top: number, variant = currentVariant()): ColourLayout & { sheet: ColourSheetI } {
+  const sheet = colourSheetI(n, variant);
+  const { pic } = sheet;
+  const roomH = BOTTOM - LEGEND_H - 6 - top;
+  const scale = Math.min((W - 2 * M) / pic.w, roomH / pic.h);
+  const ox = (W - pic.w * scale) / 2;
+  const oy = top + (roomH - pic.h * scale) / 2;
+  const widest = colsumMax(n) === 20 ? '18−9' : '88−36';
+  const hw = (textWidthMm(widest, SUM_SIZE_I) * 0.62 + LABEL_PAD) / scale;
+  const hh = (SUM_SIZE_I * 0.38 + LABEL_PAD) / scale;
+  const labels = pic.regions.map((_, k) => {
+    const at = placeLabel(pic, k, hw, hh);
+    return { text: sheet.sums[k], x: ox + at.x * scale, y: oy + at.y * scale, size: SUM_SIZE_I, fit: at.fit };
+  });
+  return { pic, scale, ox, oy, labels, sheet };
+}
+
+function colourPageI(config: WorksheetConfig, n: number, tier: Tier): PageOps {
+  const ops: DrawOp[] = [];
+  const lay = colourLayoutI(n, 0);
+  const { pic, values } = lay.sheet;
+  const top = frame(ops, config, `${FUN_KIND_TITLES.colsum}: ${pic.title}`, 'Calculează, apoi colorează fiecare parte cu culoarea rezultatului.', `Rezultatele (până la ${colsumMax(n)}) și culorile lor sunt jos, în chenar.`);
+  const placed = colourLayoutI(n, top + 2);
+  const at = (p: Pt) => ({ x: placed.ox + p.x * placed.scale, y: placed.oy + p.y * placed.scale });
+  for (const r of pic.regions) ops.push({ t: 'polygon', points: r.pts.map(at), fill: PAPER, stroke: INK, strokeWidth: OUTLINE * placed.scale });
+  for (const d of pic.decor) {
+    if (d.t === 'dot') ops.push({ t: 'circle', cx: at(d).x, cy: at(d).y, r: d.r * placed.scale, fill: INK });
+    else ops.push({ t: 'path', subpaths: [{ start: at(d.pts[0]), segs: d.pts.slice(1).map((p) => ({ kind: 'L' as const, p: at(p) })) }], stroke: INK, strokeWidth: (d.w ?? DECOR) * placed.scale, cap: 'round' });
+  }
+  for (const l of placed.labels) ops.push({ t: 'text', x: l.x, y: l.y + l.size * 0.36, text: l.text, size: l.size, fill: '#334155', weight: 'bold', align: 'center' });
+  // the legend: the result, the swatch, the colour's name
+  const ly = BOTTOM - LEGEND_H;
+  ops.push({ t: 'rect', x: M, y: ly, w: W - 2 * M, h: LEGEND_H, rx: 4, fill: SOFT, stroke: CELL_STROKE, strokeWidth: 0.6 });
+  const cw = (W - 2 * M) / pic.palette.length;
+  const numW = textWidthMm(String(values[values.length - 1]), 5.6);
+  const nameSize = Math.min(...pic.palette.map((key) => fitSize(COLOUR_NAMES[key], 4.2, cw - 15 - numW)));
+  pic.palette.forEach((key, i) => {
+    const x = M + i * cw;
+    const cy = ly + LEGEND_H / 2;
+    const name = COLOUR_NAMES[key];
+    const block = numW + 1.5 + 10 + 2 + textWidthMm(name, nameSize);
+    const bx = x + (cw - block) / 2;
+    ops.push({ t: 'text', x: bx + numW / 2, y: cy + 2, text: String(values[i]), size: 5.6, fill: INK, weight: 'bold', align: 'center' });
+    ops.push({ t: 'rect', x: bx + numW + 1.5, y: cy - 4.5, w: 10, h: 9, rx: 2, fill: COLOUR_FILLS[key], stroke: INK, strokeWidth: 0.4 });
+    ops.push({ t: 'text', x: bx + numW + 13.5, y: cy + nameSize * 0.36, text: name, size: nameSize, fill: INK, weight: 'bold' });
+  });
+  footer(ops, tier);
+  return { width: W, height: H, ops };
+}
+
+/** The answers of clasa I: the result and the colour, the parts and their exercises. */
+function colourKeyI(n: number, variant: number): string[] {
+  const { pic, values, sums } = colourSheetI(n, variant);
+  return pic.palette.map((key, i) => {
+    const code = i + 1;
+    const names = [...new Set(pic.regions.filter((r) => r.code === code).map((r) => r.name))];
+    const exercises = [...new Set(pic.regions.map((r, k) => (r.code === code ? sums[k] : '')).filter(Boolean))];
+    return `${values[i]} – ${COLOUR_NAMES[key]}: ${names.join(', ')} (${exercises.join(', ')})`;
   });
 }
 
@@ -905,6 +1017,7 @@ export function funKeySection(item: string, variant = currentVariant()): KeySect
   switch (kind) {
     case 'color':
     case 'colsum':
+      if (n > FUN_SETS) return { title, entries: colourKeyI(n, variant), perLine: 1 };
       return { title, entries: colourKey(n, kind === 'colsum', variant), perLine: 1 };
     case 'maze':
       return { title, entries: ['Drumul corect este desenat la sfârșitul paginii de răspunsuri.'], perLine: 1 };
@@ -942,6 +1055,7 @@ export function buildFunPage(config: WorksheetConfig, item: string, tier: Tier):
   if (!isFunItem(item)) return null;
   const [kind, arg] = item.split(':') as [FunKind, string];
   const n = Number(arg);
+  if (kind === 'colsum' && n > FUN_SETS) return colourPageI(config, n, tier);
   if (kind === 'color' || kind === 'colsum') return colourPage(config, n, kind === 'colsum', tier);
   if (kind === 'maze') return mazePage(config, n, tier);
   if (kind === 'diff') return diffPage(config, n, tier);

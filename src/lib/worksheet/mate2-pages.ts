@@ -472,7 +472,8 @@ function layTask(task: M2Task, lv: M2Level, w: number, room: number): Laid {
       });
     }
     case 'bars': {
-      const unit = 5.2;
+      // clasa I (cells): bigger squares, a square for each unit in the bars to colour
+      const unit = task.cells ? 7.5 : 5.2;
       const chartH = task.max * unit;
       const tableW = 64;
       const rowH = 12;
@@ -510,7 +511,9 @@ function layTask(task: M2Task, lv: M2Level, w: number, room: number): Laid {
         task.kinds.forEach((k, i) => {
           const cx = gx + slot * (i + 0.5);
           if (!task.inTable[i]) ops.push({ t: 'rect', x: cx - bw / 2, y: base - k.count * unit, w: bw, h: k.count * unit, fill: BAR_FILL, stroke: INK, strokeWidth: 0.5 });
+          else if (task.cells) for (let v = 0; v < task.max; v++) ops.push({ t: 'rect', x: cx - bw / 2, y: base - (v + 1) * unit, w: bw, h: unit, stroke: LIGHT, strokeWidth: 0.35 });
           else ops.push({ t: 'rect', x: cx - bw / 2, y: base - task.max * unit, w: bw, h: task.max * unit, stroke: LIGHT, strokeWidth: 0.25 });
+          if (!task.inTable[i] && task.cells) for (let v = 1; v < k.count; v++) ops.push({ t: 'line', x1: cx - bw / 2, y1: base - v * unit, x2: cx + bw / 2, y2: base - v * unit, stroke: INK, strokeWidth: 0.3 });
           ops.push(...iconOps(k.icon, cx, base + 5, 6.5));
           ops.push({ t: 'text', x: cx, y: base + 13, text: k.name, size: fitSize(k.name, 3.8, slot - 1), fill: INK, align: 'center' });
         });

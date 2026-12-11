@@ -30,7 +30,8 @@ const LEVELS = ['CP', 'I', 'II'] as const;
 
 describe('the items', () => {
   it('every item is known everywhere: the menu store, the page builder, the variants, the labels', () => {
-    expect(ITEMS.length).toBe(6 + ERR_LETTERS.length * 2 + 4 + 4 + 8 + 5);
+    // cmps:6–7 (two sums of clasa I) came with the fourth lot of mathematics
+    expect(ITEMS.length).toBe(6 + ERR_LETTERS.length * 2 + 4 + 4 + 8 + 7);
     expect(new Set(ITEMS).size).toBe(ITEMS.length);
     for (const i of ITEMS) {
       expect(isMoreItem(i), i).toBe(true);
@@ -40,7 +41,7 @@ describe('the items', () => {
       expect(activityLabel(i)).toBe(moreLabel(i));
       expect(moreShortLabel(i).length, i).toBeLessThanOrEqual(26);
     }
-    for (const no of ['err:7', 'err:0', 'errl:t:K', 'errl:x:M', 'errl:t:m', 'kids:5', 'kidw:9', 'par:9', 'cmps:6', 'par:', 'cmps']) {
+    for (const no of ['err:7', 'err:0', 'errl:t:K', 'errl:x:M', 'errl:t:m', 'kids:5', 'kidw:9', 'par:9', 'cmps:8', 'par:', 'cmps']) {
       expect(isMoreItem(no), no).toBe(false);
       expect(itemFitsCategory(no, 'games'), no).toBe(false);
     }

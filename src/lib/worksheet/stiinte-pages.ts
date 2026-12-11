@@ -7,6 +7,7 @@ import { currentVariant, vkey } from './variant';
 import { isStiItem, stiItems, stiParts, stiSetLevel, type StiKind, type StiLevel } from './stiinte-sets';
 import * as D from './stiinte-data';
 import type { Ask, Fact, Judged, Named, Pair, ReliefForm } from './stiinte-data';
+import { PLANT, drawn } from './explore-pages';
 import { LIGHTS, circuitOps, landscapeOps, magnetOps, picOps, reliefOps, skeletonOps, type Circuit, type CircuitKind, type Landscape, type Pole } from './stiinte-draw';
 
 export { isStiItem, stiItems };
@@ -53,7 +54,9 @@ export type StiTask =
 export type Scene =
   | { k: 'land'; land: Landscape; marks: ReliefForm[] }
   | { k: 'skeleton'; marks: D.Bone[]; right: boolean }
-  | { k: 'circuit'; circuit: Circuit; marks: ('battery' | 'bulb' | 'wire' | 'switch')[] };
+  | { k: 'circuit'; circuit: Circuit; marks: ('battery' | 'bulb' | 'wire' | 'switch')[] }
+  /** The plant of „Părțile plantei” (explore-pages.ts PLANT), the parts numbered by their words there (FLOARE, FRUCT …). */
+  | { k: 'plant'; marks: string[] };
 
 export interface StiSheet { item: string; title: string; instruction: string; help: string; note: string; tasks: StiTask[] }
 
@@ -860,7 +863,7 @@ function layTask(task: StiTask, w: number): Laid {
     }
     case 'label': {
       const s = task.scene;
-      const sceneH = s.k === 'land' ? 58 : s.k === 'skeleton' ? 86 : 50;
+      const sceneH = s.k === 'land' ? 58 : s.k === 'skeleton' ? 86 : s.k === 'plant' ? 80 : 50;
       const bankH = 7;
       const lineH = 10;
       const n = task.answer.length;
@@ -911,6 +914,20 @@ function layTask(task: StiTask, w: number): Laid {
             });
             const lx = s.right ? x : x + 95;
             lines(lx, top + 6, w - 95, 1);
+          } else if (s.k === 'plant') {
+            // the plant on the left, each number beyond the side of its part, with a short line to it
+            const scale = (sceneH - 2) / PLANT.h;
+            const ox = x + 34 - PLANT.x0 * scale;
+            ops.push(...drawn(PLANT.shapes, ox, top + 1, scale));
+            s.marks.forEach((word, k) => {
+              const target = PLANT.targets.find((t) => t.word === word)!;
+              const p = { x: ox + target.at[0].x * scale, y: top + 1 + target.at[0].y * scale };
+              const nx = target.side === 'left' ? x + 6 : x + 34 + PLANT.w * scale + 6;
+              ops.push({ t: 'line', x1: p.x, y1: p.y, x2: nx + (target.side === 'left' ? 3 : -3), y2: p.y, stroke: INK, strokeWidth: 0.35 });
+              ops.push({ t: 'circle', cx: p.x, cy: p.y, r: 0.8, fill: INK });
+              num(k, { x: nx, y: p.y });
+            });
+            lines(x + 100, top + 6, w - 100, 1);
           } else {
             const cw = 96;
             const cx0 = x;

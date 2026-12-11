@@ -32,6 +32,8 @@ import { ortItems, ortShortLabel } from '@/lib/worksheet/orto-pages';
 import { m2Items, m2ShortLabel } from '@/lib/worksheet/mate2-pages';
 import { litruItems, litruShortLabel } from '@/lib/worksheet/litru-pages';
 import { STI_GROUPS, stiItems, stiShortLabel } from '@/lib/worksheet/stiinte-pages';
+import { CLS1_GROUPS, cls1Items, cls1ShortLabel } from '@/lib/worksheet/cls1-pages';
+import { m4Items, m4ShortLabel } from '@/lib/worksheet/mate4-pages';
 import { ProblemNamesField } from './problem-names-field';
 import { LIT_GROUP_TITLES, litItems, litShortLabel } from '@/lib/worksheet/lit-pages';
 import { LiteracyFields } from './literacy-fields';
@@ -103,6 +105,7 @@ const GAME_SECTIONS: { id: string; title: string; hint: string }[] = [
   { id: 'arte', title: 'Arte, dezvoltare personală, engleză', hint: 'simetrie, emoții, igienă, meserii' },
   { id: 'comunicare', title: 'Comunicare', hint: 'povestea, semne, mesaje, ascultare' },
   { id: 'descompuneri', title: 'Descompuneri, calcul și date', hint: 'casa numerelor, trecerea peste 10, proba' },
+  { id: 'calcul', title: 'Numere și calcul, clasa I', hint: 'axa numerelor, piramide, în coloană, 0–31' },
   { id: 'mem', title: 'Matematică și explorare', hint: 'grădiniță – clasa a II-a' },
   { id: 'en2', title: 'Evaluarea Națională, clasa a II-a', hint: 'teste de antrenament, cu barem' },
   { id: 'r34', title: 'Limba română, clasa a III-a și a IV-a', hint: 'lectură, ortografie, compunere' },
@@ -256,7 +259,9 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
       case 'prewrite':
         return [...PATTERN_IDS];
       case 'games':
-        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items(), ...sirItems(), ...ortItems(), ...m2Items(), ...litruItems(), ...stiItems()];
+        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items(), ...sirItems(), ...ortItems(), ...m2Items(), ...litruItems(), ...stiItems(), ...m4Items(),
+          // ── lot 4, clasa I (cls1-pages.ts)
+          ...cls1Items()];
       default:
         return [];
     }
@@ -444,6 +449,8 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
               ] as const).map(([title, text, kinds]) => ({ sec: 'mediu', title: `Explorarea mediului: ${title}`, text, items: allItems.filter((i) => kinds.some((k) => i.startsWith(k))), cols: 'grid-cols-2 sm:grid-cols-3', show: exploreShortLabel, fold: true })),
               // the science sheets of CP–II (stiinte-pages.ts): forces, magnets, electricity, sounds, relief, health, skeleton
               ...STI_GROUPS.map(({ title, text, kinds }) => ({ sec: 'mediu', title: `Explorarea mediului: ${title}`, text, items: allItems.filter((i) => kinds.some((k) => i.startsWith(`${k}:`))), cols: 'grid-cols-1 sm:grid-cols-2', show: stiShortLabel, fold: true, tall: true })),
+              // ── lot 4: the clasa I sheets (cls1-pages.ts): the sound in the word, syllables, words, the sentence, messages, plants, day and night
+              ...CLS1_GROUPS.map(({ sec, title, text, kinds, fold }) => ({ sec, title, text, items: allItems.filter((i) => kinds.some((k) => i.startsWith(`${k}:`))), cols: fold ? 'grid-cols-6 sm:grid-cols-8' : 'grid-cols-1 sm:grid-cols-2', show: cls1ShortLabel, fold: true, tall: !fold })),
               // Arte vizuale și abilități practice, Dezvoltare personală, limba engleză (subjects-pages.ts)
               ...([
                 ['Arte vizuale', 'sym', 'Jumătate de desen pe pătrățele, cealaltă jumătate de colorat ca în oglindă; desenul complet, pe pagina de răspunsuri.'],
@@ -489,7 +496,7 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
                 ['kids', 'Probleme cu numele copiilor', 'Probleme de adunare și scădere (la clasa a II-a și grupe egale) cu numele copiilor scrise mai jos.'],
                 ['kidw', 'Săptămâna lui…', 'O problemă pe zi, de luni până vineri, cu primul copil (sau primii doi) din listă: „O săptămână cu Tudor”.'],
                 ['par', 'Pare și impare', 'Perechi (clasa pregătitoare), șiruri din doi în doi, numere pare de încercuit, numere de sortat.'],
-                ['cmps', 'Compară o sumă', 'Calculează, apoi pune semnul: 3 + 4 ☐ 6; la clasa a II-a, două sume.'],
+                ['cmps', 'Compară o sumă', 'Calculează, apoi pune semnul: 3 + 4 ☐ 6; două sume: 5 + 4 ☐ 3 + 7 (clasa I, până la 20 și 100; clasa a II-a).'],
               ] as const).map(([kind, title, text]) => ({ sec: 'mem', title: `Matematică și explorare: ${title.toLocaleLowerCase('ro')}`, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: moreShortLabel })),
               // „Socotim cu imagini” (the sets, and one theme chosen for the page), „Compară grupurile”, „Careul de litere”, „Sudoku” (fise2-pages.ts)
               { sec: 'mem', title: 'Matematică și explorare: socotim cu imagini', text: 'Scene cu imagini: unele se taie, se sparg, se sting sau pleacă (scădere), altele mai vin (adunare). Grădiniță: doar rezultatul; CP: operația, până la 10; clasa I: și semnul, până la 20.', items: allItems.filter((i) => i.startsWith('soc:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel },
@@ -506,8 +513,18 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
               { sec: 'descompuneri', title: 'Trecerea peste 10', text: '4 + 8 = 4 + 6 + 2 = 10 + 2 = 12 și 14 − 7 = 14 − 4 − 3 = 10 − 3 = 7, cu ramurile sub al doilea număr; cu buline în cadrane de 10 (clasa pregătitoare).', items: allItems.filter((i) => i.startsWith('p10:')), cols: 'grid-cols-2 sm:grid-cols-3', show: m2ShortLabel, tall: true },
               { sec: 'descompuneri', title: 'Adunarea și scăderea prin descompunere', text: '38 + 5 = 38 + 2 + 3 = 40 + 3 (clasa I); 36 + 27 = 36 + 20 + 7 = 56 + 7 = 63, 63 − 28 = 63 − 20 − 8 = 43 − 8 = 35 (clasa a II-a).', items: allItems.filter((i) => i.startsWith('dc:')), cols: 'grid-cols-2', show: m2ShortLabel, tall: true },
               { sec: 'descompuneri', title: 'Proba operațiilor', text: 'Proba adunării prin scădere și a scăderii prin adunare (clasa I); și proba înmulțirii și a împărțirii (clasa a II-a); adevărat sau fals.', items: allItems.filter((i) => i.startsWith('proba:')), cols: 'grid-cols-2', show: m2ShortLabel, tall: true },
-              { sec: 'descompuneri', title: 'Date: tabele și diagrame cu bare', text: 'Numără imaginile și completează tabelul cu liniuțe (clasa I); tabelul după diagramă și diagrama după tabel (clasa a II-a).', items: allItems.filter((i) => i.startsWith('dtab:')), cols: 'grid-cols-2', show: m2ShortLabel, tall: true },
+              { sec: 'descompuneri', title: 'Date: tabele și diagrame cu bare', text: 'Numără imaginile și completează tabelul cu liniuțe; diagrama cu bare până la 8 (clasa I); tabelul după diagramă și diagrama după tabel (clasa a II-a).', items: allItems.filter((i) => i.startsWith('dtab:')), cols: 'grid-cols-2', show: m2ShortLabel, tall: true },
               { sec: 'descompuneri', title: 'Corpuri geometrice în jurul nostru', text: 'Cub, cuboid, sferă (clasa pregătitoare); și cilindrul, câte fețe au (clasa I): încercuiește lucrurile cu aceeași formă.', items: allItems.filter((i) => i.startsWith('corp:')), cols: 'grid-cols-2', show: m2ShortLabel, tall: true },
+              // the fourth lot of mathematics of clasa I–II (mate4-pages.ts): 0–31, words, the number line, order, chains, pyramids, columns
+              { sec: 'calcul', title: 'Adunări și scăderi 0–31 cu două cifre', text: '12 + 15, 28 − 13 fără trecere peste ordin; 16 + 15, 31 − 17, 23 − 7 cu trecere; și amestecate (clasa I).', items: allItems.filter((i) => i.startsWith('o31:')), cols: 'grid-cols-2 sm:grid-cols-3', show: m4ShortLabel, tall: true },
+              { sec: 'calcul', title: 'Enunțuri matematice', text: '„Află suma numerelor 12 și 5”, „Cu cât este mai mare 15 decât 9?”, „Mărește numărul 13 cu 4”: copilul scrie operația și rezultatul.', items: allItems.filter((i) => i.startsWith('enunt:')), cols: 'grid-cols-2', show: m4ShortLabel, tall: true },
+              { sec: 'calcul', title: 'Scrie numerele care…', text: 'De la… la…, cuprinse între, pare sau impare, cu cifra zecilor sau a unităților dată (până la 20, 31, 100).', items: allItems.filter((i) => i.startsWith('scrie:')), cols: 'grid-cols-2 sm:grid-cols-3', show: m4ShortLabel, tall: true },
+              { sec: 'calcul', title: 'Axa numerelor', text: 'Numere lipsă pe axă, sărituri de +n și −n de scris ca operație, numărul arătat de fiecare literă.', items: allItems.filter((i) => i.startsWith('axa:')), cols: 'grid-cols-2', show: m4ShortLabel, tall: true },
+              { sec: 'calcul', title: 'Ordonează numerele', text: 'Crescător și descrescător, cu < și >: până la 20, 31 și 100 (47 și 74, 63 și 68).', items: allItems.filter((i) => i.startsWith('ord:')), cols: 'grid-cols-2 sm:grid-cols-3', show: m4ShortLabel, tall: true },
+              { sec: 'calcul', title: 'Lanțul operațiilor', text: 'Pornești de la un număr și faci pe rând + 3, − 5, + 8…, scriind fiecare rezultat.', items: allItems.filter((i) => i.startsWith('lant:')), cols: 'grid-cols-2', show: m4ShortLabel, tall: true },
+              { sec: 'calcul', title: 'Piramida numerelor', text: 'Fiecare cărămidă este suma celor două de sub ea; și cărămizi de jos de aflat prin scădere.', items: allItems.filter((i) => i.startsWith('pir:')), cols: 'grid-cols-2', show: m4ShortLabel, tall: true },
+              { sec: 'calcul', title: 'Mașina de adunat și de scăzut', text: 'Regula „+ 4” sau „− 10”: ce iese, ce a intrat; și regula de găsit.', items: allItems.filter((i) => i.startsWith('masina:')), cols: 'grid-cols-2', show: m4ShortLabel, tall: true },
+              { sec: 'calcul', title: 'Adunări și scăderi în coloană', text: 'Pe pătrățele, unitățile sub unități: fără și cu trecere peste ordin (clasa I); cu cifra lipsă (clasa a II-a).', items: allItems.filter((i) => i.startsWith('colv:')), cols: 'grid-cols-2 sm:grid-cols-3', show: m4ShortLabel, tall: true },
               // spelling, punctuation, the alphabet and vocabulary of CP–II (orto-pages.ts), as the programme lists them
               { sec: 'ortografie', title: 'Ortografie: majuscula și semnele de punctuație', text: 'Litera mare la început de propoziție și la nume; punctul, semnul întrebării, linia de dialog (clasa I); semnul exclamării, virgula, două puncte (clasa a II-a).', items: ['scr:1', 'scr:2', 'scr:9'], cols: 'grid-cols-1 sm:grid-cols-3', show: ortShortLabel, tall: true },
               { sec: 'ortografie', title: 'Ortografie: reguli de scriere (clasa a II-a)', text: 'Câte o regulă pe fișă: completează, alege forma corectă, corectează greșeala.', items: ['scr:3', 'scr:4', 'scr:5', 'scr:6', 'scr:7', 'scr:8'], cols: 'grid-cols-2 sm:grid-cols-3', show: ortShortLabel, tall: true },

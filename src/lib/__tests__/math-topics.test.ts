@@ -556,7 +556,7 @@ describe('curriculum codes of the topics', () => {
     groups: { CP: ['1.5'], I: ['1.5'], II: ['1.5'] },
     mul: { II: ['1.5'] }, div: { II: ['1.5'] }, mulmiss: { II: ['1.5'] }, tables: { II: ['1.5'] },
     clock: { I: ['6.2'], II: ['6.2'] }, clockdraw: { I: ['6.2'], II: ['6.2'] },
-    week: { CP: ['6.2'], I: ['6.2'], II: ['6.2'] }, months: { I: ['6.2'], II: ['6.2'] }, calmonth: { II: ['6.2'] },
+    week: { CP: ['6.2'], I: ['6.2'], II: ['6.2'] }, months: { I: ['6.2'], II: ['6.2'] }, calmonth: { I: ['6.2'], II: ['6.2'] },
     length: { presc: ['E.2.2', 'E.2.4'], CP: ['6.1'], I: ['6.1'], II: ['6.1'] }, mass: { presc: ['E.2.2'], II: ['6.4'] },
     ruler: { I: ['6.4'], II: ['6.4'] }, units: { II: ['6.4'] }, frac: {}, figures: { presc: ['E.2.2'], CP: ['2.2'], I: ['2.2'] },
   };

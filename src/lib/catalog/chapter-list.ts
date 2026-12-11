@@ -96,6 +96,12 @@ const CHAPTER_OF: Record<string, string> = {
   // Jocuri
   dots: 'Unește punctele', color: 'Colorează după cod', colsum: 'Colorează după cod', maze: 'Labirinturi', diff: 'Diferențe și umbre', shadow: 'Diferențe și umbre',
   trace: 'Urmărește linia', sudoku: 'Sudoku',
+  // ── lot 4, the clasa I sheets (cls1-sets.ts)
+  locsun: 'Sunetul de început', silab: 'Silabe', scrimg: 'Scriere', asem: 'Citire', litcuv: 'Găsește litera', propoz: 'Scriere',
+  mesaj: 'Povestea, semne și mesaje', plantei: 'Plantele și corpul omenesc', zinoapte: 'Ziua, noaptea și spațiul',
+  // the fourth lot of mathematics sheets of clasa I–II (mate4-sets.ts): the numbers, and the operations
+  scrie: 'Numerele: numărare, comparare, șiruri', axa: 'Numerele: numărare, comparare, șiruri', ord: 'Numerele: numărare, comparare, șiruri',
+  o31: 'Adunarea și scăderea', enunt: 'Adunarea și scăderea', lant: 'Adunarea și scăderea', pir: 'Adunarea și scăderea', masina: 'Adunarea și scăderea', colv: 'Adunarea și scăderea',
 };
 
 /** The key of an entry in CHAPTER_OF. */

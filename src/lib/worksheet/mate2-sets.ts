@@ -14,7 +14,8 @@
  * - "dc:<1–4>"    Adunarea și scăderea prin descompunere până la 100 — 1 a number of one digit, to the next ten
  *                 (clasa I); 2 addition, 3 subtraction, 4 both, by tens and units: 36 + 27 = 36 + 20 + 7 (clasa a II-a);
  * - "proba:<1–2>" Proba operațiilor — 1 addition and subtraction (clasa I); 2 also multiplication and division (a II-a);
- * - "dtab:<1–2>"  Date: 1 count and record in a table (clasa I); 2 a table and a bar chart (clasa a II-a);
+ * - "dtab:<1–3>"  Date: 1 count and record in a table (clasa I); 2 a table and a bar chart (clasa a II-a); 3 the bar chart
+ *                 of clasa I (up to 8, the bars coloured after the table, the chart read) — added with the fourth lot;
  * - "corp:<1–2>"  Corpuri geometrice în jurul nostru: 1 cub, cuboid, sferă (clasa pregătitoare); 2 also the cylinder and
  *                 the faces (clasa I). Clasa a II-a has its own sheet with the cone (mem.ts solid:1).
  *
@@ -31,7 +32,7 @@ export const M2_LEVELS = {
   p10: ['CP', 'CP', 'I', 'I', 'I'],
   dc: ['I', 'II', 'II', 'II'],
   proba: ['I', 'II'],
-  dtab: ['I', 'II'],
+  dtab: ['I', 'II', 'I'],
   corp: ['CP', 'I'],
 } satisfies Record<M2Kind, M2Level[]>;
 
