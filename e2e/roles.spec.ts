@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoSidewaysScroll, expectPdfDownload, watchErrors } from './helpers';
+import { expectNoSidewaysScroll, expectPdfDownload, openMoreOptions, watchErrors } from './helpers';
 
 /**
  * Two journeys on the same site: a teacher („cadru”) and a parent („părinte”). The role is chosen
@@ -225,9 +225,10 @@ test.describe('generator by role', () => {
     await expect(page.locator('[data-quick-start="example"]')).toBeVisible();
     await expect(page.getByText('Fișa e goală')).toHaveCount(0);
     await expectPdfDownload(page, () => page.getByRole('button', { name: /^Descarcă PDF/ }).last().click());
-    // the settings come in four groups; „Aspect” and „Avansat” start closed (fewer controls on a first visit)
-    for (const id of ['continut', 'nivel']) await expect(group(page, id)).toHaveAttribute('open', '');
-    for (const id of ['aspect', 'avansat']) await expect(group(page, id)).not.toHaveAttribute('open', '');
+    // the generator in steps: everything past step 2 waits closed in „Mai multe opțiuni”, and so do its groups
+    await expect(page.locator('[data-more-toggle]')).toHaveAttribute('aria-expanded', 'false');
+    await openMoreOptions(page);
+    for (const id of ['randuri', 'nivel', 'aspect', 'avansat']) await expect(group(page, id)).not.toHaveAttribute('open', '');
     await group(page, 'avansat').locator('summary').click();
     await expect(page.getByLabel('Pentru stângaci')).toBeVisible();
     await expectNoSidewaysScroll(page);
@@ -245,32 +246,37 @@ test.describe('generator by role', () => {
     await expect(page.locator('[data-quick-start="empty"]')).toBeVisible();
     // a sheet of the visitor's own stays as it was
     await page.getByRole('button', { name: 'Cifrele 1–5' }).click();
-    await expect(page.getByRole('button', { name: 'Scoate 3' })).toBeVisible();
+    const three = page.locator('#alege').getByRole('button', { name: '3', exact: true });
+    await expect(three).toHaveAttribute('aria-pressed', 'true');
     await page.reload();
     await page.locator('[data-ready]').waitFor();
-    await expect(page.getByRole('button', { name: 'Scoate 3' })).toBeVisible();
+    await expect(three).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-quick-start]')).toHaveCount(0);
   });
 
   test('a sheet asked for in the address wins over the example', async ({ page }) => {
     await page.goto('/generator?item=math:add&clasa=CP');
     await page.locator('[data-ready]').waitFor();
-    await expect(page.getByText('Pe fișă', { exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Scoate Adunări' })).toBeVisible();
+    // the sheet first, with what it is in one line, and the download beside it
+    await expect(page.locator('[data-opened-summary]')).toContainText('Adunări');
+    await expect(page.getByRole('button', { name: /^Descarcă PDF/ }).locator('visible=true')).toBeInViewport();
     await expect(page.locator('[data-quick-start]')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Scoate A', exact: true })).toHaveCount(0);
+    await expect(page.locator('[data-chosen-letters]')).toHaveCount(0);
+    // its settings on request
+    await expect(page.locator('#alege')).toBeHidden();
+    await page.locator('[data-change-settings]').click();
+    await expect(page.getByRole('button', { name: /^Adunări 3/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('for a parent „Nivel” starts closed too, and names the class, not the programme', async ({ page }) => {
+  test('for a parent „Nivel și clasă” names the class, not the programme', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await parentLink(page).click();
     await expect(page).toHaveURL(/\/panou\/parinte$/);
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
-    await expect(group(page, 'continut')).toHaveAttribute('open', '');
-    await expect(group(page, 'aspect')).not.toHaveAttribute('open', '');
+    await openMoreOptions(page);
     await expect(group(page, 'nivel')).not.toHaveAttribute('open', '');
-    await expect(group(page, 'avansat')).not.toHaveAttribute('open', '');
+    await expect(group(page, 'nivel')).toContainText('clasa lui');
     await group(page, 'nivel').locator('summary').click();
     await expect(group(page, 'nivel')).toHaveAttribute('open', '');
     await expect(group(page, 'nivel').getByText('Clasa copilului')).toBeVisible();

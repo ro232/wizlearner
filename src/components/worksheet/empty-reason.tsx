@@ -29,14 +29,21 @@ export function emptyReason(config: WorksheetConfig): string {
   }
 }
 
-/** Opens the settings where the items are chosen (the group may be closed) and moves there. */
+/** Sent to the page before the picker is looked for: the settings and the picker itself may be closed (hidden). */
+export const SHOW_PICKER_EVENT = 'liniatura:arata-alegerea';
+
+/** Opens the settings where the items are chosen (they, or the picker in them, may be closed) and moves there. */
 export function showPicker() {
-  const target = document.getElementById('alege');
-  if (!target) return;
-  const group = target.closest('details');
-  if (group && !group.open) group.open = true;
-  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  target.focus({ preventScroll: true });
+  window.dispatchEvent(new CustomEvent(SHOW_PICKER_EVENT));
+  // after the page has opened what was closed (one render)
+  window.setTimeout(() => {
+    const target = document.getElementById('alege');
+    if (!target) return;
+    const group = target.closest('details');
+    if (group && !group.open) group.open = true;
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    target.focus({ preventScroll: true });
+  }, 60);
 }
 
 export function EmptyReason({ config, className = '' }: { config: WorksheetConfig; className?: string }) {

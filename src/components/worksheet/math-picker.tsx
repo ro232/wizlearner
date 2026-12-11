@@ -1,6 +1,7 @@
 'use client';
 
-import { Lock, Shuffle } from 'lucide-react';
+import { useId, useState } from 'react';
+import { ChevronDown, Lock } from 'lucide-react';
 import { useWorksheetStore } from '@/stores/worksheet-store';
 import { CARRY_TYPES, FREE_MATH_RANGE, MATH_CARRY, MATH_LABELS, MATH_RANGES, PAID_MATH_TYPES, fmtNum, hasCarryChoice, isBigRange, mathCarryOf, mathRangeOf, type MathCarry, type MathType } from '@/lib/worksheet/math';
 import { FREE_MATH_TABLE, MATH_TABLES, MUL_TYPES, mathTableOf } from '@/lib/worksheet/multiply';
@@ -19,11 +20,21 @@ const TYPE_GROUPS: { title: string; types: MathType[] }[] = [
   { title: 'Fracții și figuri', types: ['frac', 'figures'] },
 ];
 
-/** Math sheets: which exercises (one page each), up to which number, carrying or not, a new set (the answers page: AnswerOptions). */
+/** The kinds almost every sheet is made of: in view at once; the other twenty wait behind „Toate exercițiile”. */
+const COMMON_TYPES: MathType[] = ['add', 'sub', 'mix', 'cmp'];
+const ALL_TYPES = TYPE_GROUPS.flatMap((g) => g.types);
+
+/**
+ * Math sheets: which exercises (one page each), up to which number, carrying or not (the answers page:
+ * AnswerOptions; a new set of numbers: „Alte exerciții”, in step 3). The kinds come first, a few of them:
+ * the usual ones and the ones chosen; „Toate exercițiile” opens the whole list, in the programme's groups.
+ */
 export function MathPicker({ onShowPaywall }: { onShowPaywall: () => void }) {
   const config = useWorksheetStore((s) => s.config);
   const tier = useWorksheetStore((s) => s.tier);
-  const { toggleItem, setMathRange, setMathCarry, setMathTable, setMathClock, setMathTables, newMathSet } = useWorksheetStore();
+  const { toggleItem, setMathRange, setMathCarry, setMathTable, setMathClock, setMathTables } = useWorksheetStore();
+  const listId = useId();
+  const [allOpen, setAllOpen] = useState(false);
   const range = mathRangeOf(config);
   const carry = mathCarryOf(config);
   const carryLocked = tier === 'free';
@@ -52,6 +63,38 @@ export function MathPicker({ onShowPaywall }: { onShowPaywall: () => void }) {
 
   return (
     <div className="space-y-4 p-3 bg-slate-50 rounded-lg border border-slate-200">
+      <div data-math-types>
+        <div className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Exerciții (o pagină pentru fiecare)</div>
+        <div id={listId} className="space-y-3">
+          {(allOpen ? TYPE_GROUPS : [{ title: '', types: ALL_TYPES.filter((t) => COMMON_TYPES.includes(t) || config.selectedItems.includes(t)) }]).map((g) => (
+            <div key={g.title} role="group" aria-label={g.title || 'Exercițiile obișnuite și cele alese'}>
+              {g.title && <div className="text-xs font-bold text-slate-600 mb-1">{g.title}</div>}
+              <div className="grid grid-cols-2 gap-1.5">
+                {g.types.map((t) => {
+                  const on = config.selectedItems.includes(t);
+                  const l = MATH_LABELS[t];
+                  const locked = free && PAID_MATH_TYPES.includes(t);
+                  return (
+                    <button key={t} type="button" aria-pressed={on} onClick={() => (locked && !on ? onShowPaywall() : toggleItem(t))}
+                      aria-label={locked ? `${l.title} (varianta completă)` : undefined}
+                      className={`relative min-h-11 p-2 text-left ${pill(on)} ${locked ? 'opacity-60' : ''}`}>
+                      <div className="text-sm leading-tight"><span aria-hidden>{l.icon}</span> {l.title}</div>
+                      <div className="text-xs font-medium text-slate-500">{l.text}</div>
+                      {locked && <Lock className="absolute top-1 right-1 w-3 h-3 text-amber-600" aria-hidden />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+        <button type="button" aria-expanded={allOpen} aria-controls={listId} onClick={() => setAllOpen((o) => !o)} data-math-all
+          className="mt-1.5 inline-flex min-h-11 items-center gap-1 rounded-lg px-1 text-sm font-bold text-blue-700 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+          {allOpen ? 'Arată mai puține exerciții' : `Toate exercițiile (${ALL_TYPES.length}): înmulțiri, ceas, măsurări, fracții…`}
+          <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${allOpen ? 'rotate-180' : ''}`} aria-hidden />
+        </button>
+      </div>
+
       <div>
         <div className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Numere până la</div>
         <div className="grid grid-cols-4 gap-1.5">
@@ -107,33 +150,6 @@ export function MathPicker({ onShowPaywall }: { onShowPaywall: () => void }) {
           </p>
         </div>
       )}
-
-      <div>
-        <div className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Exerciții (o pagină pentru fiecare)</div>
-        <div className="space-y-3">
-          {TYPE_GROUPS.map((g) => (
-            <div key={g.title} role="group" aria-label={g.title}>
-              <div className="text-xs font-bold text-slate-600 mb-1">{g.title}</div>
-              <div className="grid grid-cols-2 gap-1.5">
-                {g.types.map((t) => {
-                  const on = config.selectedItems.includes(t);
-                  const l = MATH_LABELS[t];
-                  const locked = free && PAID_MATH_TYPES.includes(t);
-                  return (
-                    <button key={t} type="button" aria-pressed={on} onClick={() => (locked && !on ? onShowPaywall() : toggleItem(t))}
-                      aria-label={locked ? `${l.title} (varianta completă)` : undefined}
-                      className={`relative p-2 text-left ${pill(on)} ${locked ? 'opacity-60' : ''}`}>
-                      <div className="text-sm leading-tight"><span aria-hidden>{l.icon}</span> {l.title}</div>
-                      <div className="text-xs font-medium text-slate-500">{l.text}</div>
-                      {locked && <Lock className="absolute top-1 right-1 w-3 h-3 text-amber-600" aria-hidden />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
 
       {tables && (
         <div>
@@ -245,11 +261,6 @@ export function MathPicker({ onShowPaywall }: { onShowPaywall: () => void }) {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={newMathSet} className="inline-flex items-center gap-1.5 h-11 px-4 rounded-xl border border-line-strong bg-white font-semibold text-ink hover:bg-paper">
-          <Shuffle className="w-4 h-4" aria-hidden /> Alte exerciții
-        </button>
-      </div>
     </div>
   );
 }
