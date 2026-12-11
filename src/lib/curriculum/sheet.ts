@@ -16,6 +16,7 @@ import { testPictureMode } from '@/lib/worksheet/letter-test';
 import { litItems, litKindOf, litSetLevel, type LitKind, type LitLevel } from '@/lib/worksheet/lit-sets';
 import { ortItems, ortSetLevel } from '@/lib/worksheet/orto-sets';
 import { m2Items, m2SetLevel } from '@/lib/worksheet/mate2-sets';
+import { litruItems } from '@/lib/worksheet/litru-sets';
 
 /** The class picked in the generator. "presc" = grădiniță. */
 export type SchoolLevel = 'presc' | 'CP' | 'I' | 'II' | 'III' | 'IV';
@@ -404,12 +405,14 @@ const RULES: Record<string, Rule> = {
   // the Sun, the Earth, the Moon (CP contents: „Pământul, Soarele și Luna: recunoaștere în modele simple”). The sentence
   // completed with the right word and said aloud: E 3.3 „Descrie unele caracteristici ale lumii vii, ale Pământului și
   // Spațiului”, CP 4.1; the pictures joined with their names: E 3.2, CP 4.1; whom the sentence is about (clasa I
-  // contents: „Soarele, sursă de căldură și lumină”): I 4.1. The planets (contents of clasa a II-a: „Planetele
-  // sistemului solar”): no specific competence names them, so no code.
+  // contents: „Soarele, sursă de căldură și lumină”): I 4.1. The planets are contents of clasa a II-a only („Elemente
+  // intuitive privind Universul: Planetele sistemului solar”), so the sheet is listed in clasa a II-a alone: the names
+  // written on the drawing are scientific terms put on a representation by drawings, II 4.1 „… folosind câțiva termeni
+  // științifici, reprezentări prin desene …” (as the organs of clasa I, body:3, under I 4.1).
   'space:1': { presc: presc('E', '3.3'), CP: school(MEM, 'CP', '4.1') },
   'space:2': { presc: presc('E', '3.2'), CP: school(MEM, 'CP', '4.1') },
   'space:3': { I: school(MEM, 'I', '4.1') },
-  'space:4': {},
+  'space:4': { II: school(MEM, 'II', '4.1') },
   // the weather calendar and the plant diary: E 1.5 „Realizează, în mod dirijat, activități simple de investigare a
   // mediului, folosind instrumente și metode specifice”; CP 4.1 „Formularea unor observații asupra mediului apropiat
   // folosind limbajul comun, reprezentări prin desene…”; I 4.1 „Formularea rezultatelor unor observații, folosind câțiva
@@ -691,6 +694,16 @@ for (const item of m2Items()) {
   const codes = M2_CODES[item].map((c) => school(MEM, level, c));
   RULES[item] = { [level]: codes.length === 1 ? codes[0] : codes };
 }
+
+/**
+ * The litre of clasa I (litru-sets.ts, litru-pages.ts; contents „Măsurări: Capacitate: unități nonstandard; litrul”). Less or
+ * more than the one-litre bottle, the vessel that holds more water, the glasses that fill a vessel: I 6.1 „Utilizarea unor
+ * măsuri neconvenționale pentru determinarea și compararea capacităților și a lungimilor”; the litre itself: I 6.4
+ * „Identificarea unităților de măsură uzuale pentru lungime, capacitate (centimetrul, litrul) și a unor instrumente
+ * adecvate”, as the ruler sheet of clasa I (ruler). Clasa I only: the CP programme measures lengths alone, clasa a II-a has
+ * litres and millilitres (units).
+ */
+for (const item of litruItems()) RULES[item] = { I: [school(MEM, 'I', '6.1'), school(MEM, 'I', '6.4')] };
 
 /**
  * ── Clasa a III-a și a IV-a: the Matematică sheets (m34.ts) and the Limba și literatura română sheets (r34.ts). Each set is

@@ -15,6 +15,7 @@ import { linkPrefetch } from '@/lib/role-links';
 import { NAV_ITEMS, PAGE_NAMES, type NavGroup, type NavLink } from './nav-items';
 import { OPEN_ACCESS } from '@/lib/open-access';
 import { PackBadge } from '@/components/pack/pack-badge';
+import { usePackUi } from '@/stores/pack-ui';
 
 const TIER_LABEL = { free: 'Gratuit', starter: 'Starter', full: 'Complet' } as const;
 
@@ -152,6 +153,78 @@ function NavDropdown({ group, links, open, onOpenChange, pathname }: {
   );
 }
 
+const SEARCH_LABEL = `Caută în ${PAGE_NAMES['/cauta'].toLocaleLowerCase('ro')}`;
+
+/**
+ * The search on a computer (lg and up), a plain GET form to /cauta?q=… (works from any page, without script): on a wide
+ * screen (xl) a compact box in the header; between lg and xl, where the menu takes the room, a magnifier button that opens
+ * the box under the header (Escape, a click outside or a new page closes it). While „Pachetul meu” shows its badge there is
+ * no room for the box at any width (the header is at most 1120 px wide): the button then. Not on /cauta, which has its own box.
+ */
+function DesktopSearch({ onOpen }: { onOpen: () => void }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const packed = usePackUi((s) => (s.count ?? 0) > 0);
+
+  useEffect(() => {
+    if (!open) return;
+    field.current?.focus();
+    const outside = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+
+  const input = 'h-11 w-full rounded-xl border border-line-strong bg-white pl-9 pr-3 text-[14px] text-ink placeholder:text-slate-500 [&::-webkit-search-cancel-button]:hidden';
+  return (
+    <div ref={root} className="relative hidden lg:block" data-header-search>
+      <form action="/cauta" method="get" role="search" aria-label={PAGE_NAMES['/cauta']} className={cn('relative w-40', packed ? 'hidden' : 'hidden xl:block')}>
+        <label htmlFor="hd-cauta" className="sr-only">{SEARCH_LABEL}</label>
+        <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" aria-hidden />
+        <input id="hd-cauta" type="search" name="q" required placeholder="Caută o fișă…" autoComplete="off" enterKeyHint="search" maxLength={80} className={input} />
+      </form>
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-controls="hd-cauta-panou"
+        aria-label={SEARCH_LABEL}
+        title={PAGE_NAMES['/cauta']}
+        onClick={() => {
+          if (!open) onOpen();
+          setOpen(!open);
+        }}
+        className={cn('inline-flex items-center justify-center h-11 w-11 rounded-lg text-ink hover:bg-paper', !packed && 'xl:hidden', open && topCurrent)}
+      >
+        <Search className="w-[18px] h-[18px]" aria-hidden />
+      </button>
+      <div id="hd-cauta-panou" hidden={!open} className={cn(!packed && 'xl:hidden', 'absolute right-0 top-full mt-2 w-[min(380px,calc(100vw-2rem))] rounded-xl border border-line bg-white p-2 shadow-lg')}>
+        <form action="/cauta" method="get" role="search" aria-label={PAGE_NAMES['/cauta']} className="flex gap-2">
+          <label htmlFor="hd-cauta-mic" className="sr-only">{SEARCH_LABEL}</label>
+          <span className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" aria-hidden />
+            <input ref={field} id="hd-cauta-mic" type="search" name="q" required placeholder="Caută: adunări, silabe, ceasul…" autoComplete="off" enterKeyHint="search" maxLength={80} className={input} />
+          </span>
+          <button type="submit" className="shrink-0 inline-flex items-center justify-center h-11 px-4 rounded-xl border border-brand bg-brand text-white text-[14px] font-semibold">Caută</button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 export function Navbar() {
   const pathname = usePathname();
   const tier = useWorksheetStore((s) => s.tier);
@@ -210,7 +283,9 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* on a phone: straight to the search of „Fișe gata făcute” (on a computer it is in the menu) */}
+          {/* on a computer: the search box (or its button), everywhere but on /cauta itself; the key resets it on a new page */}
+          {!isCurrent(pathname, '/cauta') && <DesktopSearch key={pathname} onOpen={() => setMenu(null)} />}
+          {/* on a phone: straight to the search of „Fișe gata făcute” (on a computer: the box above) */}
           <Link href="/cauta" aria-label={`Caută în ${PAGE_NAMES['/cauta'].toLocaleLowerCase('ro')}`} title={PAGE_NAMES['/cauta']} aria-current={isCurrent(pathname, '/cauta') ? 'page' : undefined}
             className={cn('lg:hidden inline-flex items-center justify-center h-11 min-w-11 rounded-lg px-2 text-ink hover:bg-paper', isCurrent(pathname, '/cauta') && topCurrent)}>
             <Search className="w-[18px] h-[18px]" aria-hidden />

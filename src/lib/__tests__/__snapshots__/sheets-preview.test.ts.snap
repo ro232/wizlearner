@@ -871,21 +871,21 @@ exports[`how every kind of sheet looks > explorare-noi-presc 1`] = `
 
 exports[`how every kind of sheet looks > explorare-noi-scoala 1`] = `
 [
-  "af74d3b8cd5c4377",
-  "50313aeecb561d2e",
-  "91a24a7374b7b634",
-  "b65bd9dd413bc380",
-  "e850019db65898eb",
-  "374a1adc4fa848cf",
-  "e5682e7306dd03ff",
-  "d797d4a558d4f0e9",
-  "b5de6f1b97ebcb06",
-  "230650c768dc5d51",
-  "dccdbf3a474edb82",
-  "38f84ec221d93755",
-  "8b9242cc7c9b1008",
-  "7c9d90adedba744a",
-  "c4d94beb3141540c",
+  "7466a220aa94f366",
+  "4d9689d40a0ed72f",
+  "fd5e2bcb6280b679",
+  "f31982ae0bfb327c",
+  "727cc48b7b0079ad",
+  "ee885b7d4e43df2c",
+  "2183696979941e74",
+  "ee3dfb42fc448821",
+  "c2f6c1c6724afc00",
+  "7c0599a8b5bef83d",
+  "e6d1db5d82719a5e",
+  "4c6ac56aa06530c4",
+  "86282718580228dd",
+  "4552f590daccaa10",
+  "8cafefde1dd219ba",
   "4a994d9b97cca447",
   "7c803622a208af9a",
   "fc290be4cbbdb610",
@@ -1159,6 +1159,30 @@ exports[`how every kind of sheet looks > litere-tipar-beginner 1`] = `
 exports[`how every kind of sheet looks > litere-tipar-intermediate 1`] = `
 [
   "64dcaea8be1978d8",
+]
+`;
+
+exports[`how every kind of sheet looks > litrul-clasa-1 1`] = `
+[
+  "6b034596acedb123",
+  "63424d4857105964",
+  "4b50b438a410574e",
+]
+`;
+
+exports[`how every kind of sheet looks > litrul-clasa-1-varianta-2 1`] = `
+[
+  "c28e49570729197d",
+  "07ad73479460b0b6",
+  "e7b2a807f30c04f4",
+]
+`;
+
+exports[`how every kind of sheet looks > litrul-clasa-1-varianta-5 1`] = `
+[
+  "b93cd3e9cdf37493",
+  "5ae68ada8d67112f",
+  "1d70fb09ebe53048",
 ]
 `;
 

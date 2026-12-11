@@ -216,6 +216,10 @@ sheet('date-tabele-clasa-1', { category: 'games', selectedItems: ['dtab:1'], cur
 sheet('date-diagrame-cu-bare-clasa-2', { category: 'games', selectedItems: ['dtab:2'], curriculumLevel: 'II', mathAnswers: true });
 sheet('corpuri-in-jurul-nostru-pregatitoare', { category: 'games', selectedItems: ['corp:1'], curriculumLevel: 'CP', mathAnswers: true });
 sheet('corpuri-in-jurul-nostru-clasa-1', { category: 'games', selectedItems: ['corp:2'], curriculumLevel: 'I', mathAnswers: true });
+// the litre of clasa I (litru-pages.ts): less or more than a litre, the glasses a vessel fills, with the answers; two other variants
+sheet('litrul-clasa-1', { category: 'games', selectedItems: ['litru:1', 'litru:2'], curriculumLevel: 'I', mathAnswers: true });
+sheet('litrul-clasa-1-varianta-2', { category: 'games', selectedItems: ['litru:1', 'litru:2'], curriculumLevel: 'I', mathAnswers: true, variantSeed: 2 });
+sheet('litrul-clasa-1-varianta-5', { category: 'games', selectedItems: ['litru:1', 'litru:2'], curriculumLevel: 'I', mathAnswers: true, variantSeed: 5 });
 // „Imaginile: Contur de colorat” (hints/picture-style.ts): every picture as an outline to colour in, the credit at the foot of
 // the pages; the road signs, the colours in English and the coloured beads stay in colour; the help of the sudoku, of
 // „Șiruri cu imagini” and the daisy of the differences say what fits an uncoloured picture

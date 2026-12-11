@@ -23,7 +23,8 @@ export default function LandingIndexPage() {
             </p>
             <p className="mt-3 text-sm text-slate-700">
               Cauți o singură literă sau cifră? Vezi <Link href="/fise" className="font-bold underline">fișele gratuite</Link>. Vrei
-              fișele pe competențe? Vezi <Link href="/programa" className="font-bold underline">Fișe pe programă</Link>.
+              fișele pe competențe? Vezi <Link href="/programa" className="font-bold underline">Fișe pe programă</Link>. Toate
+              fișele, pe capitole: <Link href="/capitole" className="font-bold underline">toate capitolele</Link>.
             </p>
           </div>
         </section>

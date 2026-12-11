@@ -12,7 +12,7 @@ import { PAGE_NAMES, type NamedPage } from './nav-items';
  */
 export const FOOTER_LINKS: NamedPage[] = [
   '/generator', '/cauta', '/grupa', '/saptamana', '/planificare', '/evaluare-nationala-clasa-a-2-a', '/planse', '/joaca', '/cum-se-scrie',
-  '/nume', '/caiete', '/fise', '/fise-de-lucru', '/programa', '/advent', '/preturi',
+  '/nume', '/caiete', '/fise', '/fise-de-lucru', '/capitole', '/programa', '/advent', '/preturi',
 ];
 
 /** Where consumers can take a dispute (ANPC, Ordinul 449/2022). Text links only. */

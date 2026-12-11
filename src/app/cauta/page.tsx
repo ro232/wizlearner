@@ -23,7 +23,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 /** The other catalogue pages: reached from here, not from the main menu (nav-items.ts). */
-const MORE = ['/fise-de-lucru', '/programa', '/fise', '/nume', '/caiete', '/planse'] as const;
+const MORE = ['/fise-de-lucru', '/capitole', '/programa', '/fise', '/nume', '/caiete', '/planse'] as const;
 
 export default function SearchPage() {
   const entries = libraryEntries();

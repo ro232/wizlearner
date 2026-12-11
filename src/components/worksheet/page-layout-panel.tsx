@@ -17,6 +17,8 @@ import { isOrtItem } from '@/lib/worksheet/orto-sets';
 import { ortInstruction } from '@/lib/worksheet/orto-pages';
 import { isM2Item } from '@/lib/worksheet/mate2-sets';
 import { m2Instruction } from '@/lib/worksheet/mate2-pages';
+import { isLitruItem } from '@/lib/worksheet/litru-sets';
+import { litruInstruction } from '@/lib/worksheet/litru-pages';
 
 /**
  * „Aranjarea paginii” (worksheet/compose.ts), in the generator under the chosen exercises: the teacher's instruction,
@@ -56,6 +58,7 @@ function ownInstruction(config: WorksheetConfig) {
     if (config.category === 'games' && isLitItem(item)) return litInstruction(config, item);
     if (config.category === 'games' && isOrtItem(item)) return ortInstruction(item);
     if (config.category === 'games' && isM2Item(item)) return m2Instruction(item);
+    if (config.category === 'games' && isLitruItem(item)) return litruInstruction(item);
     return undefined;
   };
 }
