@@ -26,6 +26,8 @@ import { stiKeySection } from './stiinte-pages';
 import { cls1KeySection } from './cls1-pages';
 // ── lot 5, clasa I, Comunicare (cls1b-pages.ts)
 import { cls1bKeySection } from './cls1b-pages';
+// ── lot 5, clasa a II-a (cls2-pages.ts)
+import { cls2KeySection } from './cls2-pages';
 import { m4KeySection } from './mate4-pages';
 import { litKeySection } from './lit-pages';
 import { variantOf, withVariant } from './variant';
@@ -76,6 +78,9 @@ function keySection(config: WorksheetConfig, item: string): KeySection | null {
   // ── lot 5: the clasa I sheets of Comunicare (cls1b-pages.ts)
   const cls1b = cls1bKeySection(item);
   if (cls1b) return cls1b;
+  // ── lot 5: the clasa a II-a sheets (cls2-pages.ts)
+  const cls2 = cls2KeySection(item);
+  if (cls2) return cls2;
   // the fourth lot of mathematics sheets of clasa I–II (mate4-pages.ts)
   const m4 = m4KeySection(item);
   if (m4) return m4;

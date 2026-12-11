@@ -20,6 +20,7 @@ import { litruItems } from '@/lib/worksheet/litru-sets';
 import { stiItems, stiSetLevel } from '@/lib/worksheet/stiinte-sets';
 import { cls1Items, cls1KindOf } from '@/lib/worksheet/cls1-sets';
 import { cls1bItems, cls1bKindOf } from '@/lib/worksheet/cls1b-sets';
+import { cls2Items, cls2KindOf } from '@/lib/worksheet/cls2-sets';
 import { m4Items, m4SetLevel } from '@/lib/worksheet/mate4-sets';
 
 /** The class picked in the generator. "presc" = grădiniță. */
@@ -833,6 +834,38 @@ for (const item of cls1bItems()) {
   const codes = CLS1B_CODES[item] ?? CLS1B_CODES[cls1bKindOf(item)!];
   const refs = codes.map((c) => school(CLR, 'I', c));
   RULES[item] = refs.length ? { I: refs.length === 1 ? refs[0] : refs } : {};
+}
+
+/**
+ * ── Lot 5: the clasa a II-a sheets of Comunicare (cls2-sets.ts, cls2-pages.ts), each printing its codes in clasa a II-a only,
+ * as the clasa a II-a sheets of the same kind do; conservative: a sheet with no competence that names it prints none.
+ * - the text sheets (narrative, informative, poem, dialogue): II 3.2 „Identificarea mesajului unui text în care se relatează
+ *   întâmplări, fenomene din universul cunoscut” (as „Citește și răspunde”, clasa a II-a);
+ * - the note, the invitation, the greeting card, the postcard, the announcement, the poster: II 4.2 „Redactarea unor mesaje
+ *   simple, cu respectarea convențiilor de bază” (contents „Biletul…, Felicitarea, Afișul”); the polite dialogue: II 2.3
+ *   „Participarea cu interes la dialoguri, în diferite contexte de comunicare”;
+ * - copying a text laid out on the page, the dictation: II 4.1 „Scrierea unor mesaje, în diverse contexte de comunicare” (as
+ *   „Copiază”, clasa a II-a; contents „Transcrieri”, „Dictări”, „Așezarea textului în pagina caietului”);
+ * - the stories after pictures or questions, the end of a story, the descriptions: II 4.2 (contents „Scrierea imaginativă
+ *   (texte de 3-7 enunțuri), pe baza unui suport vizual … sau a unui șir de întrebări”);
+ * - the syllables: II 1.3 „Identificarea sunetelor și silabelor în cuvinte…”;
+ * - the kinds of sentences, the marks of a dialogue, the capital letter, s-a / s-au: II 4.2 (as „Semnul exclamării, virgula,
+ *   două puncte” and the spelling sets of clasa a II-a);
+ * - the table of contents: II 3.4 „Exprimarea interesului pentru lectura unor cărți adecvate vârstei” (as „Fișa cărții”;
+ *   contents „Cartea. Cuprinsul unei cărți”);
+ * - the word sheets (naming, traits, actions, one – many, the right form) and the dictionary print no code, as „Cuvinte cu
+ *   sens asemănător” and „Alfabetul” of clasa a II-a: the programme has them only as „Acord de număr și gen, fără
+ *   terminologie” under the oral competences.
+ */
+const CLS2_CODES: Record<string, string[]> = {
+  c2txt: ['3.2'], c2scr: ['4.2'], 'c2scr:7': ['2.3'], 'c2comp:1': ['4.1'], c2comp: ['4.2'], c2desc: ['4.2'], c2sil: ['1.3'],
+  'c2gram:7': ['4.2'], c2punct: ['4.2'], 'c2punct:3': ['4.1'], c2carte: ['3.4'],
+};
+for (const item of cls2Items()) {
+  const codes = CLS2_CODES[item] ?? CLS2_CODES[cls2KindOf(item)!];
+  if (!codes) continue;
+  const refs = codes.map((c) => school(CLR, 'II', c));
+  RULES[item] = { II: refs.length === 1 ? refs[0] : refs };
 }
 
 /**

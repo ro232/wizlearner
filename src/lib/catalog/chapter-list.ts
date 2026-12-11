@@ -111,6 +111,9 @@ const CHAPTER_OF: Record<string, string> = {
   // the fourth lot of mathematics sheets of clasa I–II (mate4-sets.ts): the numbers, and the operations
   scrie: 'Numerele: numărare, comparare, șiruri', axa: 'Numerele: numărare, comparare, șiruri', ord: 'Numerele: numărare, comparare, șiruri',
   o31: 'Adunarea și scăderea', enunt: 'Adunarea și scăderea', lant: 'Adunarea și scăderea', pir: 'Adunarea și scăderea', masina: 'Adunarea și scăderea', colv: 'Adunarea și scăderea',
+  // ── lot 5, the clasa a II-a sheets (cls2-sets.ts)
+  c2txt: 'Citire', c2scr: 'Povestea, semne și mesaje', c2comp: 'Scriere', c2desc: 'Scriere', c2gram: 'Vocabular', c2sil: 'Silabe',
+  c2dic: 'Vocabular', c2carte: 'Ascultare și lectură', c2punct: 'Ortografie și punctuație',
 };
 
 /** The key of an entry in CHAPTER_OF. */
