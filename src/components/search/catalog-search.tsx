@@ -294,6 +294,11 @@ export function CatalogSearch({ entries, totalText, built }: { entries: CatalogE
   const wide = useMemo(() => search(prepared, { ...filters, chapter: undefined }), [prepared, filters]);
   const results = useMemo(() => (filters.chapter ? search(prepared, filters) : wide), [prepared, filters, wide]);
   const tools = useMemo(() => searchTools(filters.q), [filters.q]);
+  // the subjects with sheets in the chosen class (Grădiniță has no Arte, no Engleză): the others have no chip
+  const levelSubjects = useMemo(() => new Set(entries.filter((e) => !filters.level || e.levels.includes(filters.level)).map((e) => e.subject)), [entries, filters.level]);
+  const subjectChips = SUBJECT_CHIPS.filter((s) => levelSubjects.has(s.id) || filters.subject === s.id);
+  // ?clasa=III, ?clasa=IV: the classes „în lucru” (features.ts) have no sheets in the library yet
+  const soonLevel = filters.level && !isLiveLevel(filters.level) ? CLASSES.find((c) => c.id === filters.level) : undefined;
   const typed = !!filters.q.trim();
   const active = hasFilters(filters);
   const count = results.length;
@@ -302,6 +307,13 @@ export function CatalogSearch({ entries, totalText, built }: { entries: CatalogE
   const groups = useMemo<ChapterGroup[]>(() => (cards && !filters.season ? groupByChapter(results, typed ? 'found' : 'programme') : []), [cards, filters.season, results, typed]);
   const subjects = useMemo(() => (cards ? [] : chaptersBySubject(results)), [cards, results]);
   const chapterCount = subjects.reduce((n, s) => n + s.chapters.length, 0);
+
+  // From the header's search button on a phone (/cauta#cauta-q): the box ready to type in, the address left clean
+  useEffect(() => {
+    if (window.location.hash !== '#cauta-q') return;
+    input.current?.focus();
+    window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+  }, []);
 
   // Analytics: how much was found and which filters were on. Never the words typed.
   useEffect(() => {
@@ -388,9 +400,11 @@ export function CatalogSearch({ entries, totalText, built }: { entries: CatalogE
         <ChipRow label="Clasă">
           {LIVE_CLASSES.map((c) => <Chip key={c.id} active={filters.level === c.id} onClick={() => toggle('level', c.id)}>{c.short}</Chip>)}
         </ChipRow>
-        <ChipRow label="Materie">
-          {SUBJECT_CHIPS.map((s) => <Chip key={s.id} active={filters.subject === s.id} onClick={() => toggle('subject', s.id)}>{s.label}</Chip>)}
-        </ChipRow>
+        {subjectChips.length > 0 && (
+          <ChipRow label="Materie">
+            {subjectChips.map((s) => <Chip key={s.id} active={filters.subject === s.id} onClick={() => toggle('subject', s.id)}>{s.label}</Chip>)}
+          </ChipRow>
+        )}
         {(choices.length > 1 || (filters.chapter && choices.length > 0)) && (
           <ChipRow label="Capitol">
             {choices.map((g) => (
@@ -434,7 +448,16 @@ export function CatalogSearch({ entries, totalText, built }: { entries: CatalogE
             </ul>
           </section>
         )}
-        {count === 0 && tools.length > 0 ? null : count === 0 ? (
+        {soonLevel ? (
+          <div className="mt-4 rounded-2xl border border-dashed border-line-strong bg-white p-6 sm:p-8" data-soon-level>
+            <p className="text-lg font-bold text-ink">{soonLevel.label}: fișele sunt în lucru.</p>
+            <p className="mt-2 text-slate-700">Pentru clasele a III-a și a IV-a nu avem încă fișe în bibliotecă. Până atunci, fișele de clasa a II-a sunt bune pentru recapitulare.</p>
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              <Chip active={false} onClick={() => choose({ level: 'II' })}>Vezi fișele de clasa a II-a</Chip>
+              <Chip active={false} onClick={() => choose({ level: undefined })}>Toate clasele</Chip>
+            </div>
+          </div>
+        ) : count === 0 && tools.length > 0 ? null : count === 0 ? (
           <div className="mt-4 rounded-2xl border border-dashed border-line-strong bg-white p-6 sm:p-8">
             <p className="text-lg font-bold text-ink">Nu am găsit nimic pentru alegerea ta.</p>
             <ul className="mt-2 list-disc pl-5 text-slate-700 space-y-1">
