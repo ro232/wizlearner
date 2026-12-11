@@ -11,8 +11,7 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',
-    // On CI one core stays free for the main process: with every core busy building sheets it answered the workers too late
-    // („Timeout calling onTaskUpdate”) although every test passed
-    ...(process.env.CI ? { maxWorkers: 3, minWorkers: 1 } : {}),
+    // one macrotask between tests, so that a file of long synchronous tests does not starve the worker's RPC (yield-setup.ts)
+    setupFiles: ['src/lib/__tests__/yield-setup.ts'],
   },
 });
