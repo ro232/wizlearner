@@ -18,8 +18,8 @@ import { pagini } from '@/components/worksheet/plural';
 import { track } from '@/lib/analytics';
 import { logDownload } from '@/lib/projects';
 import { PaywallModal } from '@/components/worksheet/paywall-modal';
-import { hasStoredSheet, useWorksheetStore } from '@/stores/worksheet-store';
-import { DEFAULT_CONFIG, type WorksheetConfig } from '@/types';
+import { GENERATOR_START, hasStoredSheet, useWorksheetStore } from '@/stores/worksheet-store';
+import { type WorksheetConfig } from '@/types';
 import { generateWorksheetDocx, generateWorksheetPDF, printWorksheetPDF } from '@/lib/pdf/actions';
 import { hasContent, worksheetSummary } from '@/lib/worksheet/layout';
 import { configForSaving, defaultSheetName } from '@/lib/worksheet/saved';
@@ -46,7 +46,7 @@ import { fise } from '@/components/worksheet/plural';
  * level, one row each — the four rows of the page, so no letter comes back to fill it and the page
  * looks even. Free content only, so it downloads without an account.
  */
-const EXAMPLE_CONFIG: WorksheetConfig = { ...DEFAULT_CONFIG, selectedItems: ['A', 'B', 'C', 'D'] };
+const EXAMPLE_CONFIG: WorksheetConfig = { ...GENERATOR_START, selectedItems: ['A', 'B', 'C', 'D'] };
 /** Offered once per page load, also where the browser keeps nothing (private windows). */
 let exampleOffered = false;
 
