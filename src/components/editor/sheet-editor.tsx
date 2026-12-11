@@ -403,8 +403,8 @@ export function SheetEditor({ open, onClose, pages, answerKey, pageIndex, onPage
             </button>
           </div>
 
-          {/* the tools: one row, it scrolls sideways on a phone */}
-          <div role="toolbar" aria-label="Unelte" className="flex items-center gap-2 overflow-x-auto border-b border-line bg-white px-3 py-2 [scrollbar-width:thin]">
+          {/* the tools: on a phone they wrap onto two rows (every tool in view, none hidden off the edge); one row from a tablet up */}
+          <div role="toolbar" aria-label="Unelte" className="flex flex-wrap items-center gap-2 border-b border-line bg-white px-3 py-2 md:flex-nowrap md:overflow-x-auto [scrollbar-width:thin]">
             <button type="button" onClick={() => setPlacing((p) => !p)} aria-pressed={placing} className={placing ? pressed : plain} data-testid="editor-add">
               <Type className="h-5 w-5" aria-hidden />
               Adaugă text
