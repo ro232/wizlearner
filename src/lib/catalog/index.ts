@@ -57,6 +57,7 @@ import { isM2Item, m2Items, m2SetLevel } from '@/lib/worksheet/mate2-sets';
 import { isLitruItem, litruItems, litruSetLevel } from '@/lib/worksheet/litru-sets';
 import { isStiItem, stiItems, stiSetLevel } from '@/lib/worksheet/stiinte-sets';
 import { CLS1_MEDIU, cls1Items, cls1KindOf, cls1SetLevel, isCls1Item } from '@/lib/worksheet/cls1-sets';
+import { cls1bItems, cls1bKindOf, cls1bSetLevel, isCls1bItem } from '@/lib/worksheet/cls1b-sets';
 import { isM4Item, m4Items, m4SetLevel } from '@/lib/worksheet/mate4-sets';
 import { isLitItem, litItems, litKindOf, litSetLevel } from '@/lib/worksheet/lit-sets';
 import { itemConfig, itemParam, type ItemRef } from './item-link';
@@ -75,6 +76,8 @@ export function gameItems(): string[] {
     // ── lot 4, clasa I (cls1-sets.ts)
     ...cls1Items(),
     ...m4Items(),
+    // ── lot 5, clasa I, Comunicare (cls1b-sets.ts)
+    ...cls1bItems(),
   ];
 }
 
@@ -139,6 +142,16 @@ export function familyOf(ref: ItemRef): Family {
     if (k === 'mesaj') return { family: 'Comunicare în limba română', subject: 'romana' };
     return { family: k === 'locsun' || k === 'silab' ? 'Sunete și silabe' : 'Citire și scriere', subject: 'romana' };
   }
+  // ── lot 5, clasa I, Comunicare (cls1b-sets.ts): the syllables and schemes with „Sunete și silabe”; î / â … with spelling;
+  // the vocabulary with „Vocabular”; the letters, the book, the investigation with „Comunicare”; the rest with reading and writing
+  if (isCls1bItem(item)) {
+    const k = cls1bKindOf(item)!;
+    if (k === 'schema' || k === 'silcol') return { family: 'Sunete și silabe', subject: 'romana' };
+    if (k === 'compl') return { family: 'Ortografie și punctuație', subject: 'romana' };
+    if (k === 'transf' || k === 'insus' || k === 'omon' || k === 'intrus' || k === 'joccuv') return { family: 'Vocabular', subject: 'romana' };
+    if (k === 'scrisf' || k === 'dialog' || k === 'cpart' || k === 'sondaj' || k === 'proiect') return { family: 'Comunicare în limba română', subject: 'romana' };
+    return { family: 'Citire și scriere', subject: 'romana' };
+  }
   // the fourth lot of mathematics sheets of clasa I–II with the other mathematics sheets (mate4-sets.ts)
   if (isM4Item(item)) return { family: 'Matematică și explorarea mediului', subject: 'matematica' };
   // „Completează textul” with the reading sheets; „Vocalele”, „Cu ce sunet începe?”, „Lipește silabele” with the sounds and syllables
@@ -200,6 +213,8 @@ function ownLevel(item: string): SchoolLevel | null {
   if (isStiItem(item)) return stiSetLevel(item);
   // ── lot 4: clasa I
   if (isCls1Item(item)) return cls1SetLevel(item);
+  // ── lot 5: clasa I
+  if (isCls1bItem(item)) return cls1bSetLevel(item);
   // the fourth lot of mathematics sheets: the class of the set
   if (isM4Item(item)) return m4SetLevel(item);
   // the literacy sheets (lit-sets.ts): the class of the set; the teacher's text follows the sheet's class

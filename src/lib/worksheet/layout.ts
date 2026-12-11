@@ -14,6 +14,7 @@ import { buildEvaluationPages } from './evaluation';
 import { gameAnswerPages } from './game-keys';
 import { variantOf, withVariant } from './variant';
 import { mulSignOf, withMulSign } from './mul-sign';
+import { taughtOf, taughtOk, taughtOrderOf, withTaught } from './taught';
 import { pictureStyleOf, withPictureStyle } from '@/lib/hints/picture-style';
 import { hasOutlinePicture, ICON_CREDIT_OUTLINE, picturesDrawn } from '@/lib/hints/icons';
 import { globalRows, rowsFor } from './item-rows';
@@ -278,7 +279,8 @@ function lessonRows(config: WorksheetConfig, tier: Tier): RowItem[] {
     if (glyphs.length) part(groupOf(item) ? 'Grupul de litere' : 'Litera', counts.letter, () => [{ item, glyphs }]);
   }
   // 2. the syllables, all of them on each row
-  const syllables = lessonSyllables(item).filter((x) => isWordAllowed(x, tier));
+  // „Doar literele învățate” (taught.ts): only the syllables made of the letters taught
+  const syllables = lessonSyllables(item).filter((x) => isWordAllowed(x, tier) && taughtOk(x));
   if (syllables.length) {
     // „Altă variantă”: from the third variant on the syllables start further on (lessonSyllableTurn)
     const turn = lessonSyllableTurn(variantOf(config), syllables.length);
@@ -396,7 +398,7 @@ function withCompetence(config: WorksheetConfig, pages: SheetPage[]): PageOps[] 
  * (hints/picture-style.ts: colour, or the outline to colour in).
  */
 function buildPagesWithoutCompetence(config: WorksheetConfig, tier: Tier): SheetPage[] {
-  return withPictureStyle(pictureStyleOf(config), () => withMulSign(mulSignOf(config), () => withVariant(variantOf(config), () => buildSheetPages(config, tier))));
+  return withPictureStyle(pictureStyleOf(config), () => withMulSign(mulSignOf(config), () => withVariant(variantOf(config), () => withTaught(taughtOf(config), () => buildSheetPages(config, tier), taughtOrderOf(config)))));
 }
 
 /**

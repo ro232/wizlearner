@@ -19,6 +19,7 @@ import { isFreeM2Item, isM2Item } from '@/lib/worksheet/mate2-sets';
 import { isFreeLitruItem, isLitruItem } from '@/lib/worksheet/litru-sets';
 import { isFreeStiItem, isStiItem } from '@/lib/worksheet/stiinte-sets';
 import { isCls1Item, isFreeCls1Item } from '@/lib/worksheet/cls1-sets';
+import { isCls1bItem, isFreeCls1bItem } from '@/lib/worksheet/cls1b-sets';
 import { isFreeM4Item, isM4Item } from '@/lib/worksheet/mate4-sets';
 import { isFreeLitItem, isLitItem } from '@/lib/worksheet/lit-sets';
 
@@ -72,6 +73,8 @@ export function isItemAllowed(item: string, category: ContentCategory, tier: Tie
       if (isStiItem(item)) return isFreeStiItem(item);
       // ── lot 4, clasa I (cls1-sets.ts): the first set of each kind; a letter sheet when its letter is free
       if (isCls1Item(item)) return isFreeCls1Item(item, (l) => isItemAllowed(l, 'letters', tier));
+      // ── lot 5, clasa I, Comunicare (cls1b-sets.ts): the first set of each kind; the reading sheets of m, n, i, e
+      if (isCls1bItem(item)) return isFreeCls1bItem(item);
       // the fourth lot of mathematics sheets of clasa I–II (mate4-sets.ts): the first set of each class of each kind
       if (isM4Item(item)) return isFreeM4Item(item);
       // „Calculează și colorează” of clasa I (fun-pages.ts colsum:7–8): the first set of the class

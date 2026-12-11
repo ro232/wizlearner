@@ -14,9 +14,11 @@ import { isM2Item } from '@/lib/worksheet/mate2-sets';
 import { isLitruItem } from '@/lib/worksheet/litru-sets';
 import { isStiItem } from '@/lib/worksheet/stiinte-sets';
 import { isCls1Item } from '@/lib/worksheet/cls1-sets';
+import { isCls1bItem } from '@/lib/worksheet/cls1b-sets';
 import { isM4Item } from '@/lib/worksheet/mate4-sets';
 import { isLitItem } from '@/lib/worksheet/lit-sets';
 import { sanitizeLiteracy } from '@/lib/worksheet/lit-cloze';
+import { cleanTaughtUpTo } from '@/lib/worksheet/taught';
 
 /**
  * A sheet configuration that comes from outside the running page — the browser's storage,
@@ -112,6 +114,8 @@ export function itemFitsCategory(item: unknown, category: ContentCategory): item
       if (isStiItem(item)) return true;
       // ── lot 4, the clasa I sheets (cls1-sets.ts, no imports)
       if (isCls1Item(item)) return true;
+      // ── lot 5, the clasa I sheets of Comunicare (cls1b-sets.ts, no imports)
+      if (isCls1bItem(item)) return true;
       // the fourth lot of mathematics sheets of clasa I–II (mate4-sets.ts, no imports)
       if (isM4Item(item)) return true;
       // the sets of clasa I added to older kinds with the fourth lot: calculează și colorează, numbers in words, the grid, sides
@@ -247,6 +251,10 @@ export function sanitizeConfig(raw: unknown): WorksheetConfig {
   // the teacher's text of „Completează textul” and the options of the literacy sheets (lit-cloze.ts): known values only
   const literacy = sanitizeLiteracy(r.literacy);
   if (literacy) config.literacy = literacy;
+  // „Doar literele învățate” (taught.ts): a unit of the order chosen, written only when set; the order only when not EDU
+  const taughtUpTo = cleanTaughtUpTo(r.taughtUpTo, r.taughtOrder);
+  if (taughtUpTo) config.taughtUpTo = taughtUpTo;
+  if (r.taughtOrder === 'plan') config.taughtOrder = 'plan';
   // „Rânduri pentru fiecare”: only for items on this sheet, traced in rows, each 1–10 (unset when none is left)
   if (r.rowsByItem && typeof r.rowsByItem === 'object' && !Array.isArray(r.rowsByItem) && isRowCategory(category)) {
     const chosen = new Set(config.selectedItems);

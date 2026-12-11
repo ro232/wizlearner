@@ -24,10 +24,13 @@ import { litruKeySection } from './litru-pages';
 import { stiKeySection } from './stiinte-pages';
 // ── lot 4, clasa I (cls1-pages.ts)
 import { cls1KeySection } from './cls1-pages';
+// ── lot 5, clasa I, Comunicare (cls1b-pages.ts)
+import { cls1bKeySection } from './cls1b-pages';
 import { m4KeySection } from './mate4-pages';
 import { litKeySection } from './lit-pages';
 import { variantOf, withVariant } from './variant';
 import { mulSignOf, withMulSign } from './mul-sign';
+import { taughtOf, taughtOrderOf, withTaught } from './taught';
 
 /**
  * The answers of the game pages („Jocuri”) for the answers page: read from the same functions
@@ -45,7 +48,7 @@ const list = (xs: string[]) => xs.join(', ');
  * (variant.ts), its multiplications written with the sheet's sign (mul-sign.ts).
  */
 export function gameKeySection(config: WorksheetConfig, item: string): KeySection | null {
-  return withMulSign(mulSignOf(config), () => withVariant(variantOf(config), () => keySection(config, item)));
+  return withMulSign(mulSignOf(config), () => withVariant(variantOf(config), () => withTaught(taughtOf(config), () => keySection(config, item), taughtOrderOf(config))));
 }
 
 function keySection(config: WorksheetConfig, item: string): KeySection | null {
@@ -70,6 +73,9 @@ function keySection(config: WorksheetConfig, item: string): KeySection | null {
   // ── lot 4: the clasa I sheets (cls1-pages.ts)
   const cls1 = cls1KeySection(item);
   if (cls1) return cls1;
+  // ── lot 5: the clasa I sheets of Comunicare (cls1b-pages.ts)
+  const cls1b = cls1bKeySection(item);
+  if (cls1b) return cls1b;
   // the fourth lot of mathematics sheets of clasa I–II (mate4-pages.ts)
   const m4 = m4KeySection(item);
   if (m4) return m4;

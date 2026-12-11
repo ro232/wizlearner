@@ -17,6 +17,7 @@ import { lessonCase, lessonTitle } from './lesson-text';
 import { letterTestData, testKey, testShown, type LetterTestData } from './letter-test';
 import { rng, seedOf, shuffle } from './page-kit';
 import { variantOf, vkey } from './variant';
+import { taughtOf, taughtOk, withTaught } from './taught';
 
 /**
  * „Test scurt” (config.lesson.test): one A4 page that checks a letter or group after its lesson, as the abecedar ends a
@@ -437,7 +438,9 @@ function testTasks(config: WorksheetConfig, tier: Tier): { tasks: Task[]; item: 
   const item = config.selectedItems[0];
   if (!item || !isItemAllowed(item, 'letters', tier)) return null;
   const cursive = isCursive(config);
-  const data = letterTestData(item, variantOf(config), (t) => isWordAllowed(t, tier));
+  // „Doar literele învățate” (taught.ts): the syllables and words to copy and to read only of the letters taught (the
+  // pictures are named aloud, so they stay); set here too, as the controls ask for the outline outside a build
+  const data = withTaught(taughtOf(config), () => letterTestData(item, variantOf(config), (t) => isWordAllowed(t, tier) && taughtOk(t)));
   if (!data) return null;
   const school = config.curriculumLevel !== 'presc';
   const ctx: Ctx = {

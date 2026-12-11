@@ -9,6 +9,9 @@ import { CATS, DOGS, RIVERS, TOWNS, X_WORDS } from './orto-data';
 import { derangement, rng, seedOf, shuffle } from './page-kit';
 import { currentVariant, vkey } from './variant';
 import { CLS1_LETTERS, cls1Arg, cls1KindOf, type Cls1Kind } from './cls1-sets';
+// „Doar literele învățate” (taught.ts): with the setting on, only the words made of the letters taught
+import { currentTaught, taughtOk } from './taught';
+import { READ_SENTENCES } from './cls1b-words';
 
 /**
  * The pools of the clasa I sheets of the fourth lot (cls1-sets.ts names the items, cls1-pages.ts draws them) and the draw of
@@ -178,7 +181,7 @@ export function wrongSyllables(w: { word: string; syllables: string[] }, gap: nu
   const fits = (s: string) => {
     if (s === right) return false;
     const made = w.syllables.map((x, i) => (i === gap ? s : x)).join('');
-    return !KNOWN.has(made);
+    return !KNOWN.has(made) && taughtOk(s);
   };
   const close = ALL_SYLLABLES.filter((s) => fits(s) && letters(s).length === letters(right).length && letters(s).some((c) => right.includes(c)));
   const other = ALL_SYLLABLES.filter((s) => fits(s) && Math.abs(letters(s).length - letters(right).length) <= 1);
@@ -192,6 +195,7 @@ function silab(n: number, r: Rand): Cls1Task[] {
   const pics = new Set<string>();
   for (const w of shuffle(SILAB_POOL, r)) {
     if (words.length === SILAB_COUNT) break;
+    if (!taughtOk(w.word)) continue;
     if (pics.has(w.pic)) continue;
     pics.add(w.pic);
     words.push(w);
@@ -230,8 +234,9 @@ function distinctPics<T extends { pic: string }>(pool: readonly T[], n: number, 
 }
 
 function scrimg(n: number, r: Rand): Cls1Task[] {
-  if (n === 1) return [{ t: 'boxes', heading: 'Spune numele imaginii. Scrie cuvântul, câte o literă în fiecare căsuță.', cards: distinctPics(BOX_POOL, BOX_COUNT, r) }];
-  return [{ t: 'wsplit', heading: 'Scrie de mână numele imaginii. Apoi scrie-l despărțit în silabe.', rows: distinctPics(SPLIT_POOL, SPLIT_COUNT, r) }];
+  const ok = <T extends { word: string }>(pool: readonly T[]) => pool.filter((w) => taughtOk(w.word));
+  if (n === 1) return [{ t: 'boxes', heading: 'Spune numele imaginii. Scrie cuvântul, câte o literă în fiecare căsuță.', cards: distinctPics(ok(BOX_POOL), BOX_COUNT, r) }];
+  return [{ t: 'wsplit', heading: 'Scrie de mână numele imaginii. Apoi scrie-l despărțit în silabe.', rows: distinctPics(ok(SPLIT_POOL), SPLIT_COUNT, r) }];
 }
 
 // ───────────────────────── asem — the word of the picture, between two look-alikes ─────────────────────────
@@ -277,7 +282,7 @@ function asem(r: Rand): Cls1Task[] {
     if (rows.length === PAIR_COUNT) break;
     const pic = pairPicture(word)!;
     // a word once on the page (lână of lună and of mână, the two ways of tort / cort), a picture once
-    if (words.has(word) || words.has(other) || pics.has(pic)) continue;
+    if (words.has(word) || words.has(other) || pics.has(pic) || !taughtOk(word) || !taughtOk(other)) continue;
     words.add(word);
     words.add(other);
     pics.add(pic);
@@ -315,14 +320,14 @@ export const CASE_ITEMS = 6;
 function litcuv(letter: string, r: Rand): Cls1Task[] {
   const l = lower(letter);
   const L = upper(letter);
-  const withL = LEXICON.filter((w) => w.includes(l));
-  const without = LEXICON.filter((w) => !w.includes(l) && !w.includes(L));
+  const withL = LEXICON.filter((w) => w.includes(l) && taughtOk(w));
+  const without = LEXICON.filter((w) => !w.includes(l) && !w.includes(L) && taughtOk(w));
   // eight words with the letter (some with it twice where there are), two without
   const twice = shuffle(withL.filter((w) => countOf(w, l) > 1), r).slice(0, 2);
   const rest = shuffle(withL.filter((w) => !twice.includes(w)), r).slice(0, 8 - twice.length);
   const words = shuffle([...twice, ...rest, ...pick(without, 2, r)], r).map((word) => ({ word, n: countOf(word, l) }));
   // the capital and the small letter: names with the letter, words in capitals and in small letters
-  const names = pick(NAMES.filter((n) => n.includes(L) || n.includes(l)), 3, r);
+  const names = pick(NAMES.filter((n) => (n.includes(L) || n.includes(l)) && taughtOk(n)), 3, r);
   const used = new Set(words.map((w) => w.word));
   // words not in the first task where there are enough (Î, J, K have few: the same words again, printed otherwise)
   const fresh = withL.filter((w) => !used.has(w));
@@ -357,6 +362,8 @@ export const SENTENCES: readonly string[] = [
   'Băiatul sare coarda.', 'Când pleacă trenul?', 'Cine bate la ușă?', 'Câte mere ai cules?', 'Pisica prinde un șoarece.',
 ];
 
+const ALL_SENTENCES = SENTENCES;
+
 /** The words of a sentence: what stands between two spaces, the sign at the end left out. */
 export const wordsOf = (s: string) => s.replace(/[.?!]$/, '').split(' ');
 export const markOf = (s: string): '.' | '?' => (s.endsWith('?') ? '?' : '.');
@@ -364,6 +371,8 @@ export const schemeOf = (s: string): Scheme => ({ words: wordsOf(s).length, mark
 const glue = (s: string) => wordsOf(s).join('') + markOf(s);
 
 function propoz(n: number, r: Rand): Cls1Task[] {
+  // with „doar literele învățate”: the sentences of these sheets and the reading sentences (cls1b-words.ts) made of them
+  const SENTENCES = currentTaught() ? [...ALL_SENTENCES, ...READ_SENTENCES.filter((s) => wordsOf(s).length >= 3 && !ALL_SENTENCES.includes(s))].filter(taughtOk) : ALL_SENTENCES;
   if (n === 1) {
     const counted = pick(SENTENCES, 7, r);
     // three sentences of three different schemes, none of those counted above
@@ -374,12 +383,12 @@ function propoz(n: number, r: Rand): Cls1Task[] {
       if (three.some((t) => wordsOf(t).length === wordsOf(s).length && markOf(t) === markOf(s))) continue;
       three.push(s);
     }
-    const perm = derangement(3, r);
+    const count: Cls1Task = { t: 'count', heading: 'Citește propoziția. Câte cuvinte are? Scrie numărul în căsuță.', items: counted.map((sentence) => ({ sentence, n: wordsOf(sentence).length })) };
+    // (with few letters taught there may be fewer than two sentences of two schemes left: then the counting only)
+    if (three.length < 2) return [count];
+    const perm = derangement(three.length, r);
     const schemes = perm.map((i) => schemeOf(three[i]));
-    return [
-      { t: 'count', heading: 'Citește propoziția. Câte cuvinte are? Scrie numărul în căsuță.', items: counted.map((sentence) => ({ sentence, n: wordsOf(sentence).length })) },
-      { t: 'scheme', heading: 'Unește fiecare propoziție cu schema ei.', sentences: three, schemes, answer: three.map((_, i) => perm.indexOf(i)) },
-    ];
+    return [count, { t: 'scheme', heading: 'Unește fiecare propoziție cu schema ei.', sentences: three, schemes, answer: three.map((_, i) => perm.indexOf(i)) }];
   }
   if (n === 2) {
     const items = pick(SENTENCES.filter((s) => wordsOf(s).length >= 3 && wordsOf(s).length <= 5), 6, r).map((sentence) => ({ glued: glue(sentence), sentence }));
@@ -394,7 +403,7 @@ function propoz(n: number, r: Rand): Cls1Task[] {
     { words: 3 + Math.floor(r() * 3), mark: '.' },
     { words: 3 + Math.floor(r() * 2), mark: '?' },
   ] as Scheme[]).map((sc) => {
-    const ex = SENTENCES.find((s) => wordsOf(s).length === sc.words && markOf(s) === sc.mark && !ordered.some((o) => o.sentence === s))!;
+    const ex = ALL_SENTENCES.find((s) => wordsOf(s).length === sc.words && markOf(s) === sc.mark && !ordered.some((o) => o.sentence === s))!;
     return { words: sc.words, mark: sc.mark, example: ex };
   });
   return [

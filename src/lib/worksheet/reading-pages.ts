@@ -13,6 +13,7 @@ import {
 } from './reading';
 import { copySet, drawPhrases, fillSentences, gapWordsOf, matchWords, orderSentences, readingText } from './reading-variants';
 import { currentVariant, vkey } from './variant';
+import { currentTaught } from './taught';
 
 /**
  * „Citire și scriere”: reading and writing sheets, one page per item, in the „Jocuri” category next
@@ -703,10 +704,33 @@ function textPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
 
 // ───────────────────────── entry point ─────────────────────────
 
+/**
+ * „Doar literele învățate” (taught.ts): with the first letters taught, a reading set of clasa I may keep fewer than two
+ * words or sentences; the sheet then says so (the generator says it too) rather than print a half-empty page.
+ */
+export function tooFewTaught(item: string): boolean {
+  if (!currentTaught() || !isReadingItem(item)) return false;
+  const [kind, n] = readingParts(item);
+  if (READING_LEVELS[kind][n - 1] !== 'I') return false;
+  const count = kind === 'match' ? matchWords(n).length : kind === 'gap' ? gapWordsOf(n).length : kind === 'fill' ? fillSentences(n).length : kind === 'order' ? orderSentences(n).length : kind === 'copy' ? copySet(n).length : 2;
+  return count < 2;
+}
+
+function tooFewPage(config: WorksheetConfig, kind: ReadKind, tier: Tier): PageOps {
+  const ops: DrawOp[] = [];
+  const t = currentTaught()!;
+  const top = frame(ops, config, READ_KIND_TITLES[kind], 'Încă nu sunt destule cuvinte doar cu literele învățate.');
+  const lines = [`Literele învățate până acum: ${[...t.units].join(' ')}.`, 'Alege o literă mai târzie la „Doar literele învățate”', 'sau o fișă de citit cu litera aceasta.'];
+  lines.forEach((l, i) => ops.push({ t: 'text', x: W / 2, y: top + 40 + i * 9, text: l, size: fitSize(l, 5, W - 2 * M), fill: INK, weight: i ? undefined : 'bold', align: 'center' }));
+  footer(ops, tier);
+  return { width: W, height: H, ops };
+}
+
 /** The page of one reading item, or null when the item is not one. */
 export function buildReadingPage(config: WorksheetConfig, item: string, tier: Tier): PageOps | null {
   if (!isReadingItem(item)) return null;
   const [kind, n] = readingParts(item);
+  if (tooFewTaught(item)) return tooFewPage(config, kind, tier);
   switch (kind) {
     case 'match':
       return matchPage(config, n, tier);
@@ -783,6 +807,7 @@ export function readingPictureWords(item: string): string[] {
 /** The short form of a reading item in an evaluation; null for the kinds without one (draw, copy). */
 export function readingEvalBlock(config: WorksheetConfig, item: string, used: Set<string>): ReadingEvalBlock | null {
   if (!isReadingItem(item)) return null;
+  if (tooFewTaught(item)) return null;
   const [kind, n] = readingParts(item);
   const level = READING_LEVELS[kind][n - 1];
   const rc = (t: string) => readCase(config, level, t);

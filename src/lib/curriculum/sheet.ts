@@ -19,6 +19,7 @@ import { m2Items, m2SetLevel } from '@/lib/worksheet/mate2-sets';
 import { litruItems } from '@/lib/worksheet/litru-sets';
 import { stiItems, stiSetLevel } from '@/lib/worksheet/stiinte-sets';
 import { cls1Items, cls1KindOf } from '@/lib/worksheet/cls1-sets';
+import { cls1bItems, cls1bKindOf } from '@/lib/worksheet/cls1b-sets';
 import { m4Items, m4SetLevel } from '@/lib/worksheet/mate4-sets';
 
 /** The class picked in the generator. "presc" = grădiniță. */
@@ -796,6 +797,42 @@ for (const item of cls1Items()) {
   const [programme, codes] = CLS1_CODES[item] ?? CLS1_CODES[cls1KindOf(item)!];
   const refs = codes.map((c) => school(programme, 'I', c));
   RULES[item] = { I: refs.length === 1 ? refs[0] : refs };
+}
+
+/**
+ * ── Lot 5: the clasa I sheets of Comunicare (cls1b-sets.ts, cls1b-pages.ts), each printing its codes in clasa I only:
+ * - the reading sheet (syllables, words, sentences of the letters taught), the sentence joined with its picture, the
+ *   description read: I 3.1 „Citirea unor cuvinte și propoziții scurte, scrise cu litere de tipar sau de mână”;
+ * - the printed word joined with the handwritten one and copied by hand, the letter that fits (î / â, b / d …), the
+ *   picture in place of a word written, the title and paragraph copied: I 3.1 and I 4.1 „Scrierea literelor de mână” (as
+ *   „Găsește greșeala”, „Copiază”); the four forms of a letter: I 4.1;
+ * - the dictation: I 1.3 „Identificarea unor sunete, silabe, cuvinte în enunțuri rostite cu claritate” and I 4.1;
+ * - the scheme of the word, the place of a syllable, the syllables of the word, the first letter or a syllable changed:
+ *   I 1.3 (as „Silabe”, „Primul sunet”);
+ * - a short text with written answers or questions of the pupil's own: I 3.2 „Identificarea mesajului unui scurt text care
+ *   prezintă întâmplări, fenomene, evenimente familiare” (as „Citește și răspunde”) and, written, I 4.2 „Redactarea unor
+ *   mesaje scurte, formate din cuvinte scrise cu litere de mână…”; the star of questions: I 3.2;
+ * - sentences and a short story of one's own, the letter, the page of a diary: I 4.2 (as the note, the invitation);
+ * - the dialogue: I 2.3 „Participarea cu interes la dialoguri simple, în diferite contexte de comunicare” and I 4.2;
+ * - the parts of the book and the reader's card: I 3.4 „Exprimarea interesului pentru lectura unor texte simple, susținute
+ *   de suport imagistic” (as „Fișa cărții”);
+ * - the class investigation: I 2.2 „Transmiterea unor informații prin intermediul mesajelor simple”;
+ * - the little book of animals: I 4.2 and I 4.3 „Exprimarea unor idei și sentimente prin intermediul limbajelor
+ *   convenționale și neconvenționale” (the drawing);
+ * - the vocabulary (one and more, the „small” word, eu / tu / el, the same form, qualities joined): no specific competence
+ *   names them (contents only, „fără terminologie”), as the vocabulary sheets of orto-sets.ts: no code; the odd one out,
+ *   read: I 3.1.
+ */
+const CLS1B_CODES: Record<string, string[]> = {
+  citlit: ['3.1'], dictat: ['1.3', '4.1'], 'tipmana:1': ['3.1', '4.1'], 'tipmana:2': ['4.1'], schema: ['1.3'], silcol: ['1.3'], compl: ['3.1', '4.1'],
+  transf: [], 'insus:1': [], 'insus:2': ['3.1'], omon: [], intrus: ['3.1'], joccuv: ['1.3'], 'propimg:1': ['3.1'], 'propimg:2': ['3.1', '4.1'],
+  'raspuns:1': ['3.2', '4.2'], 'raspuns:2': ['3.2', '4.2'], 'raspuns:3': ['3.2'], compun: ['4.2'], alineat: ['3.1', '4.1'], dialog: ['2.3', '4.2'],
+  scrisf: ['4.2'], cpart: ['3.4'], sondaj: ['2.2'], proiect: ['4.2', '4.3'],
+};
+for (const item of cls1bItems()) {
+  const codes = CLS1B_CODES[item] ?? CLS1B_CODES[cls1bKindOf(item)!];
+  const refs = codes.map((c) => school(CLR, 'I', c));
+  RULES[item] = refs.length ? { I: refs.length === 1 ? refs[0] : refs } : {};
 }
 
 /**
