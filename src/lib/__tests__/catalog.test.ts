@@ -10,7 +10,7 @@ import { SCHOOL_LEVELS, isSchoolLevel, sheetCompetences } from '@/lib/curriculum
 import { isItemAllowed } from '@/lib/access';
 import { buildWorksheetPages, countWorksheetPages, hasContent } from '@/lib/worksheet/layout';
 import { isActivityItem } from '@/lib/worksheet/activities';
-import { MATH_TYPES } from '@/lib/worksheet/math';
+import { MATH_TYPES, isThreeSheetFree } from '@/lib/worksheet/math';
 import { READING_LEVELS } from '@/lib/worksheet/reading';
 import { CLR_SETS } from '@/lib/worksheet/clr';
 import { MEM_SETS } from '@/lib/worksheet/mem';
@@ -136,7 +136,8 @@ describe('the catalogue behind „Fișe” (/cauta)', () => {
     for (const e of all) {
       for (const level of e.levels) {
         const config = entryConfig(e, level)!;
-        const allowed = config.selectedItems.every((i) => isItemAllowed(i, config.category, 'free'));
+        // a ready-made three-term sheet beyond 0–10: only the free one of its class (math.ts FREE_THREE_SHEETS)
+        const allowed = config.selectedItems.every((i) => isItemAllowed(i, config.category, 'free')) && (!e.preset || isThreeSheetFree(config));
         expect(e.free, `${e.id} ${level}`).toBe(allowed);
         // a free sheet really prints on the free plan
         if (e.free) expect(hasContent(config, 'free') && countWorksheetPages(config, 'free') >= 1, `${e.id} ${level}`).toBe(true);

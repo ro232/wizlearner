@@ -2,7 +2,7 @@ import type { WorksheetConfig } from '@/types';
 import { defaultSheetName } from '@/lib/worksheet/saved';
 
 /** The exercises whose numbers follow „Numere până la” (the clock, the calendar, shapes … do not). */
-const RANGED = new Set(['cmp', 'add', 'sub', 'mix', 'addpic', 'missing', 'seq', 'nbr', 'money', 'problems']);
+const RANGED = new Set(['cmp', 'add', 'sub', 'mix', 'addpic', 'missing', 'seq', 'nbr', 'money', 'problems', 'three']);
 
 /**
  * The short title of a sheet in „Pachetul meu”: what it is, and what tells two sheets of the

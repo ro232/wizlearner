@@ -142,6 +142,8 @@ export interface WorksheetConfig {
   evaluationAnswers?: boolean;
   /** Math sheets from 0–20 up: additions and subtractions „fără” / „cu trecere peste ordin”, or both (unset: as the range always did). */
   mathCarry?: 'without' | 'with' | 'mixed';
+  /** „Cu trei termeni” (math.ts threeTerms): additions only ('add'), or additions and subtractions mixed (unset / 'mix'). */
+  mathThree?: 'mix' | 'add';
   /** Multiplication and division sheets: one table (2–10) or all of them mixed (0 / unset). */
   mathTable?: number;
   /**

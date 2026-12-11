@@ -3,16 +3,17 @@
 import { useId, useState } from 'react';
 import { ChevronDown, Lock } from 'lucide-react';
 import { useWorksheetStore } from '@/stores/worksheet-store';
-import { CARRY_TYPES, FREE_MATH_RANGE, MATH_CARRY, MATH_LABELS, MATH_RANGES, PAID_MATH_TYPES, fmtNum, hasCarryChoice, isBigRange, mathCarryOf, mathRangeOf, type MathCarry, type MathType } from '@/lib/worksheet/math';
+import { FREE_MATH_RANGE, MATH_CARRY, MATH_LABELS, MATH_RANGES, MATH_THREE, PAID_MATH_TYPES, carryApplies, fmtNum, hasCarryChoice, isBigRange, isFreeThreeSheet, mathCarryOf, mathRangeOf, mathThreeOf, type MathCarry, type MathThree, type MathType } from '@/lib/worksheet/math';
 import { FREE_MATH_TABLE, MATH_TABLES, MUL_TYPES, mathTableOf } from '@/lib/worksheet/multiply';
 import { CLOCK_STEPS, CLOCK_STEP_LABELS, FREE_CLOCK_STEPS, clockStepOf } from '@/lib/worksheet/clock';
 import { FREE_TABLE_NUMBER, TABLE_MISSING, TABLE_NUMBERS, TABLE_OPS, TABLE_OP_LABELS, TABLE_VERSIONS, TABLE_VERSION_LABELS, tablesOf } from '@/lib/worksheet/number-tables';
 
 const CARRY_LABELS: Record<MathCarry, string> = { without: 'Fără', with: 'Cu', mixed: 'Amestecat' };
+const THREE_LABELS: Record<MathThree, string> = { add: 'Doar adunări', mix: 'Adunări și scăderi' };
 
 /** The exercise types in groups, as the programme orders its contents. */
 const TYPE_GROUPS: { title: string; types: MathType[] }[] = [
-  { title: 'Numere și operații', types: ['cmp', 'add', 'sub', 'mix', 'addpic', 'missing', 'seq', 'nbr', 'money', 'problems'] },
+  { title: 'Numere și operații', types: ['cmp', 'add', 'sub', 'mix', 'three', 'addpic', 'missing', 'seq', 'nbr', 'money', 'problems'] },
   { title: 'Înmulțire și împărțire', types: ['groups', 'mul', 'div', 'mulmiss'] },
   { title: 'Tablele 1–10', types: ['tables'] },
   { title: 'Ceasul și calendarul', types: ['clock', 'clockdraw', 'week', 'months', 'calmonth'] },
@@ -21,7 +22,7 @@ const TYPE_GROUPS: { title: string; types: MathType[] }[] = [
 ];
 
 /** The kinds almost every sheet is made of: in view at once; the other twenty wait behind „Toate exercițiile”. */
-const COMMON_TYPES: MathType[] = ['add', 'sub', 'mix', 'cmp'];
+const COMMON_TYPES: MathType[] = ['add', 'sub', 'mix', 'three', 'cmp'];
 const ALL_TYPES = TYPE_GROUPS.flatMap((g) => g.types);
 
 /**
@@ -32,13 +33,16 @@ const ALL_TYPES = TYPE_GROUPS.flatMap((g) => g.types);
 export function MathPicker({ onShowPaywall }: { onShowPaywall: () => void }) {
   const config = useWorksheetStore((s) => s.config);
   const tier = useWorksheetStore((s) => s.tier);
-  const { toggleItem, setMathRange, setMathCarry, setMathTable, setMathClock, setMathTables } = useWorksheetStore();
+  const { toggleItem, setMathRange, setMathCarry, setMathThree, setMathTable, setMathClock, setMathTables } = useWorksheetStore();
   const listId = useId();
   const [allOpen, setAllOpen] = useState(false);
   const range = mathRangeOf(config);
   const carry = mathCarryOf(config);
-  const carryLocked = tier === 'free';
-  const operations = config.selectedItems.some((t) => (CARRY_TYPES as readonly string[]).includes(t));
+  // the free plan: no choice of carrying, except on its free three-term sheets (math.ts FREE_THREE_SHEETS)
+  const carryLocked = (c: MathCarry) => tier === 'free' && !isFreeThreeSheet({ ...config, mathCarry: c });
+  const operations = config.selectedItems.some(carryApplies);
+  const three = config.selectedItems.includes('three');
+  const threeOps = mathThreeOf(config);
   const free = tier === 'free';
   // what the sheet really gets: the free plan prints the table of 2 and the easy clocks
   const table = free ? FREE_MATH_TABLE : mathTableOf(config);
@@ -78,7 +82,7 @@ export function MathPicker({ onShowPaywall }: { onShowPaywall: () => void }) {
                     <button key={t} type="button" aria-pressed={on} onClick={() => (locked && !on ? onShowPaywall() : toggleItem(t))}
                       aria-label={locked ? `${l.title} (varianta completă)` : undefined}
                       className={`relative min-h-11 p-2 text-left ${pill(on)} ${locked ? 'opacity-60' : ''}`}>
-                      <div className="text-sm leading-tight"><span aria-hidden>{l.icon}</span> {l.title}</div>
+                      <div className="text-sm leading-tight"><span aria-hidden>{l.icon}</span> {l.short ?? l.title}</div>
                       <div className="text-xs font-medium text-slate-500">{l.text}</div>
                       {locked && <Lock className="absolute top-1 right-1 w-3 h-3 text-amber-600" aria-hidden />}
                     </button>
@@ -99,7 +103,7 @@ export function MathPicker({ onShowPaywall }: { onShowPaywall: () => void }) {
         <div className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Numere până la</div>
         <div className="grid grid-cols-4 gap-1.5">
           {MATH_RANGES.map((r) => {
-            const locked = tier === 'free' && r > FREE_MATH_RANGE;
+            const locked = tier === 'free' && r > FREE_MATH_RANGE && !isFreeThreeSheet({ ...config, mathRange: r });
             return (
               <button key={r} type="button" aria-pressed={range === r} onClick={() => (locked ? onShowPaywall() : setMathRange(r))}
                 aria-label={`Numere până la ${fmtNum(r)}${locked ? ' (varianta completă)' : ''}`}
@@ -131,22 +135,41 @@ export function MathPicker({ onShowPaywall }: { onShowPaywall: () => void }) {
         <div>
           <div className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Trecere peste ordin</div>
           <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Trecere peste ordin la adunări și scăderi">
-            {MATH_CARRY.map((c) => (
-              <button key={c} type="button" aria-pressed={carry === c} onClick={() => (carryLocked ? onShowPaywall() : setMathCarry(c))}
-                aria-label={`${c === 'mixed' ? 'Și fără, și cu trecere peste ordin' : `${CARRY_LABELS[c]} trecere peste ordin`}${carryLocked ? ' (varianta completă)' : ''}`}
-                className={`relative h-11 text-sm ${pill(carry === c)} ${carryLocked ? 'opacity-60' : ''}`}>
-                {CARRY_LABELS[c]}
-                {carryLocked && <Lock className="absolute top-0.5 right-0.5 w-3 h-3 text-amber-600" aria-hidden />}
-              </button>
-            ))}
+            {MATH_CARRY.map((c) => {
+              const locked = carryLocked(c);
+              return (
+                <button key={c} type="button" aria-pressed={carry === c} onClick={() => (locked ? onShowPaywall() : setMathCarry(c))}
+                  aria-label={`${c === 'mixed' ? 'Și fără, și cu trecere peste ordin' : `${CARRY_LABELS[c]} trecere peste ordin`}${locked ? ' (varianta completă)' : ''}`}
+                  className={`relative h-11 text-sm ${pill(carry === c)} ${locked ? 'opacity-60' : ''}`}>
+                  {CARRY_LABELS[c]}
+                  {locked && <Lock className="absolute top-0.5 right-0.5 w-3 h-3 text-amber-600" aria-hidden />}
+                </button>
+              );
+            })}
           </div>
           <p className="mt-1 text-xs text-slate-600">
-            {operations ? 'Pentru adunări, scăderi și numărul lipsă' : 'Alege adunări sau scăderi: opțiunea se aplică doar lor'}
+            {operations ? `Pentru adunări, scăderi${three ? ', exercițiile cu trei termeni (la fiecare pas)' : ''} și numărul lipsă` : 'Alege adunări sau scăderi: opțiunea se aplică doar lor'}
             {isBigRange(range)
               ? carry === 'with' ? ' (4387\u00a0+\u00a02549, 7003\u00a0−\u00a02568).' : carry === 'without' ? ' (4325\u00a0+\u00a03621, 8765\u00a0−\u00a03421).' : '.'
               : range === 1000
               ? carry === 'with' ? ' (275\u00a0+\u00a0148, 503\u00a0−\u00a0127).' : carry === 'without' ? ' (324\u00a0+\u00a0152, 768\u00a0−\u00a0435).' : '.'
               : carry === 'with' ? ' (8\u00a0+\u00a05, 23\u00a0−\u00a07).' : carry === 'without' ? ' (14\u00a0+\u00a05, 27\u00a0−\u00a04).' : '.'}
+          </p>
+        </div>
+      )}
+
+      {three && (
+        <div data-three-options>
+          <div className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Cu trei termeni</div>
+          <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Exercițiile cu trei termeni">
+            {MATH_THREE.map((o) => (
+              <button key={o} type="button" aria-pressed={threeOps === o} onClick={() => setMathThree(o)} className={`h-11 text-sm ${pill(threeOps === o)}`}>
+                {THREE_LABELS[o]}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1 text-xs text-slate-600">
+            {threeOps === 'add' ? 'De exemplu 4 + 3 + 2, 30 + 25 + 17.' : 'De exemplu 5 + 3 − 2, 12 − 4 + 6, 9 − 4 − 3.'} Se calculează pe rând, de la stânga la dreapta; niciun rezultat nu este negativ.
           </p>
         </div>
       )}

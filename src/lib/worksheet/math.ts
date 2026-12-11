@@ -44,7 +44,13 @@ export const NUMBER_MATH_TYPES = ['cmp', 'add', 'sub', 'mix', 'addpic', 'missing
  * (number-tables.ts: „tables”, one or more pages). Only „groups” goes by the number range.
  */
 export const TOPIC_MATH_TYPES = ['groups', 'mul', 'div', 'mulmiss', 'tables', 'clock', 'clockdraw', 'week', 'months', 'calmonth', 'length', 'mass', 'ruler', 'units', 'frac', 'figures'] as const;
-export const MATH_TYPES = [...NUMBER_MATH_TYPES, ...TOPIC_MATH_TYPES] as const;
+/**
+ * Additions and subtractions with three terms (5 + 3 − 2, 12 − 4 + 6, 30 + 25 + 17), CP to clasa a II-a. Kept out of
+ * NUMBER_MATH_TYPES only so the sheets made of „every exercise with numbers” stay as they were; it is drawn, laid out
+ * and answered as the other grids of numbers (threeTerms).
+ */
+export const THREE_TERM_TYPES = ['three'] as const;
+export const MATH_TYPES = [...NUMBER_MATH_TYPES, ...THREE_TERM_TYPES, ...TOPIC_MATH_TYPES] as const;
 export type MathType = (typeof MATH_TYPES)[number];
 export type TopicMathType = (typeof TOPIC_MATH_TYPES)[number];
 export const MATH_RANGES = [5, 10, 20, 31, 100, 1000, 10000, 1000000] as const;
@@ -73,7 +79,8 @@ export function fmtNum(n: number): string {
   return t.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
-export const MATH_LABELS: Record<MathType, { title: string; text: string; icon: string }> = {
+/** `short`: the name on the generator's button when the title is too long for it. */
+export const MATH_LABELS: Record<MathType, { title: string; text: string; icon: string; short?: string }> = {
   cmp: { title: 'Compară numerele', text: '<, > sau =', icon: '⚖️' },
   add: { title: 'Adunări', text: '3 + 4 = ?', icon: '➕' },
   sub: { title: 'Scăderi', text: '7 − 2 = ?', icon: '➖' },
@@ -84,6 +91,7 @@ export const MATH_LABELS: Record<MathType, { title: string; text: string; icon: 
   nbr: { title: 'Vecinii numărului', text: '? 7 ?', icon: '🏠' },
   money: { title: 'Bani', text: '1 leu, 5 lei, 10 lei', icon: '💵' },
   problems: { title: 'Probleme cu imagini', text: 'citește și rezolvă', icon: '🧺' },
+  three: { title: 'Adunări și scăderi cu trei termeni', short: 'Cu trei termeni', text: '5 + 3 − 2 = ?', icon: '🧮' },
   groups: { title: 'Grupe egale', text: '4 + 4 + 4 = ?', icon: '🍓' },
   mul: { title: 'Înmulțiri', text: '3 · 4 = ?', icon: '✖️' },
   div: { title: 'Împărțiri', text: '12 : 3 = ?', icon: '➗' },
@@ -121,8 +129,41 @@ export const isDrawnType = (t: MathType) => DRAWN_TYPES.includes(t);
  */
 export const MATH_CARRY = ['without', 'with', 'mixed'] as const;
 export type MathCarry = (typeof MATH_CARRY)[number];
-/** The types the carry option changes. */
+/** The types the carry option changes (the operations with two terms). */
 export const CARRY_TYPES: readonly MathType[] = ['add', 'sub', 'mix', 'missing'];
+/** …and the three-term sheets: „fără” no step passes a ten, „cu” at least one does (threeTerms). */
+export const carryApplies = (type: string): boolean => (CARRY_TYPES as readonly string[]).includes(type) || type === 'three';
+
+/** Three terms: additions only (2 + 3 + 4), or additions and subtractions mixed (5 + 3 − 2, 9 − 4 − 3). Unset: mixed. */
+export const MATH_THREE = ['mix', 'add'] as const;
+export type MathThree = (typeof MATH_THREE)[number];
+export const mathThreeOf = (config: Pick<WorksheetConfig, 'mathThree'>): MathThree => (config.mathThree === 'add' ? 'add' : 'mix');
+
+/**
+ * The three-term sheets the free plan prints whole beyond 0–10, one a class as the other lots have: clasa I up to 20
+ * without carrying, clasa a II-a up to 100 with carrying (the ready-made sheets of presets.ts). Only the sheet alone,
+ * never an evaluation or a page with other exercises.
+ */
+export const FREE_THREE_SHEETS: readonly { range: MathRange; carry: MathCarry }[] = [{ range: 20, carry: 'without' }, { range: 100, carry: 'with' }];
+export function isFreeThreeSheet(config: Pick<WorksheetConfig, 'selectedItems' | 'mathRange' | 'mathCarry' | 'evaluation'>): boolean {
+  if (config.evaluation || config.selectedItems.length !== 1 || config.selectedItems[0] !== 'three') return false;
+  const range = mathRangeOf(config);
+  const carry = mathCarryOf(config);
+  return FREE_THREE_SHEETS.some((f) => f.range === range && f.carry === carry);
+}
+/** The range a sheet is drawn in on a tier: on the free plan at most 0–10, except the free three-term sheets. */
+export function tierMathRange(config: WorksheetConfig, tier: Tier): MathRange {
+  const range = mathRangeOf(config);
+  return tier === 'free' && range > FREE_MATH_RANGE && !isFreeThreeSheet(config) ? FREE_MATH_RANGE : range;
+}
+/**
+ * Whether the free plan prints this math sheet as it is (the catalogue's „gratuit”): a three-term sheet beyond 0–10 only
+ * when it is one of FREE_THREE_SHEETS. The other sheets: as access.ts decides by their items.
+ */
+export function isThreeSheetFree(config: WorksheetConfig): boolean {
+  if (config.category !== 'math' || !config.selectedItems.includes('three')) return true;
+  return mathRangeOf(config) <= FREE_MATH_RANGE || isFreeThreeSheet(config);
+}
 
 export function hasCarryChoice(range: MathRange): boolean {
   return range >= 20;
@@ -396,7 +437,75 @@ function cmpBig(rand: () => number, range: MathRange): [number, number] {
   return [a, b];
 }
 
-function makeExercise(type: MathType, rand: () => number, range: MathRange, carry?: MathCarry): Exercise {
+type Op = '+' | '-';
+/** Whether one step of a calculation passes a ten (or a hundred): a carry in any column, or a borrow. */
+export const stepCrosses = (op: Op, x: number, y: number) => (op === '+' ? carriesAny(x, y) : borrowsAny(x, y));
+/**
+ * A step that really passes over the ten (8 + 5, 23 − 7), not one that only lands on it (6 + 4, 20 − 3), which
+ * „cu trecere” does not count up to 0–100, as for the two-term sheets.
+ */
+const realCross = (op: Op, x: number, y: number, range: MathRange) =>
+  stepCrosses(op, x, y) && (range > 100 || (op === '+' ? (x + y) % 10 !== 0 : x % 10 !== 0));
+
+/** The largest number of a three-term exercise (a term or a partial result) must reach this: not the smaller range again. */
+const THREE_REACH: Partial<Record<MathRange, number>> = { 20: 11, 31: 11, 100: 21, 1000: 101 };
+const THREE_PICKS = 600;
+/** When nothing fits (never seen, but deterministic and right): one valid exercise per range and carry. */
+function threeFallback(range: MathRange, carry: MathCarry): [number, Op, number, Op, number] {
+  if (range <= 5) return [1, '+', 2, '+', 1];
+  if (range === 10) return [2, '+', 3, '+', 4];
+  if (carry === 'with') return range === 1000 ? [275, '+', 148, '+', 120] : range === 100 ? [38, '+', 25, '+', 17] : [8, '+', 5, '+', 3];
+  return range === 1000 ? [321, '+', 152, '+', 214] : range === 100 ? [32, '+', 25, '+', 11] : range === 31 ? [21, '+', 3, '+', 2] : [12, '+', 3, '+', 2];
+}
+
+/**
+ * „Exerciții cu trei termeni”: a + b + c, a + b − c, a − b + c, a − b − c (the form drawn first, the numbers after it), worked
+ * left to right. Every term is at least 1 (10 in 0–1000); the first result and the last stay in 0…range, never negative.
+ *   without: no step carries or borrows, in any column (12 + 5 − 3, 324 + 152 − 231)
+ *   with:    at least one step passes over a ten (8 + 5 − 2, 45 − 18 + 20)
+ *   mixed:   either (0–20 and 0–31 unset); up to 0–10 there is no ten to pass but 10 itself
+ * In 0–31 the second and the third terms are 1–5 (CP 1.4, as the other sheets of 0–31); from 0–20 up something on the
+ * exercise reaches the upper part of the range (THREE_REACH), so 0–100 is not 0–20 again.
+ */
+function threeTerms(rand: () => number, range: MathRange, carry: MathCarry, ops: MathThree): Exercise {
+  const forms: [Op, Op][] = ops === 'add' ? [['+', '+']] : [['+', '+'], ['+', '-'], ['-', '+'], ['-', '-']];
+  const minTerm = range === 1000 ? 10 : 1;
+  const maxSmall = range === 31 ? 5 : range;
+  const reach = THREE_REACH[range] ?? 0;
+  const draw = (o1: Op, o2: Op): [number, Op, number, Op, number] | null => {
+    const a = int(rand, minTerm, range - (o1 === '+' ? minTerm : 0));
+    const b = o1 === '+' ? int(rand, minTerm, Math.min(maxSmall, range - a)) : int(rand, minTerm, Math.min(maxSmall, a));
+    if (b < minTerm || (o1 === '+' ? a + b > range : b > a)) return null;
+    const r1 = o1 === '+' ? a + b : a - b;
+    const hi = o2 === '+' ? Math.min(maxSmall, range - r1) : Math.min(maxSmall, r1);
+    if (hi < minTerm) return null;
+    const c = int(rand, minTerm, hi);
+    const r2 = o2 === '+' ? r1 + c : r1 - c;
+    // 7 + 3 − 3: the last two cancel out, nothing to calculate
+    if (o1 !== o2 && b === c) return null;
+    if (Math.max(a, r1, r2) < reach) return null;
+    const s1 = stepCrosses(o1, a, b), s2 = stepCrosses(o2, r1, c);
+    if (carry === 'without' && (s1 || s2)) return null;
+    if (carry === 'with' && !realCross(o1, a, b, range) && !realCross(o2, r1, c, range)) return null;
+    return [a, o1, b, o2, c];
+  };
+  const pick = (form: () => [Op, Op]) => {
+    for (let i = 0; i < THREE_PICKS; i++) {
+      const [o1, o2] = form();
+      const t = draw(o1, o2);
+      if (t) return t;
+    }
+    return null;
+  };
+  const chosen = forms[int(rand, 0, forms.length - 1)];
+  const [a, o1, b, o2, c] = pick(() => chosen) ?? pick(() => forms[int(rand, 0, forms.length - 1)]) ?? threeFallback(range, carry);
+  const r1 = o1 === '+' ? a + b : a - b;
+  const r2 = o2 === '+' ? r1 + c : r1 - c;
+  const sign = (o: Op) => (o === '+' ? '+' : MINUS);
+  return { cells: [String(a), sign(o1), String(b), sign(o2), String(c), '=', null], answer: String(r2) };
+}
+
+function makeExercise(type: MathType, rand: () => number, range: MathRange, carry?: MathCarry, three: MathThree = 'mix'): Exercise {
   if (isBigRange(range) && BIG_TYPES.includes(type)) return makeBigExercise(type, rand, range, carry);
   switch (type) {
     case 'cmp': {
@@ -422,6 +531,8 @@ function makeExercise(type: MathType, rand: () => number, range: MathRange, carr
     }
     case 'mix':
       return makeExercise(rand() < 0.5 ? 'add' : 'sub', rand, range, carry);
+    case 'three':
+      return threeTerms(rand, range, carry ?? defaultCarry(range), three);
     case 'addpic': {
       const max = Math.min(range, 10);
       const a = int(rand, 1, Math.max(1, Math.min(5, max - 1)));
@@ -526,14 +637,18 @@ function makeBigExercise(type: MathType, rand: () => number, range: MathRange, c
  * with every exercise coming back in turn, in a new order each round, the same number of times
  * (give or take one) and never twice in a row.
  */
-export function mathExercises(type: MathType, range: MathRange, seed: number, count: number, carry?: MathCarry, table = 0): Exercise[] {
+export function mathExercises(type: MathType, range: MathRange, seed: number, count: number, carry?: MathCarry, table = 0, three: MathThree = 'mix'): Exercise[] {
   // multiplication and division: the tables, whatever the range (multiply.ts)
   if (isMulType(type)) return mulExercises(type, table, rng(seedOf(`${type}:t${table}:${seed}`)), count);
   // an explicit carry choice that differs from what the range always did gets its own set
   if (isDrawnType(type)) return []; // see money.ts, problems.ts and the topics' own files
+  // three terms: at most 0–1000, as money and the problems (typeRange)
+  if (type === 'three') range = typeRange(type, range);
   if (!hasCarryChoice(range)) carry = undefined;
-  const own = carry && CARRY_TYPES.includes(type) && hasCarryChoice(range) && carry !== defaultCarry(range);
-  const rand = rng(seedOf(`${type}:${range}:${seed}${own ? `:${carry}` : ''}`));
+  const own = carry && carryApplies(type) && hasCarryChoice(range) && carry !== defaultCarry(range);
+  // „doar adunări” of the three-term sheets: a set of its own (the mixed one keeps the plain seed)
+  const ops = type === 'three' && three === 'add' ? ':add' : '';
+  const rand = rng(seedOf(`${type}:${range}:${seed}${own ? `:${carry}` : ''}${ops}`));
   const out: Exercise[] = [];
   const seen = new Set<string>();
   const key = (e: Exercise) => e.cells.join(' ');
@@ -543,7 +658,7 @@ export function mathExercises(type: MathType, range: MathRange, seed: number, co
   let nSub = 0;
   for (let tries = 0; out.length < count && tries < count * 40; tries++) {
     const mixOp = type === 'mix' ? (nAdd >= adds ? 'sub' : nSub >= count - adds ? 'add' : rand() < 0.5 ? 'add' : 'sub') : null;
-    const e = makeExercise(mixOp ?? type, rand, range, carry);
+    const e = makeExercise(mixOp ?? type, rand, range, carry, three);
     if (seen.has(key(e))) continue;
     seen.add(key(e));
     out.push(e);
@@ -582,6 +697,7 @@ export const INSTRUCTIONS: Record<MathType, string> = {
   nbr: 'Scrie vecinii numărului: cel dinainte și cel de după.',
   money: 'Numără banii, compară, plătește și schimbă.',
   problems: 'Citește problema. Scrie numerele, semnul în cerc și răspunsul.', // see problemsInstruction
+  three: 'Calculează pe rând, de la stânga la dreapta. Scrie rezultatul.',
   groups: 'Numără grupele și imaginile din fiecare grupă. Scrie adunarea.', // see groupsInstruction
   mul: 'Calculează și scrie rezultatul în căsuță.',
   div: 'Calculează și scrie rezultatul în căsuță.',
@@ -606,7 +722,14 @@ const CARRY_TEXT: Record<MathCarry, string> = { without: 'fără trecere peste o
  * Title of a sheet and of its answers: picture sums never go above 10, whatever the range;
  * additions and subtractions say whether they carry („Adunări (0–100), fără trecere peste ordin”).
  */
-export function mathTitle(type: MathType, range: MathRange, carry: MathCarry = 'mixed', opts: { table?: number; clock?: ClockStep; tables?: TablesConfig } = {}): string {
+export function mathTitle(type: MathType, range: MathRange, carry: MathCarry = 'mixed', opts: { table?: number; clock?: ClockStep; tables?: TablesConfig; three?: MathThree } = {}): string {
+  if (type === 'three') {
+    // „Adunări și scăderi cu trei termeni (0–100), cu trecere peste ordin”; „Adunări cu trei termeni (0–10)”
+    const r = typeRange(type, range);
+    const name = opts.three === 'add' ? 'Adunări cu trei termeni' : MATH_LABELS.three.title;
+    const c = hasCarryChoice(r) ? CARRY_TEXT[carry] : '';
+    return `${name} (0–${fmtNum(r)})${c ? `, ${c}` : ''}`;
+  }
   if (type === 'tables') return opts.tables ? tablesTitle(opts.tables) : MATH_LABELS.tables.title;
   if (type === 'money') return `Bani (până la ${lei(range)})`;
   if (isMulType(type)) return mulTitle(type, opts.table ?? 0);
@@ -615,7 +738,7 @@ export function mathTitle(type: MathType, range: MathRange, carry: MathCarry = '
   if (type === 'week' || type === 'months' || type === 'calmonth') return CALENDAR_TITLES[type];
   if ((TOPIC_MATH_TYPES as readonly string[]).includes(type)) return MATH_LABELS[type].title;
   const base = `${MATH_LABELS[type].title} (0–${type === 'addpic' ? Math.min(range, 10) : fmtNum(range)})`;
-  return CARRY_TYPES.includes(type) && CARRY_TEXT[carry] ? `${base}, ${CARRY_TEXT[carry]}` : base;
+  return carryApplies(type) && CARRY_TEXT[carry] ? `${base}, ${CARRY_TEXT[carry]}` : base;
 }
 
 /** How many exercises fit on a page, and in how many columns. */
@@ -753,9 +876,9 @@ export function picturesOps(n: number, emoji: string, x: number, cy: number, siz
   return ops;
 }
 
-function exercisePage(config: WorksheetConfig, type: MathType, range: MathRange, exercises: Exercise[], carry: MathCarry, table = 0): DrawOp[] {
+function exercisePage(config: WorksheetConfig, type: MathType, range: MathRange, exercises: Exercise[], carry: MathCarry, table = 0, three: MathThree = 'mix'): DrawOp[] {
   const ops: DrawOp[] = [];
-  const top = frame(ops, config, mathTitle(type, range, carry, { table }), INSTRUCTIONS[type]);
+  const top = frame(ops, config, mathTitle(type, range, carry, { table, three }), INSTRUCTIONS[type]);
   const { cols } = grid(type, range);
   const bottom = H - M - 24;
   const rows = Math.ceil(exercises.length / cols);
@@ -808,8 +931,8 @@ export interface GridFit {
 }
 
 /** The exercises measured to size a grid: more than a page holds, so the widest of them is among them. */
-function probeExercises(type: MathType, range: MathRange, seed: number, carry: MathCarry, table: number): Exercise[] {
-  return mathExercises(type, range, seed, 40, carry, table);
+function probeExercises(type: MathType, range: MathRange, seed: number, carry: MathCarry, table: number, three: MathThree = 'mix'): Exercise[] {
+  return mathExercises(type, range, seed, 40, carry, table, three);
 }
 
 /**
@@ -873,7 +996,8 @@ function secondType(c: ComposeSettings, tier: Tier): MathType | null {
 function composedGridPage(config: WorksheetConfig, tier: Tier, type: MathType, range: MathRange, carry: MathCarry, table: number, seed: number, page: number): { ops: DrawOp[]; blocks: ComposedBlock[] } {
   const c = composeOf(config);
   const ops: DrawOp[] = [];
-  const top = frame(ops, config, mathTitle(type, range, carry, { table }), INSTRUCTIONS[type]);
+  const three = mathThreeOf(config);
+  const top = frame(ops, config, mathTitle(type, range, carry, { table, three }), INSTRUCTIONS[type]);
   const bottom = H - M - 24;
   const second = secondType(c, tier);
   const split = c.share < 1 ? splitRoom(top, bottom, c.share) : null;
@@ -883,10 +1007,10 @@ function composedGridPage(config: WorksheetConfig, tier: Tier, type: MathType, r
   const block = (t: MathType, y0: number, y1: number, blockSeed: number, first: boolean) => {
     const r = typeRange(t, range);
     const cols = c.cols ?? grid(t, r).cols;
-    const fit = usableFit(t, r, cols, y1 - y0, probeExercises(t, r, blockSeed, carry, table));
-    const exercises = mathExercises(t, r, blockSeed, fit.count, carry, table);
+    const fit = usableFit(t, r, cols, y1 - y0, probeExercises(t, r, blockSeed, carry, table, three));
+    const exercises = mathExercises(t, r, blockSeed, fit.count, carry, table, three);
     gridOps(ops, t, r, exercises, { x0: M, x1: W - M, top: y0, bottom: y1, cols: fit.cols, size: fit.size, label: fit.label, pad: fit.pad });
-    blocks.push({ type: t, exercises, title: first ? mathTitle(t, r, carry, { table }) : `${mathTitle(t, r, carry, { table })} (partea de jos)` });
+    blocks.push({ type: t, exercises, title: first ? mathTitle(t, r, carry, { table, three }) : `${mathTitle(t, r, carry, { table, three })} (partea de jos)` });
     stars += fit.rows;
   };
   block(type, t1, b1, seed, true);
@@ -911,10 +1035,10 @@ function composedGridPage(config: WorksheetConfig, tier: Tier, type: MathType, r
 export function mathLayoutProblem(config: WorksheetConfig, tier: Tier): string | null {
   const c = composeOf(config);
   if (c.cols === null && c.share === 1) return null;
-  let range = mathRangeOf(config);
-  if (tier === 'free' && range > FREE_MATH_RANGE) range = FREE_MATH_RANGE;
+  const range = tierMathRange(config, tier);
   const carry = mathCarryOf({ ...config, mathRange: range });
   const { table } = topicOptions(config, tier);
+  const three = mathThreeOf(config);
   const seed = config.mathSeed ?? 1;
   const top = M + 34;
   const bottom = H - M - 24;
@@ -923,7 +1047,7 @@ export function mathLayoutProblem(config: WorksheetConfig, tier: Tier): string |
   for (const t of types) {
     const r = typeRange(t, range);
     const cols = c.cols ?? grid(t, r).cols;
-    const fit = gridFit(t, r, cols, height, probeExercises(t, r, seed, carry, table));
+    const fit = gridFit(t, r, cols, height, probeExercises(t, r, seed, carry, table, three));
     if (!fit.ok && fit.size < MIN_GRID_SIZE) {
       const n = fit.maxCols;
       return `„${MATH_LABELS[t].title}” nu încape pe ${cols} coloane fără să se micșoreze prea mult. Alege ${n === 1 ? 'o coloană' : `${n} coloane sau mai puține`}; până atunci, fișa are ${n === 1 ? 'o coloană' : `${n} coloane`}.`;
@@ -1170,8 +1294,9 @@ export function isMathTypeAllowed(type: MathType, tier: Tier): boolean {
 
 /** The chosen math sheets, one page per exercise type, and the answers page if asked for. */
 export function buildMathPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
-  let range = mathRangeOf(config);
-  if (tier === 'free' && range > FREE_MATH_RANGE) range = FREE_MATH_RANGE;
+  // the free plan: at most 0–10, except the free three-term sheets (FREE_THREE_SHEETS)
+  const range = tierMathRange(config, tier);
+  const three = mathThreeOf(config);
   const seed = config.mathSeed ?? 1;
   const types = config.selectedItems.filter(isMathType).filter((t) => isMathTypeAllowed(t, tier));
   const carry = mathCarryOf({ ...config, mathRange: range });
@@ -1186,12 +1311,12 @@ export function buildMathPages(config: WorksheetConfig, tier: Tier): SheetPage[]
     const topic = topics.get(type);
     return {
       type,
-      title: topic?.title ?? (isMulType(type) ? mathTitle(type, range, carry, opts) : type === 'money' || type === 'problems' ? mathTitle(type, small, carry) : undefined),
+      title: topic?.title ?? (isMulType(type) ? mathTitle(type, range, carry, opts) : type === 'money' || type === 'problems' ? mathTitle(type, small, carry) : type === 'three' ? mathTitle(type, range, carry, { three }) : undefined),
       exercises:
         type === 'money' ? money.map((m) => ({ cells: [], answer: m.answer }))
         : type === 'problems' ? problems.map((p) => ({ cells: [], answer: problemAnswer(p, small) }))
         : topic ? topic.answers.map((answer) => ({ cells: [], answer }))
-        : mathExercises(type, range, seed, grid(type, range).count, carry, opts.table),
+        : mathExercises(type, range, seed, grid(type, range).count, carry, opts.table, three),
     };
   });
   // „Aranjarea paginii” (compose.ts): the grids in other columns, in a share of the page, with a second exercise under them
@@ -1207,7 +1332,7 @@ export function buildMathPages(config: WorksheetConfig, tier: Tier): SheetPage[]
     if (type === 'tables' && tables) return tablesSheetPages(config, tables.settings, tables.tables);
     const topic = topics.get(type);
     if (topic) return [drawTopicPage(config, topic)];
-    return [type === 'money' ? moneyPage(config, small, money) : type === 'problems' ? problemsPage(config, small, problems) : exercisePage(config, type, range, exercises, carry, opts.table)];
+    return [type === 'money' ? moneyPage(config, small, money) : type === 'problems' ? problemsPage(config, small, problems) : exercisePage(config, type, type === 'three' ? typeRange(type, range) : range, exercises, carry, opts.table, three)];
   });
   const sheets = pages.length;
   const sections = sets.flatMap((set, i) => {

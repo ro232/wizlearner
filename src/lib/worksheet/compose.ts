@@ -32,7 +32,7 @@ export const MAX_COLS = 4;
  * columns, a share of the page and a second exercise. Kept here (not imported from math.ts) so the store
  * stays light; a test checks they are the grid types of math.ts.
  */
-export const GRID_MATH_TYPES: readonly string[] = ['cmp', 'add', 'sub', 'mix', 'missing', 'seq', 'nbr', 'mul', 'div', 'mulmiss'];
+export const GRID_MATH_TYPES: readonly string[] = ['cmp', 'add', 'sub', 'mix', 'missing', 'seq', 'nbr', 'mul', 'div', 'mulmiss', 'three'];
 /** „Completează literele care lipsesc” (words-pages.ts): eight word cards, in one or two columns. */
 const MISS_ITEM = /^miss:[1-6]$/;
 

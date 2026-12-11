@@ -4,7 +4,7 @@ import { findCompetence, type CompetenceRef } from '@/lib/curriculum';
 import { CLASS_PAGES, presetById, presetConfig, presetHref, type ClassPage, type SheetPreset } from '@/lib/curriculum/presets';
 import { sheetCompetenceLabel, sheetCompetences, type SchoolLevel } from '@/lib/curriculum/sheet';
 import { isItemAllowed } from '@/lib/access';
-import { FREE_MATH_RANGE, TOPIC_MATH_TYPES, mathRangeOf } from '@/lib/worksheet/math';
+import { FREE_MATH_RANGE, TOPIC_MATH_TYPES, isFreeThreeSheet, mathRangeOf } from '@/lib/worksheet/math';
 import { FREE_CLOCK_STEPS, clockStepOf } from '@/lib/worksheet/clock';
 import { FREE_MATH_TABLE, isMulType, mathTableOf } from '@/lib/worksheet/multiply';
 import { SEO_SHEETS, type SeoSheet } from './catalog';
@@ -64,7 +64,7 @@ export function freeAccess(config: WorksheetConfig): FreeAccess {
     const range = mathRangeOf(config);
     // the clock, the tables, the calendar, measures … do not use the range („Grupe egale” does)
     const usesRange = allowed.some((i) => i === 'groups' || !(TOPIC_MATH_TYPES as readonly string[]).includes(i));
-    if (usesRange && range > FREE_MATH_RANGE) {
+    if (usesRange && range > FREE_MATH_RANGE && !isFreeThreeSheet(config)) {
       free.push(`cu numere până la ${FREE_MATH_RANGE}`);
       full.push(`concentrul 0–${range}`);
     }
