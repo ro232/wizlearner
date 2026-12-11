@@ -21,7 +21,8 @@ export const MORE_LEVELS = {
   kids: ['CP', 'I', 'I', 'II'],
   kidw: ['CP', 'I', 'I', 'II'],
   par: ['CP', 'I', 'I', 'I', 'I', 'II', 'II', 'II'],
-  cmps: ['CP', 'I', 'I', 'II', 'II'],
+  // cmps:6–7, two sums of clasa I (0–20, 0–100), were added with the fourth lot of mathematics
+  cmps: ['CP', 'I', 'I', 'II', 'II', 'I', 'I'],
 } satisfies Record<Exclude<MoreKind, 'errl'>, MoreLevel[]>;
 type SetKind = keyof typeof MORE_LEVELS;
 export const SET_KINDS: SetKind[] = ['err', 'kids', 'kidw', 'par', 'cmps'];
