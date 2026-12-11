@@ -11,6 +11,7 @@ import { CLS1_MEDIU, cls1Arg, cls1Items, cls1KindOf, cls1Letter, isCls1Item, typ
 import { POS_NAMES, cls1Sheet, letters, type Cls1Sheet, type Cls1Task, type Scheme } from './cls1-data';
 import { STI_TOP, stiLayout, stiTaskAnswers, type GridCell, type Row, type StiSheet, type StiTask } from './stiinte-pages';
 import { DAY_POOL, PLANT_NEEDS_POOL } from './explore-sets';
+import { isEmptyTask, tooFewOps } from './cls1b-empty';
 
 export { isCls1Item, cls1Items };
 
@@ -240,8 +241,8 @@ export function envSheet(item: string, variant = currentVariant()): StiSheet {
 
 const BODY = 5;
 /** mm per glyph unit of the writing rows of clasa I (tip I), as on the reading sheets. */
-const RULE_S = 0.11;
-const ROW_PITCH = 150 * RULE_S + 2.6;
+export const RULE_S = 0.11;
+export const ROW_PITCH = 150 * RULE_S + 2.6;
 const HEAD = 4.3;
 const LIGHT = '#94A3B8';
 const RED = '#E11D48';
@@ -249,29 +250,29 @@ const GAP = 5;
 const letterOf = (i: number) => `${String.fromCharCode(97 + i)})`;
 
 /** A tip I writing row whose top line is at `y`. */
-function writeRow(ops: DrawOp[], x: number, y: number, w: number): void {
+export function writeRow(ops: DrawOp[], x: number, y: number, w: number): void {
   ops.push(...rulingOps('I', x, w, y + 100 * RULE_S, RULE_S));
 }
-function box(ops: DrawOp[], x: number, y: number, w: number, h: number): void {
+export function box(ops: DrawOp[], x: number, y: number, w: number, h: number): void {
   ops.push({ t: 'rect', x, y, w, h, rx: 1.4, fill: PAPER, stroke: INK, strokeWidth: 0.45 });
 }
-function card(ops: DrawOp[], x: number, y: number, w: number, h: number, fill = PAPER): void {
+export function card(ops: DrawOp[], x: number, y: number, w: number, h: number, fill = PAPER): void {
   ops.push({ t: 'rect', x, y, w, h, rx: 3, fill, stroke: CELL_STROKE, strokeWidth: 0.55 });
 }
-function tag(ops: DrawOp[], i: number, x: number, y: number): void {
+export function tag(ops: DrawOp[], i: number, x: number, y: number): void {
   ops.push({ t: 'text', x, y, text: letterOf(i), size: 3.4, fill: MUTED, weight: 'bold' });
 }
 /** A word in a pill, `h` tall, left at x; returns its width. */
-function pill(ops: DrawOp[], text: string, x: number, cy: number, size: number, h = 8, fill = PAPER): number {
+export function pill(ops: DrawOp[], text: string, x: number, cy: number, size: number, h = 8, fill = PAPER): number {
   const w = rw(text, size) + 6;
   ops.push({ t: 'rect', x, y: cy - h / 2, w, h, rx: h / 2, fill, stroke: LIGHT, strokeWidth: 0.45 });
   ops.push({ t: 'text', x: x + w / 2, y: cy + size * 0.36, text, size, fill: INK, weight: 'bold', align: 'center' });
   return w;
 }
-const pillW = (text: string, size: number) => rw(text, size) + 6;
+export const pillW = (text: string, size: number) => rw(text, size) + 6;
 
 /** The scheme of a sentence: a line for each word, a tick where the capital goes, the sign at the end; returns its width. */
-function schemeOps(ops: DrawOp[], sc: Scheme, x: number, baseY: number, seg = 9, gap = 3): number {
+export function schemeOps(ops: DrawOp[], sc: Scheme, x: number, baseY: number, seg = 9, gap = 3): number {
   for (let k = 0; k < sc.words; k++) {
     const sx = x + k * (seg + gap);
     ops.push({ t: 'line', x1: sx, y1: baseY, x2: sx + seg, y2: baseY, stroke: INK, strokeWidth: 0.7 });
@@ -286,20 +287,20 @@ const schemeW = (sc: Scheme, seg = 9, gap = 3) => sc.words * (seg + gap) - gap +
 function headingLines(text: string, w: number): string[] {
   return wrap(text, HEAD, w - 2, w - 2);
 }
-const headingHeight = (text: string, w: number) => headingLines(text, w).length * 5.4 + 2.4;
-function headingOps(ops: DrawOp[], text: string, x: number, y: number, w: number): void {
+export const headingHeight = (text: string, w: number) => headingLines(text, w).length * 5.4 + 2.4;
+export function headingOps(ops: DrawOp[], text: string, x: number, y: number, w: number): void {
   headingLines(text, w).forEach((l, k) => ops.push({ t: 'text', x, y: y + 4.4 + k * 5.4, text: l, size: HEAD, fill: INK, weight: 'bold' }));
 }
 
 // ───────────────────────── the Romanian tasks ─────────────────────────
 
-interface Laid {
+export interface Laid {
   height: number;
   draw: (ops: DrawOp[], x: number, y: number) => void;
 }
 
 /** A grid of cards, `cols` across, each `h` tall; `draw` gets the card's box. */
-function cards<T>(items: T[], cols: number, h: number, w: number, draw: (ops: DrawOp[], it: T, i: number, x: number, y: number, cw: number) => void): { height: number; draw: (ops: DrawOp[], x: number, y: number) => void } {
+export function cards<T>(items: T[], cols: number, h: number, w: number, draw: (ops: DrawOp[], it: T, i: number, x: number, y: number, cw: number) => void): { height: number; draw: (ops: DrawOp[], x: number, y: number) => void } {
   const gap = 3;
   const cw = (w - (cols - 1) * gap) / cols;
   const rows = Math.ceil(items.length / cols);
@@ -316,7 +317,7 @@ function cards<T>(items: T[], cols: number, h: number, w: number, draw: (ops: Dr
 }
 
 /** The word with one syllable a box, centred on cx; the box `bw` wide. */
-function gapWordOps(ops: DrawOp[], syllables: string[], gap: number, cx: number, base: number, size: number, bw: number, bh: number): void {
+export function gapWordOps(ops: DrawOp[], syllables: string[], gap: number, cx: number, base: number, size: number, bw: number, bh: number): void {
   const before = syllables.slice(0, gap).join('');
   const after = syllables.slice(gap + 1).join('');
   const total = (before ? rw(before, size) + 1 : 0) + bw + (after ? rw(after, size) + 1 : 0);
@@ -330,7 +331,7 @@ function gapWordOps(ops: DrawOp[], syllables: string[], gap: number, cx: number,
   if (after) ops.push({ t: 'text', x, y: base, text: after, size, fill: INK, weight: 'bold' });
 }
 
-function layTask(task: Cls1Task, w: number): Laid {
+export function layTask(task: Cls1Task, w: number): Laid {
   const head = headingHeight(task.heading, w);
   const withHead = (l: { height: number; draw: (ops: DrawOp[], x: number, y: number) => void }): Laid => ({
     height: head + l.height,
@@ -609,9 +610,12 @@ export function cls1Layout(sheet: Cls1Sheet, top: number): { laid: Laid[]; ys: n
   return { laid, ys, bottom: y - gap };
 }
 
-function romPage(config: WorksheetConfig, sheet: Cls1Sheet, tier: Tier): PageOps {
+function romPage(config: WorksheetConfig, full: Cls1Sheet, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
+  // „doar literele învățate” (cls1b-empty.ts): a task left without words is left off
+  const sheet = { ...full, tasks: full.tasks.filter((t) => !isEmptyTask(t as never)) };
   const top = frame(ops, config, sheet.title, sheet.instruction, sheet.help);
+  if (!sheet.tasks.length) tooFewOps(ops, top);
   const { laid, ys } = cls1Layout(sheet, top + 2);
   laid.forEach((l, i) => {
     if (i) ops.push({ t: 'line', x1: M, y1: ys[i] - 3, x2: W - M, y2: ys[i] - 3, stroke: CELL_STROKE, strokeWidth: 0.35 });

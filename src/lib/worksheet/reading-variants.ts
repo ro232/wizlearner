@@ -21,6 +21,16 @@ import {
   type FillSentence, type GapWord, type ReadKind, type ReadLevel, type ReadingText,
 } from './reading';
 import { MORE_COPY, MORE_DRAW, MORE_FILL, MORE_ORDER, MORE_TEXTS } from './reading-more';
+import { currentTaught, taughtKey, taughtOk } from './taught';
+import { READ_SENTENCES } from './cls1b-words';
+
+/**
+ * „Doar literele învățate” (taught.ts), for the sets of clasa I: with the setting on, every variant (the first too) is
+ * drawn from the pools of the class, keeping only what is made of the letters taught (the word, the letters or words to
+ * choose from, the whole sentence); a sheet may then have fewer items than usual. Off, nothing changes.
+ */
+const taughtOn = (level: ReadLevel) => level === 'I' && !!currentTaught();
+const taughtRand = (item: string, v: number) => rng(seedOf(vkey(`${item}:taught${taughtKey()}`, v)));
 
 // ───────────────────────── seeded randomness (as in the other games) ─────────────────────────
 
@@ -160,15 +170,17 @@ const first = (v: number) => v === VARIANT_DEFAULT;
 
 /** The six words of „Unește cuvântul cu imaginea” (in the order of the set; the page shuffles them). */
 export function matchWords(n: number, v = currentVariant()): string[] {
-  if (first(v)) return MATCH_SETS[n - 1];
   const level = READING_LEVELS.match[n - 1] as 'CP' | 'I';
+  if (taughtOn(level)) return pickApart(shuffle(MATCH_POOL.I.filter(taughtOk), taughtRand(`read:match:${n}`, v)), MATCH_COUNT, (w) => w);
+  if (first(v)) return MATCH_SETS[n - 1];
   return pickApart(shuffle(MATCH_POOL[level], randOf(`read:match:${n}`, v)), MATCH_COUNT, (w) => w);
 }
 
 /** The eight words of „Ce literă lipsește?”, each with its gap. */
 export function gapWordsOf(n: number, v = currentVariant()): GapWord[] {
-  if (first(v)) return GAP_SETS[n - 1];
   const level = READING_LEVELS.gap[n - 1];
+  if (taughtOn(level)) return pickApart(shuffle(GAP_POOL.I.filter((g) => taughtOk(g.word) && taughtOk(g.others.join(''))), taughtRand(`read:gap:${n}`, v)), GAP_COUNT, (g) => g.word);
+  if (first(v)) return GAP_SETS[n - 1];
   return pickApart(shuffle(GAP_POOL[level], randOf(`read:gap:${n}`, v)), GAP_COUNT, (g) => g.word);
 }
 
@@ -191,15 +203,17 @@ export function drawPhrases(n: number, v = currentVariant()): string[] {
 
 /** The six sentences of „Completează propoziția”: never twice the same word to write. */
 export function fillSentences(n: number, v = currentVariant()): FillSentence[] {
-  if (first(v)) return FILL_SETS[n - 1];
   const level = READING_LEVELS.fill[n - 1] as 'I' | 'II';
+  if (taughtOn(level)) return unique(shuffle(FILL_POOL.I.filter((f) => taughtOk(f.text.replace(/_+/g, ' ')) && taughtOk(`${f.answer} ${f.others.join(' ')}`)), taughtRand(`read:fill:${n}`, v)), (f) => f.answer).slice(0, FILL_COUNT);
+  if (first(v)) return FILL_SETS[n - 1];
   return unique(shuffle(FILL_POOL[level], randOf(`read:fill:${n}`, v)), (f) => f.answer).slice(0, FILL_COUNT);
 }
 
 /** The five sentences of „Ordonează cuvintele”. */
 export function orderSentences(n: number, v = currentVariant()): string[] {
-  if (first(v)) return ORDER_SETS[n - 1];
   const level = READING_LEVELS.order[n - 1] as 'I' | 'II';
+  if (taughtOn(level)) return shuffle(ORDER_POOL.I.filter(taughtOk), taughtRand(`read:order:${n}`, v)).slice(0, ORDER_COUNT);
+  if (first(v)) return ORDER_SETS[n - 1];
   return shuffle(ORDER_POOL[level], randOf(`read:order:${n}`, v)).slice(0, ORDER_COUNT);
 }
 
@@ -217,6 +231,11 @@ function whole<T>(item: string, base: T, fresh: T[], others: T[], v: number): T 
 /** „Copiază”: six words with their pictures (clasa pregătitoare), or the sentences of a set (clasa I, a II-a). */
 export function copySet(n: number, v = currentVariant()): string[] {
   const level = READING_LEVELS.copy[n - 1];
+  if (taughtOn(level)) {
+    // the sentences of every set of the class and the reading sentences, each made of the letters taught
+    const pool = unique([...setsOf('copy', COPY_SETS, 'I').flat(), ...MORE_COPY.I.flat(), ...READ_SENTENCES], (x) => x).filter(taughtOk);
+    return shuffle(pool, taughtRand(`read:copy:${n}`, v)).slice(0, COPY_SETS[n - 1].length);
+  }
   if (first(v)) return COPY_SETS[n - 1];
   if (level === 'CP') return pickApart(shuffle(COPY_WORD_POOL, randOf(`read:copy:${n}`, v)), COPY_WORD_COUNT, (w) => w);
   return whole(`read:copy:${n}`, COPY_SETS[n - 1], MORE_COPY[level], setsOf('copy', COPY_SETS, level), v);

@@ -7,6 +7,8 @@ import { READ_PICTURES } from './reading';
 import { groupOf, type LetterGroup } from './letter-groups';
 import { lessonLetter } from './lesson';
 import { lessonSyllables, lessonWords } from './lesson-text';
+import { currentTaught, hasUnit } from './taught';
+import { READ_WORDS } from './cls1b-words';
 import { rng, seedOf, shuffle } from './page-kit';
 import { vkey } from './variant';
 
@@ -184,7 +186,10 @@ export function letterTestData(item: string, variant: number, allowed: (text: st
   const rest = syll.slice(copyN);
   const readSyllables = (rest.length >= 2 ? rest : [...syll].reverse()).slice(0, 2);
   // words: short ones of the lesson list, with the letter (or group) in them
-  const pool = lessonWords(listOf(k)).filter((w) => /^\p{L}+$/u.test(w) && w.includes(k.key) && allowed(w));
+  // „Doar literele învățate” (taught.ts): the lists of the lessons have hardly a word of the first letters, so the reading
+  // words (cls1b-words.ts) with the letter come after them (only with the setting on: every other test stays as it was)
+  const extra = currentTaught() ? READ_WORDS.map((x) => x.replace(/-/g, '')).filter((w) => hasUnit(w, k.key)) : [];
+  const pool = Array.from(new Set([...lessonWords(listOf(k)), ...extra])).filter((w) => /^\p{L}+$/u.test(w) && w.includes(k.key) && allowed(w));
   const short = pool.filter((w) => [...w].length <= 5);
   const picks = shuffle((short.length >= 3 ? short : pool).slice(0, 6), rand);
   const words = syll.length ? 1 : 2;

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Lock, Plus, X } from 'lucide-react';
 import { useWorksheetStore } from '@/stores/worksheet-store';
 import { useRoleStore } from '@/stores/role-store';
@@ -15,6 +15,12 @@ import { Stepper } from './item-rows';
 import { WordOptions } from './word-lists';
 import { pagini } from './plural';
 import { LetterTestPanel } from './letter-test-panel';
+import { TaughtChoice } from './taught-choice';
+import { isTaughtText, taughtOf } from '@/lib/worksheet/taught';
+import { READ_SENTENCES, READ_WORDS } from '@/lib/worksheet/cls1b-words';
+
+/** The reading words of the first letters (cls1b-words.ts), joined: suggested with „doar literele învățate”. */
+const READ_JOINED = READ_WORDS.map((w) => w.replace(/-/g, ''));
 
 type LessonData = { letters: readonly WordList[]; groups: readonly WordList[]; sentences: Readonly<Record<string, readonly string[]>> };
 // the word lists and the suggested sentences are loaded once, when a lesson is first opened
@@ -51,6 +57,15 @@ export function LessonPanel({ pages, onShowPaywall }: { pages?: number; onShowPa
   const list = data && key ? (groupOf(item) ? data.groups : data.letters).find((l) => l.id === key) : undefined;
   // „Test scurt” has no words to choose (it takes its own from the lists)
   const wordsUnset = !!lesson && !lesson.test && !!item && lesson.words === undefined;
+  // „Doar literele învățate” (taught.ts): the suggestions are the words of the list and the reading words with the letter,
+  // only those made of the letters taught
+  const taught = taughtOf(config);
+  const taughtKey = taught ? `${taught.order}:${taught.upTo}` : '';
+  const fits = (t: string) => !taught || isTaughtText(t, taught.units);
+  const suggestPool = list
+    ? Array.from(new Set([...list.words, ...(taught && item ? READ_JOINED.filter((w) => hasLessonLetter(w, item)) : [])])).filter(fits)
+    : [];
+  const lastKey = useRef(taughtKey);
 
   useEffect(() => {
     if (!lesson || lesson.test || data) return;
@@ -62,20 +77,33 @@ export function LessonPanel({ pages, onShowPaywall }: { pages?: number; onShowPa
   }, [lesson, data]);
   // a letter just chosen: its words, shortest first (the teacher can take some out or add others)
   useEffect(() => {
-    if (wordsUnset && list) setWords(lessonWords(list.words));
+    if (wordsUnset && list) setWords(lessonWords(suggestPool));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the pool follows the list and the setting, read when the words are unset
   }, [wordsUnset, list, setWords]);
+  // the setting changed: the teacher's own words stay first, our suggestions are drawn again from the letters taught
+  useEffect(() => {
+    if (lastKey.current === taughtKey) return;
+    lastKey.current = taughtKey;
+    if (!lesson || lesson.test || !list || !item) return;
+    const suggested = new Set([...list.words, ...READ_JOINED]);
+    const own = (lesson.words ?? []).filter((w) => !suggested.has(w));
+    setWords([...own, ...lessonWords(suggestPool.filter((w) => !own.includes(w)))].slice(0, LESSON_MAX_WORDS));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of the setting
+  }, [taughtKey]);
 
   if (!lesson) return null;
-  if (lesson.test) return <LetterTestPanel pages={pages} />;
+  if (lesson.test) return <><LetterTestPanel pages={pages} /><TaughtChoice /></>;
   const group = item ? groupOf(item) : null;
   const cursive = isCursive(config);
   const syllables = item ? lessonSyllables(item) : [];
   const shownSyllables = lessonCase(syllables.join(' '), config.letterMode === 'uppercase' && !cursive ? 'uppercase' : 'lowercase');
   const words = lesson.words ?? [];
-  const others = (list?.words ?? []).filter((w) => !words.includes(w));
+  const others = suggestPool.filter((w) => !words.includes(w));
   const fit = lessonSentenceFit(config);
   const sentence = lesson.sentence ?? '';
-  const suggestions = data && key ? data.sentences[key] ?? [] : [];
+  const suggestions = data && key
+    ? Array.from(new Set([...(data.sentences[key] ?? []), ...(taught && item ? READ_SENTENCES.filter((s) => hasLessonLetter(s, item)) : [])])).filter(fits).slice(0, 8)
+    : [];
 
   const parts: [LessonSection, string, string][] = [
     ['letter', group ? 'Grupul de litere' : 'Litera', parent ? 'litera scrisă singură, cu ordinea liniilor' : 'modelul și rânduri de urmărit'],
@@ -109,6 +137,7 @@ export function LessonPanel({ pages, onShowPaywall }: { pages?: number; onShowPa
     setOwn('');
   };
   const missing = item ? words.filter((w) => !hasLessonLetter(w, item)) : [];
+  const untaught = words.filter((w) => !fits(w));
 
   return (
     <div data-lesson-panel className="space-y-4 rounded-xl border border-blue-200 bg-blue-50/40 p-3">
@@ -201,6 +230,7 @@ export function LessonPanel({ pages, onShowPaywall }: { pages?: number; onShowPa
             </div>
             <p id="lesson-own-help" className="mt-1 text-[11px]" aria-live="polite">
               {ownError ? <span data-own-error className="font-semibold text-amber-700">{ownError}</span>
+                : untaught.length > 0 ? <span data-untaught className="text-amber-700">{`${untaught.slice(0, 3).join(', ')}${untaught.length > 3 ? ' …' : ''} ${untaught.length === 1 ? 'are' : 'au'} și litere neînvățate; ${untaught.length === 1 ? 'se scrie' : 'se scriu'} oricum.`}</span>
                 : missing.length > 0 ? <span className="text-slate-500">{`${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ' …' : ''} ${missing.length === 1 ? 'nu are' : 'nu au'} ${groupOf(item) ? 'grupul' : 'litera'} lecției; ${missing.length === 1 ? 'se scrie' : 'se scriu'} oricum.`}</span>
                 : null}
             </p>
@@ -248,6 +278,8 @@ export function LessonPanel({ pages, onShowPaywall }: { pages?: number; onShowPa
         )}
         <WordOptions lesson />
       </div>
+      {/* „Doar literele învățate”: the syllables, the suggested words and sentences only of the letters taught */}
+      <TaughtChoice />
     </div>
   );
 }

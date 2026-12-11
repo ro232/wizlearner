@@ -14,6 +14,7 @@ import {
 } from './math';
 import { isMulType } from './multiply';
 import { mulSignOf, shownSign, withMulSign } from './mul-sign';
+import { taughtOf, taughtOrderOf, withTaught } from './taught';
 import { clockTimes, clocksOps, digital, timeWords, type ClockTime } from './clock';
 import { lei, moneyExercises, moneyPageOps, type MoneyExercise } from './money';
 import { problemsHeight, problemsPageOps, wordProblems, type WordProblem } from './problems';
@@ -995,7 +996,7 @@ export function buildEvaluationPages(config: WorksheetConfig, tier: Tier): Sheet
 export function evaluationPageSplit(config: WorksheetConfig, tier: Tier): { pupil: number; key: number } | null {
   if (!config.evaluation || (config.category !== 'math' && config.category !== 'games')) return null;
   // laid out with the sheet's multiplication sign, as the printed evaluation is (a „×” is wider than the drawn dot)
-  const pages = withMulSign(mulSignOf(config), () => buildEvaluationPages(config, tier));
+  const pages = withMulSign(mulSignOf(config), () => withTaught(taughtOf(config), () => buildEvaluationPages(config, tier), taughtOrderOf(config)));
   if (!pages.length) return null;
   const key = pages.filter((p) => p.answerKey).length;
   return { pupil: pages.length - key, key };

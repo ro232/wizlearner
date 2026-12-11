@@ -192,6 +192,14 @@ export interface WorksheetConfig {
    * pictures of „Lipește silabele”. The text is kept with the sheet; saving it takes the child's name out (saved.ts).
    */
   literacy?: LiteracyOptions;
+  /**
+   * „Doar literele învățate” (worksheet/taught.ts): the last letter or group taught, in the order of `taughtOrder`; the
+   * reading and writing sheets of clasa I that honour it print only words made of the letters taught up to it.
+   * Unset (the usual case): every word, as always.
+   */
+  taughtUpTo?: string;
+  /** The order of letters of `taughtUpTo`: 'plan' the plan „Litera săptămânii”; unset, the order of the EDU textbook. */
+  taughtOrder?: 'plan';
 
   // Header
   childName: string;
