@@ -485,7 +485,9 @@ describe('the competences', () => {
       'space:1': { presc: ['E.3.3'], CP: ['4.1'], I: [], II: [] }, 'space:2': { presc: ['E.3.2'], CP: ['4.1'], I: [], II: [] }, 'space:3': { presc: [], CP: [], I: ['4.1'], II: [] },
       'obs:1': { presc: ['E.1.5'], CP: ['4.1'], I: ['4.1'], II: [] }, 'obs:3': { presc: ['E.1.5'], CP: ['4.1'], I: ['4.1'], II: [] },
       // no code where no behaviour or competence fits: an attitude, and the contents of clasa a II-a that no competence names
-      'recycle:3': { presc: [], CP: [], I: [], II: [] }, 'day:3': { presc: [], CP: [], I: [], II: [] }, 'space:4': { presc: [], CP: [], I: [], II: [] },
+      'recycle:3': { presc: [], CP: [], I: [], II: [] }, 'day:3': { presc: [], CP: [], I: [], II: [] },
+      // the planets: contents of clasa a II-a only, its code there and nowhere else
+      'space:4': { presc: [], CP: [], I: [], II: ['4.1'] },
     };
     // every kind is in the table
     for (const k of EXPLORE_KINDS) expect(Object.keys(table).some((i) => kindOf(i) === k), k).toBe(true);

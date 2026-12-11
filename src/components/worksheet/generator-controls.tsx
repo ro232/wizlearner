@@ -30,6 +30,7 @@ import { fise2Items, fise2ShortLabel } from '@/lib/worksheet/fise2-pages';
 import { sirItems, sirShortLabel } from '@/lib/worksheet/siruri-pages';
 import { ortItems, ortShortLabel } from '@/lib/worksheet/orto-pages';
 import { m2Items, m2ShortLabel } from '@/lib/worksheet/mate2-pages';
+import { litruItems, litruShortLabel } from '@/lib/worksheet/litru-pages';
 import { ProblemNamesField } from './problem-names-field';
 import { LIT_GROUP_TITLES, litItems, litShortLabel } from '@/lib/worksheet/lit-pages';
 import { LiteracyFields } from './literacy-fields';
@@ -233,7 +234,7 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
       case 'prewrite':
         return [...PATTERN_IDS];
       case 'games':
-        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items(), ...sirItems(), ...ortItems(), ...m2Items()];
+        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items(), ...sirItems(), ...ortItems(), ...m2Items(), ...litruItems()];
       default:
         return [];
     }
@@ -556,6 +557,8 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
               { sec: 'mem', title: 'Matematică și explorare: compară grupurile', text: 'Două grupuri cu același fel de imagini: încercuiește-l pe cel mai mare (grădiniță); scrie câte sunt și <, > sau = (clasa pregătitoare).', items: allItems.filter((i) => i.startsWith('cmpg:')), cols: 'grid-cols-2', show: fise2ShortLabel },
               // „Șiruri cu imagini” (siruri-pages.ts): picture patterns for the little ones
               { sec: 'mem', title: 'Matematică și explorare: șiruri cu imagini', text: 'Imagini care se repetă (AB, AAB, ABB, ABC): încercuiește sau desenează ce urmează (grădiniță); continuă cu două imagini, găsește greșeala, ce lipsește din mijloc (CP), cu un rând de inventat.', items: allItems.filter((i) => i.startsWith('sirimg:')), cols: 'grid-cols-2 sm:grid-cols-3', show: sirShortLabel, tall: true },
+              // the litre of clasa I (litru-pages.ts): less or more than a litre, the glasses a vessel fills
+              { sec: 'mem', title: 'Matematică și explorare: litrul', text: 'Mai mult sau mai puțin de un litru, vasul în care încape mai multă apă, câte pahare sau căni umple un vas (clasa I).', items: allItems.filter((i) => i.startsWith('litru:')), cols: 'grid-cols-1 sm:grid-cols-2', show: litruShortLabel, tall: true },
               // the second lot of mathematics of CP–II (mate2-pages.ts): decompositions, tens and units, proofs, data
               { sec: 'descompuneri', title: 'Casa numerelor', text: 'Numărul pe acoperiș, pe fiecare etaj două numere care îl fac: până la 6 și până la 10 (clasa pregătitoare); cu 0 și până la 20 (clasa I).', items: allItems.filter((i) => i.startsWith('casa:')), cols: 'grid-cols-2', show: m2ShortLabel, tall: true },
               { sec: 'descompuneri', title: 'Descompunerea numerelor', text: 'Numărul sus, două ramuri în jos: cu imagini în două grupuri (clasa pregătitoare); în mai multe feluri, 14 = 10 + 4 (clasa I).', items: allItems.filter((i) => i.startsWith('desc:')), cols: 'grid-cols-2', show: m2ShortLabel, tall: true },

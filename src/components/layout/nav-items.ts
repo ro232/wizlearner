@@ -38,6 +38,7 @@ export const PAGE_NAMES = {
   '/caiete': 'Caiete de lucru',
   '/fise': 'Fișe gratuite',
   '/fise-de-lucru': 'Fișe pe clase și teme',
+  '/capitole': 'Toate capitolele',
   '/programa': 'Fișe pe programă',
   '/advent': 'Calendar de Advent',
   '/preturi': 'Prețuri',

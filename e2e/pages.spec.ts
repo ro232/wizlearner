@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectNoSidewaysScroll, watchErrors } from './helpers';
 
-const PAGES = ['/', '/evaluare-nationala-clasa-a-2-a', '/panou/cadru', '/panou/parinte', '/generator', '/caiete', '/nume', '/grupa', '/saptamana', '/cum-se-scrie', '/cum-se-scrie/a', '/book', '/fise', '/fise/litera-m', '/fise/litera-m-de-mana', '/cauta', '/fise-de-sezon/craciun', '/preturi', '/cont', '/auth/login', '/confidentialitate', '/termeni'];
+const PAGES = ['/', '/evaluare-nationala-clasa-a-2-a', '/panou/cadru', '/panou/parinte', '/generator', '/caiete', '/nume', '/grupa', '/saptamana', '/cum-se-scrie', '/cum-se-scrie/a', '/book', '/fise', '/fise/litera-m', '/fise/litera-m-de-mana', '/cauta', '/capitole', '/fise-de-sezon/craciun', '/preturi', '/cont', '/auth/login', '/confidentialitate', '/termeni'];
 
 for (const path of PAGES) {
   test(`${path} opens cleanly`, async ({ page }) => {
@@ -104,6 +104,78 @@ test('the search finds the tools: „cum se scrie m” leads to the animation', 
   await expect(page.getByRole('group', { name: 'Clasa' }).getByRole('button')).toHaveText(['Grădiniță', 'Pregătitoare', 'Clasa I', 'Clasa a II-a']);
 });
 
+// The search in the header on a computer: a box on a wide screen, a magnifier that opens it between 1024 and 1280 px.
+test('the header search on a computer leads to the results, each opening its sheet in the generator', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 1000) < 1024, 'on a phone or a tablet the magnifier links to /cauta and the menu has the box');
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Navigare principală' });
+  const wide = (page.viewportSize()?.width ?? 0) >= 1280;
+  if (!wide) {
+    const button = nav.getByRole('button', { name: 'Caută în fișe gata făcute' });
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+  }
+  const box = nav.getByRole('searchbox', { name: 'Caută în fișe gata făcute' });
+  await expect(box).toBeVisible();
+  if (!wide) await expect(box).toBeFocused();
+  expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await box.fill('litrul');
+  await box.press('Enter');
+  await expect(page).toHaveURL(/\/cauta\?q=litrul$/);
+  await page.locator('[data-search-ready]').waitFor();
+  const card = page.locator('[data-result="games:litru:1"]');
+  await expect(card).toBeVisible();
+  await expect(card.locator('[data-action="personalizeaza"]')).toHaveAttribute('href', '/generator?item=games%3Alitru%3A1&clasa=I');
+  // on /cauta itself the page's own box is the only one
+  await expect(nav.getByRole('searchbox')).toHaveCount(0);
+});
+
+test('the header keeps one line from 1024 to 1440 px: every menu entry and the search fit', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pc-chrome', 'one browser is enough: this checks the layout');
+  for (const width of [1024, 1100, 1180, 1280, 1366, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: 'Navigare principală' });
+    const bar = (await nav.boundingBox())!;
+    expect(bar.height, `${width}px`).toBeLessThanOrEqual(70);
+    const boxes = [];
+    for (const name of [...TOP.map((t) => new RegExp(`^${t}`)), /^Pentru clasă/]) {
+      const item = nav.getByRole(/Pentru/.test(String(name)) ? 'button' : 'link', { name }).first();
+      await expect(item, `${name} at ${width}px`).toBeVisible();
+      boxes.push((await item.boundingBox())!);
+    }
+    boxes.push((await page.locator('[data-header-search]').boundingBox())!);
+    for (const b of boxes) expect(b.y + b.height, `${width}px`).toBeLessThanOrEqual(bar.y + bar.height);
+    // the row of the header does not overflow its own width (the header is at most 1120 px wide)
+    expect(await nav.locator(':scope > div').evaluate((d) => d.scrollWidth - d.clientWidth), `${width}px`).toBeLessThanOrEqual(0);
+    // nothing on top of anything else
+    const sorted = boxes.sort((a, b) => a.x - b.x);
+    for (let i = 1; i < sorted.length; i++) expect(sorted[i].x, `${width}px`).toBeGreaterThanOrEqual(sorted[i - 1].x + sorted[i - 1].width - 1);
+    await expectNoSidewaysScroll(page);
+  }
+});
+
+// „Toate capitolele”: every chapter, by subject and class, with its number of sheets; a chapter opens on its sheets.
+test('/capitole: the chapters by subject and class; a chapter opens on its sheets, each one in the generator', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/capitole');
+  await expect(page.locator('h1')).toHaveText('Toate capitolele');
+  for (const id of ['romana', 'matematica', 'mediu']) await expect(page.locator(`[data-subject="${id}"]`)).toBeAttached();
+  const chapter = page.locator('#matematica-I [data-chapter="Măsurări: lungime, masă, capacitate"]');
+  const n = Number(await chapter.getAttribute('data-count'));
+  expect(n).toBeGreaterThanOrEqual(4);
+  await chapter.locator('summary').click();
+  const links = chapter.locator('details a');
+  await expect(links).toHaveCount(n);
+  await expect(chapter.getByRole('link', { name: /^Litrul: mai mult sau mai puțin/ })).toHaveAttribute('href', '/generator?item=games%3Alitru%3A1&clasa=I');
+  expect((await chapter.locator('summary').boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // the planets: clasa a II-a only
+  await expect(page.locator('#mediu-II details a', { hasText: 'Planetele sistemului solar' })).toHaveCount(1);
+  for (const c of ['presc', 'CP', 'I']) await expect(page.locator(`#mediu-${c} details a`, { hasText: 'Planetele sistemului solar' })).toHaveCount(0);
+  await expectNoSidewaysScroll(page);
+  expect(errors).toEqual([]);
+});
+
 test('/preturi tells the plans and the decided prices', async ({ page }) => {
   await page.goto('/preturi');
   await expect(page.getByText('29 lei/lună').first()).toBeVisible();
@@ -116,7 +188,7 @@ test('no page scrolls sideways at any common width', async ({ page }, info) => {
   test.slow();
   for (const width of [320, 360, 390, 768, 810, 1024, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/evaluare-nationala-clasa-a-2-a', '/panou/cadru', '/panou/parinte', '/generator', '/caiete', '/nume', '/grupa', '/planse', '/programa', '/planificare', '/saptamana', '/cum-se-scrie', '/cum-se-scrie/a', '/book', '/fise', '/cauta', '/fise-de-sezon/craciun', '/preturi', '/cont']) {
+    for (const path of ['/', '/evaluare-nationala-clasa-a-2-a', '/panou/cadru', '/panou/parinte', '/generator', '/caiete', '/nume', '/grupa', '/planse', '/programa', '/planificare', '/saptamana', '/cum-se-scrie', '/cum-se-scrie/a', '/book', '/fise', '/cauta', '/capitole', '/fise-de-sezon/craciun', '/preturi', '/cont']) {
       await page.goto(path, { waitUntil: 'networkidle' });
       const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(extra, `${path} at ${width}px scrolls sideways`).toBeLessThanOrEqual(1);

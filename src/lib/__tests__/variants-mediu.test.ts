@@ -69,8 +69,9 @@ describe('the catalogue: ten different sheets in every class', () => {
       expect(seen.size, `${e.id} ${level}`).toBe(10);
       combos++;
     }
-    // the 141 combinations that gave one sheet (137 of „Explorarea mediului”, the two plans and the two „Ce se întâmplă dacă…?”)
-    expect(combos).toBeGreaterThanOrEqual(141);
+    // the 141 combinations that gave one sheet (137 of „Explorarea mediului”, the two plans and the two „Ce se întâmplă dacă…?”),
+    // less two: „Planetele sistemului solar” is listed in clasa a II-a only now (it was in grădiniță, CP and clasa I)
+    expect(combos).toBeGreaterThanOrEqual(139);
   }, 300_000);
 });
 

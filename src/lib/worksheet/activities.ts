@@ -38,6 +38,8 @@ import { buildOrtPage, ortLabel } from './orto-pages';
 import { isOrtItem } from './orto-sets';
 import { buildM2Page, m2Label } from './mate2-pages';
 import { isM2Item } from './mate2-sets';
+import { buildLitruPage, litruLabel } from './litru-pages';
+import { isLitruItem } from './litru-sets';
 import { buildLitPage, litLabel } from './lit-pages';
 import { isLitItem } from './lit-sets';
 import { currentVariant, vkey } from './variant';
@@ -65,6 +67,8 @@ export function isActivityItem(item: string): boolean {
   if (isOrtItem(item)) return true;
   // the second lot of mathematics sheets of CP–II (mate2-sets.ts)
   if (isM2Item(item)) return true;
+  // the litre sheets of clasa I (litru-sets.ts)
+  if (isLitruItem(item)) return true;
   return /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tree))$/.test(item) || isPhonologyItem(item) || isSortingItem(item) || isReadingItem(item) || isWordItem(item) || isFunItem(item) || isExploreItem(item) || isClrItem(item) || isMemItem(item) || isSubjectItem(item) || isM34Item(item) || isR34Item(item) || isEn2Item(item) || isMoreItem(item) || isLitItem(item);
 }
 
@@ -73,6 +77,7 @@ export function activityLabel(item: string): string {
   if (isSirItem(item)) return sirLabel(item);
   if (isOrtItem(item)) return ortLabel(item);
   if (isM2Item(item)) return m2Label(item);
+  if (isLitruItem(item)) return litruLabel(item);
   if (isPhonologyItem(item)) return phonologyLabel(item);
   if (isSortingItem(item)) return sortingLabel(item);
   if (isReadingItem(item)) return readingLabel(item);
@@ -428,6 +433,12 @@ export function buildActivityPages(config: WorksheetConfig, tier: Tier, allowed:
     const m2 = buildM2Page(config, item, tier);
     if (m2) {
       pages.push(m2);
+      continue;
+    }
+    // the litre of clasa I: less or more than a litre, glasses that fill a vessel (litru-pages.ts)
+    const litru = buildLitruPage(config, item, tier);
+    if (litru) {
+      pages.push(litru);
       continue;
     }
     // „Sunete și silabe” (phonology-pages.ts)

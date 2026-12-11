@@ -40,9 +40,9 @@ describe('public address of the site', () => {
   it('sitemap and robots are built from it', () => {
     const urls = sitemap().map((e) => e.url);
     // + /programa, its class pages, /planificare, /saptamana, /evaluare-nationala-clasa-a-2-a, /cum-se-scrie with its letters and digits,
-    // and /fise-de-lucru with its class and topic pages, the seasonal pages (/fise-de-sezon); only the classes on offer (III–IV „în lucru”), and not /book
+    // and /fise-de-lucru with its class and topic pages, /capitole, the seasonal pages (/fise-de-sezon); only the classes on offer (III–IV „în lucru”), and not /book
     const live = (l: string) => isLiveLevel(l as never);
-    expect(urls.length).toBe(12 + SEASONS.length + SEO_SHEETS.length + 1 + CLASS_PAGES.filter((c) => live(c.level)).length + 1 + 1 + 1 + 1 + HOW_TO_ITEMS.length + 1 + GAMES.length + 1 + LANDING_CLASSES.filter((c) => live(c.cls.level)).length + LANDING_PAGES.filter((p) => live(p.cls.level)).length);
+    expect(urls.length).toBe(12 + SEASONS.length + SEO_SHEETS.length + 1 + CLASS_PAGES.filter((c) => live(c.level)).length + 1 + 1 + 1 + 1 + HOW_TO_ITEMS.length + 1 + GAMES.length + 1 + 1 + LANDING_CLASSES.filter((c) => live(c.cls.level)).length + LANDING_PAGES.filter((p) => live(p.cls.level)).length);
     expect(new Set(urls).size).toBe(urls.length);
     for (const u of urls) {
       expect(u.startsWith(SITE_URL), u).toBe(true);
