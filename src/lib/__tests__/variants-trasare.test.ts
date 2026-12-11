@@ -91,10 +91,13 @@ describe('every tracing sheet of the catalogue, in every class', () => {
     }, 60_000);
   }
 
-  it('with „Imagini lângă litere”: every letter sheet still gives ten different sheets, the pictures among what changes', () => {
+  // In slices, so that no single test holds the worker long enough for vitest's RPC to time out on a slow CI machine
+  const LETTER_ENTRIES = ENTRIES.filter((x) => x.config.category === 'letters' && !x.config.lesson);
+  const SLICES = 8;
+  let pictured = 0;
+  it.each(Array.from({ length: SLICES }, (_, i) => i))('with „Imagini lângă litere”: every letter sheet still gives ten different sheets, the pictures among what changes (part %i)', (slice) => {
     const bad: string[] = [];
-    let pictured = 0;
-    for (const { id, level, config } of ENTRIES.filter((x) => x.config.category === 'letters' && !x.config.lesson)) {
+    for (const { id, level, config } of LETTER_ENTRIES.filter((_, i) => i % SLICES === slice)) {
       const withPictures = { ...config, showLetterIcons: true };
       const seen = new Set<string>();
       const shown = new Set<string>();
@@ -118,8 +121,11 @@ describe('every tracing sheet of the catalogue, in every class', () => {
       if (picturesDrawn() !== before) bad.push(`${id} ${level}: a picture nobody asked for`);
     }
     expect(bad).toEqual([]);
-    expect(pictured).toBeGreaterThan(60);
   }, 240_000);
+
+  it('with „Imagini lângă litere”: the pictures change on most letter sheets', () => {
+    expect(pictured).toBeGreaterThan(60);
+  });
 
   it('the same variant is the same sheet', () => {
     for (const { config } of ENTRIES.filter((_, i) => i % 13 === 0)) {
