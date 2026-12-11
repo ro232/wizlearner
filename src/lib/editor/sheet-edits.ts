@@ -1,6 +1,6 @@
 import type { DrawOp, PageOps } from '@/lib/glyphs/types';
 import { flattenOps, type FlatOp } from '@/lib/glyphs/geometry';
-import { baselineOf, isEditableText, type TextOp } from '@/lib/glyphs/backends/docx';
+import { baselineOf, isEditableText, type TextOp } from '@/lib/glyphs/backends/text-ops';
 
 /**
  * „Editează pe fișă”: the teacher's changes to the text of a generated sheet, kept apart from the

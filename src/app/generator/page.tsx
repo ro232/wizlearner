@@ -17,6 +17,9 @@ import { DownloadError } from '@/components/worksheet/download-error';
 import { EmptyReason, SHOW_PICKER_EVENT } from '@/components/worksheet/empty-reason';
 import { SharePdfButton } from '@/components/worksheet/share-pdf-button';
 import { worksheetPagesPdfFile, worksheetPdfFile } from '@/lib/share-pdf';
+
+// „Editează pe fișă” opens with a click: its code is fetched after the page is ready, not before
+const SheetEditor = dynamic(() => import('@/components/editor/sheet-editor').then((m) => m.SheetEditor), { ssr: false });
 import { pagini } from '@/components/worksheet/plural';
 import { track } from '@/lib/analytics';
 import { logDownload } from '@/lib/projects';
@@ -32,7 +35,7 @@ import {
   printWorksheetPDF,
 } from '@/lib/pdf/actions';
 import { buildWorksheetSheet, hasContent, worksheetSummary } from '@/lib/worksheet/layout';
-import { SheetEditor } from '@/components/editor/sheet-editor';
+import dynamic from 'next/dynamic';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { NO_EDITS, applyEdits, downloadPages, editCount, exerciseEdited, hasEdits, sheetKey } from '@/lib/editor/sheet-edits';
 import {

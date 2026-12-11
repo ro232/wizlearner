@@ -14,8 +14,7 @@ import {
   VerticalPositionRelativeFrom,
   type ISectionOptions,
 } from 'docx';
-import type { DrawOp, PageOps } from '../types';
-import { flattenOps, type FlatOp } from '../geometry';
+import type { PageOps } from '../types';
 import { parseFontMetrics, type FontMetrics } from '../font-metrics';
 
 /**
@@ -33,7 +32,9 @@ import { parseFontMetrics, type FontMetrics } from '../font-metrics';
  * Emoji are left out as in the PDF.
  */
 
-export type TextOp = Extract<FlatOp, { t: 'text' }>;
+// the text ops of a page, apart from the Word library (text-ops.ts: the editor on the sheet reads them without it)
+import { baselineOf, isEditableText, splitPage, type TextOp } from './text-ops';
+export { baselineOf, isEditableText, splitPage, type TextOp };
 
 /** A page drawn without its text, as PNG bytes; `dpi` is pixels per inch of the page. */
 export type RasterizePage = (page: PageOps, dpi: number) => Promise<Uint8Array>;
@@ -67,21 +68,6 @@ const BASELINE_EM = 1.2;
 
 const twips = (mm: number) => Math.round(mm * TWIPS_PER_MM);
 
-/** Text the docx can carry as editable text (emoji are dropped, rotated text goes into the picture). */
-export const isEditableText = (op: TextOp) => !op.emoji && !op.rotate;
-
-/** The page's ops split into the picture (everything but its text) and the text ops. */
-export function splitPage(page: PageOps): { picture: PageOps; texts: TextOp[] } {
-  const picture: DrawOp[] = [];
-  const texts: TextOp[] = [];
-  for (const op of flattenOps(page.ops)) {
-    if (op.t !== 'text') picture.push(op);
-    else if (isEditableText(op)) texts.push(op);
-    else if (!op.emoji) picture.push(op);
-  }
-  return { picture: { width: page.width, height: page.height, ops: picture }, texts };
-}
-
 /** Width of a text in mm. */
 export type Measure = (text: string, sizeMm: number, bold: boolean) => number;
 
@@ -93,13 +79,6 @@ export function fontMeasure(fonts: DocxFontFiles): Measure {
 
 /** Without the font files: a generous average (Arial is a little wider than Nunito). */
 export const roughMeasure: Measure = (text, size, bold) => [...text].length * size * (bold ? 0.62 : 0.58);
-
-/** Where jsPDF puts the baseline of a text op (its default line height factor is 1.15). */
-export function baselineOf(op: TextOp): number {
-  if (op.baseline === 'middle') return op.y + op.size * 0.35;
-  if (op.baseline === 'top') return op.y + op.size * 0.85;
-  return op.y;
-}
 
 export interface TextFrame {
   text: string;

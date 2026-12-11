@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import type { PageOps } from '@/lib/glyphs/types';
 import { opsToSvg } from '@/lib/glyphs/backends/svg';
-import { splitPage } from '@/lib/glyphs/backends/docx';
+import { splitPage } from '@/lib/glyphs/backends/text-ops';
 import {
   ADDED_TEXT_COLOR,
   TEXT_SIZES,
