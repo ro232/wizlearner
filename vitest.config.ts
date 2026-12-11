@@ -13,5 +13,7 @@ export default defineConfig({
     environment: 'node',
     // one macrotask between tests, so that a file of long synchronous tests does not starve the worker's RPC (yield-setup.ts)
     setupFiles: ['src/lib/__tests__/yield-setup.ts'],
+    // building the whole catalogue takes ~3 s; under a loaded CI runner the 5 s default is too tight
+    testTimeout: 30000,
   },
 });
