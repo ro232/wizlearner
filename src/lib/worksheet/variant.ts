@@ -8,6 +8,7 @@ import { hasOrtVariants } from './orto-sets';
 import { hasM2Variants } from './mate2-sets';
 import { hasLitruVariants } from './litru-sets';
 import { hasStiVariants } from './stiinte-sets';
+import { hasCls1Variants } from './cls1-sets';
 
 /**
  * „Altă variantă”: the picture and logic sheets of „Jocuri” are drawn from their pools of pictures,
@@ -80,5 +81,6 @@ export function hasVariants(item: string): boolean {
   if (hasM2Variants(item)) return true;
   if (hasLitruVariants(item)) return true;
   if (hasStiVariants(item)) return true;
+  if (hasCls1Variants(item)) return true;
   return VARIANT_ITEM.test(item);
 }

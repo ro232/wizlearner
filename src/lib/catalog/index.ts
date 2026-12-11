@@ -56,6 +56,7 @@ import { isOrtItem, ortItems, ortKindOf, ortSetLevel } from '@/lib/worksheet/ort
 import { isM2Item, m2Items, m2SetLevel } from '@/lib/worksheet/mate2-sets';
 import { isLitruItem, litruItems, litruSetLevel } from '@/lib/worksheet/litru-sets';
 import { isStiItem, stiItems, stiSetLevel } from '@/lib/worksheet/stiinte-sets';
+import { CLS1_MEDIU, cls1Items, cls1KindOf, cls1SetLevel, isCls1Item } from '@/lib/worksheet/cls1-sets';
 import { isLitItem, litItems, litKindOf, litSetLevel } from '@/lib/worksheet/lit-sets';
 import { itemConfig, itemParam, type ItemRef } from './item-link';
 import { entryConfig } from './entry-config';
@@ -70,6 +71,8 @@ export function gameItems(): string[] {
     ...ALPHABETS.ro.map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`),
     ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(),
     ...fise2Items(), ...sirItems(), ...ortItems(), ...m2Items(), ...litruItems(), ...stiItems(),
+    // ── lot 4, clasa I (cls1-sets.ts)
+    ...cls1Items(),
   ];
 }
 
@@ -125,6 +128,15 @@ export function familyOf(ref: ItemRef): Family {
   if (isLitruItem(item)) return { family: 'Matematică și explorarea mediului', subject: 'matematica' };
   // forces, magnets, electricity, sounds, relief, health, the skeleton of CP–II with the other environment sheets (stiinte-sets.ts)
   if (isStiItem(item)) return { family: 'Explorarea mediului', subject: 'mediu' };
+  // ── lot 4, clasa I (cls1-sets.ts): plants, day and night with the environment; the letter in words with „Găsește litera”;
+  // the sound and the syllables with „Sunete și silabe”; the rest with the reading and writing sheets
+  if (isCls1Item(item)) {
+    const k = cls1KindOf(item)!;
+    if (CLS1_MEDIU.includes(k)) return { family: 'Explorarea mediului', subject: 'mediu' };
+    if (k === 'litcuv') return { family: 'Găsește litera', subject: 'romana' };
+    if (k === 'mesaj') return { family: 'Comunicare în limba română', subject: 'romana' };
+    return { family: k === 'locsun' || k === 'silab' ? 'Sunete și silabe' : 'Citire și scriere', subject: 'romana' };
+  }
   // „Completează textul” with the reading sheets; „Vocalele”, „Cu ce sunet începe?”, „Lipește silabele” with the sounds and syllables
   if (isLitItem(item)) return { family: litKindOf(item) === 'cloze' ? 'Citire și scriere' : 'Sunete și silabe', subject: 'romana' };
   if (kind === 'find') return { family: 'Găsește litera', subject: 'romana' };
@@ -182,6 +194,8 @@ function ownLevel(item: string): SchoolLevel | null {
   if (isLitruItem(item)) return litruSetLevel(item);
   // the science sheets: the class of the set
   if (isStiItem(item)) return stiSetLevel(item);
+  // ── lot 4: clasa I
+  if (isCls1Item(item)) return cls1SetLevel(item);
   // the literacy sheets (lit-sets.ts): the class of the set; the teacher's text follows the sheet's class
   if (isLitItem(item)) return litSetLevel(item);
   return readingSetLevel(item) ?? wordSetLevel(item) ?? clrSetLevel(item) ?? (isMemItem(item) ? memSetLevel(item) : null) ?? (isM34Item(item) ? m34SetLevel(item) : null) ?? (isR34Item(item) ? r34SetLevel(item) : null);

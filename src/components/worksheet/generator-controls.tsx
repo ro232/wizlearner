@@ -32,6 +32,7 @@ import { ortItems, ortShortLabel } from '@/lib/worksheet/orto-pages';
 import { m2Items, m2ShortLabel } from '@/lib/worksheet/mate2-pages';
 import { litruItems, litruShortLabel } from '@/lib/worksheet/litru-pages';
 import { STI_GROUPS, stiItems, stiShortLabel } from '@/lib/worksheet/stiinte-pages';
+import { CLS1_GROUPS, cls1Items, cls1ShortLabel } from '@/lib/worksheet/cls1-pages';
 import { ProblemNamesField } from './problem-names-field';
 import { LIT_GROUP_TITLES, litItems, litShortLabel } from '@/lib/worksheet/lit-pages';
 import { LiteracyFields } from './literacy-fields';
@@ -235,7 +236,9 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
       case 'prewrite':
         return [...PATTERN_IDS];
       case 'games':
-        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items(), ...sirItems(), ...ortItems(), ...m2Items(), ...litruItems(), ...stiItems()];
+        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items(), ...sirItems(), ...ortItems(), ...m2Items(), ...litruItems(), ...stiItems(),
+          // ── lot 4, clasa I (cls1-pages.ts)
+          ...cls1Items()];
       default:
         return [];
     }
@@ -507,6 +510,8 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
               ] as const).map(([title, text, kinds]) => ({ sec: 'mediu', title: `Explorarea mediului: ${title}`, text, items: allItems.filter((i) => kinds.some((k) => i.startsWith(k))), cols: 'grid-cols-2 sm:grid-cols-3', show: exploreShortLabel, fold: true })),
               // the science sheets of CP–II (stiinte-pages.ts): forces, magnets, electricity, sounds, relief, health, skeleton
               ...STI_GROUPS.map(({ title, text, kinds }) => ({ sec: 'mediu', title: `Explorarea mediului: ${title}`, text, items: allItems.filter((i) => kinds.some((k) => i.startsWith(`${k}:`))), cols: 'grid-cols-1 sm:grid-cols-2', show: stiShortLabel, fold: true, tall: true })),
+              // ── lot 4: the clasa I sheets (cls1-pages.ts): the sound in the word, syllables, words, the sentence, messages, plants, day and night
+              ...CLS1_GROUPS.map(({ sec, title, text, kinds, fold }) => ({ sec, title, text, items: allItems.filter((i) => kinds.some((k) => i.startsWith(`${k}:`))), cols: fold ? 'grid-cols-6 sm:grid-cols-8' : 'grid-cols-1 sm:grid-cols-2', show: cls1ShortLabel, fold: true, tall: !fold })),
               // Arte vizuale și abilități practice, Dezvoltare personală, limba engleză (subjects-pages.ts)
               ...([
                 ['Arte vizuale', 'sym', 'Jumătate de desen pe pătrățele, cealaltă jumătate de colorat ca în oglindă; desenul complet, pe pagina de răspunsuri.'],

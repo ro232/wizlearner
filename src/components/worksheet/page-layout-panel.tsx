@@ -21,6 +21,8 @@ import { isLitruItem } from '@/lib/worksheet/litru-sets';
 import { litruInstruction } from '@/lib/worksheet/litru-pages';
 import { isStiItem } from '@/lib/worksheet/stiinte-sets';
 import { stiInstruction } from '@/lib/worksheet/stiinte-pages';
+import { isCls1Item } from '@/lib/worksheet/cls1-sets';
+import { cls1Instruction } from '@/lib/worksheet/cls1-pages';
 
 /**
  * „Aranjarea paginii” (worksheet/compose.ts), in the generator under the chosen exercises: the teacher's instruction,
@@ -62,6 +64,7 @@ function ownInstruction(config: WorksheetConfig) {
     if (config.category === 'games' && isM2Item(item)) return m2Instruction(item);
     if (config.category === 'games' && isLitruItem(item)) return litruInstruction(item);
     if (config.category === 'games' && isStiItem(item)) return stiInstruction(item);
+    if (config.category === 'games' && isCls1Item(item)) return cls1Instruction(item);
     return undefined;
   };
 }

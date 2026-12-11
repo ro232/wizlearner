@@ -96,6 +96,9 @@ const CHAPTER_OF: Record<string, string> = {
   // the science sheets of CP–II (stiinte-sets.ts): health and the skeleton with the body, the animals' bodies with the animals
   sanat: 'Plantele și corpul omenesc', schelet: 'Plantele și corpul omenesc', corpan: 'Animalele', relief: 'Formele de relief',
   forta: 'Forțe, mișcare și magneți', magnet: 'Forțe, mișcare și magneți', elec: 'Electricitatea', sunet: 'Sunetele',
+  // ── lot 4, the clasa I sheets (cls1-sets.ts)
+  locsun: 'Sunetul de început', silab: 'Silabe', scrimg: 'Scriere', asem: 'Citire', litcuv: 'Găsește litera', propoz: 'Scriere',
+  mesaj: 'Povestea, semne și mesaje', plantei: 'Plantele și corpul omenesc', zinoapte: 'Ziua, noaptea și spațiul',
   // Arte vizuale, dezvoltare personală, limba engleză
   sym: 'Simetrie și desen după model', model: 'Simetrie și desen după model', cut: 'Decupaj, linii și puncte', lines: 'Decupaj, linii și puncte',
   feel: 'Emoțiile și despre mine', me: 'Emoțiile și despre mine', hyg: 'Igienă și obiceiuri sănătoase', habit: 'Igienă și obiceiuri sănătoase',

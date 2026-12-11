@@ -18,6 +18,7 @@ import { isFreeOrtItem, isOrtItem } from '@/lib/worksheet/orto-sets';
 import { isFreeM2Item, isM2Item } from '@/lib/worksheet/mate2-sets';
 import { isFreeLitruItem, isLitruItem } from '@/lib/worksheet/litru-sets';
 import { isFreeStiItem, isStiItem } from '@/lib/worksheet/stiinte-sets';
+import { isCls1Item, isFreeCls1Item } from '@/lib/worksheet/cls1-sets';
 import { isFreeLitItem, isLitItem } from '@/lib/worksheet/lit-sets';
 
 /**
@@ -68,6 +69,8 @@ export function isItemAllowed(item: string, category: ContentCategory, tier: Tie
       if (isLitruItem(item)) return isFreeLitruItem(item);
       // the science sheets of CP–II (stiinte-sets.ts): the first set of each class of each kind
       if (isStiItem(item)) return isFreeStiItem(item);
+      // ── lot 4, clasa I (cls1-sets.ts): the first set of each kind; a letter sheet when its letter is free
+      if (isCls1Item(item)) return isFreeCls1Item(item, (l) => isItemAllowed(l, 'letters', tier));
       if (kind === 'find') return isItemAllowed(arg, 'letters', tier);
       // „Sunete și silabe”: the sounds A–E and set 1 of each exercise (made of A–E words)
       if (kind === 'sound') return isItemAllowed(arg, 'letters', tier);

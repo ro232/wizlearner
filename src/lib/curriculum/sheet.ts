@@ -18,6 +18,7 @@ import { ortItems, ortSetLevel } from '@/lib/worksheet/orto-sets';
 import { m2Items, m2SetLevel } from '@/lib/worksheet/mate2-sets';
 import { litruItems } from '@/lib/worksheet/litru-sets';
 import { stiItems, stiSetLevel } from '@/lib/worksheet/stiinte-sets';
+import { cls1Items, cls1KindOf } from '@/lib/worksheet/cls1-sets';
 
 /** The class picked in the generator. "presc" = grădiniță. */
 export type SchoolLevel = 'presc' | 'CP' | 'I' | 'II' | 'III' | 'IV';
@@ -746,6 +747,36 @@ for (const item of stiItems()) {
   const level = stiSetLevel(item)!;
   const codes = STI_CODES[item].map((c) => school(MEM, level, c));
   RULES[item] = { [level]: codes.length === 1 ? codes[0] : codes };
+}
+
+/**
+ * ── Lot 4: the clasa I sheets (cls1-sets.ts, cls1-pages.ts), each printing its codes in clasa I only, as the clasa I sheets of
+ * the same kind do:
+ * - the place of a sound, the missing syllable, how many words a sentence has: I 1.3 „Identificarea unor sunete, silabe,
+ *   cuvinte în enunțuri rostite cu claritate” (as „Primul sunet”, „Silabe”, „Ce literă lipsește?” of clasa I);
+ * - the word of the picture between two look-alikes: I 3.1 „Citirea unor cuvinte și propoziții scurte, scrise cu litere de
+ *   tipar sau de mână” (as „Unește cuvântul cu imaginea”);
+ * - the letter in printed words and names, with two words written by hand: I 3.1 and I 4.1 „Scrierea literelor de mână”
+ *   (as „Găsește greșeala: litere”);
+ * - the word written under the picture (in boxes; by hand and split into syllables): I 1.3 and I 4.1;
+ * - the words written together, found and written again: I 3.1 and I 4.1 (as „Copiază”);
+ * - the words put in order on a scheme, a sentence of one's own: I 4.2 „Redactarea unor mesaje scurte, formate din cuvinte
+ *   scrise cu litere de mână…” (as „Alcătuiește propoziția”);
+ * - the note, the invitation, the greeting card: I 4.2 (the CP cards of „Scriu un mesaj” print CP 4.2);
+ * - the plants, day and night (Explorarea mediului, as the science sheets of clasa I): the parts named on the drawing,
+ *   I 4.1 „Formularea rezultatelor unor observații, folosind câțiva termeni științifici, reprezentări prin desene…”; what a
+ *   plant needs and what follows without it, why there is day and night: also I 4.2 „Identificarea unor consecințe ale
+ *   unor acțiuni, fenomene, procese simple”.
+ */
+const CLS1_CODES: Record<string, [typeof CLR | typeof MEM, string[]]> = {
+  locsun: [CLR, ['1.3']], 'silab:1': [CLR, ['1.3']], 'silab:2': [CLR, ['1.3']], asem: [CLR, ['3.1']], litcuv: [CLR, ['3.1', '4.1']],
+  'scrimg:1': [CLR, ['1.3', '4.1']], 'scrimg:2': [CLR, ['1.3', '4.1']], 'propoz:1': [CLR, ['1.3']], 'propoz:2': [CLR, ['3.1', '4.1']], 'propoz:3': [CLR, ['4.2']],
+  mesaj: [CLR, ['4.2']], 'plantei:1': [MEM, ['4.1']], 'plantei:2': [MEM, ['4.1', '4.2']], 'zinoapte:1': [MEM, ['4.1', '4.2']],
+};
+for (const item of cls1Items()) {
+  const [programme, codes] = CLS1_CODES[item] ?? CLS1_CODES[cls1KindOf(item)!];
+  const refs = codes.map((c) => school(programme, 'I', c));
+  RULES[item] = { I: refs.length === 1 ? refs[0] : refs };
 }
 
 /**
