@@ -25,6 +25,8 @@ import { isCls1Item } from '@/lib/worksheet/cls1-sets';
 import { cls1Instruction } from '@/lib/worksheet/cls1-pages';
 import { isCls1bItem } from '@/lib/worksheet/cls1b-sets';
 import { cls1bInstruction } from '@/lib/worksheet/cls1b-pages';
+import { isCls2Item } from '@/lib/worksheet/cls2-sets';
+import { cls2Instruction } from '@/lib/worksheet/cls2-pages';
 import { isM4Item } from '@/lib/worksheet/mate4-sets';
 import { m4Instruction } from '@/lib/worksheet/mate4-pages';
 
@@ -70,6 +72,7 @@ function ownInstruction(config: WorksheetConfig) {
     if (config.category === 'games' && isStiItem(item)) return stiInstruction(item);
     if (config.category === 'games' && isCls1Item(item)) return cls1Instruction(item);
     if (config.category === 'games' && isCls1bItem(item)) return cls1bInstruction(item);
+    if (config.category === 'games' && isCls2Item(item)) return cls2Instruction(item);
     if (config.category === 'games' && isM4Item(item)) return m4Instruction(item);
     return undefined;
   };

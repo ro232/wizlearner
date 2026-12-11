@@ -35,6 +35,7 @@ import { STI_GROUPS, stiItems, stiShortLabel } from '@/lib/worksheet/stiinte-pag
 import { CLS1_GROUPS, cls1Items, cls1ShortLabel } from '@/lib/worksheet/cls1-pages';
 import { CLS1B_GROUPS, cls1bItems, cls1bShortLabel } from '@/lib/worksheet/cls1b-pages';
 import { TaughtChoice } from './taught-choice';
+import { CLS2_GROUPS, cls2Items, cls2ShortLabel } from '@/lib/worksheet/cls2-pages';
 import { m4Items, m4ShortLabel } from '@/lib/worksheet/mate4-pages';
 import { ProblemNamesField } from './problem-names-field';
 import { LIT_GROUP_TITLES, litItems, litShortLabel } from '@/lib/worksheet/lit-pages';
@@ -265,7 +266,9 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
           // ── lot 4, clasa I (cls1-pages.ts)
           ...cls1Items(),
           // ── lot 5, clasa I, Comunicare (cls1b-pages.ts)
-          ...cls1bItems()];
+          ...cls1bItems(),
+          // ── lot 5, clasa a II-a (cls2-pages.ts)
+          ...cls2Items()];
       default:
         return [];
     }
@@ -454,6 +457,8 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
               // the science sheets of CP–II (stiinte-pages.ts): forces, magnets, electricity, sounds, relief, health, skeleton
               ...STI_GROUPS.map(({ title, text, kinds }) => ({ sec: 'mediu', title: `Explorarea mediului: ${title}`, text, items: allItems.filter((i) => kinds.some((k) => i.startsWith(`${k}:`))), cols: 'grid-cols-1 sm:grid-cols-2', show: stiShortLabel, fold: true, tall: true })),
               // ── lot 4: the clasa I sheets (cls1-pages.ts): the sound in the word, syllables, words, the sentence, messages, plants, day and night
+              // ── lot 5: the clasa a II-a sheets (cls2-pages.ts): the text, writing, the word, syllables, the dictionary, punctuation
+              ...CLS2_GROUPS.map(({ sec, title, text, kinds }) => ({ sec, title, text, items: allItems.filter((i) => kinds.some((k) => i.startsWith(`${k}:`))), cols: 'grid-cols-1 sm:grid-cols-2', show: cls2ShortLabel, fold: true, tall: true })),
               ...CLS1_GROUPS.map(({ sec, title, text, kinds, fold }) => ({ sec, title, text, items: allItems.filter((i) => kinds.some((k) => i.startsWith(`${k}:`))), cols: fold ? 'grid-cols-6 sm:grid-cols-8' : 'grid-cols-1 sm:grid-cols-2', show: cls1ShortLabel, fold: true, tall: !fold })),
               // ── lot 5: the clasa I sheets of Comunicare (cls1b-pages.ts): reading with the letters taught, dictation, schemes, vocabulary, writing
               ...CLS1B_GROUPS.map(({ sec, title, text, kinds, fold }) => ({ sec, title, text, items: allItems.filter((i) => kinds.some((k) => i.startsWith(`${k}:`))), cols: fold ? 'grid-cols-6 sm:grid-cols-8' : 'grid-cols-1 sm:grid-cols-2', show: cls1bShortLabel, fold: true, tall: !fold })),
