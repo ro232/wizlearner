@@ -2,7 +2,7 @@
 
 import { SCHOOL_LEVELS, sheetCompetenceLabel } from '@/lib/curriculum/sheet';
 import { ForeignLettersNote } from '@/components/worksheet/foreign-letters-note';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { useTypedBeforeHydration } from '@/hooks/use-typed-before-hydration';
 import { useWorksheetStore } from '@/stores/worksheet-store';
 import { useRoleStore } from '@/stores/role-store';
@@ -42,7 +42,7 @@ import { AnswerOptions } from './answer-options';
 import { MulSignChoice } from './mul-sign-choice';
 import { PictureStyleChoice } from './picture-style-choice';
 import { TraceStylePicker } from './trace-style-picker';
-import { PageLayoutPanel } from './page-layout-panel';
+import { PageLayoutPanel, hasPageLayout } from './page-layout-panel';
 import { DigitSquaresChoice } from './digit-squares-choice';
 import { digitSquaresOf } from '@/lib/worksheet/digit-squares';
 import { Lock, RotateCcw, Plus, X, ChevronDown, UserRound } from 'lucide-react';
@@ -56,9 +56,14 @@ import { groupItems, groupOf } from '@/lib/worksheet/letter-groups';
 import { GROUP_HINTS } from '@/lib/worksheet/lesson-text';
 import { starterItems } from '@/lib/worksheet/starter';
 import type { ContentCategory } from '@/types';
+import { StageHeading } from './stage-heading';
+import { SheetContentBar } from './sheet-content-bar';
+import { SHOW_PICKER_EVENT } from './empty-reason';
+import { changedLabel, moreOptionsChanges, type MoreGroupId } from '@/lib/worksheet/more-options';
+import { isRowCategory } from '@/lib/worksheet/item-rows';
 
-/** The groups of settings opened or closed by hand, remembered in this browser (a convenience only). */
-const GROUPS_KEY = 'liniatura-generator-groups';
+/** „Mai multe opțiuni” and its groups, opened or closed by hand, remembered in this browser (a convenience only). */
+const GROUPS_KEY = 'liniatura-generator-more';
 
 // „Lecția literei”: loaded when a lesson is first opened (most sheets are free letters)
 const LessonPanel = dynamic(() => import('./lesson-panel').then((m) => m.LessonPanel), {
@@ -84,8 +89,8 @@ interface GameGroup {
 
 /**
  * „Jocuri” has hundreds of sets: they are shown in sections that open one at a time, by kind and
- * class, instead of one long wall of buttons. Closed at first, except the section of the class
- * chosen and the ones that hold a chosen set; a search opens every section that has a match.
+ * class, instead of one long wall of buttons. Closed at first (the sets chosen are listed above them,
+ * in „Pe fișă”, and counted on their section); a search opens every section that has a match.
  */
 const GAME_SECTIONS: { id: string; title: string; hint: string }[] = [
   { id: 'litere', title: 'Litere, sunete și silabe', hint: 'grădiniță, clasa pregătitoare' },
@@ -129,7 +134,7 @@ function Choice({ active, onClick, children }: { active: boolean; onClick: () =>
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`p-2 rounded-lg border transition-all text-center ${active ? 'border-blue-500 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 text-slate-700 hover:border-slate-300'}`}
+      className={`min-h-11 p-2 rounded-lg border transition-all text-center ${active ? 'border-blue-500 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 text-slate-700 hover:border-slate-300'}`}
     >
       {children}
     </button>
@@ -148,24 +153,31 @@ function Slider({ label, value, min, max, onChange, left, right, disabled, note 
   );
 }
 
-type GroupId = 'continut' | 'nivel' | 'aspect' | 'avansat';
+type GroupId = MoreGroupId;
+type OpenId = GroupId | 'more';
+const OPEN_IDS: OpenId[] = ['more', 'randuri', 'cuvinte', 'raspunsuri', 'nivel', 'aspect', 'avansat'];
 
 /**
- * One of the four groups of settings (Conținut, Nivel, Aspect, Avansat): a heading that opens and
- * closes what is under it. A native <details>, so it works with the keyboard and before the
- * page's scripts have loaded; its state is kept in React so the defaults can depend on the role.
+ * One of the groups inside „Mai multe opțiuni” (Rânduri și pagină, Cuvinte de trasat, Răspunsuri, Nivel, Aspect,
+ * Avansat): a heading that opens and closes what is under it, with a few words about what is inside and a mark when
+ * something inside is not as the generator starts it. A native <details>, so it works with the keyboard and before
+ * the page's scripts have loaded (it says by itself whether it is open); its state is kept in React, to be remembered.
+ * What is inside stays in the page while closed: a lesson's words are chosen by its panel even when nobody looks at it.
  */
-function SettingsGroup({ id, title, hint, open, onToggle, children }: { id: GroupId; title: string; hint: string; open: boolean; onToggle: (id: GroupId, open: boolean) => void; children: React.ReactNode }) {
+function SettingsGroup({ id, title, hint, open, onToggle, changed = 0, absent = false, children }: { id: GroupId; title: string; hint: string; open: boolean; onToggle: (id: GroupId, open: boolean) => void; changed?: number; absent?: boolean; children: React.ReactNode }) {
   return (
-    <details data-group={id} open={open} onToggle={(e) => onToggle(id, e.currentTarget.open)} className="group/set rounded-xl border border-slate-200 open:border-slate-300">
-      <summary className="flex min-h-12 cursor-pointer select-none items-center justify-between gap-3 rounded-xl px-4 py-2 hover:bg-slate-50 [&::-webkit-details-marker]:hidden list-none">
+    <details data-group={id} open={open} onToggle={(e) => onToggle(id, e.currentTarget.open)} className={`group/set rounded-xl border border-slate-200 bg-white open:border-slate-300 ${absent ? 'hidden' : ''}`}>
+      <summary className="flex min-h-12 cursor-pointer select-none items-center justify-between gap-3 rounded-xl px-3 py-2 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden list-none sm:px-4">
         <span className="min-w-0">
-          <span className="text-base font-bold text-slate-900">{title}</span>
-          <span className="ml-2 text-xs text-slate-600 group-open/set:hidden">{hint}</span>
+          <span className="block text-base font-bold leading-tight text-slate-900">{title}</span>
+          <span className="block text-xs text-slate-600 group-open/set:hidden">{hint}</span>
         </span>
-        <ChevronDown className="w-4 h-4 shrink-0 text-slate-700 transition-transform group-open/set:rotate-180" aria-hidden />
+        <span className="flex shrink-0 items-center gap-2">
+          {changed > 0 && <span data-group-changed className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">{changedLabel(changed)}</span>}
+          <ChevronDown className="w-4 h-4 shrink-0 text-slate-700 transition-transform group-open/set:rotate-180" aria-hidden />
+        </span>
       </summary>
-      <div className="space-y-5 px-4 pb-4 pt-2">{children}</div>
+      <div className="space-y-5 px-3 pb-4 pt-2 sm:px-4">{children}</div>
     </details>
   );
 }
@@ -179,27 +191,26 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
     toggleFillPage, setChildName, resetConfig, setCurriculumLevel, setLessonMode, setLetterTest, setLessonItem,
   } = useWorksheetStore();
 
-  // The four groups of settings. „Aspect” and „Avansat” start closed (a first visit sees what goes
-  // on the sheet, not 40 switches); for a parent „Nivel” too. What the visitor opens or closes by
-  // hand wins over these defaults, and is remembered in this browser.
+  // „Mai multe opțiuni” and the groups in it start closed: a first visit sees the three steps, not forty
+  // switches. What the visitor opens by hand is remembered in this browser.
   const parent = useRoleStore((s) => s.role) === 'parinte';
-  const [toggled, setToggled] = useState<Partial<Record<GroupId, boolean>>>({});
+  const [toggled, setToggled] = useState<Partial<Record<OpenId, boolean>>>({});
   useEffect(() => {
     try {
       const kept = JSON.parse(window.localStorage.getItem(GROUPS_KEY) ?? 'null');
       if (!kept || typeof kept !== 'object') return;
-      const clean: Partial<Record<GroupId, boolean>> = {};
-      for (const id of ['continut', 'nivel', 'aspect', 'avansat'] as const) if (typeof kept[id] === 'boolean') clean[id] = kept[id];
+      const clean: Partial<Record<OpenId, boolean>> = {};
+      for (const id of OPEN_IDS) if (typeof kept[id] === 'boolean') clean[id] = kept[id];
       setToggled((t) => ({ ...clean, ...t }));
     } catch {
       /* nothing kept, or storage blocked */
     }
   }, []);
-  const isOpen = (id: GroupId) => toggled[id] ?? (id === 'avansat' || id === 'aspect' ? false : id === 'nivel' ? !parent : true);
+  const isOpen = (id: OpenId) => toggled[id] ?? false;
   // Saved right in the toggle handler, not in the state updater: React 19 runs that updater only at
   // the next render (tens of ms after a „toggle” event), so a reload just after a click lost the choice.
-  const toggleGroup = (id: GroupId, open: boolean) => {
-    if (toggled[id] === open || (toggled[id] === undefined && isOpen(id) === open)) return;
+  const toggleGroup = (id: OpenId, open: boolean) => {
+    if (isOpen(id) === open) return;
     try {
       window.localStorage.setItem(GROUPS_KEY, JSON.stringify({ ...toggled, [id]: open }));
     } catch {
@@ -207,6 +218,16 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
     }
     setToggled((t) => (t[id] === open ? t : { ...t, [id]: open }));
   };
+  const moreId = useId();
+  const pickerId = useId();
+  // „Alege literele”: the grid of letters is long, so it waits closed behind the letters already chosen. It opens
+  // by hand, when the teacher asks for letters („Litere”, „De la zero”) and when the page points at it („Arată-mi unde”).
+  const [lettersOpen, setLettersOpen] = useState(false);
+  useEffect(() => {
+    const show = () => setLettersOpen(true);
+    window.addEventListener(SHOW_PICKER_EVENT, show);
+    return () => window.removeEventListener(SHOW_PICKER_EVENT, show);
+  }, []);
 
   const [wordInput, setWordInput] = useState('');
   // the long groups of sets (citire, mediu, comunicare) show a few sets until „Arată toate” is pressed
@@ -258,7 +279,14 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
     setCategory(category);
     const start = starterItems(category, useWorksheetStore.getState().config, tier);
     if (start.length) addItems(start);
+    // asked for letters: the grid is what comes next
+    setLettersOpen(category === 'letters');
   };
+  const startOver = () => {
+    resetConfig();
+    setLettersOpen(true);
+  };
+
 
   // „Jocuri”: the groups of sets put in their sections, the ones to show open (see GAME_SECTIONS)
   let gamesFound = false;
@@ -270,12 +298,14 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
       const picked = own.reduce((n, g) => n + g.items.filter((i) => config.selectedItems.includes(i)).length, 0);
       return { section, groups: wanted ? own.filter((g) => g.items.some((i) => matches(g, i))) : own, picked };
     });
+    // closed until asked for (what is chosen shows in „Pe fișă” above and in each section's count); the section of
+    // the class chosen opens by itself only while nothing is chosen yet, as the place to start from
     const anyPicked = rows.some((r) => r.picked > 0);
     const shown = rows
       .filter((r) => r.groups.length > 0)
       .map((r) => ({
         ...r,
-        open: wanted ? true : sectionToggled[r.section.id] ?? (r.picked > 0 || r.section.id === classSection || (!classSection && !anyPicked && r.section.id === GAME_SECTIONS[0].id)),
+        open: wanted ? true : sectionToggled[r.section.id] ?? (!anyPicked && r.section.id === classSection),
       }));
     if (wanted) gamesFound = shown.length > 0;
     // clasa a III-a / a IV-a chosen: their sections first, the long list of the younger classes after them
@@ -314,125 +344,32 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
   const traced = config.category !== 'games' && config.category !== 'math';
   const pickTitle = letterTest ? 'Alege litera testului' : lesson ? 'Alege litera lecției' : { letters: 'Alege literele', numbers: 'Alege cifrele', shapes: 'Alege formele', prewrite: 'Alege exercițiile', math: 'Matematică', games: 'Alege jocurile' }[config.category as 'letters'] ?? 'Alege';
 
-  return (
-    <div className="w-full bg-white rounded-2xl border border-line p-5 sm:p-6 space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-xl font-bold text-slate-900">Fișa ta</h2>
-        <Button variant="outline" size="sm" onClick={resetConfig} className="h-9 gap-1.5 text-xs" title="Pornește de la zero">
-          <RotateCcw className="w-3.5 h-3.5" /> De la zero
-        </Button>
-      </div>
+  const lettersCat = config.category === 'letters';
+  // „Fișa”: the three kinds of sheet with letters
+  const kind = letterTest ? 'test' : lesson ? 'lesson' : 'letters';
+  const kinds: ['letters' | 'lesson' | 'test', string, string][] = [
+    ['letters', 'Litere la alegere', parent ? 'câte litere vrei, rând după rând' : 'una sau mai multe, rând după rând'],
+    ['lesson', 'Lecția literei', parent ? 'o literă: silabe, cuvinte, propoziție' : 'o literă: silabe, cuvinte, propoziție'],
+    ['test', 'Test scurt', parent ? 'după lecție: ce știe singur, pe o pagină' : 'după literă: 5 sarcini, „Acum pot”, calificativ'],
+  ];
+  const sheets = config.category === 'math' || config.category === 'games';
+  // what waits in „Mai multe opțiuni” and is not as the generator starts it
+  const changes = moreOptionsChanges(config);
+  const changedIn = (id: GroupId) => changes.filter((c) => c.group === id).length;
+  const moreOpen = isOpen('more');
+  const rowsShown = isRowCategory(config.category) && (lesson || config.selectedItems.some(isFree) || (lettersCat && config.customWords.length > 0));
+  const layoutShown = hasPageLayout(config);
+  const moreHint = moreOpen
+    ? 'Tot ce mai poți schimba la fișă, pe grupe. Apasă pe o grupă ca s-o deschizi.'
+    : changes.length
+      ? `Schimbate: ${changes.slice(0, 3).map((c) => c.label).join(', ')}${changes.length > 3 ? '…' : ''}`
+      : sheets
+        ? 'pagină cu răspunsuri, evaluare, instrucțiune, clasă, fundal…'
+        : 'rânduri pentru fiecare, cuvinte de trasat, nivel, clasă, culori, săgeți…';
 
-      {/* Conținut: what is on the sheet */}
-      <SettingsGroup id="continut" title="Conținut" hint="ce exersăm, numele copilului" open={isOpen('continut')} onToggle={toggleGroup}>
-      {/* 1. What we practise */}
-      <div>
-        <SectionLabel>Ce exersăm</SectionLabel>
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-          {CATEGORY_TABS.map((tab) => {
-            const active = config.category === tab.id;
-            const color = THEME.categories[tab.id];
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => switchCategory(tab.id)}
-                aria-pressed={active}
-                className={`p-2 rounded-lg border transition-all flex flex-col items-center gap-1 ${active ? '' : 'border-slate-200 hover:border-slate-300'}`}
-                style={active ? { borderColor: color, backgroundColor: `${color}15` } : {}}
-              >
-                <span className="text-xl" aria-hidden>{tab.icon}</span>
-                <span className="text-xs font-medium text-center leading-tight text-slate-700">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* The child's name, right under „Ce exersăm”: on a phone it is on the first screen of settings, not three screens down */}
-      <div className="rounded-xl border border-line bg-paper p-4" data-child-name-box>
-        <label htmlFor="child-name" className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-          <UserRound className="w-3.5 h-3.5" aria-hidden /> Numele copilului
-        </label>
-        <div className="flex gap-2">
-          <input
-            id="child-name"
-            type="text"
-            value={config.childName}
-            onChange={(e) => setChildName(e.target.value)}
-            placeholder="ex. Ștefan"
-            autoComplete="off"
-            className="flex-1 min-w-0 h-11 px-3 border border-slate-300 rounded-lg text-base bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          {wordsFit && (
-            <Button size="sm" variant="outline" className="h-11 text-xs whitespace-nowrap" disabled={!cleanName || nameAdded} onClick={() => addWord(config.childName, true)}>
-              {nameAdded ? 'Adăugat' : 'Trasează-l'}
-            </Button>
-          )}
-        </div>
-        <p className="text-xs text-slate-600 mt-1">
-          {wordsFit ? 'Apare în antetul fișei, la „Nume”. Cu „Trasează-l” devine și rând de scris.' : 'Apare în antetul fișei, la „Nume”.'}
-        </p>
-        <ForeignLettersNote text={config.childName} className="mt-1.5" />
-      </div>
-
-      {config.category === 'letters' && (
-        <div>
-          <SectionLabel>Scris</SectionLabel>
-          <div className="grid grid-cols-2 gap-2">
-            <Choice active={!cursive} onClick={() => setScript('print')}><div className="text-sm font-bold">Ab · de tipar</div><div className="text-[11px] text-slate-500">grădiniță, pregătitoare</div></Choice>
-            <Choice active={cursive} onClick={() => setScript('cursive')}><div className="text-sm font-bold italic">Ab · de mână</div><div className="text-[11px] text-slate-500">clasa I, scris legat</div></Choice>
-          </div>
-        </div>
-      )}
-      {config.category === 'letters' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <SectionLabel>Alfabet</SectionLabel>
-            <div className="grid grid-cols-2 gap-2">
-              <Choice active={alphabet === 'ro'} onClick={() => setAlphabet('ro')}><div className="text-sm font-bold">Română</div><div className="text-[11px] text-slate-500">cu Ă Â Î Ș Ț</div></Choice>
-              <Choice active={alphabet === 'en'} onClick={() => setAlphabet('en')}><div className="text-sm font-bold">Engleză</div><div className="text-[11px] text-slate-500">A–Z</div></Choice>
-            </div>
-          </div>
-          <div>
-            <SectionLabel>Litere</SectionLabel>
-            <div className="grid grid-cols-3 gap-2">
-              <Choice active={config.letterMode === 'uppercase'} onClick={() => setLetterMode('uppercase')}><div className="text-sm font-bold">A B</div><div className="text-[11px] text-slate-500">mari</div></Choice>
-              <Choice active={config.letterMode === 'lowercase'} onClick={() => setLetterMode('lowercase')}><div className="text-sm font-bold">a b</div><div className="text-[11px] text-slate-500">mici</div></Choice>
-              <Choice active={config.letterMode === 'paired'} onClick={() => setLetterMode('paired')}><div className="text-sm font-bold">Aa</div><div className="text-[11px] text-slate-500">perechi</div></Choice>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {config.category === 'letters' && alphabet === 'ro' && (
-        <div data-sheet-kind>
-          <SectionLabel>Fișa</SectionLabel>
-          {/* three kinds of sheet side by side: the test is its own sheet (not an option of the lesson), on the same one letter */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <Choice active={!lesson} onClick={() => setLessonMode(false)}>
-              <div className="text-sm font-bold">Litere la alegere</div>
-              <div className="text-[11px] text-slate-500">{parent ? 'câte litere vrei, rând după rând' : 'una sau mai multe, rând după rând'}</div>
-            </Choice>
-            <Choice active={lesson && !letterTest} onClick={() => setLessonMode(true)}>
-              <div className="text-sm font-bold">Lecția literei</div>
-              <div className="text-[11px] text-slate-500">{parent ? 'o literă: silabe, cuvinte, propoziție' : 'litera, silabe, cuvinte, propoziție'}</div>
-            </Choice>
-            <Choice active={letterTest} onClick={() => setLetterTest(true)}>
-              <div className="text-sm font-bold">Test scurt</div>
-              <div className="text-[11px] text-slate-500">{parent ? 'după lecție: ce știe singur, pe o pagină' : 'după literă: 5 sarcini, „Acum pot”, calificativ'}</div>
-            </Choice>
-          </div>
-        </div>
-      )}
-
-      {/* 2. Which items (the download button's „Arată unde” comes here when nothing is chosen) */}
-      <div id="alege" tabIndex={-1} className="scroll-mt-24 outline-none">
-        <SectionLabel right={<span className="text-xs text-slate-500">{alese(config.selectedItems.length, pickedGender)}</span>}>{pickTitle}</SectionLabel>
-        {config.category === 'math' ? (
-          <MathPicker onShowPaywall={onShowPaywall} />
-        ) : config.category === 'games' ? (
-          <div className="space-y-2 p-3 bg-slate-50 rounded-lg border border-slate-200" data-games-picker>
+  const gamesPicker = (
+                    <div className="space-y-2 p-2 sm:p-3 bg-slate-50 rounded-lg border border-slate-200" data-games-picker>
+            <SheetContentBar pages={pages} />
             <div className="pb-1">
               <label htmlFor="set-filter" className="sr-only">Caută un joc după nume</label>
               <input id="set-filter" type="search" value={setFilter} onChange={(e) => setSetFilter(e.target.value.slice(0, 40))} placeholder="Caută un joc… (silabe, toamnă, labirint)" autoComplete="off"
@@ -679,6 +616,112 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
             {/* „Completează textul”: the options and the teacher's text; „Lipește silabele”: the pictures (lit-pages.ts) */}
             <LiteracyFields />
           </div>
+  );
+
+  return (
+    <div className="w-full bg-white rounded-2xl border border-line p-4 sm:p-5 space-y-4" data-generator-controls>
+      {/* 1. What we practise */}
+      <section className="space-y-3" aria-label="Pasul 1: ce exersezi">
+        <StageHeading
+          n={1}
+          right={
+            <Button variant="outline" size="sm" onClick={startOver} className="h-11 shrink-0 gap-1.5 text-xs" title="Pornește de la zero">
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden /> De la zero
+            </Button>
+          }
+        >
+          Ce exersezi
+        </StageHeading>
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          {CATEGORY_TABS.map((tab) => {
+            const active = config.category === tab.id;
+            const color = THEME.categories[tab.id];
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => switchCategory(tab.id)}
+                aria-pressed={active}
+                className={`min-h-[4.25rem] p-2 rounded-lg border transition-all flex flex-col items-center gap-1 ${active ? '' : 'border-slate-200 hover:border-slate-300'}`}
+                style={active ? { borderColor: color, backgroundColor: `${color}15` } : {}}
+              >
+                <span className="text-xl" aria-hidden>{tab.icon}</span>
+                <span className="text-xs font-medium text-center leading-tight text-slate-700">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 2. The few choices almost every sheet needs */}
+      <section className="space-y-3.5 border-t border-line pt-3.5" aria-label="Pasul 2: alege">
+        <StageHeading n={2}>Alege</StageHeading>
+
+      {lettersCat && (
+        <div>
+          <SectionLabel>Scris</SectionLabel>
+          <div className="grid grid-cols-2 gap-2">
+            <Choice active={!cursive} onClick={() => setScript('print')}><div className="text-sm font-bold">Ab · de tipar</div><div className="text-[11px] text-slate-500">grădiniță, pregătitoare</div></Choice>
+            <Choice active={cursive} onClick={() => setScript('cursive')}><div className="text-sm font-bold italic">Ab · de mână</div><div className="text-[11px] text-slate-500">clasa I, scris legat</div></Choice>
+          </div>
+        </div>
+      )}
+
+      {lettersCat && alphabet === 'ro' && (
+        <div data-sheet-kind>
+          <SectionLabel>Fișa</SectionLabel>
+          {/* three kinds of sheet side by side: the test is its own sheet (not an option of the lesson), on the same one letter */}
+          <div className="grid grid-cols-3 gap-2">
+            {kinds.map(([id, title]) => (
+              <Choice key={id} active={kind === id} onClick={() => (id === 'letters' ? setLessonMode(false) : id === 'lesson' ? setLessonMode(true) : setLetterTest(true))}>
+                <div className="text-sm font-bold leading-tight">{title}</div>
+              </Choice>
+            ))}
+          </div>
+          {/* what the kind chosen is, in a few words */}
+          <p className="mt-1 text-xs text-slate-600" data-sheet-kind-note>{kinds.find(([id]) => id === kind)?.[2]}</p>
+        </div>
+      )}
+
+      {/* Which items (the download button's „Arată-mi unde” comes here when nothing is chosen) */}
+      <div id="alege" tabIndex={-1} className="scroll-mt-24 outline-none">
+        <SectionLabel right={<span className="text-xs text-slate-500">{alese(config.selectedItems.length, pickedGender)}</span>}>{lettersCat ? (letterTest ? 'Litera testului' : lesson ? 'Litera lecției' : 'Literele de pe fișă') : pickTitle}</SectionLabel>
+        {lettersCat && (
+          <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-3 pr-1.5" data-letter-summary>
+            <p className="min-w-0 flex-1 text-base font-bold leading-snug text-slate-900 line-clamp-2" data-chosen-letters>
+              {config.selectedItems.length ? config.selectedItems.join(', ') : <span className="text-sm font-medium text-slate-600">Nicio literă aleasă încă</span>}
+            </p>
+            <button type="button" aria-expanded={lettersOpen} aria-controls={pickerId} onClick={() => setLettersOpen((o) => !o)} data-letter-picker-toggle
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-line-strong bg-white px-3 text-sm font-bold text-ink hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+              {pickTitle}
+              <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${lettersOpen ? 'rotate-180' : ''}`} aria-hidden />
+            </button>
+          </div>
+        )}
+        <div id={pickerId} className={lettersCat ? (lettersOpen ? 'mt-3 space-y-3' : 'hidden') : undefined} data-picker>
+        {lettersCat && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <SectionLabel>Alfabet</SectionLabel>
+            <div className="grid grid-cols-2 gap-2">
+              <Choice active={alphabet === 'ro'} onClick={() => setAlphabet('ro')}><div className="text-sm font-bold">Română</div><div className="text-[11px] text-slate-500">cu Ă Â Î Ș Ț</div></Choice>
+              <Choice active={alphabet === 'en'} onClick={() => setAlphabet('en')}><div className="text-sm font-bold">Engleză</div><div className="text-[11px] text-slate-500">A–Z</div></Choice>
+            </div>
+          </div>
+          <div>
+            <SectionLabel>Litere</SectionLabel>
+            <div className="grid grid-cols-3 gap-2">
+              <Choice active={config.letterMode === 'uppercase'} onClick={() => setLetterMode('uppercase')}><div className="text-sm font-bold">A B</div><div className="text-[11px] text-slate-500">mari</div></Choice>
+              <Choice active={config.letterMode === 'lowercase'} onClick={() => setLetterMode('lowercase')}><div className="text-sm font-bold">a b</div><div className="text-[11px] text-slate-500">mici</div></Choice>
+              <Choice active={config.letterMode === 'paired'} onClick={() => setLetterMode('paired')}><div className="text-sm font-bold">Aa</div><div className="text-[11px] text-slate-500">perechi</div></Choice>
+            </div>
+          </div>
+        </div>
+        )}
+        {config.category === 'math' ? (
+          <MathPicker onShowPaywall={onShowPaywall} />
+        ) : config.category === 'games' ? (
+          gamesPicker
         ) : (
         <div className={`grid gap-1.5 p-2 bg-slate-50 rounded-lg border border-slate-200 ${config.category === 'prewrite' || config.category === 'shapes' ? 'grid-cols-3 sm:grid-cols-5' : 'grid-cols-6 sm:grid-cols-7 lg:grid-cols-8'}`}>
           {allItems.map((item) => {
@@ -739,19 +782,17 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
           </div>
         )}
         <div className={`flex gap-2 mt-2 ${lesson ? 'hidden' : ''}`}>
-          <Button size="sm" variant="outline" onClick={() => addItems(usable)} className="flex-1 text-xs">
-            {tier === 'free' ? `Adaugă toate gratuite (${usable.length})` : `Adaugă toate (${usable.length})`}
-          </Button>
-          <Button size="sm" variant="outline" onClick={removeAllItems} className="flex-1 text-xs" disabled={config.selectedItems.length === 0}>
+          {/* math has its kinds, not a list to take whole */}
+          {config.category !== 'math' && (
+            <Button size="sm" variant="outline" onClick={() => addItems(usable)} className="h-11 flex-1 text-xs">
+              {tier === 'free' ? `Adaugă toate gratuite (${usable.length})` : `Adaugă toate (${usable.length})`}
+            </Button>
+          )}
+          <Button size="sm" variant="outline" onClick={removeAllItems} className="h-11 flex-1 text-xs" disabled={config.selectedItems.length === 0}>
             Golește
           </Button>
         </div>
-        {(config.category === 'math' || config.category === 'games') && (
-          <div className="mt-3 space-y-3">
-            <MulSignChoice />
-            <AnswerOptions />
-          </div>
-        )}
+        </div>
         {config.category === 'games' && config.selectedItems.some((i) => i.startsWith('read:copy:') && readingSetLevel(i) !== 'CP') && (
           <div className="mt-3">
             <SectionLabel>Modelul de copiat</SectionLabel>
@@ -763,22 +804,73 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
         )}
       </div>
 
-      {/* 2a. Digits: on their ruling or on the squares of the math notebook (digit-squares.ts) */}
+      {/* „Lecția literei” / „Test scurt”: the parts, the sentence and the words are what the teacher came to set */}
+      {lesson && <LessonPanel pages={pages} onShowPaywall={onShowPaywall} />}
+
+      {/* Digits: on their ruling or on the squares of the math notebook (digit-squares.ts) */}
       {config.category === 'numbers' && <DigitSquaresChoice />}
-      {/* 2b. How many rows each chosen item gets (traced categories only); a lesson counts its rows by part */}
-      {traced && (lesson ? <LessonPanel pages={pages} onShowPaywall={onShowPaywall} /> : <ItemRows pages={pages} />)}
-      {/* 2c. „Aranjarea paginii”: the instruction, the columns, how much of the page the exercise takes (compose.ts) */}
-      <PageLayoutPanel onShowPaywall={onShowPaywall} />
-      {config.category === 'letters' && !lesson && (
-        // the pictures beside the letters (avion, balon…): here, where the letters are chosen, not hidden under „Avansat”
+
+      {/* The child's name: in the header of every sheet; traced too, where rows are traced */}
+      <div data-child-name-box>
+        <label htmlFor="child-name" className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
+          <UserRound className="w-3.5 h-3.5" aria-hidden /> Numele copilului
+        </label>
+        <div className="flex gap-2">
+          <input
+            id="child-name"
+            type="text"
+            value={config.childName}
+            onChange={(e) => setChildName(e.target.value)}
+            placeholder="ex. Ștefan"
+            autoComplete="off"
+            className="flex-1 min-w-0 h-11 px-3 border border-slate-300 rounded-lg text-base bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          {wordsFit && (
+            <Button size="sm" variant="outline" className="h-11 text-xs whitespace-nowrap" disabled={!cleanName || nameAdded} onClick={() => addWord(config.childName, true)}>
+              {nameAdded ? 'Adăugat' : 'Trasează-l'}
+            </Button>
+          )}
+        </div>
+        <p className="text-xs text-slate-600 mt-1">
+          {wordsFit ? 'Apare în antetul fișei, la „Nume”. Cu „Trasează-l” devine și rând de scris.' : 'Apare în antetul fișei, la „Nume”.'}
+        </p>
+        <ForeignLettersNote text={config.childName} className="mt-1.5" />
+      </div>
+
+      {lettersCat && !lesson && (
+        // the pictures beside the letters (avion, balon…): a common wish, so it is here, not under „Mai multe opțiuni”
         <label className="flex items-center gap-3 cursor-pointer hover:bg-slate-50 p-2 -mx-2 rounded-lg transition-colors min-h-[44px]">
-          <input type="checkbox" checked={config.showLetterIcons} onChange={toggleEmoji} className="w-4 h-4 rounded border-slate-300 cursor-pointer" />
+          <input type="checkbox" checked={config.showLetterIcons} onChange={toggleEmoji} className="w-5 h-5 rounded border-slate-300 cursor-pointer accent-blue-600" />
           <span className="text-sm text-slate-700">Imagini lângă litere (avion, balon…)</span>
         </label>
       )}
+      </section>
 
-      {/* 3. Words to trace. Games draw their own page, a lesson has its own words: no extra words to trace there. */}
-      <div className={wordsFit ? 'rounded-xl border border-line bg-paper p-4 space-y-3' : 'hidden'}>
+      {/* Everything else, in one section that waits closed; its groups stay in the page while closed */}
+      <div className={`rounded-xl border ${moreOpen ? 'border-slate-300 bg-slate-50/60' : 'border-dashed border-slate-300'}`} data-more={moreOpen ? 'open' : 'closed'}>
+        <button type="button" aria-expanded={moreOpen} aria-controls={moreId} onClick={() => toggleGroup('more', !moreOpen)} data-more-toggle
+          className="flex w-full min-h-14 items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:px-4">
+          <span className="min-w-0">
+            <span className="block text-base font-bold text-blue-700">Mai multe opțiuni</span>
+            <span className="block text-xs text-slate-600" data-more-hint>{moreHint}</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-2">
+            {changes.length > 0 && <span data-more-changed className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">{changedLabel(changes.length)}</span>}
+            <ChevronDown className={`h-5 w-5 text-blue-700 transition-transform ${moreOpen ? 'rotate-180' : ''}`} aria-hidden />
+          </span>
+        </button>
+        <div id={moreId} className={moreOpen ? 'space-y-2 px-2 pb-2 sm:px-3 sm:pb-3' : 'hidden'} data-more-body>
+
+      {/* Rânduri și pagină: how many rows each item gets (a lesson counts its rows by part), „Aranjarea paginii” (compose.ts) */}
+      <SettingsGroup id="randuri" title={traced && !lesson ? 'Rânduri și pagină' : 'Aranjarea paginii'}
+        hint={traced && !lesson ? 'câte rânduri are fiecare, instrucțiunea, cât din pagină ocupă' : 'instrucțiunea, coloanele, cât din pagină ocupă exercițiul'}
+        open={isOpen('randuri')} onToggle={toggleGroup} changed={changedIn('randuri')} absent={!(rowsShown && !lesson) && !layoutShown}>
+        {traced && !lesson && <ItemRows pages={pages} />}
+        <PageLayoutPanel onShowPaywall={onShowPaywall} />
+      </SettingsGroup>
+
+      {/* Cuvinte de trasat. Games draw their own page, a lesson has its own words: no extra words to trace there. */}
+      <SettingsGroup id="cuvinte" title="Cuvinte de trasat" hint="cuvintele tale sau din liste, pe rânduri de trasat" open={isOpen('cuvinte')} onToggle={toggleGroup} changed={changedIn('cuvinte')} absent={!wordsFit}>
         <div>
           <label htmlFor="custom-word" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Cuvinte de trasat</label>
           <div className="flex gap-2">
@@ -820,12 +912,20 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
           <WordOptions />
           <WordLists onShowPaywall={onShowPaywall} />
         </div>
-      </div>
+      </SettingsGroup>
 
+      {/* Răspunsuri și evaluare: the answers page, the sheet as a short test, the sign of the multiplication */}
+      <SettingsGroup id="raspunsuri" title="Răspunsuri și evaluare" hint="pagina cu răspunsuri, fișa ca evaluare, semnul înmulțirii" open={isOpen('raspunsuri')} onToggle={toggleGroup} changed={changedIn('raspunsuri')} absent={!sheets}>
+        {sheets && (
+          <>
+            <AnswerOptions />
+            <MulSignChoice />
+          </>
+        )}
       </SettingsGroup>
 
       {/* Nivel: how much help the child gets, and the class */}
-      <SettingsGroup id="nivel" title="Nivel" hint="cât ajutor primește copilul, clasa" open={isOpen('nivel')} onToggle={toggleGroup}>
+      <SettingsGroup id="nivel" title="Nivel și clasă" hint={parent ? 'cât ajutor primește copilul, clasa lui' : 'cât ajutor primește copilul, competența din programă'} open={isOpen('nivel')} onToggle={toggleGroup} changed={changedIn('nivel')}>
         {/* (the level is not used by the games) */}
         <div className={traced ? undefined : 'hidden'}>
           <SectionLabel>Cât ajutor primește</SectionLabel>
@@ -873,7 +973,7 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
       </SettingsGroup>
 
       {/* Aspect: how the page and the letters look */}
-      <SettingsGroup id="aspect" title="Aspect" hint="literele de trasat, mărimea, fundalul, imaginile" open={isOpen('aspect')} onToggle={toggleGroup}>
+      <SettingsGroup id="aspect" title="Aspect" hint="literele de trasat, mărimea, fundalul, imaginile, culoarea liniilor" open={isOpen('aspect')} onToggle={toggleGroup} changed={changedIn('aspect')}>
         {/* how the letters to trace look (shown, not named) */}
         <div className={traced ? undefined : 'hidden'}>
           <SectionLabel>Cum arată literele de trasat</SectionLabel>
@@ -910,14 +1010,14 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
           <div className="flex gap-3">
             {([['blue', '#29B6E8', 'albastru'], ['gray', '#9CA3AF', 'gri'], ['green', '#10B981', 'verde'], ['orange', '#F97316', 'portocaliu'], ['purple', '#A855F7', 'mov']] as const).map(([c, hex, name]) => (
               <button key={c} type="button" onClick={() => setGuideColor(c)} aria-label={`Linii ${name}`} aria-pressed={config.guideColor === c}
-                className={`w-8 h-8 rounded-full border transition-all ${config.guideColor === c ? 'border-slate-900 scale-110' : 'border-slate-300'}`} style={{ backgroundColor: hex }} />
+                className={`h-11 w-11 rounded-full border-2 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${config.guideColor === c ? 'border-slate-900 ring-2 ring-slate-900 ring-offset-2' : 'border-white ring-1 ring-slate-300'}`} style={{ backgroundColor: hex }} />
             ))}
           </div>
         </div>
       </SettingsGroup>
 
-      {/* Avansat: rows per page and the switches; closed until asked for (the rows of each item are under the picker) */}
-      <SettingsGroup id="avansat" title="Avansat" hint="rânduri, săgeți, titlul de sus, stângaci" open={isOpen('avansat')} onToggle={toggleGroup}>
+      {/* Avansat: rows per page and the switches */}
+      <SettingsGroup id="avansat" title="Avansat" hint="rânduri pe pagină, săgeți, titlul de sus, stângaci" open={isOpen('avansat')} onToggle={toggleGroup} changed={changedIn('avansat')}>
         <Slider label="Rânduri pe pagină" value={config.rowsPerPage} min={3} max={8} onChange={setRowsPerPage} left="3" right="8"
           disabled={onSquares} note={onSquares ? 'Pe pătrățele, pagina se umple ca în caiet: un rând de cifre, apoi două rânduri libere.' : undefined} />
         <div className="space-y-1 pt-3 border-t border-slate-200">
@@ -937,6 +1037,8 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
           ))}
         </div>
       </SettingsGroup>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoSidewaysScroll, expectPdfDownload, watchErrors } from './helpers';
+import { expectNoSidewaysScroll, expectPdfDownload, openMoreOptions, openSettings, watchErrors } from './helpers';
 
 /**
  * „Aranjarea paginii” (worksheet/compose.ts) in the generator: the teacher's instruction, the columns, how much of the
@@ -12,6 +12,9 @@ const panel = (page: Page) => page.locator('[data-page-layout]');
 async function open(page: Page, item: string, level: string) {
   await page.goto(`/generator?item=${item}&clasa=${level}`);
   await page.locator('[data-ready]').waitFor();
+  // a ready-made sheet opens with the sheet first; „Aranjarea paginii” is in „Mai multe opțiuni”
+  await openSettings(page);
+  await openMoreOptions(page, 'randuri');
   await expect(panel(page)).toBeVisible();
 }
 

@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { expectNoSidewaysScroll, expectPdfDownload, isPhone, watchErrors } from './helpers';
+import { expectNoSidewaysScroll, expectPdfDownload, isPhone, openLetterPicker, openMoreOptions, startFrom, watchErrors } from './helpers';
 
 const download = (page: import('@playwright/test').Page) => page.getByRole('button', { name: /^Descarcă PDF/ }).last();
-/** „Aspect” (how the letters look) is closed on a first visit: open it. */
-const openAspect = (page: import('@playwright/test').Page) => page.locator('details[data-group="aspect"]:not([open]) summary').click();
+/** „Aspect” (how the letters look) waits closed in „Mai multe opțiuni”: open it. */
+const openAspect = (page: import('@playwright/test').Page) => openMoreOptions(page, 'aspect');
 /** Another category starts with a few example items: empty it to choose from zero. */
 const switchTo = async (page: import('@playwright/test').Page, category: RegExp) => {
   await page.getByRole('button', { name: category }).first().click();
@@ -15,8 +15,8 @@ test.describe('generator', () => {
     const errors = watchErrors(page);
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
-    await page.getByRole('button', { name: 'Litera săptămânii' }).click();
-    await expect(page.getByText('Pe fișă', { exact: true })).toBeVisible();
+    await startFrom(page, 'Litera săptămânii');
+    await expect(page.locator('[data-chosen-letters]')).toHaveText('Aa, Ăă, Ââ');
     await expectPdfDownload(page, () => download(page).click());
     await expectNoSidewaysScroll(page);
     expect(errors).toEqual([]);
@@ -26,7 +26,9 @@ test.describe('generator', () => {
     const errors = watchErrors(page);
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
+    await openLetterPicker(page);
     await page.getByRole('button', { name: 'A', exact: true }).first().click();
+    await openMoreOptions(page, 'nivel');
     for (const level of ['Mijlociu', 'Avansat', 'Început']) await page.getByRole('button', { name: new RegExp(`^${level}`) }).click();
     await openAspect(page);
     await page.getByRole('button', { name: /Literele de trasat: Puncte/ }).click();
@@ -41,9 +43,11 @@ test.describe('generator', () => {
     const errors = watchErrors(page);
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
+    await openLetterPicker(page);
     await page.getByRole('button', { name: 'Golește', exact: true }).click();
     await page.getByRole('button', { name: 'A', exact: true }).first().click();
     await page.getByRole('button', { name: 'B', exact: true }).first().click();
+    await openMoreOptions(page, 'randuri');
     const list = page.locator('[data-item-rows]');
     await expect(list.locator('[data-item]')).toHaveCount(2);
     await expect(list.locator('[data-page-count]')).toHaveText('Iese o pagină');
@@ -73,6 +77,7 @@ test.describe('generator', () => {
   test('a locked letter opens the plans, not a broken sheet', async ({ page }) => {
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
+    await openLetterPicker(page);
     const locked = page.getByRole('button', { name: 'M (varianta completă)' });
     await locked.click();
     const dialog = page.getByRole('dialog');
@@ -101,6 +106,9 @@ test.describe('generator', () => {
     await page.getByLabel('Numele copilului').fill('Stefanut');
     await page.getByRole('button', { name: 'Trasează-l' }).click();
     await page.getByLabel('Numele copilului').fill('Ștefănuț');
+    // the traced name is a word to trace: „Mai multe opțiuni” says so while closed, and lists it inside
+    await expect(page.locator('[data-more-changed]')).toBeVisible();
+    await openMoreOptions(page, 'cuvinte');
     await expect(page.getByRole('button', { name: 'Scoate Ștefănuț' }).first()).toBeVisible();
     await expect(page.getByText(/Nu apar pe fișă/)).toHaveCount(0);
     await expect(download(page)).toBeEnabled();
@@ -110,6 +118,7 @@ test.describe('generator', () => {
     await page.goto('/generator');
     // Enter does nothing until React has taken over the page
     await page.locator('[data-ready]').waitFor();
+    await openMoreOptions(page, 'cuvinte');
     const box = page.getByLabel('Cuvinte de trasat');
     const example = ((await box.getAttribute('placeholder')) ?? '').replace(/^ex\.\s*/, '').split(',')[0].trim();
     await box.fill(example);
@@ -120,7 +129,7 @@ test.describe('generator', () => {
     await page.getByRole('button', { name: /^Adunări 3/ }).click();
     await page.getByLabel('Numele copilului').fill('Ada');
     await expect(page.getByRole('button', { name: 'Trasează-l' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Scoate Adunări' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Adunări 3/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('the download button is on screen without scrolling', async ({ page }, info) => {
@@ -128,9 +137,10 @@ test.describe('generator', () => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
-    // a click that does not scroll the page to the letter (the name field above the letters moved them lower)
-    await page.getByRole('button', { name: 'A', exact: true }).first().dispatchEvent('click');
-    await expect(page.getByText('Pe fișă', { exact: true })).toBeVisible();
+    // a click that does not scroll the page to the letter
+    await page.locator('[data-letter-picker-toggle]').dispatchEvent('click');
+    await page.getByRole('button', { name: 'E', exact: true }).first().dispatchEvent('click');
+    await expect(page.locator('[data-chosen-letters]')).toContainText('E');
     await expect.poll(async () => (await download(page).boundingBox())!.y + (await download(page).boundingBox())!.height).toBeLessThanOrEqual(768);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
@@ -142,7 +152,8 @@ test.describe('generator', () => {
     await page.locator('[data-ready]').waitFor();
     const thumb = page.getByTestId('preview-thumb');
     // the big preview is on screen: no copy
-    await page.getByRole('button', { name: 'Litera săptămânii' }).click();
+    await startFrom(page, 'Litera săptămânii');
+    await page.locator('section[aria-label="Previzualizare"] canvas').scrollIntoViewIfNeeded();
     await expect(page.locator('section[aria-label="Previzualizare"] canvas')).toBeVisible();
     await expect(thumb).toBeHidden();
     // further down, a change shows in the copy
@@ -180,7 +191,7 @@ test.describe('generator', () => {
   test('the sheet opens large from the preview', async ({ page }) => {
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
-    await page.getByRole('button', { name: 'Litera săptămânii' }).click();
+    await startFrom(page, 'Litera săptămânii');
     await page.getByTestId('preview-enlarge').click();
     const dialog = page.getByTestId('preview-dialog');
     await expect(dialog).toBeVisible();
@@ -196,9 +207,9 @@ test.describe('generator', () => {
     await page.evaluate(() => localStorage.setItem('wizlearner-last-sheet', JSON.stringify({ state: { config: { customWords: null, selectedItems: null, childName: null } }, version: 1 })));
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
-    await expect(page.getByRole('heading', { name: 'Fișa ta' })).toBeVisible();
-    await page.getByRole('button', { name: 'Litera săptămânii' }).click();
-    await expect(page.getByText('Pe fișă', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Ce exersezi/ })).toBeVisible();
+    await startFrom(page, 'Litera săptămânii');
+    await expect(page.locator('[data-chosen-letters]')).toHaveText('Aa, Ăă, Ââ');
     // leaving /preturi while it still preloads its links logs cancelled requests: not errors of the page
     expect(errors.filter((e) => !/RSC payload/.test(e))).toEqual([]);
   });
@@ -222,8 +233,10 @@ test.describe('generator', () => {
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
     await switchTo(page, /Matematică/);
+    await page.locator('[data-math-all]').click();
     for (const t of [/^Compară numerele/, /^Adunări 3/, /^Scăderi/, /^Completează șirul/]) await page.getByRole('button', { name: t }).click();
     await page.getByRole('button', { name: /Alte exerciții/ }).click();
+    await openMoreOptions(page, 'raspunsuri');
     await page.getByLabel('Pagină cu răspunsuri').check();
     await expect(page.getByText(/pagini/).first()).toBeVisible();
     await expectPdfDownload(page, () => download(page).click());
@@ -235,6 +248,7 @@ test.describe('generator', () => {
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
     await switchTo(page, /Matematică/);
+    await page.locator('[data-math-all]').click();
     await page.getByRole('button', { name: /^Tabla adunării \/ înmulțirii/ }).click();
     const options = page.locator('[data-tables-options]');
     await options.getByRole('button', { name: 'Înmulțire' }).click();
@@ -250,6 +264,7 @@ test.describe('generator', () => {
     // every control of the tables is big enough for a finger
     for (const b of await options.getByRole('button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await page.getByRole('button', { name: /Alte exerciții/ }).click();
+    await openMoreOptions(page, 'raspunsuri');
     await page.getByLabel('Pagină cu răspunsuri').check();
     await expectNoSidewaysScroll(page);
     await expectPdfDownload(page, () => download(page).click());
@@ -266,11 +281,14 @@ test.describe('generator', () => {
     await page.getByRole('button', { name: /^Adunări 3/ }).click();
     await expect(sign).toHaveCount(0);
     await page.getByRole('button', { name: /^Adunări 3/ }).click();
+    await page.locator('[data-math-all]').click();
     await page.getByRole('button', { name: /^Tabla adunării \/ înmulțirii/ }).click();
     const options = page.locator('[data-tables-options]');
     await options.getByRole('button', { name: 'Adunare' }).click();
     await expect(sign).toHaveCount(0);
     await options.getByRole('button', { name: 'Înmulțire' }).click();
+    // „Semnul înmulțirii” is with the answers, in „Mai multe opțiuni”
+    await openMoreOptions(page, 'raspunsuri');
     await expect(sign).toBeVisible();
     const dot = sign.getByRole('button', { name: /punct/ });
     const cross = sign.getByRole('button', { name: /cruce/ });
@@ -287,6 +305,7 @@ test.describe('generator', () => {
     // the choice stays after a reload (the sheet is kept in the browser)
     await page.reload();
     await page.locator('[data-ready]').waitFor();
+    // the open groups are remembered too
     await expect(page.locator('[data-mul-sign]').getByRole('button', { name: /cruce/ })).toHaveAttribute('aria-pressed', 'true');
     await page.getByLabel('Pagină cu răspunsuri').check();
     await expectNoSidewaysScroll(page);
@@ -301,7 +320,7 @@ test.describe('generator for a first-time visitor', () => {
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
     await page.getByRole('button', { name: /Cifre/ }).first().click();
-    for (const d of ['1', '2', '3']) await expect(page.getByRole('button', { name: `Scoate ${d}`, exact: true })).toBeVisible();
+    for (const d of ['1', '2', '3']) await expect(page.locator('#alege').getByRole('button', { name: d, exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(download(page)).toBeEnabled();
     await expect(page.locator('[data-empty-reason]')).toHaveCount(0);
     await page.getByRole('button', { name: /Matematică/ }).first().click();
@@ -328,20 +347,34 @@ test.describe('generator for a first-time visitor', () => {
     await expect(page.locator('[data-empty-reason] >> visible=true')).toHaveCount(0);
   });
 
-  test('the child’s name is right under the categories; „Aspect” and „Avansat” wait closed', async ({ page }) => {
+  test('three steps; the child’s name in step 2; everything else waits in „Mai multe opțiuni”, remembered', async ({ page }) => {
     await page.goto('/generator');
     await page.locator('[data-ready]').waitFor();
+    for (const name of [/1\. Ce exersezi/, /2\. Alege/, /3\. Descarcă/]) await expect(page.getByRole('heading', { name })).toBeVisible();
+    // the name: after the letters, before „Mai multe opțiuni”
     const name = (await page.getByLabel('Numele copilului').boundingBox())!;
     const picker = (await page.locator('#alege').boundingBox())!;
-    expect(name.y).toBeLessThan(picker.y);
-    await expect(page.locator('details[data-group="aspect"]')).not.toHaveAttribute('open', '');
+    const more = page.locator('[data-more-toggle]');
+    expect(name.y).toBeGreaterThan(picker.y);
+    expect(name.y).toBeLessThan((await more.boundingBox())!.y);
+    // closed, with a hint of what is inside, a real button
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('[data-more-hint]')).toContainText('cuvinte de trasat');
+    expect((await more.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await expect(page.getByText('Cât de închisă e litera de trasat')).toBeHidden();
-    await page.locator('details[data-group="aspect"] summary').click();
+    await openMoreOptions(page, 'aspect');
     await expect(page.getByText('Cât de închisă e litera de trasat')).toBeVisible();
+    // something changed inside: the group and the section say so (also once closed)
+    await page.getByRole('button', { name: 'Linii verde' }).click();
+    await expect(page.locator('details[data-group="aspect"] [data-group-changed]')).toHaveText('1 schimbată');
     // opened by hand: still open after a reload
     await page.reload();
     await page.locator('[data-ready]').waitFor();
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('details[data-group="aspect"]')).toHaveAttribute('open', '');
+    await more.click();
+    await expect(page.locator('[data-more-changed]')).toHaveText('1 schimbată');
+    await expect(page.locator('[data-more-hint]')).toContainText('linii colorate');
   });
 
   test('„Jocuri”: sections that open one at a time, a search box, no wall of buttons', async ({ page }) => {
@@ -353,9 +386,10 @@ test.describe('generator for a first-time visitor', () => {
     await expect(picker.getByPlaceholder(/Caută un joc/)).toBeVisible();
     const sections = picker.locator('[data-games-section]');
     expect(await sections.count()).toBeGreaterThanOrEqual(10);
-    // closed, except the ones that hold the example games
+    // closed: the games chosen are listed above them („Pe fișă”) and counted on their sections
     const open = picker.locator('[data-games-section] > button[aria-expanded="true"]');
-    expect(await open.count()).toBeLessThanOrEqual(3);
+    expect(await open.count()).toBe(0);
+    await expect(picker.locator('[data-sheet-content]')).toContainText('Pe fișă');
     expect(await picker.getByRole('button').count()).toBeLessThan(150);
     const reading = picker.locator('[data-games-section="citire"] > button');
     await expect(reading).toHaveAttribute('aria-expanded', 'false');

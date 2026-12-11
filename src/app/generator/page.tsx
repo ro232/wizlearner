@@ -1,17 +1,19 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Download, FileText, Loader2, Maximize2, Package, PackagePlus, PenLine, Printer, Save } from 'lucide-react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { AlertTriangle, ChevronDown, Download, FileText, Loader2, Maximize2, MoreHorizontal, Package, PackagePlus, PenLine, Printer, Save, Shuffle, SlidersHorizontal } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Button } from '@/components/ui/button';
 import { GeneratorControls } from '@/components/worksheet/generator-controls';
 import { WorksheetPreview } from '@/components/worksheet/worksheet-preview';
 import { PreviewDialog, PreviewThumb } from '@/components/worksheet/preview-zoom';
-import { SheetContentBar } from '@/components/worksheet/sheet-content-bar';
+import { StageHeading } from '@/components/worksheet/stage-heading';
+import { VariantButton, VariantNote, useVariant } from '@/components/worksheet/variant-button';
 import { QuickStart } from '@/components/worksheet/quick-start';
 import { LockedNotice } from '@/components/worksheet/locked-notice';
 import { DownloadError } from '@/components/worksheet/download-error';
-import { EmptyReason } from '@/components/worksheet/empty-reason';
+import { EmptyReason, SHOW_PICKER_EVENT } from '@/components/worksheet/empty-reason';
 import { SharePdfButton } from '@/components/worksheet/share-pdf-button';
 import { worksheetPagesPdfFile, worksheetPdfFile } from '@/lib/share-pdf';
 import { pagini } from '@/components/worksheet/plural';
@@ -48,7 +50,7 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/toast';
 import { presetById, presetConfig } from '@/lib/curriculum/presets';
 import { lessonTextFor, parseLetterParam, withWeekLetters, type LessonText } from '@/lib/curriculum/week-sheets';
-import { isSchoolLevel } from '@/lib/curriculum/sheet';
+import { SCHOOL_LEVELS, isSchoolLevel } from '@/lib/curriculum/sheet';
 import { sanitizeConfig } from '@/stores/sanitize-config';
 import { itemConfig, parseItemParam } from '@/lib/catalog/item-link';
 import { HomeworkButton, type HomeworkRequest } from '@/components/homework/homework-dialog';
@@ -68,6 +70,16 @@ const EXAMPLE_CONFIG: WorksheetConfig = { ...GENERATOR_START, selectedItems: ['A
 /** Offered once per page load, also where the browser keeps nothing (private windows). */
 let exampleOffered = false;
 
+/** The style a script of the layout adds before the page's own scripts run, for a sheet opened from the library (layout.tsx). */
+const OPENED_STYLE_ID = 'fisa-deschisa';
+
+/**
+ * The generator in three steps, on one page: „1. Ce exersezi” (the six kinds of sheet), „2. Alege” (the few
+ * choices almost every sheet needs) and „3. Descarcă” (what is done with the finished sheet), with the sheet itself
+ * always beside the choices (large screens) or one tap away (phones: its small copy over the bar with „Descarcă PDF”).
+ * Everything else waits in „Mai multe opțiuni” (components/worksheet/generator-controls.tsx). A sheet opened from
+ * the library is shown first, with what it is in one line; its settings open with „Schimbă setările”.
+ */
 export default function GeneratorPage() {
   const [showPaywall, setShowPaywall] = useState(false);
   const { busy, error, run: runDownload } = useDownload<'download' | 'print' | 'word'>();
@@ -182,22 +194,49 @@ export default function GeneratorPage() {
   // (/generator?item=<category>:<item>&clasa=…, catalog/item-link.ts): start from that sheet, for
   // that class. Applied after the saved sheet is restored, so the restore does not overwrite it; the
   // address is then cleaned so a reload keeps the teacher's own changes.
+  //
+  // The teacher came for that sheet: it is shown first, with „3. Descarcă”, and the steps that choose a sheet wait
+  // behind „Schimbă setările” (`came`). 'pending' from the first paint (the address asks for a sheet) until the sheet
+  // is in place ('yes') or the address turns out to ask for nothing the generator can draw (null).
+  const [came, setCame] = useState<'pending' | 'yes' | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  useLayoutEffect(() => {
+    if (/[?&](item|fisa)=/.test(window.location.search)) setCame('pending');
+  }, []);
+  // once React decides what is shown, the style that hid the settings before the scripts loaded has done its work
+  useEffect(() => {
+    if (came !== 'pending') document.getElementById(OPENED_STYLE_ID)?.remove();
+  }, [came]);
+  // „Arată-mi unde” (next to a greyed download button) needs the settings in view
+  useEffect(() => {
+    const show = () => setSettingsOpen(true);
+    window.addEventListener(SHOW_PICKER_EVENT, show);
+    return () => window.removeEventListener(SHOW_PICKER_EVENT, show);
+  }, []);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const preset = presetById(params.get('fisa') ?? '');
     const item = preset ? null : parseItemParam(params.get('item'));
     const level = params.get('clasa');
-    if ((!preset && !item) || !isSchoolLevel(level)) return;
+    if ((!preset && !item) || !isSchoolLevel(level)) {
+      // (kept if the sheet is already in place: the address is cleaned once it is)
+      setCame((c) => (c === 'pending' ? null : c));
+      return;
+    }
     // „Litera săptămânii”: &litera=M (or M,U for „Găsește litera”) opens the preset on the week's letters
     const letters = preset ? parseLetterParam(params.get('litera')) : null;
     const start = (text?: LessonText) => {
       const base = preset ? presetConfig(preset, level) : itemConfig(item!, level);
       const opened = sanitizeConfig((preset && letters && withWeekLetters(base, preset.id, letters, text)) || base);
       // an item the generator cannot draw is dropped by sanitizeConfig: the address is ignored
-      if (!opened.selectedItems.length) return;
+      if (!opened.selectedItems.length) {
+        setCame(null);
+        return;
+      }
       const apply = () => {
         const { childName } = useWorksheetStore.getState().config;
         useWorksheetStore.setState({ nameSlot: null, config: sanitizeConfig({ ...opened, childName }) });
+        setCame('yes');
         if (params.get('descarca') === '1') setAutoDownload(true);
         window.history.replaceState(null, '', '/generator');
         if (preset) track('curriculum_preset', { preset: preset.id, level: level.toLowerCase() });
@@ -268,7 +307,8 @@ export default function GeneratorPage() {
   }, []);
   // still the untouched example: the ready-made starts stay in view above it
   const isExample = example !== null && config === example;
-  const startBox = empty ? <QuickStart /> : isExample ? <QuickStart example /> : <SheetContentBar />;
+  // empty: the ready-made starts in view; the example: one quiet line that offers the other starts
+  const startBox = empty ? <QuickStart /> : isExample ? <QuickStart example /> : null;
 
   // Ctrl/⌘+S downloads and Ctrl/⌘+P prints the sheet (not the web page around it).
   useEffect(() => {
@@ -393,7 +433,7 @@ export default function GeneratorPage() {
     const dst = thumbRef.current;
     if (!src || !dst || !src.width || !src.height) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    const w = dst.clientWidth || 88;
+    const w = dst.clientWidth || 50;
     const width = Math.round(w * dpr);
     const height = Math.round((width * src.height) / src.width);
     if (dst.width !== width) dst.width = width;
@@ -470,54 +510,10 @@ export default function GeneratorPage() {
     track('pack_add', { items: count, pages, category: current.category });
     toast(`Adăugată în pachet (${fise(count)}).`);
   };
-  const packButtons = (className: string) => (
-    <div className={`flex gap-2 ${className}`}>
-      <Button
-        variant="outline"
-        onClick={addToPack}
-        disabled={empty}
-        data-pack-add
-        className="flex-1 h-12 lg:h-10 rounded-xl border border-line-strong bg-white font-semibold text-ink hover:bg-paper gap-2"
-      >
-        <PackagePlus className="w-5 h-5 shrink-0" aria-hidden />
-        Adaugă în pachet
-      </Button>
-      {packCount > 0 && (
-        <Button
-          variant="outline"
-          onClick={openPack}
-          aria-label={`Pachetul meu: ${fise(packCount)}`}
-          className="h-12 lg:h-10 px-3 rounded-xl border border-line-strong bg-white font-semibold text-ink hover:bg-paper gap-2"
-        >
-          <Package className="w-5 h-5 shrink-0" aria-hidden />
-          <span className="hidden sm:inline">Pachetul</span>
-          <span aria-hidden data-pack-count className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-brand text-white text-xs font-bold leading-[22px] text-center">{packCount}</span>
-        </Button>
-      )}
-    </div>
-  );
-
   const spinner = <Loader2 className="w-5 h-5 animate-spin" aria-hidden />;
   const shareKey = outPages ? `${baseShareKey}:${JSON.stringify(edits)}:${dropAnswers}` : baseShareKey;
   const editCountNow = editCount(edits);
   const firstAnswersPage = sheet ? sheet.answerKey.findIndex(Boolean) : -1;
-
-  const editButton = (className: string) => (
-    <Button
-      variant="outline"
-      onClick={(e) => {
-        e.stopPropagation();
-        openEditor();
-      }}
-      disabled={empty}
-      data-action="edit"
-      title="Schimbă, șterge sau adaugă text direct pe fișă"
-      className={`rounded-xl border border-line-strong bg-white font-semibold text-ink hover:bg-paper gap-2 ${className}`}
-    >
-      <PenLine className="w-5 h-5 shrink-0" aria-hidden />
-      Editează pe fișă
-    </Button>
-  );
 
   // compact: on a large screen the preview column has to fit the window with it
   const editsBanner = edited && (
@@ -556,73 +552,209 @@ export default function GeneratorPage() {
     </div>
   );
 
-  // Word, next to the PDF (which stays the main button): the same sheet with text the teacher can change
-  const wordButton = (className: string, label: string) => (
+  // ——— „3. Descarcă”: one main button („Descarcă PDF”) and the rest small beside it ———
+  // The main button: in step 3 on large screens, in the bar at the bottom of the screen on phones.
+  const primary = (className: string) => (
     <Button
-      variant="outline"
-      onClick={() => run('word')}
+      onClick={() => run('download')}
       disabled={empty || busy !== null}
-      data-action="word"
-      aria-label="Descarcă Word (text editabil)"
-      title="Descarcă fișa în Word: textul se poate schimba, desenele rămân imagini"
-      className={`rounded-xl border border-line-strong bg-white font-semibold text-ink hover:bg-paper gap-2 ${className}`}
+      className={`h-12 rounded-xl text-base gap-2 disabled:opacity-50 ${className}`}
+      data-btn="primary"
     >
-      {busy === 'word' ? spinner : <FileText className="w-5 h-5 shrink-0" aria-hidden />}
-      {busy === 'word' ? 'Se pregătește…' : label}
+      {busy === 'download' ? spinner : <Download className="w-5 h-5" aria-hidden />}
+      {busy === 'download' ? 'Se pregătește…' : `Descarcă PDF${!empty && downloadCount > 1 ? ` (${pagini(downloadCount)})` : ''}`}
     </Button>
   );
+  const small = 'h-11 min-w-0 flex-1 rounded-xl border border-line-strong bg-white px-2.5 text-sm font-semibold text-ink hover:bg-paper gap-1.5';
+  // the things done less often wait behind „Mai multe”: saving in the account, the pack, the homework link, sharing
+  const moreId = useId();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!moreOpen) return;
+    const away = (e: PointerEvent) => {
+      if (moreRef.current && e.target instanceof Node && !moreRef.current.contains(e.target)) setMoreOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMoreOpen(false);
+      moreRef.current?.querySelector<HTMLElement>('[data-more-actions]')?.focus();
+    };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', away);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [moreOpen]);
+  const item = 'flex w-full min-h-11 items-center justify-start gap-2.5 rounded-lg border-0 bg-transparent px-3 text-left text-sm font-semibold text-ink hover:bg-paper';
+  const variant = useVariant();
+  const newMathSet = useWorksheetStore((s) => s.newMathSet);
 
-  const actions = (
-    <div className="flex gap-2">
-      <Button
-        onClick={() => run('download')}
-        disabled={empty || busy !== null}
-        className="flex-1 h-12 sm:h-14 rounded-xl text-base gap-2 disabled:opacity-50"
-        data-btn="primary"
-      >
-        {busy === 'download' ? spinner : <Download className="w-5 h-5" aria-hidden />}
-        {busy === 'download' ? 'Se pregătește…' : `Descarcă PDF${!empty && downloadCount > 1 ? ` (${pagini(downloadCount)})` : ''}`}
-      </Button>
-      <Button
-        variant="outline"
-        onClick={() => run('print')}
-        disabled={empty || busy !== null}
-        className="h-12 sm:h-14 px-4 rounded-xl border border-line-strong bg-white font-semibold text-ink hover:bg-paper"
-        aria-label="Printează"
-        title="Printează fișa"
-      >
-        {busy === 'print' ? spinner : <Printer className="w-5 h-5" aria-hidden />}
-        <span className="hidden sm:inline ml-2">{busy === 'print' ? 'Se pregătește…' : 'Printează'}</span>
-      </Button>
-      {/* large screens: in the row; phones have it under the sheet (the bar at the bottom has no room) */}
-      {wordButton('hidden lg:inline-flex h-12 sm:h-14 px-4', 'Word')}
-      <Button
-        variant="outline"
-        onClick={save}
-        disabled={empty}
-        className="h-12 sm:h-14 px-4 rounded-xl border border-line-strong bg-white font-semibold text-ink hover:bg-paper"
-        aria-label="Salvează în cont"
-        title="Salvează fișa în cont"
-      >
-        <Save className="w-5 h-5" aria-hidden />
-        <span className="hidden xl:inline ml-2">Salvează</span>
-      </Button>
+  const stageActions = (
+    <div className="space-y-2 lg:sticky lg:bottom-0 lg:z-10 lg:bg-paper lg:pb-2 lg:pt-1" data-stage-actions>
+      <StageHeading n={3} right={!empty && <span className="shrink-0 text-sm font-semibold text-slate-600" data-sheet-pages>{pagini(downloadCount)}</span>}>
+        Descarcă
+      </StageHeading>
+      {/* phones have these in the bar at the bottom, next to their „Descarcă PDF” */}
+      <div className="hidden space-y-1.5 lg:block">
+        <DownloadError message={error} />
+        {hint}
+        {empty && <EmptyReason config={config} />}
+      </div>
+      <div className="flex flex-col gap-2">
+        <div className="order-2 flex gap-2 lg:order-1">
+          {primary('hidden flex-1 lg:inline-flex')}
+          <div ref={moreRef} className="relative w-full lg:w-auto">
+            <Button
+              variant="outline"
+              aria-expanded={moreOpen}
+              aria-controls={moreId}
+              onClick={() => setMoreOpen((o) => !o)}
+              data-more-actions
+              title="Salvează, adaugă în pachet și altele"
+              className="h-11 w-full gap-1.5 rounded-xl border border-line-strong bg-white px-3 font-semibold text-ink hover:bg-paper lg:h-12"
+            >
+              <MoreHorizontal className="h-5 w-5 shrink-0" aria-hidden />
+              Mai multe
+              <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${moreOpen ? 'rotate-180' : ''}`} aria-hidden />
+            </Button>
+            {/* stays in the page while closed: the homework window and a PDF being shared belong to their buttons */}
+            <div
+              id={moreId}
+              data-more-actions-list
+              className={moreOpen ? 'mt-2 space-y-0.5 rounded-xl border border-line-strong bg-white p-1.5 lg:absolute lg:bottom-full lg:right-0 lg:z-20 lg:mb-2 lg:mt-0 lg:w-72 lg:shadow-xl' : 'hidden'}
+            >
+              <Button variant="ghost" onClick={() => { setMoreOpen(false); void save(); }} disabled={empty} aria-label="Salvează în cont" title="Salvează fișa în cont" className={item}>
+                <Save className="h-5 w-5 shrink-0" aria-hidden />
+                Salvează în cont
+              </Button>
+              <Button variant="ghost" onClick={() => { setMoreOpen(false); addToPack(); }} disabled={empty} data-pack-add className={item}>
+                <PackagePlus className="h-5 w-5 shrink-0" aria-hidden />
+                Adaugă în pachet
+              </Button>
+              {packCount > 0 && (
+                <Button variant="ghost" onClick={() => { setMoreOpen(false); openPack(); }} aria-label={`Pachetul meu: ${fise(packCount)}`} className={item}>
+                  <Package className="h-5 w-5 shrink-0" aria-hidden />
+                  Pachetul meu
+                  <span aria-hidden data-pack-count className="ml-auto min-w-[22px] h-[22px] px-1.5 rounded-full bg-brand text-white text-xs font-bold leading-[22px] text-center">{packCount}</span>
+                </Button>
+              )}
+              {homework(`${item} !flex !justify-start !border-0 !bg-transparent !font-semibold`)}
+              {/* phones and tablets that can share a file: the PDF straight to WhatsApp, e-mail… */}
+              {!empty && (
+                <div className="lg:hidden">
+                  <SharePdfButton makeFile={() => (outPages ? worksheetPagesPdfFile(outPages, config) : worksheetPdfFile(config, tier))} fileKey={shareKey} className="w-full !justify-start !border-0 !px-3" />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="order-1 grid grid-cols-2 gap-2 sm:flex lg:order-2" data-sheet-actions>
+          <Button variant="outline" onClick={() => run('print')} disabled={empty || busy !== null} aria-label="Printează" title="Printează fișa" className={small}>
+            {busy === 'print' ? spinner : <Printer className="w-5 h-5 shrink-0 lg:hidden xl:block" aria-hidden />}
+            {busy === 'print' ? 'Se pregătește…' : 'Printează'}
+          </Button>
+          {/* Word, next to the PDF (which stays the main button): the same sheet with text the teacher can change */}
+          <Button
+            variant="outline"
+            onClick={() => run('word')}
+            disabled={empty || busy !== null}
+            data-action="word"
+            aria-label="Descarcă Word (text editabil)"
+            title="Descarcă fișa în Word: textul se poate schimba, desenele rămân imagini"
+            className={small}
+          >
+            {busy === 'word' ? spinner : <FileText className="w-5 h-5 shrink-0 lg:hidden xl:block" aria-hidden />}
+            {busy === 'word' ? 'Se pregătește…' : 'Word'}
+          </Button>
+          <Button variant="outline" onClick={() => openEditor()} disabled={empty} data-action="edit" title="Schimbă, șterge sau adaugă text direct pe fișă" className={small}>
+            <PenLine className="w-5 h-5 shrink-0 lg:hidden xl:block" aria-hidden />
+            Editează pe fișă
+          </Button>
+          {config.category === 'math' ? (
+            // math: other numbers in the same kinds of exercises
+            <Button variant="outline" onClick={newMathSet} disabled={empty} title="Aceleași feluri de exerciții, cu alte numere" className={small}>
+              <Shuffle className="w-5 h-5 shrink-0 lg:hidden xl:block" aria-hidden />
+              Alte exerciții
+            </Button>
+          ) : (
+            <VariantButton className={`${small} [&>svg]:lg:hidden [&>svg]:xl:block`} />
+          )}
+        </div>
+      </div>
+      {!empty && <VariantNote />}
+      <p className="hidden text-center text-xs text-slate-600 lg:block">
+        <kbd className="font-sans font-bold">{mac ? '⌘' : 'Ctrl'}+S</kbd> descarcă · <kbd className="font-sans font-bold">{mac ? '⌘' : 'Ctrl'}+P</kbd> printează · fișa se păstrează în acest browser
+      </p>
     </div>
   );
 
+  // ——— a sheet opened from the library: what it is, in one line ———
+  // one that cannot be printed as it is (its items are in the full plan) needs its settings: shown at once
+  useEffect(() => {
+    if (came === 'yes' && empty) setSettingsOpen(true);
+  }, [came, empty]);
+  const openedTitle = defaultSheetName(config).replace(/^Jocuri: /, '');
+  const openedMeta = [
+    // the class, unless the sheet's own name already says it („Trecerea peste 10: adunări (clasa I)”)
+    /\((clasa|grădiniță|CP)/i.test(openedTitle) ? null : SCHOOL_LEVELS.find((l) => l.id === config.curriculumLevel)?.label,
+    variant ? `varianta ${variant.variant}` : null,
+  ].filter(Boolean);
+  const opened = came === 'yes';
+  // hidden while the address is being read, and for an opened sheet until „Schimbă setările”
+  const settingsHidden = came === 'pending' || (opened && !settingsOpen);
+
   return (
-    <div className="min-h-screen pb-60 lg:pb-0 bg-paper" data-ready={ready || undefined}>
+    <div className="min-h-screen pb-32 lg:pb-0 bg-paper" data-ready={ready || undefined} data-opened={opened || undefined}>
       <PaywallModal isOpen={showPaywall} onClose={() => setShowPaywall(false)} />
       <Navbar />
 
-      <main className="max-w-[1440px] mx-auto px-3 sm:px-6 py-5">
+      <main className="max-w-[1440px] mx-auto px-3 sm:px-6 py-4">
         <h1 className="sr-only">Generator de fișe de lucru</h1>
-        <div className="flex flex-col lg:flex-row gap-6">
-          {/* Preview first on phones, on the right on large screens */}
+        <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
+          {/* Steps 1 and 2 (and „Mai multe opțiuni”): first on phones, on the left on large screens */}
+          <section aria-label="Setări" className="lg:w-[46%] space-y-4">
+            {opened && (
+              <div className="rounded-2xl border border-line bg-white p-4 sm:p-5" data-opened-sheet>
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">Fișa aleasă</p>
+                <h2 className="mt-1 text-lg font-bold leading-snug text-ink" data-opened-summary>
+                  {openedTitle}
+                  {openedMeta.length > 0 && <span className="font-semibold text-slate-600"> · {openedMeta.join(' · ')}</span>}
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  {empty ? 'Așa cum e, fișa nu se poate descărca: alege mai jos ce să aibă.' : 'E gata de descărcat. Dacă vrei alte numere, altă clasă sau numele copilului, schimbă setările.'}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <button
+                    type="button"
+                    aria-expanded={settingsOpen}
+                    aria-controls="setari-fisa"
+                    onClick={() => setSettingsOpen((o) => !o)}
+                    data-change-settings
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong bg-white px-4 text-sm font-semibold text-ink hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  >
+                    <SlidersHorizontal className="h-4 w-4 shrink-0" aria-hidden />
+                    Schimbă setările
+                    <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${settingsOpen ? 'rotate-180' : ''}`} aria-hidden />
+                  </button>
+                  <Link href="/cauta" prefetch={false} className="inline-flex min-h-11 items-center text-sm font-bold text-blue-700 underline underline-offset-2 hover:text-blue-900">
+                    Alte fișe gata făcute
+                  </Link>
+                </div>
+              </div>
+            )}
+            {/* stays in the page while hidden: a lesson's words are chosen by its panel */}
+            <div id="setari-fisa" data-settings-body className={settingsHidden ? 'hidden' : undefined}>
+              <GeneratorControls onShowPaywall={() => setShowPaywall(true)} pages={empty ? 0 : pages} pictures={empty ? false : pictures} />
+            </div>
+          </section>
+
+          {/* The sheet and step 3: beside the choices on large screens (it stays in view while they scroll), after them on phones */}
           <section
             ref={columnRef}
             aria-label="Previzualizare"
-            className="order-1 lg:order-2 lg:w-[54%] lg:sticky lg:top-20 lg:self-start space-y-4 lg:space-y-3 scroll-mt-20 lg:[--sheet-fit:calc(100dvh-25rem)]"
+            className="lg:w-[54%] lg:sticky lg:top-20 lg:self-start space-y-3 scroll-mt-20 lg:[--sheet-fit:calc(100dvh-22rem)]"
           >
             <LockedNotice />
             {startBox}
@@ -638,7 +770,6 @@ export default function GeneratorPage() {
               className={`relative rounded-2xl overflow-hidden desk border border-line p-4 sm:p-8 lg:p-3 xl:p-4 justify-center ${empty ? 'hidden lg:flex' : 'flex [&_[data-sheet]]:cursor-zoom-in'}`}
             >
               <WorksheetPreview config={config} tier={tier} width={wide ? 760 : 420} pageIndex={pageIndex} onPageChange={setPageIndex} onDraw={onSheetDrawn} pages={editedPages} />
-              {!empty && editButton('absolute top-2 left-2 hidden lg:inline-flex h-11 px-3 bg-white/95 shadow-sm')}
               {!empty && (
                 <button
                   type="button"
@@ -652,50 +783,25 @@ export default function GeneratorPage() {
                 </button>
               )}
             </div>
-            {/* phones: sending the sheet to the parents, right under it (the action bar has no room left) */}
-            {!empty && (
-              <div className="lg:hidden flex flex-col gap-2">
-                {packButtons('')}
-                {editButton('w-full h-12 text-sm')}
-                {wordButton('w-full h-12 text-sm', 'Descarcă Word (text editabil)')}
-                {homework('w-full h-12 text-sm')}
-                {/* phones and tablets that can share a file: the PDF straight to WhatsApp, e-mail… */}
-                <SharePdfButton makeFile={() => (outPages ? worksheetPagesPdfFile(outPages, config) : worksheetPdfFile(config, tier))} fileKey={shareKey} className="w-full" />
-              </div>
-            )}
             {/* stays in view even when the column cannot shrink any further (a long notice, a very low window) */}
-            <div className="hidden lg:block space-y-1.5 lg:sticky lg:bottom-0 lg:z-10 lg:bg-paper lg:pt-1 lg:pb-2">
-              <DownloadError message={error} />
-              {hint}
-              {empty && <EmptyReason config={config} />}
-              {actions}
-              <div className="flex gap-2">
-                {packButtons('flex-1 min-w-0')}
-                <div className="flex-1 min-w-0">{homework('w-full h-10 text-sm')}</div>
-              </div>
-              <p className="text-center text-xs text-slate-600">
-                <kbd className="font-sans font-bold">{mac ? '⌘' : 'Ctrl'}+S</kbd> descarcă · <kbd className="font-sans font-bold">{mac ? '⌘' : 'Ctrl'}+P</kbd> printează · fișa se păstrează în acest browser
-              </p>
-            </div>
-          </section>
-
-          <section aria-label="Setări" className="order-2 lg:order-1 lg:w-[46%]">
-            <GeneratorControls onShowPaywall={() => setShowPaywall(true)} pages={empty ? 0 : pages} pictures={empty ? false : pictures} />
+            {stageActions}
           </section>
         </div>
       </main>
 
-      {/* Phones: actions always within reach */}
+      {/* Phones: the sheet's small copy and „Descarcă PDF” always within reach */}
       <div
         data-sticky-actions
         className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-paper/95 backdrop-blur border-t border-line p-3"
         style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
       >
-        <PreviewThumb ref={thumbRef} shown={thumbShown} updating={updating} changed={changed} onOpen={openZoom} />
         <DownloadError message={error} className="mb-2" />
         {hint && <div className="mb-2">{hint}</div>}
         {empty && <EmptyReason config={config} className="mb-1" />}
-        {actions}
+        <div className="flex items-center gap-3">
+          <PreviewThumb ref={thumbRef} shown={thumbShown} updating={updating} changed={changed} onOpen={openZoom} />
+          {primary('flex min-w-0 flex-1 !h-14')}
+        </div>
       </div>
 
       <PreviewDialog open={zoomOpen} onClose={() => setZoomOpen(false)} config={config} tier={tier} pageIndex={pageIndex} onPageChange={setPageIndex} pages={editedPages} />

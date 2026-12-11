@@ -1,10 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { expectNoSidewaysScroll, expectPdfDownload, watchErrors } from './helpers';
+import { expectNoSidewaysScroll, expectPdfDownload, openLetterPicker, openMoreActions, watchErrors } from './helpers';
 
 /** „Pachetul meu”: several sheets of the generator in one PDF, for one child or the whole group. */
 
-const addToPack = (page: Page) => page.locator('[data-pack-add] >> visible=true');
+/** „Adaugă în pachet” is in the „Mai multe” menu of step 3. */
+const addToPack = async (page: Page) => {
+  await openMoreActions(page);
+  await page.locator('[data-pack-add] >> visible=true').click();
+};
+const packCount = async (page: Page) => {
+  await openMoreActions(page);
+  return page.locator('[data-pack-count] >> visible=true');
+};
 
 /** Pages in a downloaded PDF (jsPDF writes one /Type /Page object per page). */
 async function pdfPages(download: import('@playwright/test').Download): Promise<number> {
@@ -18,21 +26,22 @@ test('a letters sheet and a math sheet in one pack: reorder, a name, one PDF; th
   const errors = watchErrors(page);
   await page.goto('/generator');
   await page.locator('[data-ready]').waitFor();
+  await openLetterPicker(page);
   await page.getByRole('button', { name: 'Golește', exact: true }).click();
   await page.getByRole('button', { name: 'A', exact: true }).first().click();
   await page.getByRole('button', { name: 'B', exact: true }).first().click();
-  await addToPack(page).click();
-  await expect(page.locator('[data-pack-count] >> visible=true')).toHaveText('1');
+  await addToPack(page);
+  await expect(await packCount(page)).toHaveText('1');
   // the same sheet twice is refused
-  await addToPack(page).click();
+  await addToPack(page);
   await expect(page.getByText('Fișa aceasta e deja în pachet.')).toBeVisible();
 
   await page.getByRole('button', { name: /Matematică/ }).first().click();
   // a category starts with a few example exercises: from zero, then only additions
   await page.getByRole('button', { name: 'Golește', exact: true }).click();
   await page.getByRole('button', { name: /^Adunări 3/ }).click();
-  await addToPack(page).click();
-  await expect(page.locator('[data-pack-count] >> visible=true')).toHaveText('2');
+  await addToPack(page);
+  await expect(await packCount(page)).toHaveText('2');
 
   // the menu shows the pack too, and opens it
   const badge = page.locator('[data-pack-badge]');
@@ -74,7 +83,7 @@ test('a letters sheet and a math sheet in one pack: reorder, a name, one PDF; th
   // „Deschide în generator” brings a sheet back; Escape closes the panel
   await panel.getByRole('button', { name: /^Deschide în generator: Litere/ }).click();
   await expect(panel).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Scoate A' }).first()).toBeVisible();
+  await expect(page.locator('[data-chosen-letters]')).toHaveText('A, B');
 
   // the pack stays after a reload, and can be emptied
   await page.reload();

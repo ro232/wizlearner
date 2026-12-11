@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoSidewaysScroll, expectPdfDownload, isPhone, watchErrors } from './helpers';
+import { expectNoSidewaysScroll, expectPdfDownload, isPhone, openMoreActions, openMoreOptions, openSettings, watchErrors } from './helpers';
 
 /**
  * „Citire și scriere”, the word work (words-pages.ts): „Completează literele care lipsesc”, „Ordonează literele”,
@@ -36,6 +36,7 @@ for (const kind of KINDS) {
     // „Altă variantă”: another draw of the same set
     await page.locator('[data-variant-button]').first().click();
     await expect(page.locator('[data-variant-note]').first()).toContainText('Varianta 2');
+    await openMoreOptions(page, 'raspunsuri');
     await page.getByLabel('Pagină cu răspunsuri la final').check();
     await expectNoSidewaysScroll(page);
     await expectPdfDownload(page, () => download(page).click());
@@ -70,8 +71,13 @@ test('a link to one set opens it in its class; it goes into the pack', async ({ 
   const errors = watchErrors(page);
   await page.goto('/generator?item=games%3Asent%3A1&clasa=CP');
   await page.locator('[data-ready]').waitFor();
-  await expect(page.getByRole('button', { name: 'Citire și scriere: alcătuiește propoziția: CP: 3 cuvinte', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // the sheet first, named in one line; in its settings, the set is on the sheet
+  await expect(page.locator('[data-opened-summary]')).toContainText(/alcătuiește propoziția/i);
+  await openSettings(page);
+  await expect(page.locator('[data-sheet-content]')).toContainText(/alcătuiește propoziția/i);
+  await openMoreActions(page);
   await page.locator('[data-pack-add] >> visible=true').click();
+  await openMoreActions(page);
   await expect(page.locator('[data-pack-count] >> visible=true')).toHaveText('1');
   await page.locator('[data-pack-badge]').click();
   const panel = page.getByRole('dialog', { name: /Pachetul meu/ });
