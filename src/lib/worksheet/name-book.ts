@@ -28,7 +28,6 @@ function sheet(name: string, patch: Partial<WorksheetConfig>, script: Script = '
     childName: name,
     customWords: [name],
     fillPage: true,
-    showLetterIcons: true,
     ...patch,
   };
 }
@@ -109,7 +108,7 @@ export function buildNameBookPages(rawName: string, script: Script = 'print'): P
         { mode: 'paired', style: 'outline', title: 'Numele meu, scris mai mic', size: 'small', rows: 9 },
       ];
   for (const w of ways) {
-    pages.push(...buildWorksheetPages(sheet(name, { letterMode: w.mode, fontStyle: w.style, customTitle: w.title, rowsPerPage: w.rows ?? (cursive ? 6 : 7), showLetterIcons: false, ...(w.size ? { letterSize: w.size } : {}) }, script), 'full').slice(0, 1));
+    pages.push(...buildWorksheetPages(sheet(name, { letterMode: w.mode, fontStyle: w.style, customTitle: w.title, rowsPerPage: w.rows ?? (cursive ? 6 : 7), ...(w.size ? { letterSize: w.size } : {}) }, script), 'full').slice(0, 1));
   }
 
   // find the first letter of the name

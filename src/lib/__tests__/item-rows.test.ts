@@ -204,7 +204,8 @@ describe('carried with the sheet', () => {
 
 describe('rows asked for one by one are not repeated to fill the page', () => {
   it('1 row of A and 3 of B: exactly those 4 rows', () => {
-    const c = cfg({ selectedItems: ['A', 'B'], rowsByItem: { B: 3 } });
+    // with „Imagini lângă litere”: the word under each picture counts the rows drawn
+    const c = cfg({ selectedItems: ['A', 'B'], rowsByItem: { B: 3 }, showLetterIcons: true });
     const rows = rowItems(c, 'full');
     expect(rows.map((r) => r.item)).toEqual(['A', 'B', 'B', 'B']);
     const page = buildWorksheetPages(c, 'full')[0];

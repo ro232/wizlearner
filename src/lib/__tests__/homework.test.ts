@@ -7,6 +7,8 @@ import { presetConfig, presetById } from '@/lib/curriculum/presets';
 import { HOMEWORK_BASELINE, MAX_TOKEN_LENGTH, createHomeworkToken, homeworkKeys, verifyHomeworkToken } from '@/lib/homework/token';
 import { QR_MAX_URL, evaluationHomeworkConfig, homeworkShareText, sanitizeHomeworkTitle, whatsappLink, type Homework } from '@/lib/homework/shared';
 import { homeworkPages, homeworkSheetConfig, nameRowIndex } from '@/lib/homework/pages';
+import { LETTER_HINTS } from '@/lib/glyphs/data';
+import { flattenOps } from '@/lib/glyphs/geometry';
 import { ALLOWED_PROPS, redactHomeworkUrls } from '@/lib/analytics';
 import sitemap from '@/app/sitemap';
 
@@ -69,6 +71,40 @@ describe('homework link: sign and verify', () => {
     const res = open(token);
     expect(res.ok && res.homework.kind === 'group' && res.homework.group).toEqual(expect.objectContaining({ letters: ['M', 'A'], difficulty: 'intermediate', withFind: true, curriculumLevel: 'presc' }));
     expect(payloadJson(token)).not.toMatch(/Ana|advanced|names|levels/);
+  });
+
+  it('the picture beside the letters: a link sent while every sheet had it keeps it, a new one has none unless asked for', () => {
+    const hint = LETTER_HINTS.ro.M.word; // the word under the picture beside M („măr”)
+    const drawn = (hw: Homework) => homeworkPages(hw, 'Ana').flatMap((p) => flattenOps(p.ops)).filter((o) => o.t === 'text').map((o) => (o as { text: string }).text);
+    const read = (token: string) => {
+      const res = open(token);
+      if (!res.ok) throw new Error('link not read');
+      return res.homework;
+    };
+    // a sheet: the links are written as differences from a frozen baseline that has the pictures, so a link made
+    // before (the field left out) still means „with pictures”, and a new sheet says „without” in so many words
+    const before = make(sheet({ selectedItems: ['M'], showLetterIcons: true }));
+    expect(payloadJson(before)).not.toContain('showLetterIcons');
+    const old = read(before);
+    expect(old.kind === 'sheet' && old.config.showLetterIcons).toBe(true);
+    expect(drawn(old)).toContain(hint);
+    const now = make(sheet({ selectedItems: ['M'] }));
+    expect(JSON.parse(payloadJson(now)).c.showLetterIcons).toBe(false);
+    const fresh = read(now);
+    expect(fresh.kind === 'sheet' && fresh.config.showLetterIcons).toBe(false);
+    expect(drawn(fresh)).not.toContain(hint);
+    expect(HOMEWORK_BASELINE.showLetterIcons).toBe(true);
+    // a /grupa sheet: the same, by a field of its own
+    const group = (extra: Record<string, unknown>) =>
+      createHomeworkToken({ kind: 'group', group: { letters: ['M'], letterMode: 'uppercase', script: 'print', difficulty: 'beginner', withFind: false, ...extra } as never, tier: 'full', expiresAt: NOW + 7 * DAY }, KEY);
+    const sent = group({}); // as /grupa made its links before
+    expect(payloadJson(sent)).not.toContain('letterPictures');
+    expect(drawn(read(sent))).toContain(hint);
+    const made = group({ letterPictures: false }); // as it makes them now, the box not ticked
+    expect(JSON.parse(payloadJson(made)).c.letterPictures).toBe(false);
+    expect(drawn(read(made))).not.toContain(hint);
+    // … and ticked: the same link as before
+    expect(group({ letterPictures: true })).toBe(sent);
   });
 
   it('rejects a link changed anywhere: payload, signature, version', () => {
@@ -182,7 +218,8 @@ describe('homework link size', () => {
     }
     console.info('homework link lengths (full URL):', sizes);
     for (const [name, n] of Object.entries(sizes)) expect(n, name).toBeLessThan(QR_MAX_URL);
-    expect(sizes['letters A M Ș']).toBeLessThan(220);
+    // (a letter sheet also says it has no pictures beside its letters: the frozen baseline of the links has them)
+    expect(sizes['letters A M Ș']).toBeLessThan(240);
   });
 
   it('the baseline the sheets are written against is a complete, valid sheet', () => {

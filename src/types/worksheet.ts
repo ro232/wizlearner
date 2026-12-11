@@ -109,6 +109,10 @@ export interface WorksheetConfig {
   showDirectionalArrows: boolean;
   /** Numbered circles marking where each stroke starts. */
   showStartDots: boolean;
+  /**
+   * „Imagini lângă litere”: the picture and word beside the model of each letter row (avion at A, balon at B…).
+   * Off on every sheet until the teacher asks for it; the pictures of traced words (wordPictures, itemWords) are apart.
+   */
   showLetterIcons: boolean;
   showRewardSection: boolean;
   fullPageMode: boolean;
@@ -248,7 +252,7 @@ export const DEFAULT_CONFIG: WorksheetConfig = {
   showGuideLines: true,
   showDirectionalArrows: true,
   showStartDots: true,
-  showLetterIcons: true,
+  showLetterIcons: false,
   showRewardSection: true,
   fullPageMode: false,
   leftHandedMode: false,

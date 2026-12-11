@@ -837,8 +837,9 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
         <ForeignLettersNote text={config.childName} className="mt-1.5" />
       </div>
 
-      {lettersCat && !lesson && (
-        // the pictures beside the letters (avion, balon…): a common wish, so it is here, not under „Mai multe opțiuni”
+      {lettersCat && !config.lesson?.test && (
+        // the pictures beside the letters (avion, balon…): a common wish, so it is here, not under „Mai multe opțiuni”.
+        // No sheet starts with them; „Test scurt” has its own pictures, which are the exercise
         <label className="flex items-center gap-3 cursor-pointer hover:bg-slate-50 p-2 -mx-2 rounded-lg transition-colors min-h-[44px]">
           <input type="checkbox" checked={config.showLetterIcons} onChange={toggleEmoji} className="w-5 h-5 rounded border-slate-300 cursor-pointer accent-blue-600" />
           <span className="text-sm text-slate-700">Imagini lângă litere (avion, balon…)</span>

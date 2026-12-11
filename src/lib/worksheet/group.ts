@@ -33,6 +33,8 @@ export interface GroupOptions {
   curriculumLevel?: SchoolLevel;
   /** „Altă variantă” of the „Găsește litera” pages (worksheet/variant.ts); unset = the first. */
   variantSeed?: number;
+  /** „Imagini lângă litere”: the picture beside each letter of the week (avion, balon…). Only when asked for. */
+  letterPictures?: boolean;
 }
 
 export interface NameList {
@@ -140,7 +142,8 @@ export function childSheetConfig(name: string, opts: Omit<GroupOptions, 'names'>
     rowsPerPage: ROWS_PER_SHEET,
     repetitionsPerItem: 1,
     fillPage: false,
-    showLetterIcons: true,
+    // the pictures of the theme words are the theme's own (wordPictures); the one beside a letter comes only when asked for
+    showLetterIcons: opts.letterPictures === true,
     ...(opts.curriculumLevel ? { curriculumLevel: opts.curriculumLevel } : {}),
   };
 }

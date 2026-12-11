@@ -1,9 +1,11 @@
 'use client';
 
+import { useMemo } from 'react';
 import { Shuffle } from 'lucide-react';
 import { useWorksheetStore } from '@/stores/worksheet-store';
 import { hasVariants, variantOf } from '@/lib/worksheet/variant';
-import { hasTraceVariants, traceVariantNote } from '@/lib/worksheet/trace-variant-items';
+import { traceVariantNote } from '@/lib/worksheet/trace-variant-items';
+import { traceSheetVaries } from '@/lib/worksheet/trace-variant-check';
 
 /**
  * „Altă variantă”: the games on the sheet drawn again from their pools (other pictures, numbers, another
@@ -18,8 +20,9 @@ export function useVariant(): { variant: number; note: string } | null {
   const lesson = lessonWords > 0 && !!config.lesson && config.lesson.counts.words > 0 && lessonWords > config.lesson.counts.words;
   // „Test scurt”: other letters around, other pictures, syllables and words
   const test = config.category === 'letters' && config.lesson?.test === true && config.selectedItems.length > 0;
-  // the tracing sheets: other pictures, words and rows of the same letters, digits, shapes, elements (trace-variants.ts)
-  const traced = hasTraceVariants(config);
+  // the tracing sheets: other words and rows of the same letters, digits, shapes, elements (trace-variants.ts). Only when
+  // the sheet as it is set has another variant: letters with one row each and no picture beside them have none
+  const traced = useMemo(() => traceSheetVaries(config, tier), [config, tier]);
   if (config.category !== 'games' && !lesson && !test && !traced) return null;
   const varying = lesson || test || traced ? 1 : config.selectedItems.filter(hasVariants).length;
   if (!varying) return null;

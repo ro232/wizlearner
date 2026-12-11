@@ -76,6 +76,8 @@ export interface GroupDraft {
   script: Script;
   difficulty: Difficulty;
   withFind: boolean;
+  /** „Imagini lângă litere”: off unless the teacher ticked it (a draft written before the setting existed: off). */
+  letterPictures: boolean;
   /** The class whose curriculum competence is printed (grădiniță, CP, I, II), if chosen. */
   curriculumLevel?: SchoolLevel;
 }
@@ -101,6 +103,7 @@ export function parseGroupDraft(raw: string | null): GroupDraft | null {
       script: r.script === 'cursive' ? 'cursive' : 'print',
       difficulty: isDifficulty(r.difficulty) ? r.difficulty : 'beginner',
       withFind: r.withFind === true,
+      letterPictures: r.letterPictures === true,
       ...(r.curriculumLevel === 'presc' || r.curriculumLevel === 'CP' || r.curriculumLevel === 'I' || r.curriculumLevel === 'II' || r.curriculumLevel === 'III' || r.curriculumLevel === 'IV'
         ? { curriculumLevel: r.curriculumLevel }
         : {}),

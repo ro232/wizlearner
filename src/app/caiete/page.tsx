@@ -67,8 +67,8 @@ function bookConfig(id: BookId, level: Difficulty, withWords: boolean, name: str
     customWords: [],
     childName: name.trim(),
     pagePerItem: true,
+    // the words come with their pictures (avion, balon…); the letter rows have none beside them
     itemWords: letters && withWords,
-    showLetterIcons: letters,
     fillPage: false,
   };
 }
