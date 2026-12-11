@@ -21,6 +21,7 @@ import { sirKeyExtras, sirKeySection } from './siruri-pages';
 import { ortKeySection } from './orto-pages';
 import { m2KeySection } from './mate2-pages';
 import { litruKeySection } from './litru-pages';
+import { stiKeySection } from './stiinte-pages';
 import { litKeySection } from './lit-pages';
 import { variantOf, withVariant } from './variant';
 import { mulSignOf, withMulSign } from './mul-sign';
@@ -60,6 +61,9 @@ function keySection(config: WorksheetConfig, item: string): KeySection | null {
   // the litre sheets of clasa I (litru-pages.ts)
   const litru = litruKeySection(item);
   if (litru) return litru;
+  // the science sheets of CP–II (stiinte-pages.ts)
+  const sti = stiKeySection(item);
+  if (sti) return sti;
   const [kind, arg = ''] = item.split(':');
   const n = Number(arg);
   switch (kind) {

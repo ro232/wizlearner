@@ -25,7 +25,10 @@ export const CHAPTERS: Record<SubjectId, string[]> = {
     'Figuri și corpuri geometrice', 'Măsurări: lungime, masă, capacitate', 'Timpul: ceasul și calendarul', 'Banii', 'Fracții',
     'Sortare, comparare, orientare în spațiu', 'Modele și regularități', 'Date și investigații', 'Evaluări', 'Evaluarea Națională',
   ],
-  mediu: ['Plantele și corpul omenesc', 'Animalele', 'Ființe vii', 'Anotimpurile și vremea', 'Apa', 'Materiale și reciclare', 'Ziua, noaptea și spațiul'],
+  mediu: [
+    'Plantele și corpul omenesc', 'Animalele', 'Ființe vii', 'Anotimpurile și vremea', 'Apa', 'Formele de relief', 'Materiale și reciclare', 'Ziua, noaptea și spațiul',
+    'Forțe, mișcare și magneți', 'Electricitatea', 'Sunetele',
+  ],
   arte: ['Simetrie și desen după model', 'Decupaj, linii și puncte'],
   dezvoltare: ['Emoțiile și despre mine', 'Igienă și obiceiuri sănătoase', 'Meserii', 'Reguli în clasă'],
   engleza: ['Cuvinte în limba engleză'],
@@ -90,6 +93,9 @@ const CHAPTER_OF: Record<string, string> = {
   water: 'Apa', melt: 'Apa',
   mat: 'Materiale și reciclare', recycle: 'Materiale și reciclare',
   day: 'Ziua, noaptea și spațiul', space: 'Ziua, noaptea și spațiul',
+  // the science sheets of CP–II (stiinte-sets.ts): health and the skeleton with the body, the animals' bodies with the animals
+  sanat: 'Plantele și corpul omenesc', schelet: 'Plantele și corpul omenesc', corpan: 'Animalele', relief: 'Formele de relief',
+  forta: 'Forțe, mișcare și magneți', magnet: 'Forțe, mișcare și magneți', elec: 'Electricitatea', sunet: 'Sunetele',
   // Arte vizuale, dezvoltare personală, limba engleză
   sym: 'Simetrie și desen după model', model: 'Simetrie și desen după model', cut: 'Decupaj, linii și puncte', lines: 'Decupaj, linii și puncte',
   feel: 'Emoțiile și despre mine', me: 'Emoțiile și despre mine', hyg: 'Igienă și obiceiuri sănătoase', habit: 'Igienă și obiceiuri sănătoase',

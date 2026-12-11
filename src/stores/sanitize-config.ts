@@ -12,6 +12,7 @@ import { isSirItem } from '@/lib/worksheet/siruri-sets';
 import { isOrtItem } from '@/lib/worksheet/orto-sets';
 import { isM2Item } from '@/lib/worksheet/mate2-sets';
 import { isLitruItem } from '@/lib/worksheet/litru-sets';
+import { isStiItem } from '@/lib/worksheet/stiinte-sets';
 import { isLitItem } from '@/lib/worksheet/lit-sets';
 import { sanitizeLiteracy } from '@/lib/worksheet/lit-cloze';
 
@@ -101,6 +102,8 @@ export function itemFitsCategory(item: unknown, category: ContentCategory): item
       if (isM2Item(item)) return true;
       // the litre sheets of clasa I (litru-sets.ts, no imports)
       if (isLitruItem(item)) return true;
+      // the science sheets of CP–II (stiinte-sets.ts, no imports)
+      if (isStiItem(item)) return true;
       if (PHONO_ITEM.test(item)) return true;
       if (SORTING_ITEM.test(item)) return true;
       if (READING_ITEM.test(item) || WORD_ITEM.test(item)) return true;

@@ -1835,6 +1835,126 @@ exports[`how every kind of sheet looks > sortare 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > stiinte-clasa-1 1`] = `
+[
+  "685f099770b7d573",
+  "71f7c80ce670d8e7",
+  "f7627c4c082c8736",
+  "c127a64f70853118",
+  "accbf6bfbf86b4ac",
+  "e256ee2943294e4f",
+  "dee9eca08c2107ac",
+  "dd2b233c6ee8e64b",
+]
+`;
+
+exports[`how every kind of sheet looks > stiinte-clasa-1-varianta-2 1`] = `
+[
+  "8339c98a8aaddd85",
+  "96f3d875682ca566",
+  "bfc40344dc9a705a",
+  "1b25fe33ac00b6be",
+  "02f6032fdb4e758e",
+  "3e45defaa9c34e14",
+  "044fae7e9458cab8",
+  "2c2561c4d3e6bf31",
+]
+`;
+
+exports[`how every kind of sheet looks > stiinte-clasa-1-varianta-5 1`] = `
+[
+  "57ea20aee6623880",
+  "eec09034ca19b285",
+  "d77b37c7701ba156",
+  "c5081f69a1878141",
+  "f2baa5c5261373d4",
+  "17662d000e94245b",
+  "abc1bcc912780672",
+  "5e10fcff6a74cd62",
+]
+`;
+
+exports[`how every kind of sheet looks > stiinte-clasa-2 1`] = `
+[
+  "9e906350c416f578",
+  "4b3c86ad7b862cf6",
+  "e399c5cc0591d7c3",
+  "ed106017df88f17c",
+  "1b3ef3a02b338cdc",
+  "f90d5dbc92376f7a",
+  "0d8663760cee166b",
+  "da90e97ab3e93e58",
+  "e95f5caa5ccd4e31",
+  "f70a8246bee7a6a4",
+  "dedba0500cc12df9",
+]
+`;
+
+exports[`how every kind of sheet looks > stiinte-clasa-2-varianta-2 1`] = `
+[
+  "7a59767c888fa46e",
+  "d773d244d1c3c4ee",
+  "dd64462ebf7b9d19",
+  "ef40af72b2d1d130",
+  "f840a63a593df453",
+  "4084443a30b891f5",
+  "aa921732ffb0f0a0",
+  "25d6ad82847fc325",
+  "3dd6300d5aabe8c4",
+  "ae70463a278a8129",
+  "2bd645db24dca4fc",
+]
+`;
+
+exports[`how every kind of sheet looks > stiinte-clasa-2-varianta-5 1`] = `
+[
+  "957bb8865efd56d1",
+  "3911470e2f89d6dd",
+  "7a5fb1abe73160d5",
+  "16ca24d94981a5c6",
+  "1a111cf68932b359",
+  "09e9c8db7e41d778",
+  "35aa4d3ee5eea9ce",
+  "846c7d257d0a05ab",
+  "92e8f582aeb71d46",
+  "919355c8fd66ee02",
+  "c90a70e4bcca68dc",
+]
+`;
+
+exports[`how every kind of sheet looks > stiinte-pregatitoare 1`] = `
+[
+  "9d7ae833ef451843",
+  "647a0666bbe1c465",
+  "feae69eb6e5bc6e3",
+  "eb239c6d47fc926b",
+  "63a5792034814911",
+  "c64ea5aadbf72ab9",
+]
+`;
+
+exports[`how every kind of sheet looks > stiinte-pregatitoare-varianta-2 1`] = `
+[
+  "d93e7bd09780bfdb",
+  "2435507364956997",
+  "ea97a6164ba2dac5",
+  "4651be6f599c9b7d",
+  "c43e72013a221d99",
+  "5672df8d1924628d",
+]
+`;
+
+exports[`how every kind of sheet looks > stiinte-pregatitoare-varianta-5 1`] = `
+[
+  "7fad633293bc26f5",
+  "8cf4ad89768e0f3b",
+  "b5af88d6dd9ccade",
+  "ec792f84fa426e34",
+  "2da77510ec0f905a",
+  "baa5c89201857a3e",
+]
+`;
+
 exports[`how every kind of sheet looks > sudoku-3x3-gradinita 1`] = `
 [
   "4ef2189cfe072c86",

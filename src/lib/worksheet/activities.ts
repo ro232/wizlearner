@@ -40,6 +40,8 @@ import { buildM2Page, m2Label } from './mate2-pages';
 import { isM2Item } from './mate2-sets';
 import { buildLitruPage, litruLabel } from './litru-pages';
 import { isLitruItem } from './litru-sets';
+import { buildStiPage, stiLabel } from './stiinte-pages';
+import { isStiItem } from './stiinte-sets';
 import { buildLitPage, litLabel } from './lit-pages';
 import { isLitItem } from './lit-sets';
 import { currentVariant, vkey } from './variant';
@@ -69,6 +71,8 @@ export function isActivityItem(item: string): boolean {
   if (isM2Item(item)) return true;
   // the litre sheets of clasa I (litru-sets.ts)
   if (isLitruItem(item)) return true;
+  // the science sheets of CP–II (stiinte-sets.ts)
+  if (isStiItem(item)) return true;
   return /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tree))$/.test(item) || isPhonologyItem(item) || isSortingItem(item) || isReadingItem(item) || isWordItem(item) || isFunItem(item) || isExploreItem(item) || isClrItem(item) || isMemItem(item) || isSubjectItem(item) || isM34Item(item) || isR34Item(item) || isEn2Item(item) || isMoreItem(item) || isLitItem(item);
 }
 
@@ -78,6 +82,7 @@ export function activityLabel(item: string): string {
   if (isOrtItem(item)) return ortLabel(item);
   if (isM2Item(item)) return m2Label(item);
   if (isLitruItem(item)) return litruLabel(item);
+  if (isStiItem(item)) return stiLabel(item);
   if (isPhonologyItem(item)) return phonologyLabel(item);
   if (isSortingItem(item)) return sortingLabel(item);
   if (isReadingItem(item)) return readingLabel(item);
@@ -439,6 +444,12 @@ export function buildActivityPages(config: WorksheetConfig, tier: Tier, allowed:
     const litru = buildLitruPage(config, item, tier);
     if (litru) {
       pages.push(litru);
+      continue;
+    }
+    // the science sheets of CP–II: forces, magnets, electricity, sounds, relief, health, skeleton (stiinte-pages.ts)
+    const sti = buildStiPage(config, item, tier);
+    if (sti) {
+      pages.push(sti);
       continue;
     }
     // „Sunete și silabe” (phonology-pages.ts)
