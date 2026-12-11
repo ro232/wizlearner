@@ -6,6 +6,8 @@ import { Footer } from '@/components/layout/footer';
 import { PAGE_NAMES } from '@/components/layout/nav-items';
 import { countOf, fise } from '@/components/worksheet/plural';
 import { CHAPTERS_PATH, chapterTree } from '@/lib/catalog/chapters';
+import { chapterSlug } from '@/lib/catalog/chapter-list';
+import { libraryHref } from '@/lib/catalog/browse';
 import { CLASS_SCOPE, SOON_LEVELS_NOTE } from '@/lib/features';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { LibraryLink } from '@/components/search/library-link';
@@ -16,13 +18,17 @@ import { LibraryLink } from '@/components/search/library-link';
  * the generator with that sheet in that class. Static: computed at build time.
  */
 export const metadata: Metadata = pageMetadata({
-  title: 'Toate capitolele: fișe de lucru pe materii și clase',
-  absoluteTitle: true,
+  title: 'Toate capitolele: fișe pe materii și clase',
   description: `Toate capitolele fișelor de lucru, ${CLASS_SCOPE}: pe materii și clase, cu numărul de fișe al fiecărui capitol și fișele lui.`,
   path: CHAPTERS_PATH,
 });
 
 const capitole = (n: number) => countOf(n, 'capitol', 'capitole');
+/**
+ * The sheets a chapter lists when it opens; a longer chapter ends with a link to all of them in the library (/cauta, with
+ * their pictures and „Descarcă”). Keeps the page light (about 700 links in place of 1 500), every chapter still named.
+ */
+const CHAPTER_SHOWN = 6;
 
 export default function ChaptersPage() {
   const tree = chapterTree();
@@ -77,7 +83,7 @@ export default function ChaptersPage() {
                             </span>
                           </summary>
                           <ul className="border-t border-line px-1.5 py-1.5">
-                            {ch.sheets.map((sh) => (
+                            {ch.sheets.slice(0, CHAPTER_SHOWN).map((sh) => (
                               <li key={sh.id}>
                                 <Link href={sh.href} prefetch={false} className="flex min-h-11 items-center gap-2 rounded-lg px-2 py-1.5 text-[14px] leading-snug text-ink hover:bg-paper hover:underline decoration-brand/40 underline-offset-2">
                                   <ArrowRight className="w-3.5 h-3.5 shrink-0 text-brand" aria-hidden />
@@ -85,6 +91,15 @@ export default function ChaptersPage() {
                                 </Link>
                               </li>
                             ))}
+                            {ch.sheets.length > CHAPTER_SHOWN && (
+                              <li>
+                                <Link href={libraryHref({ level: c.level, subject: s.id, chapter: chapterSlug(ch.title) })} prefetch={false} data-chapter-all
+                                  className="flex min-h-11 items-center gap-2 rounded-lg px-2 py-1.5 text-[14px] font-bold leading-snug text-brand hover:bg-paper hover:underline decoration-brand/40 underline-offset-2">
+                                  Toate cele {ch.sheets.length} fișe, în bibliotecă
+                                  <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden />
+                                </Link>
+                              </li>
+                            )}
                           </ul>
                         </details>
                       </li>

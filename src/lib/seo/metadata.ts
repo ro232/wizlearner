@@ -45,7 +45,8 @@ export function pageMetadata({ title, description, path, absoluteTitle, noindex,
 
 /** Static routes. The keys are the addresses; every indexable title and description is unique. */
 export const ROUTE_META = {
-  '/': { title: DEFAULT_TITLE, absoluteTitle: true, description: DEFAULT_DESCRIPTION },
+  // „· Liniatura” after it, as on every page (the default title is too long for it)
+  '/': { title: `Fișe de lucru, ${CLASS_SCOPE}`, description: DEFAULT_DESCRIPTION },
   '/generator': {
     title: 'Generator de fișe: litere, cifre, matematică',
     description: 'Alegi literele, cifrele sau exercițiile, pui numele copilului și descarci fișa PDF pe loc. Cu ordinea liniilor și diacriticele românești.',
