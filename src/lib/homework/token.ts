@@ -98,6 +98,8 @@ export function homeworkGroup(raw: unknown): HomeworkGroup {
   if (g.themeId) out.themeId = g.themeId;
   if (isSchoolLevel(level)) out.curriculumLevel = level;
   if (g.variantSeed) out.variantSeed = g.variantSeed;
+  // written only when off: a link made before the field existed has the pictures, and stays as it was sent
+  if (!g.letterPictures) out.letterPictures = false;
   return out;
 }
 

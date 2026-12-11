@@ -79,10 +79,13 @@ describe('groups of letters on a sheet', () => {
   });
 
   it('the picture and the word of the group next to its model, not those of its first letter', () => {
-    const [page] = buildWorksheetPages(cfg({ letterMode: 'lowercase', selectedItems: ['che'], fillPage: false }), 'full');
-    const words = flattenOps(page.ops).filter((o) => o.t === 'text').map((o) => (o as { text: string }).text);
+    const texts = (extra: Partial<WorksheetConfig>) =>
+      flattenOps(buildWorksheetPages(cfg({ letterMode: 'lowercase', selectedItems: ['che'], fillPage: false, ...extra }), 'full')[0].ops).filter((o) => o.t === 'text').map((o) => (o as { text: string }).text);
+    const words = texts({ showLetterIcons: true });
     expect(words).toContain('cheie');
     expect(words).not.toContain('casă');
+    // … and neither unless „Imagini lângă litere” is ticked
+    expect(texts({})).not.toContain('cheie');
   });
 
   it('rows for each item (rowsByItem) work for a group', () => {

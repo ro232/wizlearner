@@ -66,8 +66,8 @@ describe('handwriting worksheets', () => {
   it('trace copies of every handwriting pair (a pair is not a word)', () => {
     for (const pair of ['Mm', 'Ww', 'Șș', 'Aa']) {
       const [page] = buildWorksheetPages({ ...DEFAULT_CONFIG, letterSize: 'medium', script: 'cursive', letterMode: 'paired', selectedItems: [pair], customWords: [], fillPage: false }, 'full');
-      // model + copies: well over one group per row
-      expect(page.ops.filter((o) => o.t === 'group').length, pair).toBeGreaterThan(3);
+      // the model and at least two copies on the row (no picture beside the pair unless it is asked for)
+      expect(page.ops.filter((o) => o.t === 'group').length, pair).toBeGreaterThanOrEqual(3);
     }
   });
 });
