@@ -18,10 +18,10 @@ async function openMenu(page: Page) {
 async function closeMenu(page: Page) {
   if (narrow(page)) await page.getByRole('button', { name: 'Închide meniul' }).click();
 }
-const navLink = (page: Page, name: string) => mainNav(page).getByRole('link', { name: new RegExp(`^${name}`) }).first();
+const navLink = (page: Page, name: string) => mainNav(page).getByRole('link', { name: new RegExp(`^${name}$|^${name}\\s`) }).first();
 
 /** The one menu: the same entries with or without a role, and nothing of the old role menus. */
-const MENU = ['Fă o fișă', 'Fișe gata făcute', 'Cum se scriu literele'];
+const MENU = ['Fișe', 'Fă o fișă', 'Jocuri'];
 const OLD = ['Panou', 'Grupa mea', 'Fișă cu nume', 'Pe programă', 'Toate uneltele'];
 
 async function expectSameMenu(page: Page) {
@@ -78,8 +78,10 @@ test.describe('role', () => {
     await expectSameMenu(page);
 
     const main = page.getByRole('main');
-    for (const [name, href] of [['Fișe pentru grupă cu nume', '/grupa'], ['Fă o fișă', '/generator'], ['Fișe gata făcute', '/cauta'], ['Fișe pe programă', '/programa'], ['Planificare', '/planificare'], ['Evaluarea Națională II', '/evaluare-nationala-clasa-a-2-a'], ['Caiete de lucru', '/caiete'], ['Planșe și diplome', '/planse'], ['Litera săptămânii', '/saptamana'], ['Cum se scriu literele', '/cum-se-scrie']]) {
-      await expect(main.getByRole('link', { name: new RegExp(`^${name}`) }).first(), name).toHaveAttribute('href', href);
+    for (const [name, href] of [['Fișe pentru grupă cu nume', '/grupa'], ['Fă o fișă', '/generator'], ['Fișe', '/cauta'], ['Fișe pe programă', '/programa'], ['Planificare', '/planificare'], ['Evaluarea Națională II', '/evaluare-nationala-clasa-a-2-a'], ['Caiete de lucru', '/caiete'], ['Planșe și diplome', '/planse'], ['Litera săptămânii', '/saptamana'], ['Cum se scriu literele', '/cum-se-scrie']]) {
+      // „Fișe” alone: its card reads „Fișe Toate fișele…”, not „Fișe pentru grupă…”
+      const exact = name === 'Fișe' ? /^Fișe\s+Toate/ : new RegExp(`^${name}`);
+      await expect(main.getByRole('link', { name: exact }).first(), name).toHaveAttribute('href', href);
     }
     // „Temă pentru părinți” is switched off: no card about it
     await expect(page.locator('[data-soon-card]').filter({ hasText: 'Teme trimise părinților' })).toHaveCount(0);

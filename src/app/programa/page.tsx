@@ -6,6 +6,7 @@ import { Footer } from '@/components/layout/footer';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { CLASS_PAGES, coverageCount, headlineItems } from '@/lib/curriculum/presets';
 import { CLASS_SCOPE, SOON_LEVELS_NOTE, isLiveLevel } from '@/lib/features';
+import { LibraryLink } from '@/components/search/library-link';
 
 export const metadata: Metadata = pageMetadata({
   title: `Fișe pe programă: ${CLASS_SCOPE}`,
@@ -26,6 +27,7 @@ export default function CurriculumIndexPage() {
               Alegi clasa, vezi competențele din programa școlară și deschizi fișa potrivită pentru fiecare. Pe fișă se tipărește
               codul competenței, ca în planificare.
             </p>
+            <LibraryLink className="mt-5" />
           </div>
         </section>
         <section className="py-12">

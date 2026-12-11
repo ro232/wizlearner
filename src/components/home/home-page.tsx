@@ -91,7 +91,7 @@ function PopularSheets() {
     <section className={`${wrap} pb-14 sm:pb-20`} aria-labelledby="des-titlu">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="des-titlu" className={h2}>Fișe folosite des</h2>
-        <Link href="/cauta" className="inline-flex min-h-11 items-center text-[15px] font-semibold text-brand hover:text-brand-hover hover:underline">Fișe gata făcute</Link>
+        <Link href="/cauta" className="inline-flex min-h-11 items-center text-[15px] font-semibold text-brand hover:text-brand-hover hover:underline">Toate fișele</Link>
       </div>
       <ul className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-6">
         {POPULAR_SHEETS.map((s) => (

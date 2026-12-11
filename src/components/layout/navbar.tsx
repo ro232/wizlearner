@@ -153,6 +153,7 @@ function NavDropdown({ group, links, open, onOpenChange, pathname }: {
   );
 }
 
+/** „Caută în fișe”: the name of every search box of the header (they all open „Fișe”, /cauta). */
 const SEARCH_LABEL = `Caută în ${PAGE_NAMES['/cauta'].toLocaleLowerCase('ro')}`;
 
 /**
@@ -191,7 +192,7 @@ function DesktopSearch({ onOpen }: { onOpen: () => void }) {
   const input = 'h-11 w-full rounded-xl border border-line-strong bg-white pl-9 pr-3 text-[14px] text-ink placeholder:text-slate-500 [&::-webkit-search-cancel-button]:hidden';
   return (
     <div ref={root} className="relative hidden lg:block" data-header-search>
-      <form action="/cauta" method="get" role="search" aria-label={PAGE_NAMES['/cauta']} className={cn('relative w-40', packed ? 'hidden' : 'hidden xl:block')}>
+      <form action="/cauta" method="get" role="search" aria-label={SEARCH_LABEL} className={cn('relative w-40', packed ? 'hidden' : 'hidden xl:block')}>
         <label htmlFor="hd-cauta" className="sr-only">{SEARCH_LABEL}</label>
         <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" aria-hidden />
         <input id="hd-cauta" type="search" name="q" required placeholder="Caută o fișă…" autoComplete="off" enterKeyHint="search" maxLength={80} className={input} />
@@ -202,7 +203,7 @@ function DesktopSearch({ onOpen }: { onOpen: () => void }) {
         aria-expanded={open}
         aria-controls="hd-cauta-panou"
         aria-label={SEARCH_LABEL}
-        title={PAGE_NAMES['/cauta']}
+        title={SEARCH_LABEL}
         onClick={() => {
           if (!open) onOpen();
           setOpen(!open);
@@ -212,7 +213,7 @@ function DesktopSearch({ onOpen }: { onOpen: () => void }) {
         <Search className="w-[18px] h-[18px]" aria-hidden />
       </button>
       <div id="hd-cauta-panou" hidden={!open} className={cn(!packed && 'xl:hidden', 'absolute right-0 top-full mt-2 w-[min(380px,calc(100vw-2rem))] rounded-xl border border-line bg-white p-2 shadow-lg')}>
-        <form action="/cauta" method="get" role="search" aria-label={PAGE_NAMES['/cauta']} className="flex gap-2">
+        <form action="/cauta" method="get" role="search" aria-label={SEARCH_LABEL} className="flex gap-2">
           <label htmlFor="hd-cauta-mic" className="sr-only">{SEARCH_LABEL}</label>
           <span className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" aria-hidden />
@@ -285,8 +286,8 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           {/* on a computer: the search box (or its button), everywhere but on /cauta itself; the key resets it on a new page */}
           {!isCurrent(pathname, '/cauta') && <DesktopSearch key={pathname} onOpen={() => setMenu(null)} />}
-          {/* on a phone: straight to the search of „Fișe gata făcute” (on a computer: the box above) */}
-          <Link href="/cauta" aria-label={`Caută în ${PAGE_NAMES['/cauta'].toLocaleLowerCase('ro')}`} title={PAGE_NAMES['/cauta']} aria-current={isCurrent(pathname, '/cauta') ? 'page' : undefined}
+          {/* on a phone: straight to the search of „Fișe” (on a computer: the box above) */}
+          <Link href="/cauta" aria-label={SEARCH_LABEL} title={SEARCH_LABEL} aria-current={isCurrent(pathname, '/cauta') ? 'page' : undefined}
             className={cn('lg:hidden inline-flex items-center justify-center h-11 min-w-11 rounded-lg px-2 text-ink hover:bg-paper', isCurrent(pathname, '/cauta') && topCurrent)}>
             <Search className="w-[18px] h-[18px]" aria-hidden />
           </Link>
@@ -347,21 +348,22 @@ export function Navbar() {
         <div id="mobile-menu" className="lg:hidden border-t border-line bg-white max-h-[calc(100dvh-68px)] overflow-y-auto overscroll-contain">
           <div className="max-w-[1120px] mx-auto px-4 sm:px-6 py-3 grid gap-x-6 sm:grid-cols-2">
             {/* first in the phone menu: the search box (a plain form, so it works from any page, /cauta included) */}
-            <form action="/cauta" method="get" role="search" aria-label={PAGE_NAMES['/cauta']} className="sm:col-span-2 mb-3 flex gap-2">
-              <label htmlFor="mm-cauta" className="sr-only">Caută în {PAGE_NAMES['/cauta'].toLocaleLowerCase('ro')}</label>
+            <form action="/cauta" method="get" role="search" aria-label={SEARCH_LABEL} className="sm:col-span-2 mb-3 flex gap-2">
+              <label htmlFor="mm-cauta" className="sr-only">{SEARCH_LABEL}</label>
               <input id="mm-cauta" type="search" name="q" placeholder="Caută: adunări, silabe, cum se scrie m…" autoComplete="off" enterKeyHint="search"
                 className="min-w-0 flex-1 h-12 rounded-xl border border-line-strong bg-white px-3 text-[15px] text-ink placeholder:text-slate-500" />
               <button type="submit" aria-label="Caută" className="shrink-0 w-12 h-12 rounded-xl border border-brand bg-brand text-white flex items-center justify-center">
                 <Search className="w-5 h-5" aria-hidden />
               </button>
             </form>
-            <ul className="sm:col-span-2 grid grid-cols-2 gap-2 pb-3 border-b border-line">
+            {/* the three pages of the menu, side by side; the class tools under them */}
+            <ul className="sm:col-span-2 grid grid-cols-3 gap-2 pb-3 border-b border-line">
               {items.filter((i) => i.kind === 'link').map((i) =>
                 i.kind === 'link' ? (
                   <li key={i.href}>
                     <Link href={i.href} prefetch={linkPrefetch(i.href)} onClick={closeAll} aria-current={isCurrent(pathname, i.href) ? 'page' : undefined}
-                      className={cn('flex items-center gap-2 rounded-xl border border-line-strong bg-white px-3 min-h-12 text-[15px] font-semibold text-ink', isCurrent(pathname, i.href) && 'border-brand bg-brand-soft text-brand')}>
-                      <i.icon className="w-4 h-4 shrink-0" aria-hidden /> {i.label}
+                      className={cn('flex h-full min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-line-strong bg-white px-1.5 py-2 text-center text-[15px] font-semibold leading-tight text-ink', isCurrent(pathname, i.href) && 'border-brand bg-brand-soft text-brand')}>
+                      <i.icon className="w-5 h-5 shrink-0" aria-hidden /> {i.label}
                     </Link>
                   </li>
                 ) : null,

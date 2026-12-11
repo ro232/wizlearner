@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FOOTER_LINKS } from '@/components/layout/footer';
+import { LIBRARY_MORE } from '@/components/layout/nav-items';
 import { isLiveLevel } from '@/lib/features';
 import { readFileSync } from 'node:fs';
 import { CLASS_PAGES, SHEET_PRESETS, presetById, presetConfig } from '@/lib/curriculum/presets';
@@ -232,7 +232,8 @@ describe('„Fișe de lucru” landing pages', () => {
   });
 
   it('the index and the other pages link to it', () => {
-    expect(FOOTER_LINKS as string[]).toContain('/fise-de-lucru');
+    // out of the footer since „Fișe” is the one library: on its last line („Alte moduri de a răsfoi”)
+    expect(LIBRARY_MORE as string[]).toContain('/fise-de-lucru');
     expect(readFileSync('src/app/fise/page.tsx', 'utf8')).toContain('href="/fise-de-lucru"');
     expect(readFileSync('src/app/programa/page.tsx', 'utf8')).toContain('href="/fise-de-lucru"');
   });

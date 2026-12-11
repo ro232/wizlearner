@@ -19,15 +19,15 @@ test('an unknown page answers 404', async ({ page }) => {
   expect(res?.status()).toBe(404);
 });
 
-// The same five entries for everyone; „Pentru clasă” opens the class tools.
-const TOP = ['Fă o fișă', 'Fișe gata făcute', 'Cum se scriu literele', 'Jocuri pe ecran'];
-const CLASS_TOOLS = ['Fișe pentru grupă cu nume', 'Litera săptămânii', 'Planificare', 'Evaluarea Națională II', 'Planșe și diplome'];
+// The same four entries for everyone; „Pentru clasă” opens the class tools.
+const TOP = ['Fișe', 'Fă o fișă', 'Jocuri'];
+const CLASS_TOOLS = ['Fișe pentru grupă cu nume', 'Litera săptămânii', 'Planificare', 'Evaluarea Națională II', 'Planșe și diplome', 'Cum se scriu literele'];
 
 test('menu reaches every tool', async ({ page }) => {
   await page.goto('/');
   const phone = (page.viewportSize()?.width ?? 1000) < 1024;
   const nav = page.getByRole('navigation', { name: 'Navigare principală' });
-  const link = (name: string) => nav.getByRole('link', { name: new RegExp(`^${name}`) }).first();
+  const link = (name: string) => nav.getByRole('link', { name: new RegExp(`^${name}$|^${name}\\s`) }).first();
   if (phone) {
     await page.getByRole('button', { name: 'Deschide meniul' }).click();
     for (const name of [...TOP, ...CLASS_TOOLS, 'Prețuri']) await expect(link(name), name).toBeVisible();
@@ -66,6 +66,9 @@ test('a menu group works with the keyboard alone', async ({ page }) => {
 test('the KDP notebook is in no menu, but still opens, not indexed', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Caiet KDP' })).toHaveCount(0);
+  // the short footer: six pages and the two legal ones (the other catalogue pages are on the last line of „Fișe”)
+  const footer = page.getByRole('navigation', { name: 'Paginile site-ului' }).getByRole('link');
+  await expect(footer.filter({ hasNotText: /Scrie-ne/ })).toHaveText(['Fișe', 'Fă o fișă', 'Jocuri', 'Planificare', 'Evaluarea Națională II', 'Prețuri', 'Confidențialitate', 'Termeni']);
   await expect(page.getByRole('navigation', { name: 'Navigare principală' }).getByRole('link', { name: 'Caiet KDP' })).toHaveCount(0);
   const res = await page.goto('/book');
   expect(res?.status()).toBe(200);
@@ -101,7 +104,7 @@ test('the search finds the tools: „cum se scrie m” leads to the animation', 
   await expect(tool).toBeVisible();
   await expect(tool).toHaveAttribute('href', '/cum-se-scrie/m');
   // clasa a III-a and a IV-a are „în lucru”: no chip
-  await expect(page.getByRole('group', { name: 'Clasa' }).getByRole('button')).toHaveText(['Grădiniță', 'Pregătitoare', 'Clasa I', 'Clasa a II-a']);
+  await expect(page.getByRole('group', { name: 'Clasă' }).getByRole('button')).toHaveText(['Grădiniță', 'Pregătitoare', 'Clasa I', 'Clasa a II-a']);
 });
 
 // The search in the header on a computer: a box on a wide screen, a magnifier that opens it between 1024 and 1280 px.
@@ -111,11 +114,11 @@ test('the header search on a computer leads to the results, each opening its she
   const nav = page.getByRole('navigation', { name: 'Navigare principală' });
   const wide = (page.viewportSize()?.width ?? 0) >= 1280;
   if (!wide) {
-    const button = nav.getByRole('button', { name: 'Caută în fișe gata făcute' });
+    const button = nav.getByRole('button', { name: 'Caută în fișe' });
     await button.click();
     await expect(button).toHaveAttribute('aria-expanded', 'true');
   }
-  const box = nav.getByRole('searchbox', { name: 'Caută în fișe gata făcute' });
+  const box = nav.getByRole('searchbox', { name: 'Caută în fișe' });
   await expect(box).toBeVisible();
   if (!wide) await expect(box).toBeFocused();
   expect((await box.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -139,7 +142,7 @@ test('the header keeps one line from 1024 to 1440 px: every menu entry and the s
     const bar = (await nav.boundingBox())!;
     expect(bar.height, `${width}px`).toBeLessThanOrEqual(70);
     const boxes = [];
-    for (const name of [...TOP.map((t) => new RegExp(`^${t}`)), /^Pentru clasă/]) {
+    for (const name of [...TOP.map((t) => new RegExp(`^${t}$`)), /^Pentru clasă/]) {
       const item = nav.getByRole(/Pentru/.test(String(name)) ? 'button' : 'link', { name }).first();
       await expect(item, `${name} at ${width}px`).toBeVisible();
       boxes.push((await item.boundingBox())!);

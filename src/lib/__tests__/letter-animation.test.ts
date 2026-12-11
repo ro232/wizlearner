@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FOOTER_LINKS } from '@/components/layout/footer';
+import { navHrefs } from '@/components/layout/nav-items';
 import { getGlyph, ALPHABETS, GLYPH_DEFS } from '@/lib/glyphs/data';
 import { buildAnimationPlan, frameAt, scriptGlyph, strokeArrows, strokeEnd, timingFor, CURSIVE_TIMING, DEFAULT_TIMING, type AnimationPlan } from '@/lib/glyphs/animation';
 import { cursiveGlyph, hasCursive } from '@/lib/glyphs/cursive';
@@ -296,10 +296,10 @@ describe('/cum-se-scrie', () => {
     for (const i of HOW_TO_LETTERS) expect(parseLetterParam(i.char), i.char).toEqual([i.char]);
   });
 
-  it('is in the sitemap and the footer', () => {
+  it('is in the sitemap and the menu („Pentru clasă”)', () => {
     const urls = sitemap().map((e) => e.url);
     expect(urls.some((u) => u.endsWith('/cum-se-scrie'))).toBe(true);
     for (const i of HOW_TO_ITEMS) expect(urls.some((u) => u.endsWith(howToPath(i.slug))), i.slug).toBe(true);
-    expect(FOOTER_LINKS as string[]).toContain('/cum-se-scrie');
+    expect(navHrefs()).toContain('/cum-se-scrie');
   });
 });

@@ -1,9 +1,10 @@
 /**
- * „Caută fișe” (/cauta): the shape of one catalogue entry and the search itself. Nothing heavy is
+ * „Fișe” (/cauta): the shape of one catalogue entry and the search itself. Nothing heavy is
  * imported here: the page sends the catalogue (built once, at build time, by ./index.ts) to the
  * browser, and every keystroke is answered there, without a server call.
  */
 import type { SchoolLevel } from '@/lib/curriculum/sheet';
+import { CHAPTER_SLUGS, chapterSlug, chapterTitle } from './chapter-list';
 import { SEASON_ITEMS, isSeasonId, type SeasonId } from './seasons';
 
 export const SUBJECTS = [
@@ -111,10 +112,12 @@ export interface Filters {
   kind?: KindId;
   free?: boolean;
   answers?: boolean;
-  /** A shelf of the library („Materia”). */
+  /** A shelf of the old library (?raft=…): not a chip any more, still read from an address. */
   shelf?: ShelfId;
   /** A season („De sezon”, seasons.ts). */
   season?: SeasonId;
+  /** A chapter (chapter-list.ts), by its slug: „adunarea-si-scaderea”. */
+  chapter?: string;
 }
 
 /** Lowercase, without diacritics: „Școală”, „şcoală” and „scoala” are the same word. */
@@ -217,6 +220,7 @@ export function matchesFilters(entry: CatalogEntry, f: Omit<Filters, 'q'>): bool
   if (f.answers && !entry.answers) return false;
   if (f.shelf && !onShelf(entry, f.shelf)) return false;
   if (f.season && !SEASON_ITEMS[f.season].has(entry.id)) return false;
+  if (f.chapter && chapterSlug(chapterTitle(entry)) !== f.chapter) return false;
   return true;
 }
 
@@ -291,8 +295,8 @@ export function thumbSrc(entry: Pick<CatalogEntry, 'id' | 'seo' | 'levels'>, lev
 const has = <T extends { id: string }>(list: readonly T[], id: string | null): boolean => !!id && list.some((x) => x.id === id);
 
 /**
- * /cauta?q=silabe&clasa=I&raft=romana&sezon=iarna&materie=romana&tip=fisa&gratuite=1&raspunsuri=1 → filters (unknown values are
- * ignored). „raft” is the library's „Materia”; „materie” and „tip” (the programme's subject, sheet or evaluation) still work in links.
+ * /cauta?q=silabe&clasa=I&materie=matematica&capitol=adunarea-si-scaderea&sezon=craciun&gratuite=1&raspunsuri=1 → filters (unknown
+ * values are ignored). „tip” (sheet or evaluation) and „raft” (a shelf of the old library) have no chip, but still work in links.
  */
 export function filtersFromQuery(params: URLSearchParams): Filters {
   const clasa = params.get('clasa');
@@ -304,10 +308,11 @@ export function filtersFromQuery(params: URLSearchParams): Filters {
     ...(level ? { level } : {}),
     ...(has(SUBJECTS, materie) ? { subject: materie as SubjectId } : {}),
     ...(has(KINDS, tip) ? { kind: tip as KindId } : {}),
-    ...(params.get('gratuite') === '1' ? { free: true } : {}),
+    ...(params.get('gratuite') === '1' || params.get('gratuit') === '1' ? { free: true } : {}),
     ...(params.get('raspunsuri') === '1' ? { answers: true } : {}),
     ...(has(SHELVES, params.get('raft')) ? { shelf: params.get('raft') as ShelfId } : {}),
     ...(isSeasonId(params.get('sezon')) ? { season: params.get('sezon') as SeasonId } : {}),
+    ...(CHAPTER_SLUGS.has(params.get('capitol') ?? '') ? { chapter: params.get('capitol')! } : {}),
   };
 }
 
@@ -321,6 +326,7 @@ export function filtersToQuery(f: Filters): string {
   if (f.answers) params.set('raspunsuri', '1');
   if (f.shelf) params.set('raft', f.shelf);
   if (f.season) params.set('sezon', f.season);
+  if (f.chapter) params.set('capitol', f.chapter);
   return params.toString();
 }
 

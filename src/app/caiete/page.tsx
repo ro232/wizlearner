@@ -19,6 +19,7 @@ import { sanitizeWorkbookProject, type WorkbookId } from '@/components/projects/
 import { DownloadError } from '@/components/worksheet/download-error';
 import { pagini } from '@/components/worksheet/plural';
 import { useDownload } from '@/hooks/use-download';
+import { LibraryLink } from '@/components/search/library-link';
 
 
 /**
@@ -115,6 +116,7 @@ export default function WorkbooksPage() {
           <div>
             <h1 className="text-3xl sm:text-4xl font-bold text-slate-900">Caiete gata făcute</h1>
             <p className="mt-2 text-slate-600">Tot alfabetul sau toate cifrele, câte o pagină pentru fiecare, la nivelul copilului. Alegi, te uiți, descarci.</p>
+            <LibraryLink className="mt-3" />
           </div>
 
           <div className="bg-white rounded-2xl border border-line p-5 sm:p-6 space-y-5">

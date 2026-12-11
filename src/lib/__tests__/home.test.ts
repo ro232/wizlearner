@@ -12,7 +12,7 @@ import { itemConfig, itemHref, parseItemParam } from '@/lib/catalog/item-link';
 import { isSchoolLevel, type SchoolLevel } from '@/lib/curriculum/sheet';
 import { sanitizeConfig } from '@/stores/sanitize-config';
 import { SCHOOL_YEAR, SCHOOL_YEAR_CLASA_I, WEEKS_IN_YEAR, weekLabel, weekOfSchoolYear } from '@/lib/calendar';
-import { NAV_ITEMS, PAGE_NAMES, navHrefs, type NamedPage } from '@/components/layout/nav-items';
+import { LIBRARY_MORE, NAV_ITEMS, PAGE_NAMES, navHrefs, type NamedPage } from '@/components/layout/nav-items';
 import { FOOTER_LINKS } from '@/components/layout/footer';
 import { TOOLS } from '@/lib/catalog/tools';
 import { HOMEWORK_ENABLED } from '@/lib/features';
@@ -188,11 +188,12 @@ describe('home page', () => {
 describe('main menu', () => {
   const exists = (href: string) => existsSync(`src/app${href.split('#')[0].replace(/\/$/, '')}/page.tsx`);
 
-  it('has five stable entries, the same for everyone, and every link opens a page that exists', () => {
-    expect(NAV_ITEMS.map((i) => i.label)).toEqual(['Fă o fișă', 'Fișe gata făcute', 'Pentru clasă', 'Cum se scriu literele', 'Jocuri pe ecran']);
+  it('has four stable entries, the same for everyone, and every link opens a page that exists', () => {
+    expect(NAV_ITEMS.map((i) => i.label)).toEqual(['Fișe', 'Fă o fișă', 'Pentru clasă', 'Jocuri']);
+    expect(NAV_ITEMS.map((i) => (i.kind === 'link' ? i.href : i.id))).toEqual(['/cauta', '/generator', 'clasa', '/joaca']);
     for (const href of navHrefs()) expect(exists(href), href).toBe(true);
     const group = NAV_ITEMS.find((i) => i.kind === 'group');
-    expect(group && group.kind === 'group' && group.links.map((l) => l.href)).toEqual(['/grupa', '/saptamana', '/planificare', '/evaluare-nationala-clasa-a-2-a', '/planse']);
+    expect(group && group.kind === 'group' && group.links.map((l) => l.href)).toEqual(['/grupa', '/saptamana', '/planificare', '/evaluare-nationala-clasa-a-2-a', '/planse', '/cum-se-scrie']);
     // no menu by role any more: the navbar reads no role
     const navbar = readFileSync('src/components/layout/navbar.tsx', 'utf8');
     expect(navbar).not.toMatch(/useRoleStore|navItemsFor|role-store/);
@@ -205,7 +206,6 @@ describe('main menu', () => {
     }
     for (const href of FOOTER_LINKS) expect(exists(href), href).toBe(true);
     expect(new Set(FOOTER_LINKS).size).toBe(FOOTER_LINKS.length);
-    for (const href of navHrefs()) expect(FOOTER_LINKS as string[], href).toContain(href);
     // the dashboards name their cards with PAGE_NAMES, never with a title of their own
     for (const page of ['src/app/panou/cadru/page.tsx', 'src/app/panou/parinte/page.tsx']) {
       const src = readFileSync(page, 'utf8');
@@ -215,6 +215,43 @@ describe('main menu', () => {
     }
     // the search tools carry the same names
     for (const t of TOOLS) if (t.href in PAGE_NAMES) expect(t.title, t.href).toBe(PAGE_NAMES[t.href as NamedPage]);
+  });
+
+  it('one library: the footer is short, the other pages that list sheets are in no menu and one step from „Fișe”', () => {
+    // six pages by name, then „Confidențialitate” and „Termeni”: eight links
+    expect(FOOTER_LINKS).toEqual(['/cauta', '/generator', '/joaca', '/planificare', '/evaluare-nationala-clasa-a-2-a', '/preturi']);
+    const footer = readFileSync('src/components/layout/footer.tsx', 'utf8');
+    expect(footer.match(/<Link\b/g)).toHaveLength(3);
+    // the other catalogue pages: not in the menu, not in the footer, on the last line of the library and in the sitemap
+    const listings = ['/fise-de-lucru', '/capitole', '/programa', '/fise', '/caiete'];
+    for (const href of listings) {
+      expect(navHrefs(), href).not.toContain(href);
+      expect(FOOTER_LINKS as string[], href).not.toContain(href);
+      expect(LIBRARY_MORE as string[], href).toContain(href);
+      expect(sitemap().some((e) => e.url.endsWith(href)), href).toBe(true);
+    }
+    for (const href of LIBRARY_MORE) expect(exists(href), href).toBe(true);
+    const library = readFileSync('src/app/cauta/page.tsx', 'utf8');
+    expect(library).toContain('LIBRARY_MORE.map(');
+    expect(library).toContain('Alte moduri de a răsfoi');
+    expect(library).toContain('`${SEASON_ROOT}/${season.id}`');
+    // no page of the site is left without a way to it: the menu, the footer, the library's last line (the dashboards open from the home page)
+    const reachable = new Set<string>([...navHrefs(), ...FOOTER_LINKS, ...LIBRARY_MORE]);
+    const elsewhere = ['/panou/cadru', '/panou/parinte', '/advent'];
+    for (const href of Object.keys(PAGE_NAMES)) if (!elsewhere.includes(href)) expect(reachable.has(href), href).toBe(true);
+    // each of them shows the way back on its first screen, with its own filter on
+    const back: [string, string][] = [
+      ['src/app/fise/page.tsx', '<LibraryLink filters={{ free: true }}'],
+      ['src/app/fise-de-lucru/page.tsx', '<LibraryLink '],
+      ['src/app/fise-de-lucru/[clasa]/page.tsx', '{ level: c.cls.level }'],
+      ['src/app/capitole/page.tsx', '<LibraryLink '],
+      ['src/app/programa/page.tsx', '<LibraryLink '],
+      ['src/app/programa/[clasa]/page.tsx', '{ level: c.level }'],
+      ['src/app/caiete/page.tsx', '<LibraryLink '],
+      ['src/app/fise-de-sezon/[sezon]/page.tsx', '<LibraryLink filters={{ season: season.id }}'],
+    ];
+    for (const [file, text] of back) expect(readFileSync(file, 'utf8'), file).toContain(text);
+    expect(readFileSync('src/components/search/library-link.tsx', 'utf8')).toContain('Vezi toate fișele, cu filtre');
   });
 
   it('the animations are in the menu and on the parent’s dashboard', () => {

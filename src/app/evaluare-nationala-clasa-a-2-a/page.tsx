@@ -83,7 +83,7 @@ export default function En2Page() {
             </p>
             <p className="mt-3 text-slate-700">
               Alte fișe pentru clasa a II-a: <Link href="/fise-de-lucru/clasa-2" className="font-bold text-brand underline decoration-brand/30 underline-offset-2">fișe pe teme</Link>,{' '}
-              <Link href="/cauta?clasa=II" className="font-bold text-brand underline decoration-brand/30 underline-offset-2">{PAGE_NAMES['/cauta'].toLocaleLowerCase('ro')}</Link>.
+              <Link href="/cauta?clasa=II" className="font-bold text-brand underline decoration-brand/30 underline-offset-2">toate fișele clasei, cu filtre</Link>.
             </p>
           </div>
         </section>

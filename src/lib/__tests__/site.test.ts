@@ -135,7 +135,7 @@ describe('company identification', () => {
   it('the footer links the consumer-dispute body and the legal pages, and not the closed EU platform', () => {
     const footer = readFileSync('src/components/layout/footer.tsx', 'utf8');
     for (const s of ['https://reclamatiisal.anpc.ro/', 'https://anpc.ro/', 'ANPC – Soluționarea alternativă a litigiilor', 'href="/termeni"', 'href="/confidentialitate"']) expect(footer).toContain(s);
-    for (const href of ['/fise', '/preturi']) expect(FOOTER_LINKS as string[]).toContain(href);
+    for (const href of ['/cauta', '/preturi']) expect(FOOTER_LINKS as string[]).toContain(href);
     expect(footer).not.toMatch(/ec\.europa\.eu|odr/i);
   });
 });

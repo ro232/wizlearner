@@ -6,14 +6,12 @@ import { linkPrefetch } from '@/lib/role-links';
 import { PAGE_NAMES, type NamedPage } from './nav-items';
 
 /**
- * Every page of the site, by its one name (nav-items.ts PAGE_NAMES): the menu's pages first, then
- * the catalogue pages linked from inside „Fișe gata făcute”. Not here: „Caiet KDP” (/book), the
- * owner's own tool, and the dashboards (the home page opens them).
+ * The footer's short list, by the pages' one name (nav-items.ts PAGE_NAMES): the three pages of the menu, the two class
+ * tools people come back for, and the prices; the legal pages follow them. Every other page is one step away: the class
+ * tools in the menu („Pentru clasă”), the other catalogue pages on the last line of „Fișe” (LIBRARY_MORE). Not here:
+ * „Caiet KDP” (/book), the owner's own tool, and the dashboards (the home page opens them).
  */
-export const FOOTER_LINKS: NamedPage[] = [
-  '/generator', '/cauta', '/grupa', '/saptamana', '/planificare', '/evaluare-nationala-clasa-a-2-a', '/planse', '/joaca', '/cum-se-scrie',
-  '/nume', '/caiete', '/fise', '/fise-de-lucru', '/capitole', '/programa', '/advent', '/preturi',
-];
+export const FOOTER_LINKS: NamedPage[] = ['/cauta', '/generator', '/joaca', '/planificare', '/evaluare-nationala-clasa-a-2-a', '/preturi'];
 
 /** Where consumers can take a dispute (ANPC, Ordinul 449/2022). Text links only. */
 export const ANPC_SAL_URL = 'https://reclamatiisal.anpc.ro/';

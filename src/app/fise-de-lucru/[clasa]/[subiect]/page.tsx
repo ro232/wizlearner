@@ -173,7 +173,7 @@ export default async function LandingTopicPage(props: { params: Promise<{ clasa:
                 {similar.map((e) => <LibraryCard key={e.id} entry={e} level={p.level} />)}
               </CardGrid>
               <Link href={`/cauta?clasa=${p.level}`} className="mt-5 inline-flex min-h-11 items-center font-bold text-brand underline decoration-brand/30 underline-offset-4">
-                Toate fișele gata făcute pentru {CLASS_NAME[p.level]} <ArrowRight className="w-4 h-4 ml-1" aria-hidden />
+                Vezi toate fișele pentru {CLASS_NAME[p.level]}, cu filtre <ArrowRight className="w-4 h-4 ml-1" aria-hidden />
               </Link>
             </div>
           </section>
