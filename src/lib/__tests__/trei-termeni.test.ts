@@ -47,9 +47,10 @@ function parse(cells: (string | null)[]) {
 const carriesOf = (range: MathRange): (MathCarry | undefined)[] => (hasCarryChoice(range) ? [undefined, 'without', 'with', 'mixed'] : [undefined]);
 
 describe('„Cu trei termeni”: the exercises', () => {
-  it('every range × carry × ops, 200 seeds: left to right, never negative, within the range, the carry rule, terms ≥ 1', () => {
+  // one test per range, so that none runs long on a slow CI machine
+  it.each([...RANGES])('range %i: every carry × ops, 200 seeds: left to right, never negative, within the range, the carry rule, terms ≥ 1', (range) => {
     let n = 0;
-    for (const range of RANGES)
+    {
       for (const carry of carriesOf(range))
         for (const ops of ['mix', 'add'] as MathThree[])
           for (let seed = 1; seed <= 200; seed++) {
@@ -73,8 +74,9 @@ describe('„Cu trei termeni”: the exercises', () => {
             // no exercise twice on a page; 0–5 with additions only has ten in all (1 + 1 + 1 … 2 + 2 + 1): each once, then again
             expect(new Set(page.map((e) => e.cells.join(' '))).size, `${range} ${carry} ${ops} ${seed}`).toBe(range === 5 && ops === 'add' ? 10 : 20);
           }
-    expect(n).toBe(144_000);
-  });
+    }
+    expect(n).toBe(carriesOf(range).length * 2 * 200 * 20);
+  }, 120_000);
 
   it('„adunări și scăderi” has the four forms; „mixed” has steps with and without carrying', () => {
     for (const range of RANGES) {
