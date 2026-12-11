@@ -238,14 +238,14 @@ function scrimg(n: number, r: Rand): Cls1Task[] {
 
 /**
  * The look-alike words: the word of the picture, then a real word that differs from it by one letter (changed, added or
- * left out). Both are words a child of 6–7 knows; the second has no picture on the sheet. 46 pairs (a pair whose two words
+ * left out). Both are words a child of 6–7 knows; the second has no picture on the sheet. 44 pairs (a pair whose two words
  * both have a picture is written both ways, as tort / cort; those count once).
  */
 export const LOOK_ALIKES: [string, string][] = [
   ['casă', 'masă'], ['casă', 'cască'], ['cal', 'val'], ['lup', 'lut'], ['lup', 'lupă'], ['lupă', 'lup'], ['măr', 'văr'], ['nor', 'nou'],
   ['os', 'ou'], ['ou', 'os'], ['pat', 'pai'], ['porc', 'parc'], ['pară', 'vară'], ['rață', 'rază'], ['suc', 'sac'], ['tort', 'cort'],
   ['cort', 'tort'], ['tren', 'tron'], ['vacă', 'vază'], ['vacă', 'vată'], ['coș', 'cot'], ['foc', 'loc'], ['focă', 'foc'], ['foc', 'focă'],
-  ['lună', 'lână'], ['mână', 'lână'], ['minge', 'ninge'], ['munte', 'punte'], ['nas', 'vas'], ['nas', 'nap'], ['scară', 'seară'],
+  ['lună', 'lână'], ['mână', 'lână'], ['minge', 'ninge'], ['munte', 'punte'], ['scară', 'seară'],
   ['zar', 'far'], ['zar', 'car'], ['brad', 'braț'], ['ceas', 'ceai'], ['pâine', 'câine'], ['cupă', 'supă'], ['lupă', 'cupă'],
   ['carte', 'curte'], ['barcă', 'bancă'], ['geam', 'gem'], ['ghem', 'gem'], ['soare', 'sare'], ['muscă', 'mască'], ['pană', 'cană'],
   ['urs', 'ars'], ['duș', 'dus'], ['miere', 'mere'], ['rac', 'sac'], ['rac', 'lac'],
