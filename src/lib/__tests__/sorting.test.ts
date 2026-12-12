@@ -175,7 +175,7 @@ describe('„Ce nu se potrivește?”', () => {
     // a kite among things that fly
     expect(secondGroupLink(['avion', 'elicopter', 'zmeu', 'rachetă'].map(obj))).toBe(true);
     // a teddy bear among wild animals
-    expect(secondGroupLink(['leu', 'urs', 'ursuleț', 'lup'].map(obj))).toBe(true);
+    expect(secondGroupLink(['leu', 'urs', 'ursuleț', 'vulpe'].map(obj))).toBe(true);
   });
 });
 

@@ -498,7 +498,7 @@ export const MAT_POOL: P[][] = [
   [['🪑', 'scaunul'], ['✏️', 'creionul'], ['🚪', 'ușa'], ['🪵', 'bușteanul'], ['🎻', 'vioara'], ['🛷', 'sania']],
   [['🔑', 'cheia'], ['🥄', 'lingura'], ['🪙', 'moneda'], ['📎', 'agrafa'], ['🔔', 'clopotul'], ['🥫', 'conserva'], ['⚓', 'ancora'], ['🔒', 'lacătul'], ['🧲', 'magnetul']],
   [['🪥', 'periuța de dinți'], ['🪮', 'pieptenele'], ['🧴', 'flaconul'], ['🥏', 'discul zburător'], ['🪀', 'jucăria yo-yo'], ['🎲', 'zarul']],
-  [['🫙', 'borcanul'], ['💡', 'becul'], ['🥛', 'paharul'], ['🧪', 'eprubeta'], ['🍾', 'sticla'], ['🔮', 'globul de sticlă']],
+  [['🫙', 'borcanul'], ['💡', 'becul'], ['🥛', 'paharul'], ['🧪', 'eprubeta'], ['🔮', 'globul de sticlă']],
 ];
 export function matSet(n: number, variant = currentVariant()): ChoiceSet {
   return isFirst(variant) ? MAT_SETS[n - 1] : drawSet(`mat:${n}`, variant, MAT_SETS[n - 1], MAT_POOL);
@@ -508,7 +508,7 @@ export function matSet(n: number, variant = currentVariant()): ChoiceSet {
 const RECYCLE_BINS: P[][] = [
   [['🪣', 'găleata de plastic'], ['🥫', 'conserva'], ['🧴', 'flaconul']],
   [['📰', 'ziarul'], ['📦', 'cutia de carton'], ['📄', 'foaia de hârtie'], ['📕', 'cartea veche'], ['🗂️', 'dosarul de carton']],
-  [['🍾', 'sticla'], ['🫙', 'borcanul']],
+  [['🫙', 'borcanul'], ['🥛', 'paharul de sticlă']],
 ];
 export const RECYCLE_POOLS: P[][][] = [RECYCLE_BINS, [...RECYCLE_BINS, [['🍂', 'frunzele uscate'], ['🥬', 'frunzele de salată'], ['🌿', 'crenguța verde']]]];
 export function recycleSet(n: 1 | 2, variant = currentVariant()): ChoiceSet {
