@@ -2086,8 +2086,16 @@ exports[`how every kind of sheet looks > test-grila-clasa-1-varianta-4 1`] = `
 
 exports[`how every kind of sheet looks > test-grila-comunicare-mediu 1`] = `
 [
-  "61e5ad39f185f082",
-  "4fd80ca81bac547c",
+  "3d3984cebac1ea66",
+  "eb38996d67797375",
+]
+`;
+
+exports[`how every kind of sheet looks > test-grila-opt-teme-din-doua-poze 1`] = `
+[
+  "dcf112791abc2a15",
+  "0fd82fc57de76d6a",
+  "9db0b8aabf7c5f83",
 ]
 `;
 

@@ -543,18 +543,35 @@ export function testPlan(config: PlanConfig, variant = currentVariant()): TestPl
   // one item per topic at least: a test of nine or ten topics keeps them all, on two pages
   const topics = Math.min(MIX_TEST_MAX, config.mixTopics?.length ?? 0);
   const floor = Math.max(TEST_MIN, topics);
-  for (let n = Math.max(TEST_TARGET, topics); n >= floor; n--) {
+  const planOf = (n: number): { plan: TestPlan; fits: boolean; asked: boolean } => {
     const { story, items, title } = itemsOf(config, n, variant);
     const halves = spreadPoints(items.map((i) => i.weight));
     const full = items.map((it, i) => ({ ...it, halves: halves[i] }));
     const pages = split(full, story);
-    const plan = { title, story, items: full, pages: pages ?? [full.length] };
+    return { plan: { title, story, items: full, pages: pages ?? [full.length] }, fits: !!pages, asked: items.length >= n };
+  };
+  for (let n = Math.max(TEST_TARGET, topics); n >= floor; n--) {
+    const { plan, fits, asked } = planOf(n);
     if (!best) best = plan;
-    if (pages && pages.length === 1) return plan;
-    if (items.length < n) break;
+    if (fits && plan.pages.length === 1) {
+      best = plan;
+      break;
+    }
+    if (!asked) break;
+  }
+  // then fill the pages it takes: more questions while they still fit on as many pages (a test, not half a page of air);
+  // at most TEST_FILL_MAX, so every question keeps at least half a point
+  const pagesUsed = best!.pages.length;
+  for (let n = best!.items.length + 1; n <= TEST_FILL_MAX; n++) {
+    const { plan, fits, asked } = planOf(n);
+    if (!asked || !fits || plan.pages.length > pagesUsed) break;
+    best = plan;
   }
   return best!;
 }
+
+/** The most questions on a test: 18 half points share the 9 points (1 is „oficiu”). */
+export const TEST_FILL_MAX = 14;
 
 function header(ops: DrawOp[], config: WorksheetConfig, title: string, first: boolean): void {
   const room = WIDTH - 30;

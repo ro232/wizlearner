@@ -244,6 +244,7 @@ const grila = (name: string, patch: Partial<WorksheetConfig>) => sheet(`test-gri
 grila('clasa-1-100', { curriculumLevel: 'I', mixTopics: [{ t: 'lipsa', range: 100 }, { t: 'probleme', range: 100 }, { t: 'sir', range: 100 }, { t: 'compara', range: 100 }] });
 grila('clasa-1-varianta-4', { curriculumLevel: 'I', variantSeed: 4, mixTopics: [{ t: 'lipsa', range: 100 }, { t: 'probleme', range: 100 }, { t: 'sir', range: 100 }, { t: 'compara', range: 100 }] });
 grila('comunicare-mediu', { curriculumLevel: 'I', mixStory: false, mixTopics: [{ t: 'sunetinitial', letter: 'M' }, { t: 'silabe' }, { t: 'litera', letter: 'M' }, { t: 'propozitie' }, { t: 'anotimpuri' }, { t: 'plante' }] });
+grila('opt-teme-din-doua-poze', { curriculumLevel: 'I', mixTopics: [{ t: 'interval', range: 31 }, { t: 'adunari', range: 31 }, { t: 'scaderi', range: 31 }, { t: 'compara', range: 31 }, { t: 'pare', range: 31 }, { t: 'ordoneaza', range: 31 }, { t: 'propozitie' }, { t: 'silabe' }] });
 grila('pana-la-1000', { curriculumLevel: 'II', mixTopics: [{ t: 'adunari', range: 1000 }, { t: 'scaderi', range: 1000 }, { t: 'zeciunitati', range: 1000 }, { t: 'ordoneaza', range: 1000 }, { t: 'vecini', range: 1000 }, { t: 'pare', range: 1000 }] });
 grila('poveste-din-poza', {
   curriculumLevel: 'I', mixTopics: [{ t: 'sir', range: 31 }, { t: 'probleme', range: 31 }, { t: 'compara', range: 31 }, { t: 'vecini', range: 31 }],
