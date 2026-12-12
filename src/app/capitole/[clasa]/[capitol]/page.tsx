@@ -5,7 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
 import { LandingCrumbs } from '@/components/seo/landing-crumbs';
-import { CardGrid, LibraryCard } from '@/components/search/library-card';
+import { ChapterSheets } from '@/components/search/chapter-sheets';
 import { fise } from '@/components/worksheet/plural';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { breadcrumbJsonLd } from '@/lib/seo/landing';
@@ -14,7 +14,7 @@ import { CHAPTERS_PATH } from '@/lib/catalog/chapters';
 import { SUBJECT_NAMES } from '@/lib/catalog/browse';
 
 /**
- * One chapter in one class (lib/seo/sheet-pages.ts chapterPages): all its sheets as cards, each leading to its own page,
+ * One chapter in one class (lib/seo/sheet-pages.ts chapterPages): all its sheets, one row per exercise (or as cards), each leading to its own page,
  * and the other chapters of the subject in that class. Static.
  */
 export const dynamicParams = false;
@@ -63,9 +63,7 @@ export default async function ChapterPage(props: { params: Promise<{ clasa: stri
         </section>
         <section className="py-10">
           <div className="max-w-[1120px] mx-auto px-4 sm:px-6">
-            <CardGrid>
-              {c.entries.map((e) => <LibraryCard key={e.id} entry={e} level={c.level} />)}
-            </CardGrid>
+            <ChapterSheets entries={c.entries} level={c.level} />
             {siblings.length > 0 && (
               <>
                 <h2 className="mt-12 text-2xl sm:text-3xl font-bold text-ink">Alte capitole: {subject.toLocaleLowerCase('ro')}, {levelName(c.level)}</h2>

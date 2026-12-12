@@ -126,8 +126,11 @@ test('the header search on a computer leads to the results, each opening its she
   await box.press('Enter');
   await expect(page).toHaveURL(/\/cauta\?q=litrul$/);
   await page.locator('[data-search-ready]').waitFor();
-  const card = page.locator('[data-result="games:litru:1"]');
+  // the list: „Litrul” is one row, a chip for each of its sheets; the chip turns its sheet on
+  const card = page.locator('[data-row]').filter({ has: page.locator('[data-member="games:litru:1"]') });
   await expect(card).toBeVisible();
+  await card.locator('[data-member="games:litru:1"]').click();
+  await expect(card).toHaveAttribute('data-result', 'games:litru:1');
   await expect(card.locator('[data-action="personalizeaza"]')).toHaveAttribute('href', '/generator?item=games%3Alitru%3A1&clasa=I');
   // on /cauta itself the page's own box is the only one
   await expect(nav.getByRole('searchbox')).toHaveCount(0);

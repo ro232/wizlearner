@@ -8,11 +8,13 @@ import { track } from '@/lib/analytics';
 import { CLASSES, KINDS, SHELVES, filtersFromQuery, filtersToQuery, openLevel, prepare, resultBand, search, type CatalogEntry, type Filters, type SubjectId } from '@/lib/catalog/search';
 import { SUBJECT_CHIPS, SUBJECT_NAMES, chapterOrder, chaptersBySubject, groupByChapter, hasFilters, libraryHref, showsCards, withFilters, type ChapterGroup, type SubjectChapters } from '@/lib/catalog/browse';
 import { SEASON_ROOT, currentSeasons, seasonsInOrder, type Season } from '@/lib/catalog/seasons';
-import { countOf, fise } from '@/components/worksheet/plural';
+import { countOf, fise, randuri } from '@/components/worksheet/plural';
 import { OPEN_ACCESS } from '@/lib/open-access';
 import { isLiveLevel } from '@/lib/features';
 import { searchTools, type ToolResult } from '@/lib/catalog/tools';
 import { CardGrid, LibraryCard } from './library-card';
+import { SheetList, ViewToggle, useSheetView, type SheetView } from './sheet-list';
+import { sheetRows, type SheetRow } from '@/lib/catalog/sheet-rows';
 
 /** Cards per page when one chapter (or one list) is shown. */
 const PAGE = 24;
@@ -30,6 +32,8 @@ const canon = (f: Filters) => filtersToQuery(f);
  */
 const ROW = 4;
 const ROW_DISPLAY = ['flex', 'flex', 'hidden sm:flex', 'hidden sm:flex md:hidden lg:flex'];
+/** Rows of a chapter shown before „Arată toate”, in the list. */
+const LIST_ROWS = 8;
 const moreDisplay = (n: number) => (n <= 2 ? 'hidden' : n === 3 ? 'inline-flex sm:hidden' : n === 4 ? 'inline-flex sm:hidden md:inline-flex lg:hidden' : 'inline-flex');
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -148,13 +152,18 @@ function ChapterList({ subjects, hrefOf, onPick }: { subjects: SubjectChapters[]
   );
 }
 
-/** A chapter with its cards: the first row, the rest behind „Arată toate (N)”; `whole` shows every card, a page at a time. */
-function ChapterCards({ id, title, eyebrow, note, list, level, whole, open, onToggle, shown, onMore }: {
+/**
+ * A chapter with its sheets. As cards: the first row, the rest behind „Arată toate (N)”; `whole` shows every card, a
+ * page at a time. As a list (`rows`): one row per exercise, the first eight, the rest behind „Arată toate (N)” (N sheets).
+ */
+function ChapterCards({ id, title, eyebrow, note, list, rows, level, whole, open, onToggle, shown, onMore }: {
   id: string;
   title: string;
   eyebrow?: string;
   note?: React.ReactNode;
   list: CatalogEntry[];
+  /** The list view: the rows of `list`. */
+  rows?: SheetRow[];
   level?: Filters['level'];
   whole: boolean;
   open: boolean;
@@ -175,10 +184,21 @@ function ChapterCards({ id, title, eyebrow, note, list, level, whole, open, onTo
         </div>
         {note}
       </div>
-      <CardGrid className="mt-4">
-        {cards.map((e, i) => <LibraryCard key={e.id} entry={e} level={level ? openLevel(e, level) : undefined} classes={!level} display={all ? 'flex' : ROW_DISPLAY[i]} />)}
-      </CardGrid>
-      {whole ? (
+      {rows ? (
+        <SheetList className="mt-3" rows={all ? rows : rows.slice(0, LIST_ROWS)} level={level} classes={!level} />
+      ) : (
+        <CardGrid className="mt-4">
+          {cards.map((e, i) => <LibraryCard key={e.id} entry={e} level={level ? openLevel(e, level) : undefined} classes={!level} display={all ? 'flex' : ROW_DISPLAY[i]} />)}
+        </CardGrid>
+      )}
+      {rows ? (
+        !whole && rows.length > LIST_ROWS && (
+          <button type="button" onClick={onToggle} aria-expanded={open} data-more className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line-strong bg-white px-4 text-sm font-bold text-ink hover:bg-paper">
+            {open ? 'Arată mai puține' : `Arată toate (${list.length})`}
+            <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+          </button>
+        )
+      ) : whole ? (
         list.length > shown && (
           <div className="mt-8 flex flex-col items-center gap-2">
             <button type="button" onClick={onMore} className="inline-flex items-center justify-center h-12 px-6 rounded-xl border border-line-strong bg-white font-semibold text-ink hover:bg-paper">
@@ -215,6 +235,8 @@ export function CatalogSearch({ entries, totalText, built }: { entries: CatalogE
   const [ready, setReady] = useState(false);
   // the seasons: by the day of the build in the static page, by the day of the visit once it runs
   const [today, setToday] = useState(() => new Date(built));
+  // one row per exercise („Listă”, the default) or the cards („Cu imagini”), as last chosen on this device
+  const [view, setView] = useSheetView();
   const input = useRef<HTMLInputElement>(null);
   const top = useRef<HTMLDivElement>(null);
   // the filters as last set, for the handlers; and the pause after a keystroke before the address follows
@@ -306,6 +328,14 @@ export function CatalogSearch({ entries, totalText, built }: { entries: CatalogE
   const choices = useMemo(() => (cards && !filters.season ? groupByChapter(wide) : []), [cards, filters.season, wide]);
   const groups = useMemo<ChapterGroup[]>(() => (cards && !filters.season ? groupByChapter(results, typed ? 'found' : 'programme') : []), [cards, filters.season, results, typed]);
   const subjects = useMemo(() => (cards ? [] : chaptersBySubject(results)), [cards, results]);
+  // the list view: each chapter's sheets as rows (not the seasonal sheets: they stay cards, they are chosen by picture)
+  const listed: SheetView = filters.season ? 'imagini' : view;
+  const rowsOf = useMemo(() => {
+    const map = new Map<string, SheetRow[]>();
+    if (listed === 'lista') for (const g of groups) map.set(g.key, sheetRows(g.entries, { order: typed ? 'found' : 'programme', level: filters.level }));
+    return map;
+  }, [listed, groups, typed, filters.level]);
+  const rowCount = Array.from(rowsOf.values()).reduce((n, r) => n + r.length, 0);
   const chapterCount = subjects.reduce((n, s) => n + s.chapters.length, 0);
 
   // From the header's search button on a phone (/cauta#cauta-q): the box ready to type in, the address left clean
@@ -339,7 +369,8 @@ export function CatalogSearch({ entries, totalText, built }: { entries: CatalogE
     const link = (ev.target as HTMLElement).closest('a');
     const card = link?.closest<HTMLElement>('[data-result]');
     const entry = card ? byId.get(card.dataset.result ?? '') : undefined;
-    if (!link || !card || !entry) return;
+    // a chip of a row only turns its sheet on
+    if (!link || !card || !entry || (link.hasAttribute('data-member') && !(ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey))) return;
     const how = link.dataset.action ?? link.dataset.cardLink ?? 'generator';
     track('search_open', { kind: entry.kind, source: how, level: (card.dataset.level ?? '').toLowerCase(), subject: entry.subject, free: entry.free });
   };
@@ -431,12 +462,18 @@ export function CatalogSearch({ entries, totalText, built }: { entries: CatalogE
       </div>
 
       <div ref={top} className="mt-6 flex scroll-mt-20 flex-wrap items-center justify-between gap-x-4 gap-y-1 sm:mt-7">
-        <p role="status" aria-live="polite" className="text-lg sm:text-xl font-bold text-ink" data-count={count}>{status}</p>
-        {active && (
-          <button type="button" onClick={reset} data-reset className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-brand underline decoration-brand/30 underline-offset-4">
-            <X className="w-4 h-4" aria-hidden /> Șterge filtrele
-          </button>
-        )}
+        <p role="status" aria-live="polite" className="text-lg sm:text-xl font-bold text-ink" data-count={count}>
+          {status}
+          {cards && rowCount > 0 && rowCount < count && <span className="font-semibold text-base text-slate-600" data-rows-count={rowCount}>, în {randuri(rowCount)}</span>}
+        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          {cards && count > 0 && !filters.season && <ViewToggle view={view} onChange={setView} />}
+          {active && (
+            <button type="button" onClick={reset} data-reset className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-brand underline decoration-brand/30 underline-offset-4">
+              <X className="w-4 h-4" aria-hidden /> Șterge filtrele
+            </button>
+          )}
+        </div>
       </div>
 
       <div id="cauta-rezultate" data-view={count === 0 ? 'nimic' : cards ? 'fise' : 'capitole'} onClick={cardOpened}>
@@ -510,6 +547,7 @@ export function CatalogSearch({ entries, totalText, built }: { entries: CatalogE
                 title={g.title}
                 eyebrow={filters.subject ? undefined : SUBJECT_NAMES[g.subject]}
                 list={typed ? g.entries : chapterOrder(g.entries, filters.level)}
+                rows={rowsOf.get(g.key)}
                 level={filters.level}
                 whole={groups.length === 1}
                 open={opened.has(g.key)}
