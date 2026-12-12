@@ -55,6 +55,9 @@ import { buildM4Page, m4Label } from './mate4-pages';
 import { isM4Item } from './mate4-sets';
 import { buildM5Page, m5Label } from './mate5-pages';
 import { isM5Item } from './mate5-sets';
+// ── lot 6, „Rebusuri” (rebus-*.ts)
+import { buildRebusPage, rebusLabel } from './rebus-pages';
+import { isRebusItem } from './rebus-sets';
 import { buildLitPage, litLabel } from './lit-pages';
 import { isLitItem } from './lit-sets';
 import { currentVariant, vkey } from './variant';
@@ -96,6 +99,8 @@ export function isActivityItem(item: string): boolean {
   if (isM4Item(item)) return true;
   // the fifth lot of MEM sheets of clasa I–II (mate5-sets.ts)
   if (isM5Item(item)) return true;
+  // ── lot 6: „Rebusuri” (rebus-sets.ts)
+  if (isRebusItem(item)) return true;
   return /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tree))$/.test(item) || isPhonologyItem(item) || isSortingItem(item) || isReadingItem(item) || isWordItem(item) || isFunItem(item) || isExploreItem(item) || isClrItem(item) || isMemItem(item) || isSubjectItem(item) || isM34Item(item) || isR34Item(item) || isEn2Item(item) || isMoreItem(item) || isLitItem(item);
 }
 
@@ -114,6 +119,7 @@ export function activityLabel(item: string): string {
   if (isCls2Item(item)) return cls2Label(item);
   if (isM4Item(item)) return m4Label(item);
   if (isM5Item(item)) return m5Label(item);
+  if (isRebusItem(item)) return rebusLabel(item);
   if (isPhonologyItem(item)) return phonologyLabel(item);
   if (isSortingItem(item)) return sortingLabel(item);
   if (isReadingItem(item)) return readingLabel(item);
@@ -511,6 +517,12 @@ export function buildActivityPages(config: WorksheetConfig, tier: Tier, allowed:
     const m5 = buildM5Page(config, item, tier);
     if (m5) {
       pages.push(m5);
+      continue;
+    }
+    // ── lot 6: „Rebusuri”: picture crosswords, crosswords with clues, the hidden word (rebus-pages.ts)
+    const rebus = buildRebusPage(config, item, tier);
+    if (rebus) {
+      pages.push(rebus);
       continue;
     }
     // „Sunete și silabe” (phonology-pages.ts)

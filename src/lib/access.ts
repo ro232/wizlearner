@@ -23,6 +23,7 @@ import { isCls1bItem, isFreeCls1bItem } from '@/lib/worksheet/cls1b-sets';
 import { isCls2Item, isFreeCls2Item } from '@/lib/worksheet/cls2-sets';
 import { isFreeM4Item, isM4Item } from '@/lib/worksheet/mate4-sets';
 import { isFreeM5Item, isM5Item } from '@/lib/worksheet/mate5-sets';
+import { isFreeRebusItem, isRebusItem } from '@/lib/worksheet/rebus-sets';
 import { isFreeLitItem, isLitItem } from '@/lib/worksheet/lit-sets';
 
 /**
@@ -83,6 +84,8 @@ export function isItemAllowed(item: string, category: ContentCategory, tier: Tie
       if (isM4Item(item)) return isFreeM4Item(item);
       // the fifth lot of MEM sheets of clasa I–II (mate5-sets.ts): the first set of each class of each kind
       if (isM5Item(item)) return isFreeM5Item(item);
+      // ── lot 6, „Rebusuri” (rebus-sets.ts): the first set of each class of each kind
+      if (isRebusItem(item)) return isFreeRebusItem(item);
       // „Calculează și colorează” of clasa I (fun-pages.ts colsum:7–8): the first set of the class
       if (item === 'colsum:7') return true;
       if (kind === 'find') return isItemAllowed(arg, 'letters', tier);

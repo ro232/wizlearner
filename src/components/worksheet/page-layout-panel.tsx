@@ -31,6 +31,8 @@ import { isM4Item } from '@/lib/worksheet/mate4-sets';
 import { m4Instruction } from '@/lib/worksheet/mate4-pages';
 import { isM5Item } from '@/lib/worksheet/mate5-sets';
 import { m5Instruction } from '@/lib/worksheet/mate5-pages';
+import { isRebusItem } from '@/lib/worksheet/rebus-sets';
+import { rebusInstruction } from '@/lib/worksheet/rebus-pages';
 
 /**
  * „Aranjarea paginii” (worksheet/compose.ts), in the generator under the chosen exercises: the teacher's instruction,
@@ -77,6 +79,7 @@ function ownInstruction(config: WorksheetConfig) {
     if (config.category === 'games' && isCls2Item(item)) return cls2Instruction(item);
     if (config.category === 'games' && isM4Item(item)) return m4Instruction(item);
     if (config.category === 'games' && isM5Item(item)) return m5Instruction(item);
+    if (config.category === 'games' && isRebusItem(item)) return rebusInstruction(item);
     return undefined;
   };
 }

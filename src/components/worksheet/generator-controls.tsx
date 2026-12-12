@@ -38,6 +38,8 @@ import { TaughtChoice } from './taught-choice';
 import { CLS2_GROUPS, cls2Items, cls2ShortLabel } from '@/lib/worksheet/cls2-pages';
 import { m4Items, m4ShortLabel } from '@/lib/worksheet/mate4-pages';
 import { M5_GROUPS, m5Items, m5ShortLabel } from '@/lib/worksheet/mate5-pages';
+// ── lot 6, „Rebusuri” (rebus-pages.ts)
+import { REBUS_GROUPS, rebusItems, rebusShortLabel } from '@/lib/worksheet/rebus-pages';
 import { ProblemNamesField } from './problem-names-field';
 import { LIT_GROUP_TITLES, litItems, litShortLabel } from '@/lib/worksheet/lit-pages';
 import { LiteracyFields } from './literacy-fields';
@@ -269,7 +271,9 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
           // ── lot 5, clasa I, Comunicare (cls1b-pages.ts)
           ...cls1bItems(),
           // ── lot 5, clasa a II-a (cls2-pages.ts)
-          ...cls2Items()];
+          ...cls2Items(),
+          // ── lot 6, „Rebusuri” (rebus-pages.ts)
+          ...rebusItems()];
       default:
         return [];
     }
@@ -549,6 +553,8 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
               { sec: 'ortografie', title: 'Despărțirea în silabe la capăt de rând', text: 'Despărțirea corectă de încercuit, toate felurile de despărțire, cuvântul scris la capăt de rând (clasa a II-a).', items: allItems.filter((i) => i.startsWith('desp:')), cols: 'grid-cols-1', show: ortShortLabel, tall: true },
               { sec: 'citire', title: 'Citire și scriere: careul de litere', text: 'Cuvinte ascunse în careu, cu imaginea lor alături: 6 × 6 pe orizontală și verticală (CP, clasa I); 8 × 8 și pe diagonală (clasa a II-a).', items: allItems.filter((i) => i.startsWith('careu:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel, tall: true },
               { sec: 'citire', title: 'Careul de litere: litera săptămânii', text: 'Cuvinte cu litera aleasă (întâi cele care încep cu ea); careul după clasa aleasă sus.', items: allItems.filter((i) => i.startsWith('careul:')), cols: 'grid-cols-6 sm:grid-cols-8', show: fise2ShortLabel, fold: true },
+              // ── lot 6: „Rebusuri” (rebus-pages.ts): with pictures, with clues, the hidden word
+              ...REBUS_GROUPS.map(({ sec, title, text, kind }) => ({ sec, title, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: rebusShortLabel, tall: true })),
               { sec: 'distractive', title: 'Sudoku pentru copii', text: 'Patru sudoku pe pagină, fiecare cu o singură rezolvare: 3 × 3 cu imagini (grădiniță, CP), 4 × 4 cu imagini (CP), cu numere (clasa I), 6 × 6 (clasa a II-a); rezolvările, pe pagina de răspunsuri.', items: allItems.filter((i) => i.startsWith('sudoku:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel },
               // „Test de antrenament EN II” (en2-pages.ts): the three tests of clasa a II-a, each with its barem
               { sec: 'en2', title: 'Evaluarea Națională, clasa a II-a', text: 'Teste de antrenament ca la Evaluarea Națională: scris, citit, matematică și explorarea mediului, cu barem și calificative. Altă variantă la fiecare apăsare (planul complet). Fiecare test are mai multe pagini.', items: allItems.filter((i) => i.startsWith('en2:')), cols: 'grid-cols-3', show: en2ShortLabel, many: true },

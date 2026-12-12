@@ -30,6 +30,8 @@ import { cls1bKeySection } from './cls1b-pages';
 import { cls2KeySection } from './cls2-pages';
 import { m4KeySection } from './mate4-pages';
 import { m5KeySection } from './mate5-pages';
+// ── lot 6, „Rebusuri” (rebus-pages.ts)
+import { rebusKeyExtras, rebusKeySection } from './rebus-pages';
 import { litKeySection } from './lit-pages';
 import { variantOf, withVariant } from './variant';
 import { mulSignOf, withMulSign } from './mul-sign';
@@ -88,6 +90,9 @@ function keySection(config: WorksheetConfig, item: string): KeySection | null {
   // the fifth lot of MEM sheets of clasa I–II (mate5-pages.ts)
   const m5 = m5KeySection(item);
   if (m5) return m5;
+  // ── lot 6: „Rebusuri” (rebus-pages.ts)
+  const rebus = rebusKeySection(item);
+  if (rebus) return rebus;
   const [kind, arg = ''] = item.split(':');
   const n = Number(arg);
   switch (kind) {
@@ -168,5 +173,7 @@ export function gameAnswerPages(config: WorksheetConfig, tier: Tier) {
   extras.push(...withVariant(variantOf(config), () => fise2KeyExtras(config, drawn)));
   // … and the picture patterns solved (siruri-pages.ts)
   extras.push(...withVariant(variantOf(config), () => sirKeyExtras(drawn)));
+  // … and the crosswords filled in (rebus-pages.ts)
+  extras.push(...withVariant(variantOf(config), () => rebusKeyExtras(drawn)));
   return sections.length ? answerKeyPages(config, sections, extras) : [];
 }
