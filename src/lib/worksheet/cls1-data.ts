@@ -107,9 +107,11 @@ const PAIR_PICTURED: Record<string, string> = { ou: '🥚', pană: '🪶', musc�
 /**
  * Pictured words of the letter test left out here, where the child names the picture to find a sound or to write it: the
  * window is „fereastră” as often as „geam”, the boot „cizmă” or „bocanc” as often as „gheată”, the bell „clopoțel” as
- * often as „clopot”. (The window stays for the look-alike words, where „geam” is printed next to „gem”.)
+ * often as „clopot”. (The window stays for the look-alike words, where „geam” is printed next to „gem”.) The picture of
+ * „veveriță” is a chipmunk (striped, a squirrel of America) and that of „oaie” a ram with curled horns („berbec”): not the
+ * animal a child is taught here.
  */
-const NOT_NAMED_HERE = new Set(['geam', 'gheată', 'clopot']);
+const NOT_NAMED_HERE = new Set(['geam', 'gheată', 'clopot', 'veveriță', 'oaie']);
 
 /** Every word with a picture the child names alone, with its picture. */
 export const PICTURED: ReadonlyMap<string, string> = (() => {
@@ -529,13 +531,13 @@ function defOf(kind: Cls1Kind, arg: string): Def {
     case 'locsun':
       return {
         title: `Locul sunetului „${l}” în cuvânt`, instruction: `Unde auzi sunetul „${l}”: la început, la mijloc sau la sfârșit?`,
-        help: 'Spune rar numele imaginii. Prima căsuță: începutul cuvântului; a doua: mijlocul; a treia: sfârșitul.',
+        help: 'Spune rar numele imaginii. Căsuțele: începutul, mijlocul, sfârșitul cuvântului.',
         note: 'Pentru adult: rostiți rar cuvântul, sunet cu sunet; copilul arată căsuța, apoi o colorează.',
       };
     case 'litcuv':
       return {
         title: `Găsește litera „${l}” în cuvinte`, instruction: `Caută litera „${l}” în cuvinte și în nume.`,
-        help: `Litera mare „${upper(arg)}” se scrie la începutul numelor și în cuvintele scrise cu majuscule; litera mică „${l}”, în rest.`,
+        help: `Litera mare „${upper(arg)}”: la începutul numelor și în cuvintele scrise cu majuscule.`,
         note: 'Pentru adult: citiți împreună cuvintele după ce copilul a încercuit litera.',
       };
     case 'silab':

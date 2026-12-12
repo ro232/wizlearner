@@ -132,7 +132,7 @@ export const PLANT_FACTS: [string, boolean][] = [
 /** True and false sentences about day and night, the Sun and the Earth. */
 export const DAY_FACTS: [string, boolean][] = [
   ['Soarele ne dă lumină și căldură.', true], ['Pământul se învârte, de aceea avem zi și noapte.', true], ['Ziua, Soarele luminează partea de Pământ unde locuim.', true],
-  ['Noaptea vedem pe cer luna și stelele.', true], ['Dimineața Soarele răsare, iar seara apune.', true], ['Plantele au nevoie de lumina Soarelui.', true],
+  ['Noaptea vedem pe cer Luna și stelele.', true], ['Dimineața Soarele răsare, iar seara apune.', true], ['Plantele au nevoie de lumina Soarelui.', true],
   ['Vara, ziua este mai lungă decât noaptea.', true],
   ['Noaptea, Soarele se stinge.', false], ['Soarele răsare seara.', false], ['Iarna, ziua este mai lungă decât noaptea.', false], ['Pământul stă mereu pe loc.', false],
   ['Ziua vedem stelele mai bine decât noaptea.', false], ['Luna este mai mare decât Pământul.', false],
@@ -142,7 +142,7 @@ export const DAY_PARTS: [string, string[]][] = [
   ['🌅', ['Dimineața Soarele răsare.', 'Dimineața mă trezesc și mă spăl pe față.', 'Dimineața plec la școală.']],
   ['☀️', ['La prânz Soarele este sus pe cer.', 'La prânz mănânc masa de prânz.', 'La prânz umbrele sunt cele mai scurte.']],
   ['🌇', ['Seara Soarele apune.', 'Seara mă spăl pe dinți.', 'Seara citim o poveste înainte de culcare.']],
-  ['🌙', ['Noaptea pe cer se văd luna și stelele.', 'Noaptea dorm în patul meu.', 'Noaptea bufnița iese la vânătoare.']],
+  ['🌙', ['Noaptea pe cer se văd Luna și stelele.', 'Noaptea dorm în patul meu.', 'Noaptea bufnița iese la vânătoare.']],
 ];
 
 const AF: [string, string] = ['A', 'F'];
@@ -348,7 +348,7 @@ export function layTask(task: Cls1Task, w: number): Laid {
         const bx = x + (cw - 3 * bw - 4) / 2;
         for (let k = 0; k < 3; k++) {
           box(ops, bx + k * (bw + 2), y + 28, bw, 8);
-          ops.push({ t: 'text', x: bx + k * (bw + 2) + bw / 2, y: y + 40.5, text: POS_NAMES[k], size: 2.5, fill: MUTED, align: 'center' });
+          ops.push({ t: 'text', x: bx + k * (bw + 2) + bw / 2, y: y + 40.5, text: POS_NAMES[k], size: 3, fill: MUTED, align: 'center' });
         }
       }));
     case 'gapsyl': {

@@ -497,7 +497,7 @@ function compun(n: number, variant: number, r: Rand): Cls1bTask[] {
   const th = nth(THEMES, `compun:${n}`, variant);
   if (n === 1) {
     return [
-      { t: 'picbank', heading: 'Privește imaginile. Scrie trei propoziții. Folosește cuvintele din chenar.', pics: [...th.pics], bank: shuffle(th.bank, r), rows: 3, example: th.story.slice(1).join(' ') },
+      { t: 'picbank', heading: 'Privește imaginile. Scrie trei propoziții. Folosește cuvintele din chenar.', pics: [...th.pics], bank: shuffle(th.bank, r), rows: 3, example: th.story.join(' ') },
       { t: 'qa', heading: 'Continuă propozițiile.', items: th.starts.map((s) => ({ q: `${s} …`, rows: 1, example: 'răspuns liber' })) },
     ];
   }
