@@ -9,10 +9,11 @@ const noSubscribe = () => () => {};
  * `build()` for what a page shows (a preview, a page count), with every picture it draws (hints/icons.ts): the
  * pictures it lacks are fetched and it is built again. `value` is the last build that had all its pictures, so
  * while the pictures of new settings arrive the previous sheet stays on screen (`loading`); undefined before the
- * first one. Nothing is built on the server or while the page hydrates (the server has no pictures to wait for
- * and both must render the same), only once the page runs in the browser.
+ * first one; `draft` is the build of the current settings even before its pictures are here. Nothing is built on
+ * the server or while the page hydrates (the server has no pictures to wait for and both must render the same),
+ * only once the page runs in the browser.
  */
-export function useWithIcons<T>(build: () => T, deps: DependencyList): { value: T | undefined; loading: boolean } {
+export function useWithIcons<T>(build: () => T, deps: DependencyList): { value: T | undefined; loading: boolean; draft: T | undefined } {
   const browser = useSyncExternalStore(noSubscribe, () => true, () => false);
   const [round, setRound] = useState(0);
   // built again when one of the caller's dependencies (they stand for `build`) or the pictures here change
@@ -41,5 +42,7 @@ export function useWithIcons<T>(build: () => T, deps: DependencyList): { value: 
   }, [missing]);
   const last = useRef<{ value: T } | null>(null);
   if (result && !missing) last.current = { value: result.value };
-  return { value: last.current?.value, loading: !result || !!missing };
+  // `draft`: the build of the settings as they are now, its missing pictures blank (for what does not depend on
+  // them, a page count), without building again while they are fetched
+  return { value: last.current?.value, loading: !result || !!missing, draft: result?.value };
 }

@@ -121,16 +121,18 @@ export default function GeneratorPage() {
 
   // The sheet, built once with its pictures (fetched first when they are not here yet: hints/icons.ts) for the
   // preview, the editor, the page count and whether it has pictures („Imaginile” is shown only then). While the
-  // pictures of new settings arrive, the preview keeps the previous sheet and the count is asked apart from them.
+  // pictures of new settings arrive, the preview keeps the previous sheet and the count comes from the draft build.
   const built = useWithIcons(() => {
     const before = picturesDrawn();
     return { ...buildWorksheetSheet(config, tier), pictures: picturesDrawn() > before };
   }, [config, tier]);
   const shown = built.loading ? null : built.value ?? null;
   const empty = useMemo(() => !hasContent(config, tier), [config, tier]);
+  // the count needs no picture: from this build even while its pictures come (built anew only during hydration)
+  const draft = built.draft;
   const { pages, pictures } = useMemo(
-    () => (shown ? { pages: shown.pages.length, pictures: shown.pictures } : worksheetSummary(config, tier)),
-    [shown, config, tier],
+    () => (draft ? { pages: draft.pages.length, pictures: draft.pictures } : worksheetSummary(config, tier)),
+    [draft, config, tier],
   );
 
   // a shared PDF is always the sheet as it is now (with the edits on it, when there are some)
