@@ -240,7 +240,8 @@ describe('main menu', () => {
     expect(library).toContain('`${SEASON_ROOT}/${season.id}`');
     // no page of the site is left without a way to it: the menu, the footer, the library's last line (the dashboards open from the home page)
     const reachable = new Set<string>([...navHrefs(), ...FOOTER_LINKS, ...LIBRARY_MORE]);
-    const elsewhere = ['/panou/cadru', '/panou/parinte', '/advent'];
+    // /din-poza is in the menu only while it is switched on (NEXT_PUBLIC_DIN_POZA), off in these tests
+    const elsewhere = ['/panou/cadru', '/panou/parinte', '/advent', '/din-poza'];
     for (const href of Object.keys(PAGE_NAMES)) if (!elsewhere.includes(href)) expect(reachable.has(href), href).toBe(true);
     // each of them shows the way back on its first screen, with its own filter on
     const back: [string, string][] = [
