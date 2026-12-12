@@ -8,6 +8,8 @@ import { WorksheetPreview } from '@/components/worksheet/worksheet-preview';
 import { MIX_ITEM, mixParam } from '@/lib/worksheet/mix-sets';
 import { chosenTopics, mixMaxOf, oneRange, rowsOf, type MixRow } from '@/lib/worksheet/mix-edit';
 import { MixTopicsEditor } from './mix-topics-editor';
+import { PageDecorChoice } from '@/components/worksheet/page-decor-choice';
+import { useWorksheetStore } from '@/stores/worksheet-store';
 import { TestFormatFields, type StoryMode } from './test-format';
 import { testTextParam, type TestText } from '@/lib/worksheet/test-text';
 import { SheetRowItem } from '@/components/search/sheet-list';
@@ -68,12 +70,14 @@ function MixFromPhoto({ result }: { result: PhotoResult }) {
   const [photoText, setPhotoText] = useState<TestText | null>(result.testText ?? null);
   const [story, setStory] = useState<StoryMode>(result.testText ? 'photo' : result.format === 'test' && !result.story ? 'none' : 'pool');
   const max = mixMaxOf(format);
+  // the decorative border chosen here or in the generator (kept in the store, so the generator's download has it too)
+  const pageDecor = useWorksheetStore((s) => s.config.pageDecor);
   const topics = chosenTopics(rows, max);
   const test = format === 'test' ? { story, text: photoText } : undefined;
   const config = useMemo<WorksheetConfig>(() => ({
-    ...DEFAULT_CONFIG, category: 'games', selectedItems: [MIX_ITEM], curriculumLevel: level, mixTopics: chosenTopics(rows, max),
+    ...DEFAULT_CONFIG, category: 'games', selectedItems: [MIX_ITEM], curriculumLevel: level, mixTopics: chosenTopics(rows, max), ...(pageDecor ? { pageDecor } : {}),
     ...(format === 'test' ? { mixFormat: 'test' as const, ...(story === 'none' ? { mixStory: false as const } : {}), ...(story === 'photo' && photoText ? { testText: photoText } : {}) } : {}),
-  }), [level, rows, format, story, photoText, max]);
+  }), [level, rows, format, story, photoText, max, pageDecor]);
   if (!rows.length) return null;
   return (
     <section className="mt-6 rounded-2xl border border-line bg-paper/60 p-4 sm:p-5" aria-labelledby="mix-title" data-mix-from-photo>
@@ -91,6 +95,7 @@ function MixFromPhoto({ result }: { result: PhotoResult }) {
             </select>
           </label>
           <MixTopicsEditor rows={rows} onRows={setRows} level={level} max={max} />
+          <PageDecorChoice />
         </div>
         <div className="mx-auto w-full max-w-[260px]" data-mix-preview>
           {topics.length ? <WorksheetPreview config={config} width={260} /> : <p className="rounded-xl bg-white px-3 py-6 text-center text-sm text-slate-600">Bifează cel puțin o temă.</p>}

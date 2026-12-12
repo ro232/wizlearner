@@ -69,6 +69,7 @@ import { packItemTitle } from '@/lib/pack/title';
 import { fise } from '@/components/worksheet/plural';
 import { MIX_TEST_MAX, isMixItem, parseMixParam } from '@/lib/worksheet/mix-sets';
 import { parseTestTextParam } from '@/lib/worksheet/test-text';
+import { PageDecorChoice } from '@/components/worksheet/page-decor-choice';
 
 /**
  * The sheet a first visit starts with, instead of an empty page: four free letters, at the first
@@ -262,8 +263,9 @@ export default function GeneratorPage() {
         return;
       }
       const apply = () => {
-        const { childName } = useWorksheetStore.getState().config;
-        useWorksheetStore.setState({ nameSlot: null, config: sanitizeConfig({ ...opened, childName }) });
+        // the child's name and the border („Chenar decorativ”) the teacher chose stay with the sheet opened
+        const { childName, pageDecor } = useWorksheetStore.getState().config;
+        useWorksheetStore.setState({ nameSlot: null, config: sanitizeConfig({ ...opened, childName, ...(pageDecor ? { pageDecor } : {}) }) });
         setCame('yes');
         if (params.get('descarca') === '1') setAutoDownload(true);
         window.history.replaceState(null, '', '/generator');
@@ -630,6 +632,8 @@ export default function GeneratorPage() {
         {hint}
         {empty && <EmptyReason config={config} />}
       </div>
+      {/* „Chenar decorativ” (page-decor.ts): chosen right before the download, the same on every pupil's page */}
+      {!empty && <PageDecorChoice />}
       <div className="flex flex-col gap-2">
         <div className="order-2 flex gap-2 lg:order-1">
           {primary('hidden flex-1 lg:inline-flex')}

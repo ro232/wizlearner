@@ -161,6 +161,11 @@ export interface WorksheetConfig {
    * (it also saves ink); unset or 'color', the colour pictures (the sheets as they always were).
    */
   pictureStyle?: 'color' | 'outline';
+  /**
+   * „Chenar decorativ” (worksheet/page-decor.ts): small pictures of a season, of animals or of school around the edge of every
+   * pupil's page (not the answers page). Unset („Fără”): every sheet exactly as it always was.
+   */
+  pageDecor?: 'iarna' | 'toamna' | 'primavara' | 'vara' | 'animale' | 'scoala';
   /** Clock sheets: ore fixe, also half hours (unset), also quarters, every 5 minutes. */
   mathClock?: 'hour' | 'half' | 'quarter' | 'five';
   /** Print the curriculum competence of the sheet for this class (grădiniță, CP, I, II); unset = no label. */

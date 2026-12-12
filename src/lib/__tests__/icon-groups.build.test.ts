@@ -10,6 +10,8 @@ import { entryConfig } from '@/lib/catalog/entry-config';
 import { buildWorksheetPages } from '@/lib/worksheet/layout';
 import { SEO_SHEETS } from '@/lib/seo/catalog';
 import { PRINTABLE_SAMPLES } from './printables-samples';
+import { DEFAULT_CONFIG } from '@/types';
+import { PAGE_DECOR_IDS } from '@/lib/worksheet/page-decor-ids';
 
 /**
  * Writes src/lib/hints/icon-groups.json: the download groups the browser fetches the pictures in (hints/icons.ts,
@@ -46,6 +48,8 @@ it.skipIf(!process.env.ICON_GROUPS_WRITE)('write icon-groups.json from the pictu
       for (const variant of i === 0 ? [1, 2, 3] : [1]) note(() => buildWorksheetPages(variant === 1 ? config : { ...config, variantSeed: variant, mathSeed: variant }, 'full'));
     });
   for (const s of SEO_SHEETS) note(() => buildWorksheetPages(s.config, 'full'));
+  // „Chenar decorativ” (page-decor.ts): the pictures of each border, fetched together when a border is chosen
+  for (const d of PAGE_DECOR_IDS) note(() => buildWorksheetPages({ ...DEFAULT_CONFIG, category: 'shapes', selectedItems: ['circle'], pageDecor: d }, 'full'));
   for (const build of Object.values(PRINTABLE_SAMPLES)) note(build);
   registerAllIcons();
 

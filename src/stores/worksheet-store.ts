@@ -10,6 +10,7 @@ import {
   LESSON_DEFAULT_COUNTS, LESSON_DEFAULT_COUNTS_CURSIVE, LESSON_MAX_WORDS, clampLessonCount, cleanLessonSentence, cleanLessonWord,
   hasLessonLetter, type LessonSection,
 } from '@/lib/worksheet/lesson';
+import { isPageDecor, type PageDecor } from '@/lib/worksheet/page-decor-ids';
 
 /**
  * What the generator starts from (a first visit, „De la zero”): the default sheet. Like every ready-made sheet it has
@@ -46,6 +47,8 @@ interface WorksheetState {
   setMulCross: (cross: boolean) => void;
   /** „Imaginile”: the outline to colour in (the field set) or the colour pictures (the field removed, the sheet as it always was). */
   setPictureStyle: (style: 'color' | 'outline') => void;
+  /** „Chenar decorativ” (page-decor.ts): a border, or null for none (the field unset). */
+  setPageDecor: (decor: PageDecor | null) => void;
   newMathSet: () => void;
   /** „Altă variantă”: the next variant of the games on the sheet (worksheet/variant.ts); `first` goes back to the first one. */
   newVariant: (first?: boolean) => void;
@@ -218,6 +221,12 @@ export const useWorksheetStore = create<WorksheetState>()(persist((set) => ({
     const config = { ...state.config };
     if (style === 'outline') config.pictureStyle = 'outline';
     else delete config.pictureStyle;
+    return { config };
+  }),
+  setPageDecor: (decor) => set((state) => {
+    const config = { ...state.config };
+    if (isPageDecor(decor)) config.pageDecor = decor;
+    else delete config.pageDecor;
     return { config };
   }),
   newMathSet: () => set((state) => ({ config: { ...state.config, mathSeed: (state.config.mathSeed ?? 1) + 1 } })),
