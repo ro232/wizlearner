@@ -28,6 +28,7 @@ import { composeOf, dividerOp, freeAreaOps, instructionLayout, instructionHeight
 import { composedGamePages, gameAnswerItems, gamesLayoutProblem } from './compose-games';
 import { mathLayoutProblem } from './math';
 import type { SheetPage } from './answer-key';
+import { pageDecorOf, withPageDecor } from './page-decor';
 import { textWidthMm } from '@/lib/book/text';
 import { buildSquareRow, digitSquaresOf, squareCapacity, squareGrid, squareRowTops } from './digit-squares';
 import { drawVariantRow, drawVariantSquareRow, lessonSyllableTurn, lessonWordOffset, varyTracePages, type VariantRow } from './trace-variants';
@@ -400,8 +401,12 @@ export function buildWorksheetPages(config: WorksheetConfig, tier: Tier): PageOp
  */
 export function buildWorksheetSheet(config: WorksheetConfig, tier: Tier): { pages: PageOps[]; answerKey: boolean[] } {
   const built = buildPagesWithoutCompetence(config, tier);
-  const pages = pictureStyleOf(config) === 'outline' ? withPictureCredit(built) : built;
-  return { pages: withCompetence(config, pages), answerKey: pages.map((p) => !!p.answerKey) };
+  // „Chenar decorativ” (page-decor.ts): on an outline sheet its pictures are outlines too, so every pupil's page has the credit
+  const decor = !!pageDecorOf(config);
+  const pages = pictureStyleOf(config) === 'outline' ? withPictureCredit(built, decor) : built;
+  const answerKey = pages.map((p) => !!p.answerKey);
+  const finished = withCompetence(config, pages);
+  return { pages: decor ? withPageDecor(config, finished, answerKey) : finished, answerKey };
 }
 
 function withCompetence(config: WorksheetConfig, pages: SheetPage[]): PageOps[] {
@@ -438,9 +443,9 @@ function buildPagesWithoutCompetence(config: WorksheetConfig, tier: Tier): Sheet
  * (CC-BY 4.0 asks that changes be indicated). Under the footer line (competence, page number), small and grey;
  * the colour sheets are not touched.
  */
-function withPictureCredit(pages: SheetPage[]): SheetPage[] {
+function withPictureCredit(pages: SheetPage[], decor = false): SheetPage[] {
   return pages.map((page) => {
-    if (!hasOutlinePicture(page.ops)) return page;
+    if (!(decor && !page.answerKey) && !hasOutlinePicture(page.ops)) return page;
     const room = page.width - 24;
     const size = Math.min(2, (2 * room) / Math.max(1, textWidthMm(ICON_CREDIT_OUTLINE, 2) * 1.04));
     return { ...page, ops: [...page.ops, { t: 'text', x: page.width / 2, y: page.height - 5.5, text: ICON_CREDIT_OUTLINE, size, fill: '#94a3b8', align: 'center' } as DrawOp] };

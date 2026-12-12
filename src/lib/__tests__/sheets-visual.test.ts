@@ -267,6 +267,16 @@ contur('culori-semne-regularitati', { category: 'games', selectedItems: ['regula
 contur('matematica-10', { category: 'math', selectedItems: ['addpic', 'groups', 'problems', 'money'], mathRange: 10, mathAnswers: true, curriculumLevel: 'CP' });
 contur('explorare-arte', { category: 'games', selectedItems: ['plant:1', 'season:1', 'senses:1', 'feel:1', 'hyg:1'], curriculumLevel: 'presc', mathAnswers: true });
 contur('evaluare', { category: 'games', selectedItems: ['count:10', 'sound:A', 'first:1', 'syl:1', 'sort:1', 'odd:1'], curriculumLevel: 'CP', evaluation: true });
+// „Chenar decorativ” (page-decor.ts): every border on a reading sheet with pictures (its answers page stays plain), and a
+// math sheet, a tracing sheet, a test, an outline sheet and a landscape notebook page with one border each
+const CHENAR_CITIRE: Partial<WorksheetConfig> = { category: 'games', selectedItems: ['read:match:4', 'read:gap:3', 'read:draw:4'], curriculumLevel: 'I', mathAnswers: true };
+for (const d of ['iarna', 'toamna', 'primavara', 'vara', 'animale', 'scoala'] as const) sheet(`chenar-${d}-citire`, { ...CHENAR_CITIRE, pageDecor: d });
+sheet('chenar-iarna-matematica', { category: 'math', selectedItems: ['add', 'sub', 'cmp', 'missing'], mathRange: 20, mathAnswers: true, curriculumLevel: 'I', pageDecor: 'iarna' });
+sheet('chenar-scoala-scris', { letterMode: 'paired', selectedItems: ['Aa', 'Șș', 'Mm'], customWords: ['toamna'], pageDecor: 'scoala' });
+sheet('chenar-animale-test', { selectedItems: ['M'], curriculumLevel: 'CP', childName: 'Ana', lesson: test, pageDecor: 'animale' });
+sheet('chenar-toamna-evaluare', { category: 'games', selectedItems: ['count:10', 'sound:A', 'first:1', 'syl:1', 'sort:1', 'odd:1'], curriculumLevel: 'CP', evaluation: true, pageDecor: 'toamna' });
+sheet('chenar-primavara-contur', { category: 'games', selectedItems: ['count:10', 'sort:1', 'odd:4', 'pos:1'], curriculumLevel: 'presc', mathAnswers: true, pictureStyle: 'outline', pageDecor: 'primavara' });
+sheet('chenar-vara-dictando-orizontal', { letterMode: 'paired', selectedItems: ['Aa'], orientation: 'landscape', backgroundPattern: 'dictando', pageDecor: 'vara' });
 SAMPLES['grupa'] = () => buildGroupPages({ names: ['Ana', 'Ștefan'], themeId: THEMES[0].id, letters: ['M'], letterMode: 'uppercase', difficulty: 'beginner', withFindPages: true }).pages;
 SAMPLES['caiet-nume'] = () => buildNameBookPages('Ioana', 'print');
 // the name sheet of /nume and of the home page's demo: the name once in the header („Nume: Maria”), then traced

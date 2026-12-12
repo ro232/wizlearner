@@ -4,6 +4,7 @@ import { FREE_LIMITS } from '@/lib/constants';
 import { buildWorksheetSheet, hasContent } from '@/lib/worksheet/layout';
 import { cleanVariant, VARIANT_DEFAULT } from '@/lib/worksheet/variant';
 import { apartFromPictures, withIcons } from '@/lib/hints/icons';
+import { clearDecorUnder } from '@/lib/worksheet/page-decor';
 
 /**
  * „Variante pentru clasă”: one PDF with N variants of the same sheet, one for each pupil (or one per bench), the pages
@@ -142,7 +143,9 @@ const LABEL_FILL = '#94a3b8';
 /** The page with „Varianta k” small and grey in its top right corner (above the header, inside the printable area). */
 export function labelPage(page: PageOps, label: string): PageOps {
   const op: DrawOp = { t: 'text', x: page.width - 12, y: 8, text: label, size: VARIANT_LABEL_SIZE, fill: LABEL_FILL, align: 'right' };
-  return { ...page, ops: [...page.ops, op] };
+  // „Chenar decorativ”: the pictures of the border under the label make room for it
+  const clear = clearDecorUnder(page, [op]);
+  return { ...clear, ops: [...clear.ops, op] };
 }
 
 /**

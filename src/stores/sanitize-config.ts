@@ -25,6 +25,7 @@ import { cleanTestText } from '@/lib/worksheet/test-text';
 import { isLitItem } from '@/lib/worksheet/lit-sets';
 import { sanitizeLiteracy } from '@/lib/worksheet/lit-cloze';
 import { cleanTaughtUpTo } from '@/lib/worksheet/taught';
+import { isPageDecor } from '@/lib/worksheet/page-decor-ids';
 
 /**
  * A sheet configuration that comes from outside the running page — the browser's storage,
@@ -255,6 +256,8 @@ export function sanitizeConfig(raw: unknown): WorksheetConfig {
   if (r.mulSign === 'x') config.mulSign = 'x';
   // „Imaginile”: only the outline is written (unset: the colour pictures, as every sheet always had)
   if (r.pictureStyle === 'outline') config.pictureStyle = 'outline';
+  // „Chenar decorativ”: a known border only (unset: no border, as every sheet always had)
+  if (isPageDecor(r.pageDecor)) config.pageDecor = r.pageDecor;
   if (r.mathClock === 'hour' || r.mathClock === 'half' || r.mathClock === 'quarter' || r.mathClock === 'five') config.mathClock = r.mathClock;
   if (r.curriculumLevel === 'presc' || r.curriculumLevel === 'CP' || r.curriculumLevel === 'I' || r.curriculumLevel === 'II' || r.curriculumLevel === 'III' || r.curriculumLevel === 'IV') config.curriculumLevel = r.curriculumLevel;
   if (wordPictures) config.wordPictures = wordPictures;

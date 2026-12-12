@@ -220,6 +220,106 @@ exports[`how every kind of sheet looks > casa-numerelor-pregatitoare 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > chenar-animale-citire 1`] = `
+[
+  "43bb21100ffa1e14",
+  "d6952094d1b6f736",
+  "13d14ad94617e321",
+  "06a7fdb394af450a",
+]
+`;
+
+exports[`how every kind of sheet looks > chenar-animale-test 1`] = `
+[
+  "6b237c2b009d5b14",
+]
+`;
+
+exports[`how every kind of sheet looks > chenar-iarna-citire 1`] = `
+[
+  "33f5e5529d2cda82",
+  "a19da731d24225fe",
+  "3c09f237a891c678",
+  "06a7fdb394af450a",
+]
+`;
+
+exports[`how every kind of sheet looks > chenar-iarna-matematica 1`] = `
+[
+  "6f6dd7f75bd05d9b",
+  "b94a01970076d486",
+  "b3a5b3e2180f1c37",
+  "841e2349cd7122cd",
+  "5354d0e397373fa6",
+]
+`;
+
+exports[`how every kind of sheet looks > chenar-primavara-citire 1`] = `
+[
+  "a5d725d43eee83bc",
+  "19e2bde048d24e05",
+  "e3cbec8285e50fbb",
+  "06a7fdb394af450a",
+]
+`;
+
+exports[`how every kind of sheet looks > chenar-primavara-contur 1`] = `
+[
+  "57ae4e92936a859b",
+  "0b9d9e4c001e1ff3",
+  "d5a897fc50af14e0",
+  "0a72b8812b8685c8",
+  "205a2d197907a16e",
+]
+`;
+
+exports[`how every kind of sheet looks > chenar-scoala-citire 1`] = `
+[
+  "f25b7973da273989",
+  "fb4c43528ccc8474",
+  "7a51d0bee9890d1d",
+  "06a7fdb394af450a",
+]
+`;
+
+exports[`how every kind of sheet looks > chenar-scoala-scris 1`] = `
+[
+  "1087c404ecc1a19d",
+]
+`;
+
+exports[`how every kind of sheet looks > chenar-toamna-citire 1`] = `
+[
+  "53921961d1eaab01",
+  "232e6433f536c7b4",
+  "29c8bfac9a774937",
+  "06a7fdb394af450a",
+]
+`;
+
+exports[`how every kind of sheet looks > chenar-toamna-evaluare 1`] = `
+[
+  "6ec91ad70a8293e2",
+  "7a3236212e0b660d",
+  "72e6a5e72360b687",
+]
+`;
+
+exports[`how every kind of sheet looks > chenar-vara-citire 1`] = `
+[
+  "7be1768bf8178a43",
+  "14853fbe3a114260",
+  "1c754c8c424903a1",
+  "06a7fdb394af450a",
+]
+`;
+
+exports[`how every kind of sheet looks > chenar-vara-dictando-orizontal 1`] = `
+[
+  "64234c0cd4333697",
+]
+`;
+
 exports[`how every kind of sheet looks > cifre 1`] = `
 [
   "f805548a94adeb98",
