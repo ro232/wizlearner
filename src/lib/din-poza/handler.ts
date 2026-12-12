@@ -123,7 +123,7 @@ interface ApiUsage {
 
 export async function handleDinPoza(request: Request, deps: PhotoDeps): Promise<Response> {
   const now = deps.now ?? Date.now;
-  if (deps.env.NEXT_PUBLIC_DIN_POZA !== '1') return fail('off');
+  if (deps.env.NEXT_PUBLIC_DIN_POZA !== '1' && deps.env.VERCEL_ENV !== 'preview') return fail('off');
 
   const allowed = [new URL(request.url).origin];
   if (deps.env.NEXT_PUBLIC_SITE_URL) {

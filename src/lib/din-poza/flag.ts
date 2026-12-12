@@ -7,7 +7,8 @@
 
 /** Written with the literal variable name, so Next inlines it in the browser and a test can change it. */
 export function dinPozaEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_DIN_POZA === '1';
+  // on with the flag, and on every Vercel preview (protected by Vercel login), never on production without the flag
+  return process.env.NEXT_PUBLIC_DIN_POZA === '1' || process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview';
 }
 
 export const DIN_POZA_PATH = '/din-poza';
