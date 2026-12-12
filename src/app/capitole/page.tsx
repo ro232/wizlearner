@@ -11,6 +11,7 @@ import { libraryHref } from '@/lib/catalog/browse';
 import { CLASS_SCOPE, SOON_LEVELS_NOTE } from '@/lib/features';
 import { pageMetadata } from '@/lib/seo/metadata';
 import { LibraryLink } from '@/components/search/library-link';
+import { chapterPages } from '@/lib/seo/sheet-pages';
 
 /**
  * „Toate capitolele”: every sheet of the library in its chapter, by subject, then by class (lib/catalog/chapters.ts), each
@@ -32,6 +33,8 @@ const CHAPTER_SHOWN = 6;
 
 export default function ChaptersPage() {
   const tree = chapterTree();
+  // each chapter of a class has its own page too (/capitole/<clasa>/<capitol>): the same ids as chapterTree
+  const pageOf = new Map(chapterPages().map((c) => [`${c.subject}-${c.level}-${chapterSlug(c.chapter)}`, c.path]));
   const sheets = tree.reduce((n, s) => n + s.count, 0);
   const chapters = new Set(tree.flatMap((s) => s.classes.flatMap((c) => c.chapters.map((ch) => `${s.id} ${ch.title}`)))).size;
   return (
@@ -83,6 +86,15 @@ export default function ChaptersPage() {
                             </span>
                           </summary>
                           <ul className="border-t border-line px-1.5 py-1.5">
+                            {pageOf.has(ch.id) && (
+                              <li>
+                                <Link href={pageOf.get(ch.id)!} prefetch={false} data-chapter-page
+                                  className="flex min-h-11 items-center gap-2 rounded-lg px-2 py-1.5 text-[14px] font-bold leading-snug text-brand hover:bg-paper hover:underline decoration-brand/40 underline-offset-2">
+                                  Pagina capitolului, cu toate fișele
+                                  <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden />
+                                </Link>
+                              </li>
+                            )}
                             {ch.sheets.slice(0, CHAPTER_SHOWN).map((sh) => (
                               <li key={sh.id}>
                                 <Link href={sh.href} prefetch={false} className="flex min-h-11 items-center gap-2 rounded-lg px-2 py-1.5 text-[14px] leading-snug text-ink hover:bg-paper hover:underline decoration-brand/40 underline-offset-2">

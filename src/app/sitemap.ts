@@ -9,6 +9,7 @@ import { EN2_PATH } from '@/lib/en2-page';
 import { GAMES, GAMES_ROOT, gamePath } from '@/lib/games/catalog';
 import { SEASONS, SEASON_ROOT } from '@/lib/catalog/seasons';
 import { CHAPTERS_PATH } from '@/lib/catalog/chapters';
+import { chapterPages, sheetPages } from '@/lib/seo/sheet-pages';
 
 /**
  * Not listed: „Caiet KDP” (/book, the owner's own tool, noindex) and the pages of clasa a III-a and
@@ -43,6 +44,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...HOW_TO_ITEMS.map((i) => page(howToPath(i.slug), 0.5)),
     page(LANDING_ROOT, 0.8, 'weekly'),
     page(CHAPTERS_PATH, 0.7, 'weekly'),
+    ...chapterPages().map((c) => page(c.path, 0.6)),
+    ...sheetPages().map((s) => page(s.path, 0.5)),
     ...LANDING_CLASSES.filter((c) => isLiveLevel(c.cls.level)).map((c) => page(c.path, 0.7)),
     ...LANDING_PAGES.filter((p) => isLiveLevel(p.cls.level)).map((p) => page(p.path, 0.6)),
     page('/confidentialitate', 0.2, 'yearly'),

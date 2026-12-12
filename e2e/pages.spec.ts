@@ -169,7 +169,8 @@ test('/capitole: the chapters by subject and class; a chapter opens on its sheet
   expect(n).toBeGreaterThanOrEqual(4);
   await chapter.locator('summary').click();
   // at most six sheets in place; a longer chapter ends with all its sheets in the library
-  const links = chapter.locator('details a:not([data-chapter-all])');
+  const links = chapter.locator('details a:not([data-chapter-all]):not([data-chapter-page])');
+  await expect(chapter.locator('[data-chapter-page]')).toHaveAttribute('href', '/capitole/clasa-1/masurari-lungime-masa-capacitate');
   await expect(links).toHaveCount(Math.min(n, 6));
   if (n > 6) await expect(chapter.locator('[data-chapter-all]')).toHaveAttribute('href', '/cauta?clasa=I&materie=matematica&capitol=masurari-lungime-masa-capacitate');
   await expect(links.first()).toHaveAttribute('href', /^\/generator\?(item|fisa)=.+&clasa=I$/);
