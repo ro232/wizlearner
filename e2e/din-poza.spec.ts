@@ -94,8 +94,8 @@ test('/generator step 1 has the small „Fă fișa dintr-o poză” link while t
   const link = page.locator('[data-din-poza-link]');
   await expect(link).toHaveText('Fă fișa dintr-o poză');
   await expect(link).toHaveAttribute('href', '/din-poza');
-  // not in the main menu
-  await expect(page.locator('header a[href="/din-poza"], nav a[href="/din-poza"]')).toHaveCount(0);
+  // and in the main menu while it is switched on
+  await expect(page.locator('header a[href="/din-poza"], nav a[href="/din-poza"]').first()).toBeAttached();
 });
 
 // the real example: a page of numbers up to 10 (șiruri, vecini, intervale, pare și impare pe axă, numere lipsă)
