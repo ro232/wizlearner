@@ -84,6 +84,8 @@ const SENTENCES: [string, string][] = [
   ['🐦', 'Pasărea cântă în copac.'], ['☀️', 'Soarele strălucește.'], ['🧸', 'Ursulețul stă pe pat.'], ['🐢', 'Țestoasa merge încet.'],
 ];
 export const wordCount = (s: string) => s.split(' ').filter(Boolean).length;
+/** The sentences, for the combined sheet (mix-pages.ts). */
+export const P6_SENTENCES: readonly (readonly [string, string])[] = SENTENCES;
 /** Pictures of something happening, for a sentence of the child's own. */
 const SCENES = ['🏖️', '🎄', '🛝', '🏫', '⛄', '🎂', '🚌', '🌧️', '🎈', '🐕', '🚜', '🍎'];
 

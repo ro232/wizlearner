@@ -230,6 +230,14 @@ for (const [name, level, items] of [
   sheet(name, { category: 'games', selectedItems: [...items], curriculumLevel: level, mathAnswers: true });
   for (const v of [2, 5]) sheet(`${name}-varianta-${v}`, { category: 'games', selectedItems: [...items], curriculumLevel: level, mathAnswers: true, variantSeed: v });
 }
+// „Fișă recapitulativă” (mix-pages.ts): the topics of „Fișă din poză” (numbers up to 10), up to 1000, Comunicare and the environment
+const recap = (name: string, level: WorksheetConfig['curriculumLevel'], mixTopics: WorksheetConfig['mixTopics']) =>
+  sheet(`recapitulare-${name}`, { category: 'games', selectedItems: ['mix:1'], curriculumLevel: level, mixTopics, mathAnswers: true });
+recap('din-poza-10', 'I', [{ t: 'sir', range: 10 }, { t: 'vecini', range: 10 }, { t: 'interval', range: 10 }, { t: 'pare', range: 10 }, { t: 'axa', range: 10 }, { t: 'lipsa', range: 10 }]);
+recap('pana-la-1000', 'II', [{ t: 'adunari', range: 1000 }, { t: 'scaderi', range: 1000 }, { t: 'zeciunitati', range: 1000 }, { t: 'compara', range: 1000 }, { t: 'ordoneaza', range: 1000 }, { t: 'probleme', range: 1000 }]);
+recap('comunicare-mediu', 'CP', [{ t: 'sunetinitial', letter: 'M' }, { t: 'silabe' }, { t: 'litera', letter: 'M' }, { t: 'propozitie' }, { t: 'anotimpuri' }, { t: 'plante' }]);
+recap('pana-la-100', 'I', [{ t: 'descompunere', range: 20 }, { t: 'zeciunitati', range: 100 }, { t: 'sir', range: 100 }, { t: 'axa', range: 100 }, { t: 'probleme', range: 100 }, { t: 'sunetfinal' }]);
+sheet('recapitulare-mediu-varianta-3', { category: 'games', selectedItems: ['mix:1'], curriculumLevel: 'I', mathAnswers: true, variantSeed: 3, mixTopics: [{ t: 'animale' }, { t: 'vietuitoare' }, { t: 'sunetinitial' }, { t: 'compara', range: 20 }, { t: 'probleme', range: 20 }] });
 // „Imaginile: Contur de colorat” (hints/picture-style.ts): every picture as an outline to colour in, the credit at the foot of
 // the pages; the road signs, the colours in English and the coloured beads stay in colour; the help of the sudoku, of
 // „Șiruri cu imagini” and the daisy of the differences say what fits an uncoloured picture

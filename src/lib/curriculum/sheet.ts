@@ -25,6 +25,7 @@ import { m4Items, m4SetLevel } from '@/lib/worksheet/mate4-sets';
 import { m5Items, m5KindOf, m5SetLevel } from '@/lib/worksheet/mate5-sets';
 import { rebusItems, rebusKindOf, rebusSetOf } from '@/lib/worksheet/rebus-sets';
 import { P6_CLR, p6Items, p6KindOf, p6SetLevel } from '@/lib/worksheet/p6-sets';
+import { isMixItem } from '@/lib/worksheet/mix-sets';
 
 /** The class picked in the generator. "presc" = grădiniță. */
 export type SchoolLevel = 'presc' | 'CP' | 'I' | 'II' | 'III' | 'IV';
@@ -1128,7 +1129,8 @@ function ruleKeys(config: WorksheetConfig): string[] {
   // the tables go by their operation: addition and subtraction, or multiplication and division
   if (config.category === 'math') return config.selectedItems.map((i) => (i === 'tables' ? (config.mathTables?.op === 'add' || config.mathTables?.op === 'sub' ? 'tables:add' : 'tables:mul') : i));
   // "kind:n" when one set has its own rule (sign:1, terms:3 …), else the kind
-  if (config.category === 'games') return config.selectedItems.map((i) => (readingSetLevel(i) ? `${i.split(':').slice(0, 2).join(':')}:${readingSetLevel(i)}` : i in RULES ? i : i.split(':')[0]));
+  // („Fișă recapitulativă”, mix-sets.ts, mixes topics of several programmes: no code of its own)
+  if (config.category === 'games') return config.selectedItems.filter((i) => !isMixItem(i)).map((i) => (readingSetLevel(i) ? `${i.split(':').slice(0, 2).join(':')}:${readingSetLevel(i)}` : i in RULES ? i : i.split(':')[0]));
   return [config.category];
 }
 

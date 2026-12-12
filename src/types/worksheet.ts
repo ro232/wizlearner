@@ -200,6 +200,11 @@ export interface WorksheetConfig {
   taughtUpTo?: string;
   /** The order of letters of `taughtUpTo`: 'plan' the plan „Litera săptămânii”; unset, the order of the EDU textbook. */
   taughtOrder?: 'plan';
+  /**
+   * „Fișă recapitulativă” (worksheet/mix-sets.ts, the item "mix:1"): the topics of the sheet in their order, each a type of
+   * exercise and its range or letter. Only with that item; cleaned by mix-sets.ts sanitizeMixTopics.
+   */
+  mixTopics?: { t: string; range?: number; letter?: string }[];
 
   // Header
   childName: string;

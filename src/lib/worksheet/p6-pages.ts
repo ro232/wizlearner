@@ -367,6 +367,11 @@ function numbered(tasks: P6Task[]): P6Task[] {
   });
 }
 
+/** One task's height, its rows and its drawing (the combined sheet, mix-pages.ts, lays them out on one or two pages). */
+export function p6LayTask(task: P6Task, w: number, extra: number): Laid {
+  return layTask(task, w, extra);
+}
+
 /** The tasks laid out from `top` to the bottom of the page: their places (the spare room spread between them). */
 export function p6Layout(sheet: P6Body, top: number): { laid: Laid[]; ys: number[]; bottom: number; end: number } {
   const w = W - 2 * M;

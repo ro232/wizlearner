@@ -20,6 +20,7 @@ import { isM4Item } from '@/lib/worksheet/mate4-sets';
 import { isM5Item } from '@/lib/worksheet/mate5-sets';
 import { isRebusItem } from '@/lib/worksheet/rebus-sets';
 import { isP6Item } from '@/lib/worksheet/p6-sets';
+import { isMixItem, sanitizeMixTopics } from '@/lib/worksheet/mix-sets';
 import { isLitItem } from '@/lib/worksheet/lit-sets';
 import { sanitizeLiteracy } from '@/lib/worksheet/lit-cloze';
 import { cleanTaughtUpTo } from '@/lib/worksheet/taught';
@@ -130,6 +131,8 @@ export function itemFitsCategory(item: unknown, category: ContentCategory): item
       if (isRebusItem(item)) return true;
       // the sixth lot of CP–II (p6-sets.ts, no imports)
       if (isP6Item(item)) return true;
+      // „Fișă recapitulativă” (mix-sets.ts, no imports): its topics are in mixTopics
+      if (isMixItem(item)) return true;
       // the sets of clasa I added to older kinds with the fourth lot: calculează și colorează, numbers in words, the grid, sides
       if (LOT4_EXTRA_ITEM.test(item)) return true;
       if (PHONO_ITEM.test(item)) return true;
@@ -279,6 +282,12 @@ export function sanitizeConfig(raw: unknown): WorksheetConfig {
   // „Aranjarea paginii” (compose.ts): the instruction, the columns, the share and the second exercise, known values only
   const pageLayout = sanitizePageLayout(r.pageLayout, category, (item) => itemFitsCategory(item, category));
   if (pageLayout) config.pageLayout = pageLayout;
+  // „Fișă recapitulativă” (mix-sets.ts): known topics only, and only with its item; the item goes when no topic is left
+  if (config.selectedItems.some(isMixItem)) {
+    const mixTopics = sanitizeMixTopics(r.mixTopics, config.curriculumLevel);
+    if (mixTopics.length) config.mixTopics = mixTopics;
+    else config.selectedItems = config.selectedItems.filter((i) => !isMixItem(i));
+  }
   // „Lecția literei”: Romanian letters only, one letter or group (the first chosen); the rows are counted by the lesson
   if (category === 'letters' && alphabet === 'ro' && r.lesson && typeof r.lesson === 'object' && !Array.isArray(r.lesson)) {
     config.lesson = sanitizeLesson(r.lesson);
