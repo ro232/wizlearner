@@ -2070,6 +2070,41 @@ exports[`how every kind of sheet looks > test-che-mici 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > test-grila-clasa-1-100 1`] = `
+[
+  "30b8c1b1e01ce192",
+  "d630edc8934c6ee2",
+]
+`;
+
+exports[`how every kind of sheet looks > test-grila-clasa-1-varianta-4 1`] = `
+[
+  "b60eb1b794c8dcdd",
+  "99659db680a8be03",
+]
+`;
+
+exports[`how every kind of sheet looks > test-grila-comunicare-mediu 1`] = `
+[
+  "61e5ad39f185f082",
+  "4fd80ca81bac547c",
+]
+`;
+
+exports[`how every kind of sheet looks > test-grila-pana-la-1000 1`] = `
+[
+  "067364399b4597f3",
+  "40a36077029eb228",
+]
+`;
+
+exports[`how every kind of sheet looks > test-grila-poveste-din-poza 1`] = `
+[
+  "994086e90eca4f55",
+  "7d8bc639d5f151c9",
+]
+`;
+
 exports[`how every kind of sheet looks > trecerea-peste-10-clasa-1 1`] = `
 [
   "731661fdbf3f95b7",
