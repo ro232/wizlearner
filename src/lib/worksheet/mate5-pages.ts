@@ -878,6 +878,11 @@ function layTask(task: M5Task, w: number, extra: number): Laid {
   }
 }
 
+/** One task's height, its rows and its drawing (the sixth lot mixes these tasks with its own: p6-pages.ts). */
+export function m5LayTask(task: M5Task, w: number, extra: number): { height: number; rows: number; draw: (ops: DrawOp[], x: number, y: number) => void } {
+  return layTask(task, w, extra);
+}
+
 /** The little sign of a kind of line: | — /. */
 function kindIcon(ops: DrawOp[], k: number, cx: number, cy: number): void {
   const l = 2.4;

@@ -58,6 +58,8 @@ import { isM5Item } from './mate5-sets';
 // ── lot 6, „Rebusuri” (rebus-*.ts)
 import { buildRebusPage, rebusLabel } from './rebus-pages';
 import { isRebusItem } from './rebus-sets';
+import { buildP6Page, p6Label } from './p6-pages';
+import { isP6Item } from './p6-sets';
 import { buildLitPage, litLabel } from './lit-pages';
 import { isLitItem } from './lit-sets';
 import { currentVariant, vkey } from './variant';
@@ -101,6 +103,8 @@ export function isActivityItem(item: string): boolean {
   if (isM5Item(item)) return true;
   // ── lot 6: „Rebusuri” (rebus-sets.ts)
   if (isRebusItem(item)) return true;
+  // the sixth lot: the gaps of the programmes of CP–II (p6-sets.ts)
+  if (isP6Item(item)) return true;
   return /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tree))$/.test(item) || isPhonologyItem(item) || isSortingItem(item) || isReadingItem(item) || isWordItem(item) || isFunItem(item) || isExploreItem(item) || isClrItem(item) || isMemItem(item) || isSubjectItem(item) || isM34Item(item) || isR34Item(item) || isEn2Item(item) || isMoreItem(item) || isLitItem(item);
 }
 
@@ -120,6 +124,7 @@ export function activityLabel(item: string): string {
   if (isM4Item(item)) return m4Label(item);
   if (isM5Item(item)) return m5Label(item);
   if (isRebusItem(item)) return rebusLabel(item);
+  if (isP6Item(item)) return p6Label(item);
   if (isPhonologyItem(item)) return phonologyLabel(item);
   if (isSortingItem(item)) return sortingLabel(item);
   if (isReadingItem(item)) return readingLabel(item);
@@ -523,6 +528,12 @@ export function buildActivityPages(config: WorksheetConfig, tier: Tier, allowed:
     const rebus = buildRebusPage(config, item, tier);
     if (rebus) {
       pages.push(rebus);
+      continue;
+    }
+    // the sixth lot: the gaps of the programmes of CP–II (p6-pages.ts)
+    const p6 = buildP6Page(config, item, tier);
+    if (p6) {
+      pages.push(p6);
       continue;
     }
     // „Sunete și silabe” (phonology-pages.ts)

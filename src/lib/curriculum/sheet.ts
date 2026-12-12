@@ -24,6 +24,7 @@ import { cls2Items, cls2KindOf } from '@/lib/worksheet/cls2-sets';
 import { m4Items, m4SetLevel } from '@/lib/worksheet/mate4-sets';
 import { m5Items, m5KindOf, m5SetLevel } from '@/lib/worksheet/mate5-sets';
 import { rebusItems, rebusKindOf, rebusSetOf } from '@/lib/worksheet/rebus-sets';
+import { P6_CLR, p6Items, p6KindOf, p6SetLevel } from '@/lib/worksheet/p6-sets';
 
 /** The class picked in the generator. "presc" = grădiniță. */
 export type SchoolLevel = 'presc' | 'CP' | 'I' | 'II' | 'III' | 'IV';
@@ -942,6 +943,58 @@ for (const item of rebusItems()) {
   const set = rebusSetOf(item)!;
   const pictures = rebusKindOf(item) === 'rebimg' || set.theme === 'imagini';
   RULES[item] = set.level === 'I' ? { I: school(CLR, 'I', pictures ? '1.3' : '3.1') } : {};
+}
+
+/**
+ * The sixth lot (p6-sets.ts), the gaps of the programmes of CP–II: each set prints the codes of its class only.
+ * Comunicare în limba română, clasa pregătitoare:
+ * - the last sound, the first and the last sound, the words of a sentence: CP 1.3 „Identificarea sunetului inițial și/ sau
+ *   final dintr-un cuvânt, a silabelor și a cuvintelor din propoziții rostite clar și rar”; the letter written in a box
+ *   also CP 4.1 „Trasarea elementelor grafice și a contururilor literelor”;
+ * - feelings by faces, a sign drawn for a message, a drawing that tells: CP 4.3 „Exprimarea unor idei, trăiri personale și
+ *   informații prin intermediul limbajelor neconvenționale”;
+ * - words of similar meaning: no code, as the other vocabulary sheets (no competence names vocabulary).
+ * Comunicare în limba română, clasa a II-a: feelings and an opinion written in words: II 4.3 „Exprimarea unor idei,
+ *   sentimente, păreri prin intermediul limbajelor convenționale”.
+ * Matematică și explorarea mediului:
+ * - the number line 0–10 / 0–31: CP 1.2 „Compararea numerelor în concentrul 0-31” (ordering), 1.3 „Ordonarea numerelor în
+ *   concentrul 0-31, folosind poziționarea pe axa numerelor”, 1.4 „Efectuarea de adunări și scăderi … prin adăugarea
+ *   /extragerea a 1-5 elemente” (the jumps of 2–5);
+ * - repeated additions and subtractions: CP 1.5 „Efectuarea de adunări repetate/ scăderi repetate prin numărare și
+ *   reprezentări obiectuale în concentrul 0-31”;
+ * - what lasts longer, ieri / mâine, the parts of the day, the seasons and the months: CP 6.2 „Utilizarea unor unități de
+ *   măsură pentru determinarea/ estimarea duratelor unor evenimente familiare” (contents „Ziua, săptămâna, luna: denumire,
+ *   ordonare”, „Anotimpurile: denumire, ordonare”);
+ * - caring for the environment: CP 3.2 „Manifestarea grijii pentru comportarea corectă în relație cu mediul familiar”, II 3.2
+ *   „… în relație cu mediul natural și social”;
+ * - the parts of the body of animals: CP 4.1 „Formularea unor observații asupra mediului apropiat folosind limbajul comun,
+ *   reprezentări prin desene…” (contents „Plante și animale: Părți componente”);
+ * - the properties of addition (the order of the terms, 0): I 1.4 „Efectuarea de adunări și scăderi, mental și în scris, în
+ *   concentrul 0-100” (contents „Evidențierea proprietăților adunării (comutativitate, asociativitate, element neutru - fără
+ *   precizarea terminologiei)”);
+ * - the net of the cube: II 2.2 „Evidențierea unor caracteristici simple specifice formelor geometrice plane și corpurilor
+ *   geometrice identificate în diferite contexte” (contents „Cub, cuboid, cilindru, sferă, con: construcție după desfășurare dată”);
+ * - the numbers up to 1000: II 1.1 „Scrierea, citirea și formarea numerelor până la 1000”; comparing, ordering, the line and
+ *   rounding: II 1.2 „Compararea numerelor în concentrul 0-1000”, 1.3 „Ordonarea numerelor … folosind poziționarea pe axa
+ *   numerelor, estimări, aproximări”;
+ * - multiplication and division: II 1.5 „Efectuarea de înmulțiri și împărțiri în concentrul 0-1000 prin adunări/scăderi
+ *   repetate”, 1.6 „Utilizarea unor denumiri și simboluri matematice (… produs, factorii unui produs, cât, deîmpărțit,
+ *   împărțitor…)”; their problems: II 5.2 „Rezolvarea de probleme de tipul … a·b=x; a:b=x, în concentrul 0-100…”;
+ * - what living things have in common, the Earth and day and night: II 4.2 „Formularea unor consecințe rezultate în urma
+ *   observării unor relații, fenomene, procese simple”, 5.1 „Sortarea, clasificarea și înregistrarea prin desene și tabele
+ *   a unor date din mediul cunoscut”.
+ */
+const P6_CODES: Record<string, string[]> = {
+  'p6fin:1': ['1.3'], 'p6fin:2': ['1.3', '4.1'], p6prop: ['1.3'], p6sin: [], p6semn: ['4.3'], p6par: ['4.3'],
+  p6axa: ['1.2', '1.3', '1.4'], p6rep: ['1.5'], p6timp: ['6.2'], p6grija: ['3.2'], p6anim: ['4.1'],
+  'p6mie:1': ['1.1'], 'p6mie:2': ['1.2', '1.3'], p6inm: ['1.5', '1.6'], p6prob: ['5.2'], p6vii: ['4.2', '5.1'], p6pam: ['4.2', '5.1'],
+  p6adun: ['1.4'], p6desf: ['2.2'],
+};
+for (const item of p6Items()) {
+  const level = p6SetLevel(item)!;
+  const kind = p6KindOf(item)!;
+  const codes = (P6_CODES[item] ?? P6_CODES[kind]).map((c) => school(P6_CLR.includes(kind) ? CLR : MEM, level, c));
+  RULES[item] = { [level]: codes.length === 1 ? codes[0] : codes.length ? codes : null };
 }
 
 /**

@@ -62,6 +62,7 @@ import { cls2Items, cls2KindOf, cls2SetLevel, isCls2Item } from '@/lib/worksheet
 import { isM4Item, m4Items, m4SetLevel } from '@/lib/worksheet/mate4-sets';
 import { M5_MEDIU, isM5Item, m5Items, m5KindOf, m5SetLevel } from '@/lib/worksheet/mate5-sets';
 import { isRebusItem, rebusItems, rebusSetLevel } from '@/lib/worksheet/rebus-sets';
+import { P6_CLR, P6_MEDIU, isP6Item, p6Items, p6KindOf, p6SetLevel } from '@/lib/worksheet/p6-sets';
 import { isLitItem, litItems, litKindOf, litSetLevel } from '@/lib/worksheet/lit-sets';
 import { itemConfig, itemParam, type ItemRef } from './item-link';
 import { entryConfig } from './entry-config';
@@ -87,6 +88,8 @@ export function gameItems(): string[] {
     ...m5Items(),
     // ── lot 6, „Rebusuri” (rebus-sets.ts)
     ...rebusItems(),
+    // ── lot 6, the gaps of the programmes of CP–II (p6-sets.ts)
+    ...p6Items(),
   ];
 }
 
@@ -177,6 +180,12 @@ export function familyOf(ref: ItemRef): Family {
   // ── lot 6, „Rebusuri” (rebus-sets.ts): with the word work of „Citire și scriere”
   if (isRebusItem(item)) return { family: 'Citire și scriere', subject: 'romana' };
   if (isM5Item(item)) return M5_MEDIU.includes(m5KindOf(item)!) ? { family: 'Explorarea mediului', subject: 'mediu' } : { family: 'Matematică și explorarea mediului', subject: 'matematica' };
+  // the sixth lot (p6-sets.ts): Comunicare, the environment, the rest with mathematics
+  if (isP6Item(item)) {
+    const k = p6KindOf(item)!;
+    if (P6_CLR.includes(k)) return { family: 'Comunicare în limba română', subject: 'romana' };
+    return P6_MEDIU.includes(k) ? { family: 'Explorarea mediului', subject: 'mediu' } : { family: 'Matematică și explorarea mediului', subject: 'matematica' };
+  }
   // „Completează textul” with the reading sheets; „Vocalele”, „Cu ce sunet începe?”, „Lipește silabele” with the sounds and syllables
   if (isLitItem(item)) return { family: litKindOf(item) === 'cloze' ? 'Citire și scriere' : 'Sunete și silabe', subject: 'romana' };
   if (kind === 'find') return { family: 'Găsește litera', subject: 'romana' };
@@ -244,6 +253,7 @@ function ownLevel(item: string): SchoolLevel | null {
   if (isM4Item(item)) return m4SetLevel(item);
   if (isM5Item(item)) return m5SetLevel(item);
   if (isRebusItem(item)) return rebusSetLevel(item);
+  if (isP6Item(item)) return p6SetLevel(item);
   // the literacy sheets (lit-sets.ts): the class of the set; the teacher's text follows the sheet's class
   if (isLitItem(item)) return litSetLevel(item);
   return readingSetLevel(item) ?? wordSetLevel(item) ?? clrSetLevel(item) ?? (isMemItem(item) ? memSetLevel(item) : null) ?? (isM34Item(item) ? m34SetLevel(item) : null) ?? (isR34Item(item) ? r34SetLevel(item) : null);

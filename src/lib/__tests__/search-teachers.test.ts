@@ -40,7 +40,7 @@ const CASES: Case[] = [
   { q: 'scadere', top: /^Scăderi/ },
   { q: 'adunari si scaderi', top: /^Adunări și scăderi/ },
   { q: 'inmultiri', top: /Înmulțiri/ },
-  { q: 'înmulțirea', top: /Înmulțiri|înmulțirii/ },
+  { q: 'înmulțirea', top: /Înmulțir|înmulțirii/ },
   { q: 'tabla inmultirii', top: /Tabla înmulțirii/ },
   { q: 'impartiri', top: /Împărțiri/ },
   { q: 'silabe', top: /silab/i },
@@ -74,7 +74,7 @@ const CASES: Case[] = [
   { q: 'sunetul initial', top: /Sunetul de la început|Primul sunet|sunet/ },
   // mathematics
   { q: 'compara numerele', top: /Compară numerele/ },
-  { q: 'comparare', top: /Compar/ },
+  { q: 'comparare', top: /Compar|comparare/i },
   { q: 'numarul necunoscut', top: /Numărul necunoscut/ },
   { q: 'probleme', top: /Probleme/ },
   { q: 'probleme in doi pasi', top: /doi pași|două operații|Probleme/i },

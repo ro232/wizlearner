@@ -19,6 +19,7 @@ import { isCls2Item } from '@/lib/worksheet/cls2-sets';
 import { isM4Item } from '@/lib/worksheet/mate4-sets';
 import { isM5Item } from '@/lib/worksheet/mate5-sets';
 import { isRebusItem } from '@/lib/worksheet/rebus-sets';
+import { isP6Item } from '@/lib/worksheet/p6-sets';
 import { isLitItem } from '@/lib/worksheet/lit-sets';
 import { sanitizeLiteracy } from '@/lib/worksheet/lit-cloze';
 import { cleanTaughtUpTo } from '@/lib/worksheet/taught';
@@ -127,6 +128,8 @@ export function itemFitsCategory(item: unknown, category: ContentCategory): item
       if (isM5Item(item)) return true;
       // ── lot 6, „Rebusuri” (rebus-sets.ts, no imports)
       if (isRebusItem(item)) return true;
+      // the sixth lot of CP–II (p6-sets.ts, no imports)
+      if (isP6Item(item)) return true;
       // the sets of clasa I added to older kinds with the fourth lot: calculează și colorează, numbers in words, the grid, sides
       if (LOT4_EXTRA_ITEM.test(item)) return true;
       if (PHONO_ITEM.test(item)) return true;
