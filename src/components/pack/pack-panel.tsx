@@ -15,6 +15,7 @@ import { FREE_GROUP_LIMIT, groupSheetCount } from '@/lib/access';
 import { BRAND_NAME } from '@/lib/brand';
 import { track } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
+import { withIcons } from '@/lib/hints/icons';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const fiseIn = (n: number) => countOf(n, 'fișă', 'fișe');
@@ -106,7 +107,7 @@ export default function PackPanel() {
     void run('download', async () => {
       const { buildPackPages } = await import('@/lib/pack/assemble');
       const names = group ? list.names.slice(0, children) : childName.trim() ? [childName.trim()] : [];
-      const { pages } = buildPackPages(items.map((i) => i.config), tier, names);
+      const { pages } = await withIcons(() => buildPackPages(items.map((i) => i.config), tier, names));
       if (!pages.length) throw new Error('The pack has no pages');
       track('pack_download', { items: items.length, pages: pages.length, group });
       const date = new Date().toISOString().split('T')[0];

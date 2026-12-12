@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, Check } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
-import { WorksheetPreview } from '@/components/worksheet/worksheet-preview';
 import { SheetActions } from '@/components/seo/sheet-actions';
 import { KIND_TITLES, SEO_SHEETS, relatedSheets, seoSheetBySlug } from '@/lib/seo/catalog';
 import { absoluteUrl } from '@/lib/seo/site';
@@ -65,12 +64,22 @@ export default async function SeoSheetPage(props: { params: Promise<{ slug: stri
                   </li>
                 ))}
               </ul>
-              <SheetActions slug={s.slug} />
+              <SheetActions sheet={{ slug: s.slug, label: s.label, kind: s.kind, config: s.config }} />
               <p className="text-sm text-slate-600">Fără cont, fără card. În generator poți pune numele copilului și alte litere.</p>
             </div>
             <div className="desk rounded-2xl border border-line p-5 sm:p-7 flex justify-center">
               <div className="rotate-1">
-                <WorksheetPreview config={s.config} tier="full" width={340} />
+                {/* page 1, the page the button gives, as a static SVG built with the site (fisa.svg): no sheet engine in the page */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/fise/${s.slug}/fisa.svg`}
+                  alt={`Prima pagină a fișei „${s.label}”`}
+                  width={340}
+                  height={481}
+                  decoding="async"
+                  fetchPriority="high"
+                  className="block w-[340px] max-w-full h-auto bg-white rounded-[3px] shadow-xl"
+                />
               </div>
             </div>
           </div>

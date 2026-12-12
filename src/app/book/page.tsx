@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { PagesPreview } from '@/components/worksheet/pages-preview';
 import { useWorksheetStore } from '@/stores/worksheet-store';
-import { buildBookPages, DEFAULT_BOOK_CONFIG, type BookConfig } from '@/lib/book/interior';
+import { buildBookPages, countBookPages, DEFAULT_BOOK_CONFIG, type BookConfig } from '@/lib/book/interior';
 import { buildCoverPage } from '@/lib/book/cover';
 import { coverGeometry, interiorMargins, TRIM_SIZES, PAPER_LABELS, type TrimKey, type PaperKey } from '@/lib/book/spec';
 import { downloadBookInterior, downloadBookCover } from '@/lib/pdf/actions';
@@ -21,6 +21,8 @@ import { sanitizeBookConfig } from '@/components/projects/sanitize-project';
 import { DownloadError } from '@/components/worksheet/download-error';
 import { litere, pagini } from '@/components/worksheet/plural';
 import { useDownload } from '@/hooks/use-download';
+import { useWithIcons } from '@/hooks/use-icons';
+import type { PageOps } from '@/lib/glyphs/types';
 
 const CURSIVE_TITLE = 'Literele de mână';
 
@@ -36,6 +38,8 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
   );
 }
 
+const NO_PAGES: PageOps[] = [];
+
 export default function BookPage() {
   const tier = useWorksheetStore((s) => s.tier);
   const [config, setConfig] = useState<BookConfig>({ ...DEFAULT_BOOK_CONFIG });
@@ -49,8 +53,13 @@ export default function BookPage() {
   }, []);
 
   const effective = useMemo<BookConfig>(() => ({ ...config, watermark: tier !== 'full' }), [config, tier]);
-  const pages = useMemo(() => buildBookPages(effective), [effective]);
-  const cover = useMemo(() => buildCoverPage(effective, pages.length), [effective, pages.length]);
+  // built with their pictures (fetched first when they are not here yet: hints/icons.ts)
+  const built = useWithIcons(() => {
+    const interior = buildBookPages(effective);
+    return { interior, cover: buildCoverPage(effective, interior.length) };
+  }, [effective]);
+  const pages = built.value?.interior ?? NO_PAGES;
+  const cover = built.value?.cover;
   const geometry = coverGeometry(effective.trim, pages.length, effective.paper);
   const margins = interiorMargins(pages.length, effective.bleed);
   const letterCount = ALPHABETS[effective.alphabet].length;
@@ -63,13 +72,15 @@ export default function BookPage() {
   // and the spine and the rotated proof text could not stay editable anyway.
   const run = (what: 'interior' | 'cover') =>
     runDownload(what, async () => {
+      // the count of the settings as they are now (the preview may still wait for its pictures)
+      const count = countBookPages(effective);
       if (what === 'cover') {
-        await downloadBookCover(effective, pages.length);
+        await downloadBookCover(effective, count);
         return 'Coperta e descărcată.';
       }
       await downloadBookInterior(effective);
-      void logDownload('book', config.title || 'Caiet KDP', config, pages.length);
-      return `Interiorul e descărcat: ${pagini(pages.length)}.`;
+      void logDownload('book', config.title || 'Caiet KDP', config, count);
+      return `Interiorul e descărcat: ${pagini(count)}.`;
     });
 
   const mm = (v: number) => `${v.toFixed(1)} mm`;
@@ -275,7 +286,7 @@ export default function BookPage() {
                 {view === 'interior' ? (
                   <PagesPreview pages={pages} width={420} pageLabel="Pagina" />
                 ) : (
-                  <PagesPreview pages={[cover]} width={640} />
+                  <PagesPreview pages={cover ? [cover] : NO_PAGES} width={640} />
                 )}
               </CardContent>
             </Card>

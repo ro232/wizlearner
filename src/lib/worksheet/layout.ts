@@ -17,7 +17,7 @@ import { mulSignOf, withMulSign } from './mul-sign';
 import { currentTaught, taughtOf, taughtOk, taughtOrderOf, withTaught } from './taught';
 import { READ_SENTENCES, READ_WORDS } from './cls1b-words';
 import { pictureStyleOf, withPictureStyle } from '@/lib/hints/picture-style';
-import { hasOutlinePicture, ICON_CREDIT_OUTLINE, picturesDrawn } from '@/lib/hints/icons';
+import { apartFromPictures, hasOutlinePicture, ICON_CREDIT_OUTLINE, picturesDrawn } from '@/lib/hints/icons';
 import { globalRows, rowsFor } from './item-rows';
 import { groupOf } from './letter-groups';
 import { LESSON_MAX_WORDS, hasLessonLetter, isLesson, isLetterTest } from './lesson';
@@ -784,27 +784,28 @@ function buildSheetPages(config: WorksheetConfig, tier: Tier): SheetPage[] {
  */
 export function pageLayoutProblem(config: WorksheetConfig, tier: Tier): string | null {
   if (config.evaluation) return null;
-  if (config.category === 'math') return mathLayoutProblem(config, tier);
-  if (config.category === 'games') return gamesLayoutProblem(config, tier);
+  if (config.category === 'math') return apartFromPictures(() => mathLayoutProblem(config, tier));
+  if (config.category === 'games') return apartFromPictures(() => gamesLayoutProblem(config, tier));
   return null;
 }
 
+// (the questions below do not depend on how the pictures look: asked at once, in the browser too, hints/icons.ts)
 export function countWorksheetPages(config: WorksheetConfig, tier: Tier): number {
-  return buildWorksheetPages(config, tier).length;
+  return apartFromPictures(() => buildWorksheetPages(config, tier).length);
 }
 
 /** The pages of the sheet, and whether it has any picture (for „Imaginile”, shown only then): one build for both. */
 export function worksheetSummary(config: WorksheetConfig, tier: Tier): { pages: number; pictures: boolean } {
   const before = picturesDrawn();
-  const pages = buildWorksheetPages(config, tier).length;
+  const pages = apartFromPictures(() => buildWorksheetPages(config, tier).length);
   return { pages, pictures: picturesDrawn() > before };
 }
 
 /** True when the sheet has something to print (rows, words or activity pages). */
 export function hasContent(config: WorksheetConfig, tier: Tier): boolean {
-  if (config.category === 'games') return buildActivityPages(config, tier, (item) => isItemAllowed(item, 'games', tier)).length > 0;
+  if (config.category === 'games') return apartFromPictures(() => buildActivityPages(config, tier, (item) => isItemAllowed(item, 'games', tier)).length > 0);
   if (config.category === 'math') return config.selectedItems.some(isMathType);
-  if (isLetterTest(config)) return buildLetterTestPages(config, tier).length > 0;
+  if (isLetterTest(config)) return apartFromPictures(() => buildLetterTestPages(config, tier).length > 0);
   return rowItems(config, tier).length > 0;
 }
 

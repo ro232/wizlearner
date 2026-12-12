@@ -3,6 +3,7 @@ import type { DrawOp, PageOps } from '@/lib/glyphs/types';
 import { FREE_LIMITS } from '@/lib/constants';
 import { buildWorksheetSheet, hasContent } from '@/lib/worksheet/layout';
 import { cleanVariant, VARIANT_DEFAULT } from '@/lib/worksheet/variant';
+import { apartFromPictures, withIcons } from '@/lib/hints/icons';
 
 /**
  * „Variante pentru clasă”: one PDF with N variants of the same sheet, one for each pupil (or one per bench), the pages
@@ -97,14 +98,15 @@ export const macrotask = (): Promise<void> => new Promise((resolve) => setTimeou
  */
 export async function findVariantSheets(config: WorksheetConfig, tier: Tier, want: number, opts: AsyncOptions = {}): Promise<VariantSheet[]> {
   const { pause = macrotask, onProgress, signal } = opts;
-  if (!hasContent(config, tier)) return [];
+  if (!apartFromPictures(() => hasContent(config, tier))) return [];
   const budget = Math.max(want, Math.ceil(want * PROBE_FACTOR));
   const seen = new Set<string>();
   const found: VariantSheet[] = [];
   let lastPause = Date.now();
   for (let seed = 1; seed <= budget && found.length < want; seed++) {
     if (signal?.aborted) break;
-    const sheet = buildVariantSheet(config, tier, seed);
+    // with its pictures (in the browser they are fetched first: hints/icons.ts)
+    const sheet = await withIcons(() => buildVariantSheet(config, tier, seed));
     if (!sheet.pupil.length) break;
     const key = fingerprint(sheet);
     if (!seen.has(key)) {

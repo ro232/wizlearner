@@ -2,6 +2,8 @@ import { LANDING_PAGES, landingPage } from '@/lib/seo/landing';
 import { presetConfig } from '@/lib/curriculum/presets';
 import { buildWorksheetPages } from '@/lib/worksheet/layout';
 import { pageToSvg } from '@/lib/glyphs/backends/svg';
+// on the server every picture is there at once (the browser fetches them per sheet: hints/icons.ts)
+import '@/lib/hints/icons-all';
 
 /**
  * Page 1 of the main sheet of a „Fișe de lucru” page, as a static SVG drawn by the same engine as

@@ -26,6 +26,7 @@ import { logDownload } from '@/lib/projects';
 import { PaywallModal } from '@/components/worksheet/paywall-modal';
 import { GENERATOR_START, hasStoredSheet, useWorksheetStore } from '@/stores/worksheet-store';
 import { type WorksheetConfig } from '@/types';
+import type { PageOps } from '@/lib/glyphs/types';
 import {
   downloadWorksheetPagesDocx,
   downloadWorksheetPagesPdf,
@@ -35,6 +36,8 @@ import {
   printWorksheetPDF,
 } from '@/lib/pdf/actions';
 import { buildWorksheetSheet, hasContent, worksheetSummary } from '@/lib/worksheet/layout';
+import { picturesDrawn, withIcons } from '@/lib/hints/icons';
+import { useWithIcons } from '@/hooks/use-icons';
 import dynamic from 'next/dynamic';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { NO_EDITS, applyEdits, downloadPages, editCount, exerciseEdited, hasEdits, sheetKey } from '@/lib/editor/sheet-edits';
@@ -71,6 +74,8 @@ import { fise } from '@/components/worksheet/plural';
  * looks even. Free content only, so it downloads without an account.
  */
 const EXAMPLE_CONFIG: WorksheetConfig = { ...GENERATOR_START, selectedItems: ['A', 'B', 'C', 'D'] };
+/** The preview before the first sheet with its pictures is there. */
+const NO_PAGES: PageOps[] = [];
 /** Offered once per page load, also where the browser keeps nothing (private windows). */
 let exampleOffered = false;
 
@@ -114,10 +119,18 @@ export default function GeneratorPage() {
     else toast(`Salvată în cont: ${name}`);
   };
 
-  // one build for the page count and for whether the sheet has pictures („Imaginile” is shown only then)
-  const { empty, pages, pictures } = useMemo(
-    () => ({ empty: !hasContent(config, tier), ...worksheetSummary(config, tier) }),
-    [config, tier],
+  // The sheet, built once with its pictures (fetched first when they are not here yet: hints/icons.ts) for the
+  // preview, the editor, the page count and whether it has pictures („Imaginile” is shown only then). While the
+  // pictures of new settings arrive, the preview keeps the previous sheet and the count is asked apart from them.
+  const built = useWithIcons(() => {
+    const before = picturesDrawn();
+    return { ...buildWorksheetSheet(config, tier), pictures: picturesDrawn() > before };
+  }, [config, tier]);
+  const shown = built.loading ? null : built.value ?? null;
+  const empty = useMemo(() => !hasContent(config, tier), [config, tier]);
+  const { pages, pictures } = useMemo(
+    () => (shown ? { pages: shown.pages.length, pictures: shown.pictures } : worksheetSummary(config, tier)),
+    [shown, config, tier],
   );
 
   // a shared PDF is always the sheet as it is now (with the edits on it, when there are some)
@@ -143,7 +156,7 @@ export default function GeneratorPage() {
   const edited = !empty && hasEdits(edits);
   const [editorOpen, setEditorOpen] = useState(false);
   // the pages the PDF has, for the same plan: the editor can only change what may be downloaded anyway
-  const sheet = useMemo(() => ((edited || editorOpen) && !empty ? buildWorksheetSheet(config, tier) : null), [edited, editorOpen, empty, config, tier]);
+  const sheet = (edited || editorOpen) && !empty ? shown : null;
   const editedPages = useMemo(() => (sheet && edited ? applyEdits(sheet.pages, edits) : undefined), [sheet, edited, edits]);
   const outPages = useMemo(() => (sheet && edited ? downloadPages(sheet.pages, sheet.answerKey, edits, dropAnswers) : null), [sheet, edited, edits, dropAnswers]);
   const answersWarning = !!sheet && edited && sheet.answerKey.some(Boolean) && exerciseEdited(edits, sheet.answerKey);
@@ -158,11 +171,11 @@ export default function GeneratorPage() {
   // the edited text, which can hold a child's name). An exercise page edited while the sheet has an
   // answers page: the teacher is asked first (`checked` once answered).
   const run = useCallback(
-    (what: 'download' | 'print' | 'word', checked = false) => {
+    async (what: 'download' | 'print' | 'word', checked = false) => {
       if (empty) return;
       const st = useSheetEdits.getState();
       const current = st.key === currentKey ? st.history.present : NO_EDITS;
-      const built = hasEdits(current) ? buildWorksheetSheet(config, tier) : null;
+      const built = hasEdits(current) ? await withIcons(() => buildWorksheetSheet(config, tier)) : null;
       if (built && !checked && !st.dropAnswers && !st.answersChecked && built.answerKey.some(Boolean) && exerciseEdited(current, built.answerKey)) {
         setAnswersAsk(what);
         return;
@@ -777,7 +790,7 @@ export default function GeneratorPage() {
               }}
               className={`relative rounded-2xl overflow-hidden desk border border-line p-4 sm:p-8 lg:p-3 xl:p-4 justify-center ${empty ? 'hidden lg:flex' : 'flex [&_[data-sheet]]:cursor-zoom-in'}`}
             >
-              <WorksheetPreview config={config} tier={tier} width={wide ? 760 : 420} pageIndex={pageIndex} onPageChange={setPageIndex} onDraw={onSheetDrawn} pages={editedPages} />
+              <WorksheetPreview config={config} tier={tier} width={wide ? 760 : 420} pageIndex={pageIndex} onPageChange={setPageIndex} onDraw={onSheetDrawn} pages={editedPages ?? built.value?.pages ?? NO_PAGES} />
               {!empty && (
                 <button
                   type="button"

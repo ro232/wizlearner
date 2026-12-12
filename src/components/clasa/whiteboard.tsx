@@ -6,6 +6,7 @@ import type { Tier, WorksheetConfig } from '@/types';
 import type { PageOps } from '@/lib/glyphs/types';
 import { drawPageToCanvas } from '@/lib/glyphs/backends/canvas';
 import { buildWorksheetSheet } from '@/lib/worksheet/layout';
+import { useWithIcons } from '@/hooks/use-icons';
 import { track } from '@/lib/analytics';
 import {
   MARKER_COLOR, PEN_COLORS, answersPageFor, boardPages, withoutName, drawStroke, drawStrokes, fitPage, swipeDirection, toPagePoint, type InkTool, type Stroke,
@@ -21,6 +22,8 @@ interface WhiteboardProps {
 }
 
 type Tool = InkTool | 'hand';
+
+const NO_PAGES: { pupil: PageOps[]; answers: PageOps[] } = { pupil: [], answers: [] };
 
 /**
  * The pupils' pages and the answers pages of the sheet (the answers asked for even when the sheet has them off). On the
@@ -80,7 +83,9 @@ export function Whiteboard({ open, onClose, config, tier, pages: edited }: White
     } else if (!open && d.open) d.close();
   }, [open]);
 
-  const sheet = useMemo(() => (open ? sheetPages(config, tier, edited) : { pupil: [], answers: [] }), [open, config, tier, edited]);
+  // with its pictures (fetched first when they are not here yet)
+  const built = useWithIcons(() => (open ? sheetPages(config, tier, edited) : NO_PAGES), [open, config, tier, edited]);
+  const sheet = built.value ?? NO_PAGES;
   // a new sheet: a clean board from its first page
   useEffect(() => {
     setInk({});
@@ -88,10 +93,10 @@ export function Whiteboard({ open, onClose, config, tier, pages: edited }: White
     setShowAnswers(false);
   }, [config, tier, edited]);
   useEffect(() => {
-    if (open) track('whiteboard_open', { category: config.category, pages: sheet.pupil.length });
-    // once per opening
+    if (open && !built.loading) track('whiteboard_open', { category: config.category, pages: sheet.pupil.length });
+    // once per opening, once its pages are there
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, built.loading]);
 
   const list = useMemo(() => boardPages(sheet.pupil, sheet.answers, showAnswers), [sheet, showAnswers]);
   const count = list.length;

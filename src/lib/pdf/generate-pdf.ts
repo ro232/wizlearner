@@ -5,6 +5,7 @@ import { drawPageToPdf, type PdfFontSet } from '@/lib/glyphs/backends/pdf';
 import type { PageOps } from '@/lib/glyphs/types';
 import { FontLoadError } from './errors';
 import { BRAND_NAME } from '@/lib/brand';
+import { withIcons } from '@/lib/hints/icons';
 
 /**
  * PDF export. Pages come from the shared layout (same as the live preview), so
@@ -129,7 +130,7 @@ export function worksheetFilename(config: WorksheetConfig): string {
 /** Generate and download the worksheet PDF in the browser. */
 export async function generateWorksheetPDF(config: WorksheetConfig, tier: Tier): Promise<void> {
   const fonts = await loadEmbeddedFonts();
-  const doc = createWorksheetPdf(config, tier, fonts);
+  const doc = createPagesPdf(await withIcons(() => buildWorksheetPages(config, tier)), fonts);
   doc.save(safeFilename(worksheetFilename(config)));
 }
 
@@ -140,7 +141,7 @@ export async function generateWorksheetPDF(config: WorksheetConfig, tier: Tier):
  */
 export async function printWorksheetPDF(config: WorksheetConfig, tier: Tier): Promise<void> {
   const fonts = await loadEmbeddedFonts();
-  printPdf(createWorksheetPdf(config, tier, fonts));
+  printPdf(createPagesPdf(await withIcons(() => buildWorksheetPages(config, tier)), fonts));
 }
 
 /** Print a list of pages (same way as one sheet). */

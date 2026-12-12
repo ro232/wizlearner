@@ -8,6 +8,7 @@ import { groupsWithProduct } from './multiply';
 import { tablesOf } from './number-tables';
 import { CROSS } from './mul-sign';
 import { variantOf } from './variant';
+import { apartFromPictures } from '@/lib/hints/icons';
 
 /**
  * Whether a sheet prints a multiplication, so the generator offers „Semnul înmulțirii” only when it matters:
@@ -35,7 +36,7 @@ export function gameItemMultiplies(item: string, variant = 1): boolean {
   let yes = known.get(key);
   if (yes === undefined) {
     const config: WorksheetConfig = { ...DEFAULT_CONFIG, category: 'games', selectedItems: [item], mathAnswers: true, mulSign: 'x', ...(variant > 1 ? { variantSeed: variant } : {}) };
-    yes = buildWorksheetPages(config, 'full').some((p) => flattenOps(p.ops).some((op) => op.t === 'text' && op.text.includes(CROSS)));
+    yes = apartFromPictures(() => buildWorksheetPages(config, 'full').some((p) => flattenOps(p.ops).some((op) => op.t === 'text' && op.text.includes(CROSS))));
     known.set(key, yes);
   }
   return yes;

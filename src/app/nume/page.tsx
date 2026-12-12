@@ -22,12 +22,17 @@ import { DownloadError } from '@/components/worksheet/download-error';
 import { pagini } from '@/components/worksheet/plural';
 import { useDownload } from '@/hooks/use-download';
 import { useTypedBeforeHydration } from '@/hooks/use-typed-before-hydration';
+import { useWithIcons } from '@/hooks/use-icons';
+import { withIcons } from '@/lib/hints/icons';
+import type { PageOps } from '@/lib/glyphs/types';
 
 /**
  * The name sheet: one child's name, traced over a whole page. It is free on purpose:
  * it is what most parents look for first, and it shows the quality of the sheets.
  * (Sheets for a whole group of children are the paid feature, see /grupa.)
  */
+const NO_PAGES: PageOps[] = [];
+
 export default function NameSheetPage() {
   const [name, setName] = useState('');
   const [mode, setMode] = useState<LetterMode>('paired');
@@ -56,7 +61,9 @@ export default function NameSheetPage() {
   }, []);
   const nameRef = useRef<HTMLInputElement>(null);
   useTypedBeforeHydration(nameRef, setName);
-  const bookPages = useMemo(() => (kind === 'book' ? buildNameBookPages(name || 'Ana', script) : []), [kind, name, script]);
+  const buildBook = () => (kind === 'book' ? buildNameBookPages(name || 'Ana', script) : NO_PAGES);
+  // with their pictures (fetched first when they are not here yet: hints/icons.ts)
+  const bookPages = useWithIcons(buildBook, [kind, name, script]).value ?? NO_PAGES;
 
   const sheet = useMemo<WorksheetConfig>(() => nameSheetConfig({ name, mode, script, withLetters }), [name, mode, script, withLetters]);
   const empty = !name.trim();
@@ -66,6 +73,7 @@ export default function NameSheetPage() {
     if (kind === 'book' && tier === 'free') return setShowPaywall(true);
     void runDownload(what, async () => {
       if (kind === 'book') {
+        const bookPages = await withIcons(buildBook);
         await downloadPagesPdf(bookPages, `caietul-lui-${name.trim().toLowerCase().replace(/\s+/g, '-')}.pdf`);
         // the history keeps how it was made, not the child's name
         void logDownload('name-book', 'Caietul cu numele', { mode, script, kind: 'book' }, bookPages.length);

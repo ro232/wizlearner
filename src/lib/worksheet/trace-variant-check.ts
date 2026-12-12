@@ -1,6 +1,7 @@
 import type { Tier, WorksheetConfig } from '@/types';
 import { buildWorksheetPages } from './layout';
 import { hasTraceVariants } from './trace-variant-items';
+import { apartFromPictures } from '@/lib/hints/icons';
 
 /**
  * „Altă variantă” on a tracing sheet, honestly: does this sheet, as it is set, have another variant?
@@ -22,7 +23,10 @@ const fingerprint = (config: WorksheetConfig, tier: Tier, variant: number): stri
 
 export function traceSheetVaries(config: WorksheetConfig, tier: Tier): boolean {
   if (!hasTraceVariants(config)) return false;
-  const first = fingerprint(config, tier, 1);
-  for (let v = 2; v <= PROBED; v++) if (fingerprint(config, tier, v) !== first) return true;
-  return false;
+  // a picture not fetched yet is drawn as its emoji in every variant alike, so the comparison holds (hints/icons.ts)
+  return apartFromPictures(() => {
+    const first = fingerprint(config, tier, 1);
+    for (let v = 2; v <= PROBED; v++) if (fingerprint(config, tier, v) !== first) return true;
+    return false;
+  });
 }

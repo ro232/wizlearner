@@ -1,5 +1,7 @@
 import type { Tier, WorksheetConfig } from '@/types';
 import type { PageOps } from '@/lib/glyphs/types';
+import { withIcons } from '@/lib/hints/icons';
+import { buildWorksheetPages } from '@/lib/worksheet/layout';
 
 /**
  * „Trimite fișa”: the PDF handed to the phone's share sheet (Web Share API with a file), so a
@@ -32,7 +34,8 @@ const toFile = (blob: Blob, name: string) => new File([blob], name, { type: 'app
 export async function worksheetPdfFile(config: WorksheetConfig, tier: Tier): Promise<File> {
   const pdf = await sheet();
   const fonts = await pdf.loadEmbeddedFonts();
-  return toFile(pdf.createWorksheetPdf(config, tier, fonts).output('blob'), pdf.safeFilename(pdf.worksheetFilename(config)));
+  const pages = await withIcons(() => buildWorksheetPages(config, tier));
+  return toFile(pdf.createPagesPdf(pages, fonts).output('blob'), pdf.safeFilename(pdf.worksheetFilename(config)));
 }
 
 /** Given pages (the sheet with the teacher's edits) as the file of that worksheet. */

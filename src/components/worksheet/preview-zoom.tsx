@@ -1,9 +1,10 @@
 'use client';
 
-import { forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
 import type { Tier, WorksheetConfig } from '@/types';
 import { buildWorksheetPages } from '@/lib/worksheet/layout';
+import { useWithIcons } from '@/hooks/use-icons';
 import type { PageOps } from '@/lib/glyphs/types';
 import { PagesPreview } from './pages-preview';
 
@@ -70,7 +71,7 @@ export function PreviewDialog({ open, onClose, config, tier, pageIndex, onPageCh
     return () => observer.disconnect();
   }, [open]);
 
-  const pages = useMemo(() => (!open ? [] : given ?? buildWorksheetPages(config, tier)), [open, given, config, tier]);
+  const pages = useWithIcons(() => (!open ? [] : given ?? buildWorksheetPages(config, tier)), [open, given, config, tier]).value ?? [];
   const count = pages.length;
   const index = Math.max(0, Math.min(pageIndex, count - 1));
   const page = pages[index];

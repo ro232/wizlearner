@@ -2,6 +2,8 @@ import { buildWorksheetPages } from '@/lib/worksheet/layout';
 import { pageToSvg } from '@/lib/glyphs/backends/svg';
 import { demoNameSheet } from '@/lib/name-sheet';
 import { SAMPLE_NAME } from '@/components/home/demo-samples';
+// on the server every picture is there at once (the browser fetches them per sheet: hints/icons.ts)
+import '@/lib/hints/icons-all';
 
 /**
  * The home page's demo before its engine has loaded: page 1 of the name sheet for the sample name
