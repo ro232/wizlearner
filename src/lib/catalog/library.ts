@@ -11,6 +11,7 @@ import { LIVE_LANDING_PAGES, type LandingPage } from '@/lib/seo/landing';
 import { liveCatalog } from './count';
 import { entryConfig } from './entry-config';
 import { parseItemParam } from './item-link';
+import { sheetSlugs } from './sheet-page';
 import type { Season } from './seasons';
 import { fold, onShelf, thumbName, words, SHELVES, type CatalogEntry } from './search';
 
@@ -69,6 +70,9 @@ export function libraryEntries(): CatalogEntry[] {
     }
     return Object.keys(detail).length ? { ...e, detail } : e;
   });
+  // a sheet without a page in one of its classes gets its own (/fisa/<page>)
+  const pages = sheetSlugs(sheets);
+  for (const [i, e] of sheets.entries()) if (pages.has(e.id)) sheets[i] = { ...e, page: pages.get(e.id) };
   const themes = SEO_SHEETS.filter((s) => s.kind === 'teme').map(seoEntry);
   return (cached = [...sheets, ...themes]);
 }
