@@ -19,6 +19,8 @@ import type { PhotoError, PhotoResult } from '@/lib/din-poza/handler';
 type State =
   | { kind: 'idle' }
   | { kind: 'busy'; step: 'shrink' | 'send' }
+  // photos taken, not sent yet: the teacher adds the other pages, then „Fă fișa”
+  | { kind: 'ready' }
   | { kind: 'done'; result: PhotoResult }
   | { kind: 'error'; code: PhotoError['code'] | 'open' | 'network'; message: string };
 
@@ -154,30 +156,33 @@ export function DinPozaApp() {
     }
   }
 
+  /** One photo from the camera, or one to three from the gallery: added to the pages, nothing sent until „Fă fișa”. */
   async function choose(files: FileList | null) {
-    const file = files?.[0];
-    if (!file || photos.length >= MAX_PHOTOS) return;
+    const picked = Array.from(files ?? []).slice(0, MAX_PHOTOS - photos.length);
+    if (!picked.length) return;
     setState({ kind: 'busy', step: 'shrink' });
-    let small: Blob;
-    try {
-      small = await shrinkPhoto(file);
-    } catch {
-      setState({ kind: 'error', code: 'open', message: OPEN_ERROR });
-      return;
+    const added: Photo[] = [];
+    for (const file of picked) {
+      try {
+        const small = await shrinkPhoto(file);
+        added.push({ blob: small, url: URL.createObjectURL(small) });
+      } catch {
+        setState({ kind: 'error', code: 'open', message: OPEN_ERROR });
+        added.forEach((p) => URL.revokeObjectURL(p.url));
+        return;
+      }
     }
-    const list = [...photos, { blob: small, url: URL.createObjectURL(small) }];
-    setPhotos(list);
-    await send(list);
+    setPhotos([...photos, ...added]);
+    setState({ kind: 'ready' });
   }
 
-  /** ✕ on a photo: the others are sent again (none left: back to the start). */
-  async function remove(i: number) {
+  /** ✕ on a photo: back to the pages left (none left: back to the start); nothing is sent. */
+  function remove(i: number) {
     const gone = photos[i];
     const list = photos.filter((_, k) => k !== i);
     if (gone) URL.revokeObjectURL(gone.url);
     setPhotos(list);
-    if (list.length) await send(list);
-    else setState({ kind: 'idle' });
+    setState(list.length ? { kind: 'ready' } : { kind: 'idle' });
   }
 
   function reset() {
@@ -187,7 +192,7 @@ export function DinPozaApp() {
   }
 
   const busy = state.kind === 'busy';
-  const picker = (capture: boolean, label: string, Icon: typeof Camera, primary: boolean, id?: string) => (
+  const picker = (capture: boolean, label: string, Icon: typeof Camera, primary: boolean, id?: string, many = false) => (
     <label
       data-btn={primary ? 'primary' : undefined}
       aria-disabled={busy || undefined}
@@ -198,6 +203,7 @@ export function DinPozaApp() {
         type="file"
         accept="image/*"
         {...(capture ? { capture: 'environment' as const } : {})}
+        multiple={many && !capture}
         disabled={busy}
         data-photo-input={id ?? (capture ? 'camera' : 'galerie')}
         className="sr-only"
@@ -219,7 +225,7 @@ export function DinPozaApp() {
       {photos.length === 0 && (
         <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
           {picker(true, 'Fă o poză', Camera, true)}
-          {picker(false, 'Alege o poză', ImagePlus, false)}
+          {picker(false, 'Alege din galerie', ImagePlus, false, undefined, true)}
         </div>
       )}
 
@@ -232,7 +238,7 @@ export function DinPozaApp() {
                 <img src={p.url} alt={`Poza ${i + 1}, micșorată`} className={`${photos.length > 1 ? 'h-32' : 'max-h-72'} w-auto max-w-full rounded-lg border border-line object-contain`} />
                 <button
                   type="button"
-                  onClick={() => void remove(i)}
+                  onClick={() => remove(i)}
                   disabled={busy}
                   className="absolute -right-2 -top-2 inline-flex h-11 w-11 items-center justify-center rounded-full border border-line-strong bg-white text-ink shadow-sm hover:bg-paper disabled:opacity-50"
                   aria-label={`Scoate poza ${i + 1}`}
@@ -244,8 +250,19 @@ export function DinPozaApp() {
             ))}
           </ul>
           <p className="mt-1 text-sm text-slate-600">{photos.length > 1 ? `${photos.length} poze: o singură fișă din toate` : 'Poza ta'} (rămân doar pe acest ecran)</p>
-          {state.kind !== 'busy' && photos.length < MAX_PHOTOS && state.kind !== 'idle' && (
-            <div className="mt-3">{picker(false, 'Adaugă încă o poză', ImagePlus, false, 'adauga')}</div>
+          {state.kind !== 'busy' && (
+            <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+              {state.kind !== 'done' && (
+                <button type="button" data-btn="primary" onClick={() => void send(photos)} className="inline-flex min-h-12 items-center justify-center gap-2 px-5 text-base font-bold" data-photo-go>
+                  <Search className="h-5 w-5 shrink-0" aria-hidden /> {photos.length > 1 ? `Fă fișa din ${photos.length} poze` : 'Fă fișa'}
+                </button>
+              )}
+              {photos.length < MAX_PHOTOS && picker(true, 'Fă încă o poză', Camera, false, 'camera-inca')}
+              {photos.length < MAX_PHOTOS && picker(false, 'Adaugă din galerie', ImagePlus, false, 'adauga', true)}
+            </div>
+          )}
+          {state.kind === 'ready' && photos.length < MAX_PHOTOS && (
+            <p className="mt-2 text-sm text-slate-600" data-photo-hint>Lecția are mai multe pagini? Fă poze la toate (cel mult {MAX_PHOTOS}), apoi apasă „Fă fișa”.</p>
           )}
         </div>
       )}

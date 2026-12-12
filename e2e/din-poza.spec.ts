@@ -54,6 +54,7 @@ test('/din-poza: the notice, a photo, „Am văzut”, three sheets with Descarc
   await expect(page.locator('input[data-photo-input="galerie"]')).not.toHaveAttribute('capture', /.*/);
 
   await page.locator('input[data-photo-input="galerie"]').setInputFiles({ name: 'pagina.png', mimeType: 'image/png', buffer: PNG });
+  await page.locator('[data-photo-go]').click();
   await expect(page.locator('[data-photo-result]')).toBeVisible();
   expect(sent).toHaveLength(1);
   expect(sent[0].type).toMatch(/^multipart\/form-data/);
@@ -76,6 +77,7 @@ test('/din-poza: nothing fits → a kind word and the search; not configured →
   await mockApi(page, { ...RESULT, detected: 'Fracții zecimale', level: undefined, matches: [], searchHref: '/cauta?q=Frac%C8%9Bii+zecimale' });
   await page.goto('/din-poza');
   await page.locator('input[data-photo-input="galerie"]').setInputFiles({ name: 'p.png', mimeType: 'image/png', buffer: PNG });
+  await page.locator('[data-photo-go]').click();
   await expect(page.locator('[data-photo-none]')).toContainText('N-am găsit');
   await expect(page.locator('[data-photo-search]')).toHaveAttribute('href', '/cauta?q=Frac%C8%9Bii+zecimale');
 
@@ -83,6 +85,7 @@ test('/din-poza: nothing fits → a kind word and the search; not configured →
   await mockApi(page, { ok: false, code: 'unconfigured', error: 'Funcția „Fișă din poză” nu e configurată încă pe acest site.' }, 503);
   await page.locator('[data-photo-again]').click();
   await page.locator('input[data-photo-input="galerie"]').setInputFiles({ name: 'p.png', mimeType: 'image/png', buffer: PNG });
+  await page.locator('[data-photo-go]').click();
   await expect(page.locator('[data-photo-error="unconfigured"]')).toContainText('nu e configurată');
 });
 
@@ -105,6 +108,7 @@ test('/din-poza: the combined sheet — checklist, range, preview, then the PDF 
   await mockApi(page, { ...RESULT, detected: 'Exersează numerele până la 10: șiruri, vecini, intervale, pare și impare, numere lipsă', topics: TOPICS, matches: RESULT.matches.slice(0, 2) });
   await page.goto('/din-poza');
   await page.locator('input[data-photo-input="galerie"]').setInputFiles({ name: 'pagina.png', mimeType: 'image/png', buffer: PNG });
+  await page.locator('[data-photo-go]').click();
 
   const mix = page.locator('[data-mix-from-photo]');
   await expect(mix).toBeVisible();
@@ -184,6 +188,7 @@ test('/din-poza: a photographed test → „Test grilă (ca în poză)” with t
   await mockApi(page, TEST_RESULT);
   await page.goto('/din-poza');
   await page.locator('input[data-photo-input="galerie"]').setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer: PNG });
+  await page.locator('[data-photo-go]').click();
 
   const mix = page.locator('[data-mix-from-photo]');
   await expect(mix).toBeVisible();
@@ -243,10 +248,12 @@ test('/din-poza: two photos of one lesson → one call with both → one checkli
   });
   await page.goto('/din-poza');
   await page.locator('input[data-photo-input="galerie"]').setInputFiles({ name: 'p1.png', mimeType: 'image/png', buffer: PNG });
+  await page.locator('[data-photo-go]').click();
   const mix = page.locator('[data-mix-from-photo]');
   await expect(mix.locator('[data-mix-topic]')).toHaveCount(2);
 
   await page.locator('input[data-photo-input="adauga"]').setInputFiles({ name: 'p2.png', mimeType: 'image/png', buffer: PNG });
+  await page.locator('[data-photo-go]').click();
   await expect(page.locator('[data-photo-thumb]')).toHaveCount(2);
   await expect(mix.locator('[data-mix-topic]')).toHaveCount(7);
   expect(parts).toEqual([1, 2]);
