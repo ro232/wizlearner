@@ -628,7 +628,7 @@ export function m2TaskAnswers(task: M2Task): string[] {
     case 'eq':
       return task.items.map((e, i) => `${lab(i, task.items.length)}${filled(e)}${e.alt ? ` (sau ${shownOp(e.alt)})` : ''}`);
     case 'sticks':
-      return task.items.map((n, i) => `${lab(i, task.items.length)}${Math.floor(n / 10)} zeci și ${n % 10} unități = ${n}`);
+      return task.items.map((n, i) => `${lab(i, task.items.length)}${Math.floor(n / 10)} ${Math.floor(n / 10) === 1 ? 'zece' : 'zeci'} și ${n % 10} ${n % 10 === 1 ? 'unitate' : 'unități'} = ${n}`);
     case 'draw':
       return task.items.map((n, i) => `${lab(i, task.items.length)}${n}: ${bundlesWord(Math.floor(n / 10))} de câte 10 și ${sticksWord(n % 10)}`);
     case 'chain':

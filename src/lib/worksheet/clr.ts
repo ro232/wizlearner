@@ -248,7 +248,7 @@ export const COMPOSED_SIGNS: Record<string, { frame: SignFrame; e: string }> = {
   'must-wash': { frame: 'must', e: '🧼' },
   'bin-plastic': { frame: 'bin-yellow', e: '🥫' },
   'bin-paper': { frame: 'bin-blue', e: '📰' },
-  'bin-glass': { frame: 'bin-green', e: '🍾' },
+  'bin-glass': { frame: 'bin-green', e: '🫙' },
   'code-rain': { frame: 'yellow', e: '🌧️' },
   'code-heat': { frame: 'red', e: '🌡️' },
   'code-snow': { frame: 'orange', e: '🌨️' },

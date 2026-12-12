@@ -51,6 +51,7 @@ export const CLEARER_PICTURE: Readonly<Record<string, string>> = {
 export const NEVER_PICTURE: Readonly<Record<string, string>> = {
   '🐿️': 'a chipmunk (striped back): not „veveriță”',
   '🐑': 'a ram with curled horns: not „oaie”, nor „miel”',
+  '🍾': 'a champagne bottle popping: alcohol, not a picture for children (and not just „sticla”)',
 };
 
 /** Pictures that never stand for these words: 🚸 is the road sign „Atenție, copii!”, not the crossing („zebră”, „trecere”). */
