@@ -1,8 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Camera, ImagePlus, Loader2, RotateCcw, Search, ShieldCheck } from 'lucide-react';
+import { Camera, Download, ImagePlus, Loader2, RotateCcw, Search, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import { DEFAULT_CONFIG, type WorksheetConfig } from '@/types';
+import { WorksheetPreview } from '@/components/worksheet/worksheet-preview';
+import { MIX_ITEM, mixParam } from '@/lib/worksheet/mix-sets';
+import { chosenTopics, rowsOf, type MixRow } from '@/lib/worksheet/mix-edit';
+import { MixTopicsEditor } from './mix-topics-editor';
 import { SheetRowItem } from '@/components/search/sheet-list';
 import { displayTitle, type SheetRow } from '@/lib/catalog/sheet-rows';
 import { DIN_POZA_API, PHOTO_NOTICE } from '@/lib/din-poza/flag';
@@ -20,6 +25,76 @@ const NETWORK_ERROR = 'Nu am putut trimite poza. Verifică internetul și mai î
 
 /** One sheet as a row of the library's list (the same „Descarcă” / „Personalizează”). */
 const rowOf = (entry: PhotoResult['matches'][number]['entry']): SheetRow => ({ key: entry.id, title: displayTitle(entry.title), members: [{ entry, label: '' }] });
+
+const CLASSES = [
+  { id: 'presc', label: 'Grădiniță' },
+  { id: 'CP', label: 'Clasa pregătitoare' },
+  { id: 'I', label: 'Clasa I' },
+  { id: 'II', label: 'Clasa a II-a' },
+] as const;
+type ClassId = (typeof CLASSES)[number]['id'];
+
+/** The generator's address of the combined sheet (the normal path: Descarcă, Word, Variante pentru clasă, the editor). */
+export function mixHref(level: ClassId, rows: MixRow[], download: boolean): string {
+  const params = new URLSearchParams({ item: `games:${MIX_ITEM}`, clasa: level, mix: mixParam(chosenTopics(rows)) });
+  if (download) params.set('descarca', '1');
+  return `/generator?${params}`;
+}
+
+/**
+ * „Fișă recapitulativă” from the photo: the topics found, as a checklist the teacher changes (untick, order, range, letter,
+ * class, add a related topic), the sheet drawn live, and the generator's address to download or personalise it.
+ */
+function MixFromPhoto({ result }: { result: PhotoResult }) {
+  const [rows, setRows] = useState<MixRow[]>(() => rowsOf(result.topics ?? []));
+  const [level, setLevel] = useState<ClassId>(() => (CLASSES.some((c) => c.id === result.level) ? (result.level as ClassId) : 'I'));
+  const topics = chosenTopics(rows);
+  const config = useMemo<WorksheetConfig>(() => ({ ...DEFAULT_CONFIG, category: 'games', selectedItems: [MIX_ITEM], curriculumLevel: level, mixTopics: chosenTopics(rows) }), [level, rows]);
+  if (!rows.length) return null;
+  return (
+    <section className="mt-6 rounded-2xl border border-line bg-paper/60 p-4 sm:p-5" aria-labelledby="mix-title" data-mix-from-photo>
+      <h2 id="mix-title" className="text-lg font-bold text-ink">Fișă recapitulativă: tot ce exersează pagina</h2>
+      <p className="mt-1 text-[15px] text-slate-700">Câte un exercițiu scurt din fiecare temă, cu numerele și cuvintele noastre. Debifează, mută sau adaugă teme.</p>
+      <div className="mt-4 grid min-w-0 gap-5 md:grid-cols-[minmax(0,1fr)_260px]">
+        <div className="min-w-0 space-y-3">
+          <label className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+            Clasa
+            <select className="min-h-11 rounded-lg border border-line-strong bg-white px-2 text-base text-ink" value={level} onChange={(e) => setLevel(e.target.value as ClassId)} data-mix-class>
+              {CLASSES.map((c) => (
+                <option key={c.id} value={c.id}>{c.label}</option>
+              ))}
+            </select>
+          </label>
+          <MixTopicsEditor rows={rows} onRows={setRows} level={level} />
+        </div>
+        <div className="mx-auto w-full max-w-[260px]" data-mix-preview>
+          {topics.length ? <WorksheetPreview config={config} width={260} /> : <p className="rounded-xl bg-white px-3 py-6 text-center text-sm text-slate-600">Bifează cel puțin o temă.</p>}
+        </div>
+      </div>
+      <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+        <Link
+          href={topics.length ? mixHref(level, rows, true) : '#'}
+          prefetch={false}
+          aria-disabled={!topics.length || undefined}
+          data-btn="primary"
+          className={`inline-flex min-h-12 items-center justify-center gap-2 px-5 text-base font-bold ${topics.length ? '' : 'pointer-events-none opacity-60'}`}
+          data-mix-download
+        >
+          <Download className="h-5 w-5 shrink-0" aria-hidden /> Descarcă fișa
+        </Link>
+        <Link
+          href={topics.length ? mixHref(level, rows, false) : '#'}
+          prefetch={false}
+          aria-disabled={!topics.length || undefined}
+          className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line-strong bg-white px-5 text-base font-bold text-ink hover:bg-paper ${topics.length ? '' : 'pointer-events-none opacity-60'}`}
+          data-mix-customize
+        >
+          <SlidersHorizontal className="h-5 w-5 shrink-0" aria-hidden /> Personalizează
+        </Link>
+      </div>
+    </section>
+  );
+}
 
 /**
  * „Fișă din poză”: the teacher photographs a page, the photo is made small in the browser (shrink.ts), sent once, and
@@ -141,9 +216,11 @@ export function DinPozaApp() {
               </p>
             </div>
 
+            <MixFromPhoto result={state.result} />
+
             {state.result.matches.length ? (
               <>
-                <h2 className="mt-6 mb-2 text-lg font-bold text-ink">{state.result.matches.length === 1 ? 'Fișa potrivită' : 'Fișe potrivite'}</h2>
+                <h2 className="mt-6 mb-2 text-lg font-bold text-ink">{(state.result.topics ?? []).length ? 'Fișe întregi pe aceeași temă' : state.result.matches.length === 1 ? 'Fișa potrivită' : 'Fișe potrivite'}</h2>
                 <ul className="border-t border-line" data-list>
                   {state.result.matches.map((m) => (
                     <SheetRowItem key={m.entry.id} row={rowOf(m.entry)} level={state.result.level} classes={!state.result.level} />

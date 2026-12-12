@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoSidewaysScroll, watchErrors } from './helpers';
+import { expectNoSidewaysScroll, expectPdfDownload, watchErrors } from './helpers';
 
 // „Fișă din poză” (/din-poza), a prototype behind NEXT_PUBLIC_DIN_POZA=1 (set for the build of the tests: ci.yml).
 // The API is never called for real here: Playwright answers POST /api/din-poza with a made-up result, so no key is
@@ -26,6 +26,7 @@ const RESULT = {
       reason: 'numere până la 20',
     },
   ],
+  topics: [],
   searchHref: '/cauta?q=adun%C4%83ri+%C8%99i+sc%C4%83deri&clasa=I',
 };
 
@@ -92,4 +93,70 @@ test('/generator step 1 has the small „Din poză (test)” link while the swit
   await expect(link).toHaveAttribute('href', '/din-poza');
   // not in the main menu
   await expect(page.locator('header a[href="/din-poza"], nav a[href="/din-poza"]')).toHaveCount(0);
+});
+
+// the real example: a page of numbers up to 10 (șiruri, vecini, intervale, pare și impare pe axă, numere lipsă)
+const TOPICS = [
+  { t: 'sir', range: 10 }, { t: 'vecini', range: 10 }, { t: 'interval', range: 10 }, { t: 'pare', range: 10 }, { t: 'axa', range: 10 }, { t: 'lipsa', range: 10 },
+];
+
+test('/din-poza: the combined sheet — checklist, range, preview, then the PDF through the generator', async ({ page }) => {
+  const errors = watchErrors(page);
+  await mockApi(page, { ...RESULT, detected: 'Exersează numerele până la 10: șiruri, vecini, intervale, pare și impare, numere lipsă', topics: TOPICS, matches: RESULT.matches.slice(0, 2) });
+  await page.goto('/din-poza');
+  await page.locator('input[data-photo-input="galerie"]').setInputFiles({ name: 'pagina.png', mimeType: 'image/png', buffer: PNG });
+
+  const mix = page.locator('[data-mix-from-photo]');
+  await expect(mix).toBeVisible();
+  const rows = mix.locator('[data-mix-topic]');
+  await expect(rows).toHaveCount(6);
+  await expect(rows.first()).toContainText('Completează șirul (până la 10)');
+  await expect(mix.locator('[data-mix-topic][data-on="1"]')).toHaveCount(6);
+  await expect(mix.locator('[data-mix-range]')).toHaveValue('10');
+  // the preview draws the sheet
+  await expect(mix.locator('[data-mix-preview] canvas')).toBeVisible();
+  // the whole sheets come under it
+  await expect(page.locator('[data-photo-result] h2', { hasText: 'Fișe întregi pe aceeași temă' })).toBeVisible();
+
+  // up to 20, one topic out, the neighbours first
+  await mix.locator('[data-mix-range]').selectOption('20');
+  await expect(rows.first()).toContainText('(până la 20)');
+  await rows.nth(5).locator('input[type="checkbox"]').uncheck();
+  await expect(mix.locator('[data-mix-topic][data-on="1"]')).toHaveCount(5);
+  await rows.nth(1).locator('[data-mix-up]').click();
+  await expect(rows.first()).toHaveAttribute('data-mix-topic', 'vecini');
+  // a related topic
+  await mix.locator('[data-mix-add-type]').selectOption('adunari');
+  await mix.locator('[data-mix-add]').click();
+  await expect(rows.last()).toContainText('Adunări (până la 20)');
+
+  const href = await mix.locator('[data-mix-download]').getAttribute('href');
+  expect(href).toContain('item=games%3Amix%3A1');
+  expect(href).toContain('clasa=I');
+  expect(decodeURIComponent(href!)).toContain('mix=vecini.20,sir.20,interval.20,pare.20,axa.20,adunari.20');
+  expect(href).toContain('descarca=1');
+  await expect(mix.locator('[data-mix-customize]')).toHaveAttribute('href', href!.replace('&descarca=1', ''));
+  await expectNoSidewaysScroll(page);
+  // the narrowest phones too: the checklist stays inside the page
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expectNoSidewaysScroll(page);
+  await page.setViewportSize(size);
+
+  // „Descarcă fișa”: the generator opens the sheet and downloads its PDF, the normal way
+  await expectPdfDownload(page, () => mix.locator('[data-mix-download]').click());
+  await expect(page).toHaveURL(/\/generator$/);
+  expect(errors).toEqual([]);
+});
+
+test('/generator opens the combined sheet from an address, with its checklist in step 2', async ({ page }) => {
+  await page.goto('/generator?item=games%3Amix%3A1&clasa=II&mix=adunari.1000%2Ccompara.1000%2Clitera.M');
+  await expect(page).toHaveURL(/\/generator$/);
+  const open = page.getByRole('button', { name: /Schimbă setările/ });
+  if (await open.isVisible()) await open.click();
+  const fields = page.locator('[data-mix-fields]');
+  await expect(fields).toBeVisible();
+  await expect(fields.locator('[data-mix-topic]')).toHaveCount(3);
+  await expect(fields.locator('[data-mix-range]')).toHaveValue('1000');
+  await expect(fields.locator('[data-mix-letter]')).toHaveValue('M');
 });

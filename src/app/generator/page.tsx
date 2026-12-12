@@ -67,6 +67,7 @@ import { MAX_PACK_ITEMS, hydratePackStore, usePackStore } from '@/stores/pack-st
 import { openPack } from '@/stores/pack-ui';
 import { packItemTitle } from '@/lib/pack/title';
 import { fise } from '@/components/worksheet/plural';
+import { isMixItem, parseMixParam } from '@/lib/worksheet/mix-sets';
 
 /**
  * The sheet a first visit starts with, instead of an empty page: four free letters, at the first
@@ -245,7 +246,9 @@ export default function GeneratorPage() {
     // „Litera săptămânii”: &litera=M (or M,U for „Găsește litera”) opens the preset on the week's letters
     const letters = preset ? parseLetterParam(params.get('litera')) : null;
     const start = (text?: LessonText) => {
-      const plain = preset ? presetConfig(preset, level) : itemConfig(item!, level);
+      const opened0 = preset ? presetConfig(preset, level) : itemConfig(item!, level);
+      // „Fișă recapitulativă” (/din-poza): its topics in &mix=…, with its answers page (mix-sets.ts)
+      const plain = item && item.category === 'games' && isMixItem(item.item) ? { ...opened0, mathAnswers: true, mixTopics: parseMixParam(params.get('mix'), level) } : opened0;
       // „Descarcă” on a card of a sheet with answers (catalog/search.ts downloadHref): with its answers page
       const base = params.get('raspunsuri') === '1' ? { ...plain, mathAnswers: true } : plain;
       const opened = sanitizeConfig((preset && letters && withWeekLetters(base, preset.id, letters, text)) || base);

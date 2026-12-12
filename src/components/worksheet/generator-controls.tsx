@@ -45,6 +45,7 @@ import { DinPozaLink } from '@/components/din-poza/din-poza-link';
 import { ProblemNamesField } from './problem-names-field';
 import { LIT_GROUP_TITLES, litItems, litShortLabel } from '@/lib/worksheet/lit-pages';
 import { LiteracyFields } from './literacy-fields';
+import { MixFields } from './mix-fields';
 import { readingSetLevel } from '@/lib/worksheet/reading';
 import { Button } from '@/components/ui/button';
 import { MathPicker } from './math-picker';
@@ -656,6 +657,8 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
             <ProblemNamesField />
             {/* „Completează textul”: the options and the teacher's text; „Lipește silabele”: the pictures (lit-pages.ts) */}
             <LiteracyFields />
+            {/* „Fișă recapitulativă” (mix-pages.ts): its topics, in order, with the range and the letter */}
+            <MixFields />
             {/* „Doar literele învățate” (taught.ts): the reading and word sheets of clasa I that keep to it */}
             <TaughtChoice />
           </div>
