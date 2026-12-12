@@ -41,6 +41,7 @@ import { M5_GROUPS, m5Items, m5ShortLabel } from '@/lib/worksheet/mate5-pages';
 // ── lot 6, „Rebusuri” (rebus-pages.ts)
 import { REBUS_GROUPS, rebusItems, rebusShortLabel } from '@/lib/worksheet/rebus-pages';
 import { P6_GROUPS, p6Items, p6ShortLabel } from '@/lib/worksheet/p6-pages';
+import { DinPozaLink } from '@/components/din-poza/din-poza-link';
 import { ProblemNamesField } from './problem-names-field';
 import { LIT_GROUP_TITLES, litItems, litShortLabel } from '@/lib/worksheet/lit-pages';
 import { LiteracyFields } from './literacy-fields';
@@ -693,6 +694,7 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
             );
           })}
         </div>
+        <DinPozaLink />
       </section>
 
       {/* 2. The few choices almost every sheet needs */}
