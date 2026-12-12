@@ -1,7 +1,5 @@
 import type { Tier, WorksheetConfig } from '@/types';
 import type { PageOps } from '@/lib/glyphs/types';
-import { withIcons } from '@/lib/hints/icons';
-import { buildWorksheetPages } from '@/lib/worksheet/layout';
 
 /**
  * „Trimite fișa”: the PDF handed to the phone's share sheet (Web Share API with a file), so a
@@ -34,6 +32,8 @@ const toFile = (blob: Blob, name: string) => new File([blob], name, { type: 'app
 export async function worksheetPdfFile(config: WorksheetConfig, tier: Tier): Promise<File> {
   const pdf = await sheet();
   const fonts = await pdf.loadEmbeddedFonts();
+  // the sheet engine and the pictures come with the button too (this module is in the home page's first load)
+  const [{ buildWorksheetPages }, { withIcons }] = await Promise.all([import('@/lib/worksheet/layout'), import('@/lib/hints/icons')]);
   const pages = await withIcons(() => buildWorksheetPages(config, tier));
   return toFile(pdf.createPagesPdf(pages, fonts).output('blob'), pdf.safeFilename(pdf.worksheetFilename(config)));
 }

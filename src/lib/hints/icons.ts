@@ -26,7 +26,12 @@ export interface IconShape {
 /** The download group of every picture there is (so `hasIcon` needs no shapes). */
 const GROUP_OF = groups.of as Record<string, number>;
 const BOX = groups.size;
-const ICONS = new Map<string, IconShape[]>();
+/**
+ * The pictures here, shared by every copy of this module (development reloads it, tests reset their modules): what
+ * was fetched or registered once stays.
+ */
+const shared = globalThis as typeof globalThis & { __sheetIcons?: Map<string, IconShape[]>; __sheetIconGroups?: Map<number, Promise<void>> };
+const ICONS = (shared.__sheetIcons ??= new Map<string, IconShape[]>());
 
 /** Fetches the pictures of a group (the browser: /poze-fise/<file>; tests replace it). */
 type GroupLoader = (group: number, file: string) => Promise<Record<string, IconShape[]>>;
@@ -45,7 +50,7 @@ const fetchGroup: GroupLoader = async (_group, file) => {
   throw error;
 };
 let loader: GroupLoader = fetchGroup;
-const pending = new Map<number, Promise<void>>();
+const pending = (shared.__sheetIconGroups ??= new Map<number, Promise<void>>());
 
 /** Add pictures (their shapes as in icons.json); the ones already here stay. */
 export function registerIcons(icons: Record<string, IconShape[]>): void {
