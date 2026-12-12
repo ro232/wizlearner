@@ -6,7 +6,7 @@
 import type { SchoolLevel } from '@/lib/curriculum/sheet';
 import { fold } from '@/lib/catalog/search';
 import type { PhotoCatalog } from './catalog-list';
-import { sanitizeMixTopics, type MixTopic } from '@/lib/worksheet/mix-sets';
+import { MIX_MAX, sanitizeMixTopics, type MixTopic } from '@/lib/worksheet/mix-sets';
 
 export const MAX_MATCHES = 3;
 const MAX_DETECTED = 220;
@@ -27,6 +27,46 @@ export interface PhotoAnswer {
   matches: PhotoMatch[];
   /** The topics of the combined sheet („Fișă recapitulativă”): types of our closed list, cleaned (mix-sets.ts). */
   topics: MixTopic[];
+  /** What the page is: a test (multiple choice, points) or an ordinary sheet of exercises. */
+  format: PhotoFormat;
+  /** The theme of the page's story (a test with a text), described, never the text itself. */
+  theme?: TextTheme;
+}
+
+export interface PhotoFormat {
+  kind: 'test' | 'fisa';
+  /** The page has a short text or story the questions are about. */
+  story: boolean;
+  /** Answers to choose (A/B/C). */
+  choice: boolean;
+  /** Points written by the items. */
+  points: boolean;
+}
+
+/** The story's theme, five short plain fields (data for the second call, never instructions). */
+export interface TextTheme {
+  season: string;
+  setting: string;
+  characters: string;
+  happens: string;
+  facts: string;
+}
+const MAX_THEME = 90;
+
+/** The theme of the model's „text_theme”, each field plain text cut short; null without characters or what happens. */
+export function parseTheme(raw: unknown): TextTheme | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const r = raw as Record<string, unknown>;
+  const f = (k: string) => text(r[k], MAX_THEME).replace(/[{}[\]`"]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  const theme = { season: f('anotimp'), setting: f('loc'), characters: f('personaje'), happens: f('actiune'), facts: f('numere') };
+  return theme.characters && theme.happens ? theme : undefined;
+}
+
+/** The model's „format”, „poveste”, „grila”, „puncte”: a test only when it says so. */
+export function parseFormat(obj: Record<string, unknown>): PhotoFormat {
+  const yes = (v: unknown) => v === true || v === 'da' || v === 'true';
+  const kind = obj.format === 'test' ? 'test' : 'fisa';
+  return { kind, story: yes(obj.poveste), choice: yes(obj.grila), points: yes(obj.puncte) };
 }
 
 /** Plain text, one line, cut to a length: no control characters, no markup survives a React text node anyway. */
@@ -77,7 +117,7 @@ function queryFrom(detected: string): string {
  * The model's text → the answer, or null when it is not the JSON asked for (no description). Ids not in the
  * list are dropped, duplicates too; at most three. Topics not in our list of exercise types are dropped; at most six.
  */
-export function parseAnswer(raw: string, catalog: Pick<PhotoCatalog, 'codes'>): PhotoAnswer | null {
+export function parseAnswer(raw: string, catalog: Pick<PhotoCatalog, 'codes'>, maxTopics = MIX_MAX): PhotoAnswer | null {
   const data = extractJson(raw);
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
   const obj = data as Record<string, unknown>;
@@ -96,6 +136,8 @@ export function parseAnswer(raw: string, catalog: Pick<PhotoCatalog, 'codes'>): 
     if (matches.length === MAX_MATCHES) break;
   }
   // the topics: only types of our list, with a range or a letter we have, each once, at most six (mix-sets.ts)
-  const topics = sanitizeMixTopics(obj.topics, level);
-  return { detected, ...(level ? { level } : {}), query, matches, topics };
+  const topics = sanitizeMixTopics(obj.topics, level, maxTopics);
+  const format = parseFormat(obj);
+  const theme = format.kind === 'test' && format.story ? parseTheme(obj.text_theme) : undefined;
+  return { detected, ...(level ? { level } : {}), query, matches, topics, format, ...(theme ? { theme } : {}) };
 }

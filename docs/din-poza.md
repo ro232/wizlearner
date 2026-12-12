@@ -18,7 +18,7 @@ noastre. Pagina: `/din-poza` (neindexată, nu e în meniu). Pe `/generator`, la 
 
 1. Browserul micșorează poza la cel mult 1280 px pe latura lungă, JPEG 0,8, desenată din nou pe un canvas (asta
    scoate EXIF: locul, ora, telefonul). Poza rămâne doar în memoria paginii, pentru previzualizare.
-2. `POST /api/din-poza` (Node): pornită? aceeași origine? cheie? apoi poza: ≤ 2 MB, `image/jpeg|png|webp`,
+2. `POST /api/din-poza` (Node): pornită? aceeași origine? cheie? apoi pozele (1–3): fiecare ≤ 2 MB, împreună ≤ 5 MB, `image/jpeg|png|webp`,
    verificată după primii octeți. Limită: 10 poze/oră și 30/zi pe IP, plus plafonul zilnic al instanței.
 3. Un singur apel la Messages API (cu `fetch`, fără dependențe noi), timeout 30 s. Instrucțiunile și lista
    catalogului sunt statice și marcate `cache_control` (prompt caching). Poza merge în mesajul utilizatorului.
@@ -63,6 +63,57 @@ scăderile respectă programa: până la 1000 fără trecere peste ordin, până
 Pagina de răspunsuri se face ca la celelalte fișe. Fișa e gratuită și nu are cod de competență (amestecă programe).
 
 Fișa merge și fără poză (o configurație cu `mixTopics`), dar nu e în meniu deocamdată.
+
+## Două sau trei poze, o singură fișă
+
+După prima poză apare „Adaugă încă o poză” (cel mult 3; fiecare micșorată și fără EXIF, ca prima; miniaturi cu ✕, doar
+în memoria paginii). La fiecare poză adăugată sau scoasă, pagina trimite TOATE pozele într-o singură cerere (`poza` de
+mai multe ori în formular) și serverul face UN singur apel la model, cu câte un bloc de imagine pentru fiecare. Limite:
+cel mult 3 poze, 2 MB fiecare, 5 MB împreună (`MAX_PHOTOS`, `MAX_TOTAL_BYTES`), fiecare verificată după primii octeți;
+limita pe vizitator numără o cerere, oricâte poze are. Modelul reunește tipurile de exerciții ale paginilor (fiecare o
+dată, cel mult 10 pentru mai multe poze); lista bifată arată tot, dar doar primele 6 sunt bifate (fișa are cel mult 6
+teme). Intervalul e unul singur pentru toată matematica (cel mai des întâlnit, ca la o poză). E test dacă oricare pagină e
+test; tema poveștii vine de la pagina cu text. Logul are în plus numărul de poze (`"photos"`).
+**Cost:** fiecare poză adaugă ~1 610 tokeni de intrare (1280 × 960); trei poze ≈ 4 800 tokeni de imagine, adică ≈ 0,0005 $
+în plus cu Haiku 5.5. Fiecare poză adăugată retrimite și pozele de dinainte (un apel nou cu toate).
+
+## Test asemănător (când poza e un test)
+
+Modelul spune și **ce fel de pagină** e: `"format": "test" | "fisa"`, `"poveste"` (are un text scurt despre care sunt
+întrebările), `"grila"` (variante A/B/C), `"puncte"`. Se citesc strict (`parseFormat`): e test doar dacă scrie exact
+`"test"`. Pentru un test, pagina deschide implicit **„Test grilă (ca în poză)”**; profesorul poate trece pe „Fișă de
+exerciții” (aceleași teme, fișa recapitulativă). Fără poză, testul se face din configurație: `mix:1` cu
+`config.mixFormat = 'test'` (adresa: `&format=test`, `&poveste=0` fără poveste, `&text=…` povestea scrisă pentru poză).
+
+**Testul** (`src/lib/worksheet/test-pages.ts`): antet cu Nume / Clasa / Data și caseta PUNCTAJ („____ / 10p”, „1p
+oficiu”); o poveste scurtă (opțional); 6–10 itemi, fiecare o întrebare cu trei răspunsuri A, B, C de încercuit, exact unul
+corect, cu greșelile obișnuite ca variante (cu 1 mai mult sau mai puțin, cu 10, semnul operației inversat, cifrele
+inversate, pasul șirului greșit), niciodată două la fel. Punctele: 9 puncte împărțite pe itemi, câte 0,5p–1,5p
+(problemele mai mult), scrise „(0,5p)”; plus 1p oficiu = 10p. Pagina de răspunsuri: itemul → litera (și răspunsul),
+punctele, „Barem: 1p oficiu”, „Total: 10p”. Totul pe o pagină (cât mai mulți itemi, până la 8, care încap; cel puțin 6);
+altfel două. Textul elevului nu se micșorează (4,2 mm întrebările, 4,4 mm răspunsurile, căsuțe de 10 mm de încercuit).
+Aceleași teme și reguli de programă ca la fișa recapitulativă: un singur interval pentru toată matematica, adunări și
+scăderi fără trecere unde programa nu o are. Fiecare item vine din tema lui, locul lui și varianta fișei: „Altă variantă”
+și „Variante pentru clasă” dau alte teste.
+
+**Povestea.** Din biblioteca noastră: 14 povești scurte scrise de noi (`test-data.ts`), pe anotimpuri, cu două numere
+(„23 de alune”) puse de cod în intervalul ales; din ea vin o întrebare despre ce se întâmplă și o problemă cu cele două
+numere (dacă testul are matematică).
+
+**Povestea scrisă pentru poză** (`src/lib/din-poza/story.ts`): când testul din poză are un text, primul apel întoarce și
+`text_theme` — doar o DESCRIERE scurtă (anotimp, loc, felul personajelor, ce se întâmplă, ce se numără), nu textul. Apoi un
+al doilea apel mic (doar text, fără poză, același model, fără „thinking”, cel mult 600 de tokeni, 15 s) cere o poveste NOUĂ,
+4–7 propoziții, cu alte nume și întâmplări, în care pune exact numerele date de noi (`storyNumbers`: intervalul, cel mult
+100, și regula de trecere peste ordin a clasei; adunare sau scădere după temă). Răspunsul `{title, text, question}` se
+verifică strict (`cleanTestText`): lungimi, doar litere românești și semne simple, fiecare număr al nostru exact o dată,
+nicio altă cifră (nici rezultatul), întrebarea fără cifre și cu „?”. Orice abatere, eroare sau timeout → povestea din
+bibliotecă. Răspunsul problemei îl calculează codul nostru. Povestea stă doar în configurația fișei (`config.testText`,
+curățată din nou la fiecare deschidere), deci Descarcă / Word / Variante / editorul merg. **Variante pentru clasă**:
+povestea și numerele ei rămân aceleași (problema ei rămâne primul item); ceilalți itemi și ordinea variantelor se schimbă.
+Dacă profesorul schimbă intervalul și povestea nu mai încape în el (sau în regula clasei), fișa ia o poveste din bibliotecă.
+Profesorul poate schimba cuvintele poveștii (o casetă de text; numerele trebuie să rămână) sau alege „din biblioteca
+noastră” / „fără poveste”. Logul celui de-al doilea apel (`"ev":"din-poza-text"`): tokenii, durata, lungimea răspunsului
+și dacă povestea a fost primită — niciodată textul sau tema. Cost: ~300 de tokeni intrare + ~200 ieșire, sub 0,0002 $.
 
 **Poza nu se salvează și nu se loghează.** Logul are, pe cerere, doar: modelul, tokenii (intrare, ieșire, cache
 scris/citit), durata și numărul de fișe găsite. **Prompt injection:** instrucțiunile spun că textul din poză e date,

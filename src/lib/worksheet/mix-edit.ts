@@ -11,7 +11,8 @@ export interface MixRow {
   on: boolean;
 }
 
-export const rowsOf = (topics: MixTopic[]): MixRow[] => topics.map((topic) => ({ topic, on: true }));
+/** The rows of the topics, the first MIX_MAX ticked (two or three photos may bring more: the rest wait unticked). */
+export const rowsOf = (topics: MixTopic[]): MixRow[] => topics.map((topic, i) => ({ topic, on: i < MIX_MAX }));
 
 /** The topics that go on the sheet: the ticked rows, at most MIX_MAX. */
 export const chosenTopics = (rows: MixRow[]): MixTopic[] => rows.filter((r) => r.on).map((r) => r.topic).slice(0, MIX_MAX);

@@ -31,6 +31,8 @@ export interface MixTopic {
 
 export const MIX_ITEM = 'mix:1';
 export const MIX_MAX = 6;
+/** The topics the checklist may show for two or three photos (only MIX_MAX are ticked). */
+export const MIX_PHOTO_MAX = 10;
 export const MIX_RANGES = [10, 20, 31, 100, 1000] as const;
 const ALL = MIX_RANGES;
 
@@ -121,8 +123,8 @@ export function cleanMixTopic(raw: unknown, level?: string): MixTopic | null {
   return out;
 }
 
-/** The topics, cleaned: known ones, each once, at most MIX_MAX, in their order. */
-export function sanitizeMixTopics(raw: unknown, level?: string): MixTopic[] {
+/** The topics, cleaned: known ones, each once, at most `max` (MIX_MAX on a sheet), in their order. */
+export function sanitizeMixTopics(raw: unknown, level?: string, max = MIX_MAX): MixTopic[] {
   if (!Array.isArray(raw)) return [];
   const out: MixTopic[] = [];
   const seen = new Set<string>();
@@ -131,7 +133,7 @@ export function sanitizeMixTopics(raw: unknown, level?: string): MixTopic[] {
     if (!m || seen.has(keyOf(m))) continue;
     seen.add(keyOf(m));
     out.push(m);
-    if (out.length === MIX_MAX) break;
+    if (out.length === max) break;
   }
   return out;
 }

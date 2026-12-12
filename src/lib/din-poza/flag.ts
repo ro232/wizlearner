@@ -19,6 +19,9 @@ export const MAX_SIDE = 1280;
 export const JPEG_QUALITY = 0.8;
 /** The most the route accepts (a 1280 px JPEG at 0.8 is ~150–400 KB). */
 export const MAX_BYTES = 2 * 1024 * 1024;
+/** Two or three pages of one lesson make one sheet: at most 3 photos in one request, 5 MB together. */
+export const MAX_PHOTOS = 3;
+export const MAX_TOTAL_BYTES = 5 * 1024 * 1024;
 export const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export type AcceptedType = (typeof ACCEPTED_TYPES)[number];
 

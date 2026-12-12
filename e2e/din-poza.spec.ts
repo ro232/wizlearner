@@ -160,3 +160,108 @@ test('/generator opens the combined sheet from an address, with its checklist in
   await expect(fields.locator('[data-mix-range]')).toHaveValue('1000');
   await expect(fields.locator('[data-mix-letter]')).toHaveValue('M');
 });
+
+// „Test asemănător”: the photographed contest test of clasa I (a story, items A/B/C with points), with the new story the
+// second call wrote; the page opens as a test, the teacher can switch, the generator downloads it
+const STORY = {
+  title: 'Ariciul și merele',
+  text: 'Ariciul Tic se plimbă prin livadă într-o dimineață de toamnă. Sub un măr găsește 12 mere roșii. Lângă gard mai găsește 7 mere galbene. Le duce pe toate acasă.',
+  question: 'Câte mere a găsit Tic în total?',
+  a: 12, b: 7, op: '+',
+};
+const TEST_RESULT = {
+  ...RESULT,
+  detected: 'Test de matematică, clasa I: numărare, o problemă, numere lipsă, comparare',
+  topics: [{ t: 'lipsa', range: 100 }, { t: 'probleme', range: 100 }, { t: 'sir', range: 100 }, { t: 'compara', range: 100 }],
+  matches: RESULT.matches.slice(0, 1),
+  format: 'test',
+  story: true,
+  testText: STORY,
+};
+
+test('/din-poza: a photographed test → „Test grilă (ca în poză)” with the new story, then the PDF through the generator', async ({ page }) => {
+  const errors = watchErrors(page);
+  await mockApi(page, TEST_RESULT);
+  await page.goto('/din-poza');
+  await page.locator('input[data-photo-input="galerie"]').setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer: PNG });
+
+  const mix = page.locator('[data-mix-from-photo]');
+  await expect(mix).toBeVisible();
+  await expect(mix.locator('h2')).toContainText('Test asemănător');
+  await expect(mix.locator('[data-format-option="test"]')).toBeChecked();
+  await expect(mix.locator('label', { hasText: 'Test grilă (ca în poză)' })).toBeVisible();
+  await expect(mix.locator('[data-test-story]')).toHaveValue('photo');
+  await expect(mix.locator('[data-test-story-text]')).toHaveValue(STORY.text);
+  await expect(mix.locator('[data-mix-preview] canvas')).toBeVisible();
+
+  // an edit that loses a number is not taken; a good one is
+  await mix.locator('[data-test-story-text]').fill(STORY.text.replace('12 mere', 'multe mere'));
+  await expect(mix.locator('[data-test-story-problem]')).toContainText('12 și 7');
+  await mix.locator('[data-test-story-text]').fill(STORY.text.replace('livadă', 'grădină'));
+  await expect(mix.locator('[data-test-story-problem]')).toHaveCount(0);
+
+  const href = decodeURIComponent((await mix.locator('[data-mix-download]').getAttribute('href'))!);
+  expect(href).toContain('format=test');
+  expect(href).toContain('grădină');
+  await expect(mix.locator('[data-mix-download]')).toContainText('Descarcă testul');
+
+  // the ordinary sheet is one click away, and back
+  await mix.locator('[data-format-option="fisa"]').check();
+  await expect(mix.locator('h2')).toContainText('Fișă recapitulativă');
+  expect(await mix.locator('[data-mix-download]').getAttribute('href')).not.toContain('format');
+  await mix.locator('[data-format-option="test"]').check();
+  await expectNoSidewaysScroll(page);
+
+  await expectPdfDownload(page, () => mix.locator('[data-mix-download]').click());
+  await expect(page).toHaveURL(/\/generator$/);
+  expect(errors).toEqual([]);
+});
+
+test('/generator opens the test from an address, with the format in step 2', async ({ page }) => {
+  await page.goto('/generator?item=games%3Amix%3A1&clasa=I&mix=compara.31%2Cvecini.31&format=test&poveste=0');
+  await expect(page).toHaveURL(/\/generator$/);
+  const open = page.getByRole('button', { name: /Schimbă setările/ });
+  if (await open.isVisible()) await open.click();
+  const fields = page.locator('[data-mix-fields]');
+  await expect(fields.locator('[data-format-option="test"]')).toBeChecked();
+  await expect(fields.locator('[data-test-story]')).toHaveValue('none');
+  await fields.locator('[data-format-option="fisa"]').check();
+  await expect(fields.locator('[data-test-story]')).toHaveCount(0);
+});
+
+test('/din-poza: two photos of one lesson → one call with both → one checklist → one sheet', async ({ page }) => {
+  const errors = watchErrors(page);
+  const parts: number[] = [];
+  await page.route('**/api/din-poza', async (route) => {
+    const buf = route.request().postDataBuffer() ?? Buffer.alloc(0);
+    const count = buf.toString('latin1').split('name="poza"').length - 1;
+    parts.push(count);
+    const topics = count > 1
+      ? [{ t: 'vecini', range: 20 }, { t: 'sir', range: 20 }, { t: 'compara', range: 20 }, { t: 'adunari', range: 20 }, { t: 'scaderi', range: 20 }, { t: 'pare', range: 20 }, { t: 'silabe' }]
+      : [{ t: 'vecini', range: 20 }, { t: 'sir', range: 20 }];
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...RESULT, matches: [], topics, format: 'fisa', story: false }) });
+  });
+  await page.goto('/din-poza');
+  await page.locator('input[data-photo-input="galerie"]').setInputFiles({ name: 'p1.png', mimeType: 'image/png', buffer: PNG });
+  const mix = page.locator('[data-mix-from-photo]');
+  await expect(mix.locator('[data-mix-topic]')).toHaveCount(2);
+
+  await page.locator('input[data-photo-input="adauga"]').setInputFiles({ name: 'p2.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.locator('[data-photo-thumb]')).toHaveCount(2);
+  await expect(mix.locator('[data-mix-topic]')).toHaveCount(7);
+  expect(parts).toEqual([1, 2]);
+  // more than six topics: the first six ticked, the seventh waits
+  await expect(mix.locator('[data-mix-topic][data-on="1"]')).toHaveCount(6);
+  await expect(mix.locator('[data-mix-range]')).toHaveValue('20');
+  await expect(mix.locator('[data-mix-preview] canvas')).toBeVisible();
+  await expectNoSidewaysScroll(page);
+
+  // ✕ on the second photo: the first one alone, sent again
+  await page.locator('[data-photo-remove]').nth(1).click();
+  await expect(page.locator('[data-photo-thumb]')).toHaveCount(1);
+  await expect(mix.locator('[data-mix-topic]')).toHaveCount(2);
+  expect(parts).toEqual([1, 2, 1]);
+
+  await expectPdfDownload(page, () => mix.locator('[data-mix-download]').click());
+  expect(errors).toEqual([]);
+});
