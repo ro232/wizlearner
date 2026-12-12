@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useWorksheetStore } from '@/stores/worksheet-store';
 import { MIX_ITEM, sanitizeMixTopics } from '@/lib/worksheet/mix-sets';
-import { chosenTopics, rowsOf, type MixRow } from '@/lib/worksheet/mix-edit';
+import { chosenTopics, mixMaxOf, rowsOf, type MixRow } from '@/lib/worksheet/mix-edit';
 import { MixTopicsEditor } from '@/components/din-poza/mix-topics-editor';
 import { TestFormatFields, type StoryMode } from '@/components/din-poza/test-format';
 import { cleanTestText } from '@/lib/worksheet/test-text';
@@ -16,20 +16,20 @@ import { cleanTestText } from '@/lib/worksheet/test-text';
 export function MixFields() {
   const config = useWorksheetStore((s) => s.config);
   const on = config.category === 'games' && config.selectedItems.includes(MIX_ITEM);
-  const stored = sanitizeMixTopics(config.mixTopics, config.curriculumLevel);
+  const stored = sanitizeMixTopics(config.mixTopics, config.curriculumLevel, mixMaxOf(config.mixFormat));
   const key = JSON.stringify(stored);
-  const [rows, setRows] = useState<MixRow[]>(() => rowsOf(stored));
+  const [rows, setRows] = useState<MixRow[]>(() => rowsOf(stored, mixMaxOf(config.mixFormat)));
 
   // a sheet opened from elsewhere (/din-poza, a saved sheet) brings its own topics
   useEffect(() => {
-    if (JSON.stringify(chosenTopics(rows)) !== key) setRows(rowsOf(JSON.parse(key)));
+    if (JSON.stringify(chosenTopics(rows, mixMaxOf(config.mixFormat))) !== key) setRows(rowsOf(JSON.parse(key), mixMaxOf(config.mixFormat)));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of the stored topics
   }, [key]);
 
   if (!on) return null;
   const change = (next: MixRow[]) => {
     setRows(next);
-    useWorksheetStore.setState((s) => ({ config: { ...s.config, mixTopics: chosenTopics(next) } }));
+    useWorksheetStore.setState((s) => ({ config: { ...s.config, mixTopics: chosenTopics(next, mixMaxOf(s.config.mixFormat)) } }));
   };
   // „Test asemănător”: the format and the story (test-pages.ts); the story written for the photo stays in the config
   const photoText = cleanTestText(config.testText);
@@ -53,7 +53,7 @@ export function MixFields() {
         onPhotoText={(t) => patch({ testText: t })}
       />
       <p className="mb-2 text-sm font-bold text-slate-800">{format === 'test' ? 'Testul: temele' : 'Fișă recapitulativă: temele fișei'}</p>
-      <MixTopicsEditor rows={rows} onRows={change} level={config.curriculumLevel} compact />
+      <MixTopicsEditor rows={rows} onRows={change} level={config.curriculumLevel} compact max={mixMaxOf(config.mixFormat)} />
     </div>
   );
 }

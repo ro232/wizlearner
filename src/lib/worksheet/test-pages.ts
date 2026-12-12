@@ -9,7 +9,7 @@ import { currentVariant, vkey } from './variant';
 import { MINUS, cnt, int, pick, range, unique, type Rand } from './mate5-data';
 import { LOOK_ALIKE, OTHER_LETTERS, PROBLEMS, SOUND_WORDS, STEPS, SYL_WORDS, fixDe, lowOf } from './mix-pages';
 import { FINAL_WORDS, P6_SENTENCES, lastOf, wordCount } from './p6-clr';
-import { MIX_TYPES, isMathMix, isMixItem, levelRange, sanitizeMixTopics, type MixTopic } from './mix-sets';
+import { MIX_TEST_MAX, MIX_TYPES, isMathMix, isMixItem, levelRange, sanitizeMixTopics, type MixTopic } from './mix-sets';
 import { ENV_QUESTIONS, POOL_STORIES, type PoolStory } from './test-data';
 import { cleanTestText, noBorrow, noCarry, plainOps, storyFits, storyNumbers, storyResult, type TestText } from './test-text';
 
@@ -442,7 +442,7 @@ type PlanConfig = Pick<WorksheetConfig, 'mixTopics' | 'curriculumLevel' | 'mixFo
 function itemsOf(config: PlanConfig, n: number, variant: number): { story?: TestStory; items: Raw[]; title: string } {
   const level = config.curriculumLevel;
   // one range for every mathematics topic (the sheet never mixes ranges)
-  const raw = sanitizeMixTopics(config.mixTopics, level);
+  const raw = sanitizeMixTopics(config.mixTopics, level, MIX_TEST_MAX);
   const R = testRange(raw);
   const topics = raw.map((m) => (isMathMix(m.t) && R ? { ...m, range: MIX_TYPES[m.t].ranges!.find((x) => x >= R) ?? m.range } : m));
   const { story, items: storyItems } = storyPart(config, R, variant);
@@ -539,7 +539,10 @@ function split(items: TestItem[], story?: TestStory): number[] | null {
 export function testPlan(config: PlanConfig, variant = currentVariant()): TestPlan {
   // as many items as fit on one page (at least six, eight if they fit); else eight on two pages
   let best: TestPlan | null = null;
-  for (let n = TEST_TARGET; n >= TEST_MIN; n--) {
+  // one item per topic at least: a test of nine or ten topics keeps them all, on two pages
+  const topics = Math.min(MIX_TEST_MAX, config.mixTopics?.length ?? 0);
+  const floor = Math.max(TEST_MIN, topics);
+  for (let n = Math.max(TEST_TARGET, topics); n >= floor; n--) {
     const { story, items, title } = itemsOf(config, n, variant);
     const halves = spreadPoints(items.map((i) => i.weight));
     const full = items.map((it, i) => ({ ...it, halves: halves[i] }));

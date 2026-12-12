@@ -72,7 +72,8 @@ export function parseFormat(obj: Record<string, unknown>): PhotoFormat {
 /** Plain text, one line, cut to a length: no control characters, no markup survives a React text node anyway. */
 function text(value: unknown, max: number): string {
   if (typeof value !== 'string') return '';
-  const one = value.replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  // < and > stay: the page shows this as text only (React escapes it), and „comparare cu <, >, =” needs them
+  const one = value.replace(/<\/?[a-z][^>]*>/gi, ' ').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s{2,}/g, ' ').trim();
   return one.length > max ? `${one.slice(0, max - 1).trimEnd()}…` : one;
 }
 

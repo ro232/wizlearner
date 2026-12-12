@@ -6,7 +6,7 @@ import { Camera, Download, ImagePlus, Loader2, RotateCcw, Search, ShieldCheck, S
 import { DEFAULT_CONFIG, type WorksheetConfig } from '@/types';
 import { WorksheetPreview } from '@/components/worksheet/worksheet-preview';
 import { MIX_ITEM, mixParam } from '@/lib/worksheet/mix-sets';
-import { chosenTopics, oneRange, rowsOf, type MixRow } from '@/lib/worksheet/mix-edit';
+import { chosenTopics, mixMaxOf, oneRange, rowsOf, type MixRow } from '@/lib/worksheet/mix-edit';
 import { MixTopicsEditor } from './mix-topics-editor';
 import { TestFormatFields, type StoryMode } from './test-format';
 import { testTextParam, type TestText } from '@/lib/worksheet/test-text';
@@ -45,7 +45,7 @@ type ClassId = (typeof CLASSES)[number]['id'];
 
 /** The generator's address of the combined sheet (the normal path: Descarcă, Word, Variante pentru clasă, the editor). */
 export function mixHref(level: ClassId, rows: MixRow[], download: boolean, test?: { story: StoryMode; text?: TestText | null }): string {
-  const params = new URLSearchParams({ item: `games:${MIX_ITEM}`, clasa: level, mix: mixParam(chosenTopics(rows)) });
+  const params = new URLSearchParams({ item: `games:${MIX_ITEM}`, clasa: level, mix: mixParam(chosenTopics(rows, mixMaxOf(test ? 'test' : undefined))) });
   // „Test asemănător”: &format=test, &poveste=0 without a story, &text=… the story written for the photo
   if (test) {
     params.set('format', 'test');
@@ -61,18 +61,19 @@ export function mixHref(level: ClassId, rows: MixRow[], download: boolean, test?
  * class, add a related topic), the sheet drawn live, and the generator's address to download or personalise it.
  */
 function MixFromPhoto({ result }: { result: PhotoResult }) {
-  const [rows, setRows] = useState<MixRow[]>(() => oneRange(rowsOf(result.topics ?? []), result.level));
+  const [rows, setRows] = useState<MixRow[]>(() => oneRange(rowsOf(result.topics ?? [], mixMaxOf(result.format)), result.level));
   const [level, setLevel] = useState<ClassId>(() => (CLASSES.some((c) => c.id === result.level) ? (result.level as ClassId) : 'I'));
   // „Test asemănător”: a photographed test opens as a test (the teacher can switch), with the story written for it
   const [format, setFormat] = useState<'test' | 'fisa'>(result.format === 'test' ? 'test' : 'fisa');
   const [photoText, setPhotoText] = useState<TestText | null>(result.testText ?? null);
   const [story, setStory] = useState<StoryMode>(result.testText ? 'photo' : result.format === 'test' && !result.story ? 'none' : 'pool');
-  const topics = chosenTopics(rows);
+  const max = mixMaxOf(format);
+  const topics = chosenTopics(rows, max);
   const test = format === 'test' ? { story, text: photoText } : undefined;
   const config = useMemo<WorksheetConfig>(() => ({
-    ...DEFAULT_CONFIG, category: 'games', selectedItems: [MIX_ITEM], curriculumLevel: level, mixTopics: chosenTopics(rows),
+    ...DEFAULT_CONFIG, category: 'games', selectedItems: [MIX_ITEM], curriculumLevel: level, mixTopics: chosenTopics(rows, max),
     ...(format === 'test' ? { mixFormat: 'test' as const, ...(story === 'none' ? { mixStory: false as const } : {}), ...(story === 'photo' && photoText ? { testText: photoText } : {}) } : {}),
-  }), [level, rows, format, story, photoText]);
+  }), [level, rows, format, story, photoText, max]);
   if (!rows.length) return null;
   return (
     <section className="mt-6 rounded-2xl border border-line bg-paper/60 p-4 sm:p-5" aria-labelledby="mix-title" data-mix-from-photo>
@@ -89,7 +90,7 @@ function MixFromPhoto({ result }: { result: PhotoResult }) {
               ))}
             </select>
           </label>
-          <MixTopicsEditor rows={rows} onRows={setRows} level={level} />
+          <MixTopicsEditor rows={rows} onRows={setRows} level={level} max={max} />
         </div>
         <div className="mx-auto w-full max-w-[260px]" data-mix-preview>
           {topics.length ? <WorksheetPreview config={config} width={260} /> : <p className="rounded-xl bg-white px-3 py-6 text-center text-sm text-slate-600">Bifează cel puțin o temă.</p>}

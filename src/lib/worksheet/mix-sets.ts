@@ -31,6 +31,8 @@ export interface MixTopic {
 
 export const MIX_ITEM = 'mix:1';
 export const MIX_MAX = 6;
+/** A test holds more: one item per topic (test-*.ts), up to ten. */
+export const MIX_TEST_MAX = 10;
 /** The topics the checklist may show for two or three photos (only MIX_MAX are ticked). */
 export const MIX_PHOTO_MAX = 10;
 export const MIX_RANGES = [10, 20, 31, 100, 1000] as const;
@@ -152,7 +154,7 @@ export function mixParam(topics: MixTopic[]): string {
 }
 
 /** The address's topics back (cleaned like any other). */
-export function parseMixParam(value: string | null | undefined, level?: string): MixTopic[] {
+export function parseMixParam(value: string | null | undefined, level?: string, max = MIX_MAX): MixTopic[] {
   if (!value || value.length > 400) return [];
   return sanitizeMixTopics(
     value.split(',').map((part) => {
@@ -161,6 +163,7 @@ export function parseMixParam(value: string | null | undefined, level?: string):
       return Number.isFinite(n) && p !== '' && p !== undefined ? { t, range: n } : { t, letter: p };
     }),
     level,
+    max,
   );
 }
 

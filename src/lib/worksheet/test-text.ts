@@ -55,6 +55,17 @@ export function numbersOk(a: number, b: number, op: TestOp, max = 1000): boolean
  * A story, cleaned, or null: a title, a text and a question in plain Romanian of the right lengths; the text has `a`
  * and `b` in figures, each exactly once, and no other figure; the title and the question none.
  */
+/**
+ * „de” after a number, as Romanian says it: 1–19 (and 101–119…) without it („16 ramuri”), 20 and up with it („23 de
+ * ramuri”). Models write „16 de ramuri”; the teacher sees the story, but the sheet should not teach it wrong.
+ */
+export function deFix(text: string): string {
+  return text.replace(/\b(\d+) de (?=[a-zăâîșț])/g, (all, n: string) => {
+    const k = Number(n) % 100;
+    return k >= 1 && k <= 19 ? `${n} ` : all;
+  });
+}
+
 export function cleanTestText(raw: unknown): TestText | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const r = raw as Record<string, unknown>;
@@ -62,7 +73,8 @@ export function cleanTestText(raw: unknown): TestText | null {
   const op: TestOp | null = r.op === '+' ? '+' : r.op === '−' || r.op === '-' ? '−' : null;
   if (!op || !numbersOk(a, b, op)) return null;
   const title = plainText(r.title, TEST_TITLE_MAX);
-  const text = plainText(r.text, TEST_TEXT_MAX);
+  const plain = plainText(r.text, TEST_TEXT_MAX);
+  const text = plain && deFix(plain);
   const question = plainText(r.question, TEST_QUESTION_MAX);
   if (!title || !text || !question || text.length < TEST_TEXT_MIN || !question.endsWith('?')) return null;
   if (figures(title).length || figures(question).length) return null;

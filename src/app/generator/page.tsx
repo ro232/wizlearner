@@ -67,7 +67,7 @@ import { MAX_PACK_ITEMS, hydratePackStore, usePackStore } from '@/stores/pack-st
 import { openPack } from '@/stores/pack-ui';
 import { packItemTitle } from '@/lib/pack/title';
 import { fise } from '@/components/worksheet/plural';
-import { isMixItem, parseMixParam } from '@/lib/worksheet/mix-sets';
+import { MIX_TEST_MAX, isMixItem, parseMixParam } from '@/lib/worksheet/mix-sets';
 import { parseTestTextParam } from '@/lib/worksheet/test-text';
 
 /**
@@ -252,7 +252,7 @@ export default function GeneratorPage() {
       // „Test asemănător”: &format=test (&poveste=0 without a story, &text=… the story written for the photo; test-text.ts)
       const testText = params.get('format') === 'test' ? parseTestTextParam(params.get('text')) : null;
       const test = params.get('format') === 'test' ? { mixFormat: 'test' as const, ...(params.get('poveste') === '0' ? { mixStory: false as const } : {}), ...(testText ? { testText } : {}) } : {};
-      const plain = item && item.category === 'games' && isMixItem(item.item) ? { ...opened0, mathAnswers: true, mixTopics: parseMixParam(params.get('mix'), level), ...test } : opened0;
+      const plain = item && item.category === 'games' && isMixItem(item.item) ? { ...opened0, mathAnswers: true, mixTopics: parseMixParam(params.get('mix'), level, params.get('format') === 'test' ? MIX_TEST_MAX : undefined), ...test } : opened0;
       // „Descarcă” on a card of a sheet with answers (catalog/search.ts downloadHref): with its answers page
       const base = params.get('raspunsuri') === '1' ? { ...plain, mathAnswers: true } : plain;
       const opened = sanitizeConfig((preset && letters && withWeekLetters(base, preset.id, letters, text)) || base);

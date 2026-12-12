@@ -1,4 +1,4 @@
-import { MIX_MAX, MIX_TYPES, cleanMixLetter, isMathMix, levelRange, snapRange, type MixTopic, type MixType } from './mix-sets';
+import { MIX_MAX, MIX_TEST_MAX, MIX_TYPES, cleanMixLetter, isMathMix, levelRange, snapRange, type MixTopic, type MixType } from './mix-sets';
 
 /**
  * The checklist of „Fișă recapitulativă” (on /din-poza and in the generator): the topics as rows that can be unticked,
@@ -12,10 +12,13 @@ export interface MixRow {
 }
 
 /** The rows of the topics, the first MIX_MAX ticked (two or three photos may bring more: the rest wait unticked). */
-export const rowsOf = (topics: MixTopic[]): MixRow[] => topics.map((topic, i) => ({ topic, on: i < MIX_MAX }));
+export const rowsOf = (topics: MixTopic[], max = MIX_MAX): MixRow[] => topics.map((topic, i) => ({ topic, on: i < max }));
 
 /** The topics that go on the sheet: the ticked rows, at most MIX_MAX. */
-export const chosenTopics = (rows: MixRow[]): MixTopic[] => rows.filter((r) => r.on).map((r) => r.topic).slice(0, MIX_MAX);
+export const chosenTopics = (rows: MixRow[], max = MIX_MAX): MixTopic[] => rows.filter((r) => r.on).map((r) => r.topic).slice(0, max);
+
+/** How many topics a format holds: a sheet MIX_MAX, a test (one item per topic) MIX_TEST_MAX. */
+export const mixMaxOf = (format?: string) => (format === 'test' ? MIX_TEST_MAX : MIX_MAX);
 
 /**
  * The range shown in the chooser: the one most of the mathematics topics have (a tie: the smaller, so a page of numbers up

@@ -20,7 +20,7 @@ import { isM4Item } from '@/lib/worksheet/mate4-sets';
 import { isM5Item } from '@/lib/worksheet/mate5-sets';
 import { isRebusItem } from '@/lib/worksheet/rebus-sets';
 import { isP6Item } from '@/lib/worksheet/p6-sets';
-import { isMixItem, sanitizeMixTopics } from '@/lib/worksheet/mix-sets';
+import { MIX_TEST_MAX, isMixItem, sanitizeMixTopics } from '@/lib/worksheet/mix-sets';
 import { cleanTestText } from '@/lib/worksheet/test-text';
 import { isLitItem } from '@/lib/worksheet/lit-sets';
 import { sanitizeLiteracy } from '@/lib/worksheet/lit-cloze';
@@ -285,7 +285,7 @@ export function sanitizeConfig(raw: unknown): WorksheetConfig {
   if (pageLayout) config.pageLayout = pageLayout;
   // „Fișă recapitulativă” (mix-sets.ts): known topics only, and only with its item; the item goes when no topic is left
   if (config.selectedItems.some(isMixItem)) {
-    const mixTopics = sanitizeMixTopics(r.mixTopics, config.curriculumLevel);
+    const mixTopics = sanitizeMixTopics(r.mixTopics, config.curriculumLevel, r.mixFormat === 'test' ? MIX_TEST_MAX : undefined);
     if (mixTopics.length) config.mixTopics = mixTopics;
     else config.selectedItems = config.selectedItems.filter((i) => !isMixItem(i));
     // „Test asemănător” (test-pages.ts): the format, no story, the story written for the photo (checked again)

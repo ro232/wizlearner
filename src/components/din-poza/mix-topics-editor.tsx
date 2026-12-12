@@ -10,7 +10,7 @@ import { addRow, chosenTopics, commonLetter, commonRange, moveRow, toggleRow, wi
  * the numbers for every mathematics topic, the letter, and a short list of related topics to add. Used on /din-poza and in
  * the generator (mix-fields.tsx). Controlled: the rows come in and go out.
  */
-export function MixTopicsEditor({ rows, onRows, level, compact = false }: { rows: MixRow[]; onRows: (rows: MixRow[]) => void; level?: string; compact?: boolean }) {
+export function MixTopicsEditor({ rows, onRows, level, compact = false, max = MIX_MAX }: { rows: MixRow[]; onRows: (rows: MixRow[]) => void; level?: string; compact?: boolean; max?: number }) {
   const id = useId();
   const range = commonRange(rows, level);
   const letter = commonLetter(rows);
@@ -18,7 +18,7 @@ export function MixTopicsEditor({ rows, onRows, level, compact = false }: { rows
   const letters = rows.some((r) => MIX_TYPES[r.topic.t].letter);
   const related = relatedMixTypes(rows.map((r) => r.topic));
   const [adding, setAdding] = useState<MixType | ''>('');
-  const full = chosenTopics(rows).length >= MIX_MAX;
+  const full = chosenTopics(rows, max).length >= max;
   const select = 'min-h-11 rounded-lg border border-line-strong bg-white px-2 text-base text-ink';
 
   return (
@@ -99,7 +99,7 @@ export function MixTopicsEditor({ rows, onRows, level, compact = false }: { rows
           </div>
         </div>
       )}
-      {full && <p className="text-sm text-slate-600">Pe o fișă încap cel mult {MIX_MAX} teme.</p>}
+      {full && <p className="text-sm text-slate-600">{max > MIX_MAX ? 'Un test' : 'O fișă'} are cel mult {max} teme.</p>}
     </div>
   );
 }
