@@ -24,8 +24,13 @@ export interface SentenceRow { pic: string; sentence: string; show: boolean; wor
 /** Pictures in equal groups: added („3 + 3 + 3”) or taken away from all of them („12 − 3 − 3”). */
 export interface GroupItem { pic: string; name: string; op: '+' | '−'; each: number; times: number; total: number }
 
+/** A net of six squares (column, row), and whether it folds into a cube. */
+export interface Net { cells: [number, number][]; cube: boolean }
+
 export type P6Own =
   | { t: 'cards'; heading: string; cells: CardCell[]; cols: number; mode: 'pills' | 'boxes' | 'dot'; choices?: string[][]; labels?: string[] }
+  | { t: 'nets'; heading: string; nets: Net[] }
+  | { t: 'bignet'; heading: string; net: Net }
   | { t: 'faces'; heading: string; rows: FaceRow[]; faces: { pic: string; name: string }[] }
   | { t: 'sentences'; heading: string; rows: SentenceRow[]; free?: boolean }
   | { t: 'groups'; heading: string; items: GroupItem[] };
@@ -396,5 +401,94 @@ export function probSheet(r: Rand): P6Body {
     help: `„De mai multe ori câte…”: înmulțire (${x}). „În mod egal”, „de n ori mai puțin”: împărțire (:).`,
     note: 'Pentru adult: la problemele cu a) și b), răspunsul de la a) se folosește la b).',
     tasks: [{ t: 'problem', heading: 'Rezolvă problemele.', items }],
+  };
+}
+
+// ───────────────────────── p6adun — the properties of addition (clasa I) ─────────────────────────
+
+export function adunSheet(r: Rand): P6Body {
+  const swap = shuffle(unique(r, 6, (rr) => {
+    const a = int(rr, 2, 19), b = int(rr, 2, 19);
+    if (a === b || a + b > 30) return null;
+    return rr() < 0.5 ? { text: `${a} + ${b} = ${b} + {}`, answers: [String(a)] } : { text: `{} + ${a} = ${a} + ${b}`, answers: [String(b)] };
+  }, (f) => f.text), r);
+  const zero = shuffle(unique(r, 6, (rr) => {
+    const a = int(rr, 3, 60);
+    const kind = int(rr, 0, 3);
+    if (kind === 0) return { text: `${a} + 0 = {}`, answers: [String(a)] };
+    if (kind === 1) return { text: `0 + ${a} = {}`, answers: [String(a)] };
+    if (kind === 2) return { text: `${a} − 0 = {}`, answers: [String(a)] };
+    return { text: `${a} + {} = ${a}`, answers: ['0'] };
+  }, (f) => f.text), r);
+  const ten = unique(r, 4, (rr) => {
+    const a = int(rr, 1, 9), c = 10 - a, b = int(rr, 2, 9);
+    if (b === a || b === c) return null;
+    return { text: `${a} + ${b} + ${c} = {} + ${b} = {}`, answers: [10, 10 + b] };
+  }, (e) => e.text);
+  return {
+    instruction: 'Adunarea: ordinea termenilor și numărul 0.',
+    help: 'Dacă schimbăm ordinea termenilor, suma rămâne aceeași. Un număr adunat cu 0 rămâne același.',
+    note: 'Pentru adult: la exercițiul 3, copilul caută întâi numerele care fac împreună 10 și le adună primele.',
+    tasks: [
+      { t: 'fill', heading: 'Completează: schimbă ordinea termenilor.', items: swap, cols: 3 },
+      { t: 'fill', heading: 'Adunarea și scăderea cu 0.', items: zero, cols: 3 },
+      m4({ t: 'eq', heading: 'Adună întâi numerele care fac 10.', items: ten, cols: 1, example: true }),
+    ],
+  };
+}
+
+// ───────────────────────── p6desf — the net of the cube (clasa a II-a) ─────────────────────────
+
+type Cells = [number, number][];
+/** The eleven nets of the cube. */
+const CUBE_NETS: Cells[] = [
+  // a row of four, one square above and one below
+  ...([[0, 0], [0, 1], [0, 2], [0, 3], [1, 1], [1, 2]] as const).map(([a, b]): Cells => [[0, 1], [1, 1], [2, 1], [3, 1], [a, 0], [b, 2]]),
+  // two, three, one
+  [[0, 0], [1, 0], [1, 1], [2, 1], [3, 1], [1, 2]],
+  [[0, 0], [1, 0], [1, 1], [2, 1], [3, 1], [2, 2]],
+  [[0, 0], [1, 0], [1, 1], [2, 1], [3, 1], [3, 2]],
+  // the stairs and three and three
+  [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2], [3, 2]],
+  [[0, 0], [1, 0], [2, 0], [2, 1], [3, 1], [4, 1]],
+];
+/** Six squares that do not fold into a cube: two squares on the same side of a row of four, a row of five, two rows of three. */
+const NOT_NETS: Cells[] = [
+  ...([[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] as const).map(([a, b]): Cells => [[0, 1], [1, 1], [2, 1], [3, 1], [a, 0], [b, 0]]),
+  [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [0, 1]],
+  [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [2, 1]],
+  [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]],
+];
+
+/** A net turned (a quarter turn `k` times) and maybe mirrored, moved to start at (0, 0). */
+export function turned(cells: Cells, k: number, mirror: boolean): Cells {
+  let out: Cells = cells.map(([x, y]) => [mirror ? -x : x, y]);
+  for (let i = 0; i < k; i++) out = out.map(([x, y]) => [-y, x]);
+  const mx = Math.min(...out.map(([x]) => x)), my = Math.min(...out.map(([, y]) => y));
+  return out.map(([x, y]) => [x - mx, y - my] as [number, number]).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+}
+const any = (r: Rand, cells: Cells, wide = 5): Cells => {
+  for (;;) {
+    const c = turned(cells, int(r, 0, 3), r() < 0.5);
+    if (Math.max(...c.map(([x]) => x)) < wide) return c;
+  }
+};
+export const NET_COUNT = { cube: CUBE_NETS.length, not: NOT_NETS.length };
+
+export function desfSheet(r: Rand): P6Body {
+  const yes = shuffle(CUBE_NETS, r).slice(0, 3);
+  const no = shuffle(NOT_NETS, r).slice(0, 2);
+  const small: Net[] = shuffle([...yes.slice(0, 2).map((c) => ({ cells: any(r, c), cube: true })), ...no.map((c) => ({ cells: any(r, c), cube: false }))], r);
+  // the big net: at most four squares across, so it fits the page at 24 mm a square
+  const big: Net = { cells: any(r, yes[2], 4), cube: true };
+  return {
+    instruction: 'Desfășurarea cubului: șase pătrate care se îndoaie și formează un cub.',
+    help: 'Linia continuă se taie, linia punctată se îndoaie. Cubul are 6 fețe pătrate.',
+    note: 'Pentru adult: copilul poate decupa și desenele mici ca să verifice; desfășurarea mare se lipește cu bandă adezivă.',
+    tasks: [
+      { t: 'nets', heading: 'Care desfășurări formează un cub? Încercuiește DA sau NU.', nets: small },
+      { t: 'bignet', heading: 'Decupează pe linia continuă, îndoaie pe liniile punctate și lipește: obții un cub.', net: big },
+      { t: 'fill', heading: 'Completează despre cub.', items: [{ text: 'Cubul are {} fețe, {} muchii și {} vârfuri.', answers: ['6', '12', '8'] }, { text: 'Toate fețele cubului sunt {_}.', answers: ['pătrate'] }] },
+    ],
   };
 }

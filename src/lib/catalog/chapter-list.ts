@@ -126,6 +126,7 @@ const CHAPTER_OF: Record<string, string> = {
   p6axa: 'Numerele: numărare, comparare, șiruri', p6rep: 'Înmulțirea și împărțirea', p6timp: 'Timpul: ceasul și calendarul',
   p6mie: 'Numerele: numărare, comparare, șiruri', p6inm: 'Înmulțirea și împărțirea', p6prob: 'Probleme',
   p6grija: 'Materiale și reciclare', p6anim: 'Animalele', p6vii: 'Ființe vii', p6pam: 'Ziua, noaptea și spațiul',
+  p6adun: 'Adunarea și scăderea', p6desf: 'Figuri și corpuri geometrice',
 };
 
 /** The key of an entry in CHAPTER_OF. */

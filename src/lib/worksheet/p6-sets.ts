@@ -13,11 +13,14 @@
  * - "p6semn:1"     Spun prin desene și semne — feelings shown by faces, a sign drawn for a message, a drawing that tells;
  * Matematică și explorarea mediului, clasa pregătitoare
  * - "p6axa:<1–2>"  Axa numerelor — 1 from 0 to 10; 2 up to 31 (the missing numbers, the letters, the jumps, ordering);
- * - "p6rep:1"      Adunări și scăderi repetate — groups of pictures added and taken away, hops on the line;
+ * - "p6rep:1"      Adunări și scăderi repetate — groups of pictures added and taken away;
  * - "p6timp:<1–2>" Timpul — 1 what lasts longer, ieri / azi / mâine, the parts of the day; 2 the seasons and the months;
  * - "p6grija:1"    Avem grijă de mediu — right or wrong, a drawing of what you do;
  * - "p6anim:1"     Părțile corpului la animale;
+ * Matematică și explorarea mediului, clasa I
+ * - "p6adun:1"     Proprietățile adunării (without terminology): the order of the terms, adding 0, the terms that make 10 first;
  * Matematică și explorarea mediului, clasa a II-a
+ * - "p6desf:1"     Desfășurarea cubului — which nets fold into a cube, a big net to cut out and fold, faces, edges, vertices;
  * - "p6grija:2"    Grija pentru natură și pentru ceilalți;
  * - "p6mie:<1–2>"  Numerele până la 1000 — 1 hundreds, tens, units, digits and words; 2 compare, order, the number line,
  *                  the nearest ten and hundred;
@@ -32,7 +35,7 @@
 export type P6Kind =
   | 'p6fin' | 'p6prop' | 'p6sin' | 'p6semn'
   | 'p6axa' | 'p6rep' | 'p6timp' | 'p6grija' | 'p6anim'
-  | 'p6mie' | 'p6inm' | 'p6prob' | 'p6vii' | 'p6pam';
+  | 'p6mie' | 'p6inm' | 'p6prob' | 'p6vii' | 'p6pam' | 'p6adun' | 'p6desf';
 export type P6Level = 'CP' | 'I' | 'II';
 
 /** The class each set is written for, set 1 first. */
@@ -51,17 +54,19 @@ export const P6_LEVELS = {
   p6prob: ['II'],
   p6vii: ['II'],
   p6pam: ['II'],
+  p6adun: ['I'],
+  p6desf: ['II'],
 } satisfies Record<P6Kind, P6Level[]>;
 
 /** The kinds in picker order. */
-export const P6_KINDS: P6Kind[] = ['p6fin', 'p6prop', 'p6sin', 'p6semn', 'p6axa', 'p6rep', 'p6timp', 'p6mie', 'p6inm', 'p6prob', 'p6grija', 'p6anim', 'p6vii', 'p6pam'];
+export const P6_KINDS: P6Kind[] = ['p6fin', 'p6prop', 'p6sin', 'p6semn', 'p6axa', 'p6rep', 'p6timp', 'p6adun', 'p6mie', 'p6inm', 'p6prob', 'p6desf', 'p6grija', 'p6anim', 'p6vii', 'p6pam'];
 
 /** The kinds of Comunicare în limba română. */
 export const P6_CLR: P6Kind[] = ['p6fin', 'p6prop', 'p6sin', 'p6semn'];
 /** The kinds of „Explorarea mediului” (the others are mathematics). */
 export const P6_MEDIU: P6Kind[] = ['p6grija', 'p6anim', 'p6vii', 'p6pam'];
 
-const SET_ITEM = /^(p6fin|p6prop|p6sin|p6semn|p6axa|p6rep|p6timp|p6grija|p6anim|p6mie|p6inm|p6prob|p6vii|p6pam):([1-9])$/;
+const SET_ITEM = /^(p6fin|p6prop|p6sin|p6semn|p6axa|p6rep|p6timp|p6grija|p6anim|p6mie|p6inm|p6prob|p6vii|p6pam|p6adun|p6desf):([1-9])$/;
 
 export function isP6Item(item: string): boolean {
   const m = SET_ITEM.exec(item);

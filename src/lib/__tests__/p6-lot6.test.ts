@@ -47,16 +47,16 @@ const CLR_KINDS = /^p6(fin|prop|sin|semn):/;
 const MEDIU_KINDS = /^p6(grija|anim|vii|pam):/;
 
 describe('the items', () => {
-  it('21 new sets, each for one class, keys of their own, parsed, kept by the store, drawn, labelled', () => {
-    expect(ITEMS).toHaveLength(21);
+  it('23 new sets, each for one class, keys of their own, parsed, kept by the store, drawn, labelled', () => {
+    expect(ITEMS).toHaveLength(23);
     for (const item of ITEMS) {
       expect(isP6Item(item), item).toBe(true);
       expect(itemFitsCategory(item, 'games'), item).toBe(true);
       expect(sanitizeConfig(games([item])).selectedItems, item).toEqual([item]);
       expect(isActivityItem(item), item).toBe(true);
       expect(hasVariants(item), item).toBe(true);
-      expect(activityLabel(item), item).toMatch(/\((clasa pregătitoare|clasa a II-a)\)$/);
-      expect(p6ShortLabel(item), item).toMatch(/^(Clasa pregătitoare|Clasa a II-a): /);
+      expect(activityLabel(item), item).toMatch(/\((clasa pregătitoare|clasa I|clasa a II-a)\)$/);
+      expect(p6ShortLabel(item), item).toMatch(/^(Clasa pregătitoare|Clasa I|Clasa a II-a): /);
       for (const other of [isM5Item, isM4Item, isStiItem, isCls1bItem, isCls2Item]) expect(other(item), item).toBe(false);
     }
     for (const bad of ['p6fin:0', 'p6fin:3', 'p6sin:2', 'p6pam:2', 'p6axa', 'p6mie:9', 'fin:1']) expect(isP6Item(bad), bad).toBe(false);
@@ -65,7 +65,7 @@ describe('the items', () => {
   it('the free plan: the first set of each class of each kind', () => {
     const free = ITEMS.filter((i) => isItemAllowed(i, 'games', 'free'));
     for (const i of ITEMS) expect(isFreeP6Item(i), i).toBe(free.includes(i));
-    expect(free).toEqual(expect.arrayContaining(['p6fin:1', 'p6grija:1', 'p6grija:2', 'p6mie:1', 'p6sin:1']));
+    expect(free).toEqual(expect.arrayContaining(['p6fin:1', 'p6grija:1', 'p6grija:2', 'p6mie:1', 'p6sin:1', 'p6adun:1', 'p6desf:1']));
     expect(free).not.toContain('p6fin:2');
     expect(free).not.toContain('p6mie:2');
     for (const i of ITEMS) expect(isItemAllowed(i, 'games', 'full')).toBe(true);
@@ -75,7 +75,7 @@ describe('the items', () => {
     const want: Record<string, string[]> = {
       'p6fin:1': ['1.3'], 'p6fin:2': ['1.3', '4.1'], p6prop: ['1.3'], p6sin: [], p6semn: ['4.3'],
       p6axa: ['1.2', '1.3', '1.4'], p6rep: ['1.5'], p6timp: ['6.2'], p6grija: ['3.2'], p6anim: ['4.1'],
-      'p6mie:1': ['1.1'], 'p6mie:2': ['1.2', '1.3'], p6inm: ['1.5', '1.6'], p6prob: ['5.2'], p6vii: ['4.2', '5.1'], p6pam: ['4.2', '5.1'],
+      'p6mie:1': ['1.1'], 'p6mie:2': ['1.2', '1.3'], p6inm: ['1.5', '1.6'], p6prob: ['5.2'], p6vii: ['4.2', '5.1'], p6pam: ['4.2', '5.1'], p6adun: ['1.4'], p6desf: ['2.2'],
     };
     for (const item of ITEMS) {
       const own = levelOf(item);
@@ -194,7 +194,7 @@ describe('the content of thirty variants', () => {
   });
 
   it.each(ITEMS.filter((i) => !CLR_KINDS.test(i) && !MEDIU_KINDS.test(i)))('%s: every line with numbers only is a true equality; every number in range', (item) => {
-    const max = levelOf(item) === 'CP' ? 31 : 1000;
+    const max = levelOf(item) === 'CP' ? 31 : levelOf(item) === 'I' ? 100 : 1000;
     for (const v of MANY) {
       for (const t of p6Sheet(item, v).tasks) {
         const lines = t.t === 'fill' ? t.items.map((it) => filled(it.text, it.answers)) : t.t === 'm4' && t.task.t === 'eq' ? t.task.items.map((it) => filled(it.text, it.answers.map(String))) : [];
@@ -298,6 +298,39 @@ describe('the content of thirty variants', () => {
             expect(r.words >= 2 && r.words <= 5, r.sentence).toBe(true);
           }
         }
+      }
+    }
+  });
+});
+
+describe('the net of the cube', () => {
+  /** Folds a net on a cube by rolling it over its squares: six squares, six different faces. */
+  function folds(cells: [number, number][]): boolean {
+    const has = new Set(cells.map(([x, y]) => `${x},${y}`));
+    // a die: the face down and the face to the east, north…; rolling moves them
+    type Die = { down: string; up: string; n: string; s: string; e: string; w: string };
+    const seen = new Map<string, string>();
+    const walk = (x: number, y: number, d: Die) => {
+      const k = `${x},${y}`;
+      if (!has.has(k) || seen.has(k)) return;
+      seen.set(k, d.down);
+      walk(x + 1, y, { down: d.e, up: d.w, e: d.up, w: d.down, n: d.n, s: d.s });
+      walk(x - 1, y, { down: d.w, up: d.e, w: d.up, e: d.down, n: d.n, s: d.s });
+      walk(x, y + 1, { down: d.s, up: d.n, s: d.up, n: d.down, e: d.e, w: d.w });
+      walk(x, y - 1, { down: d.n, up: d.s, n: d.up, s: d.down, e: d.e, w: d.w });
+    };
+    walk(cells[0][0], cells[0][1], { down: 'D', up: 'U', n: 'N', s: 'S', e: 'E', w: 'W' });
+    return seen.size === 6 && new Set(seen.values()).size === 6;
+  }
+  it('every drawn net: six squares in one piece; the answer is what folding gives', () => {
+    for (const v of MANY) {
+      for (const t of p6Sheet('p6desf:1', v).tasks) {
+        const nets = t.t === 'nets' ? t.nets : t.t === 'bignet' ? [t.net] : [];
+        for (const n of nets) {
+          expect(n.cells).toHaveLength(6);
+          expect(folds(n.cells), JSON.stringify(n.cells)).toBe(n.cube);
+        }
+        if (t.t === 'nets') expect(t.nets.filter((n) => n.cube)).toHaveLength(2);
       }
     }
   });

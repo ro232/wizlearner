@@ -967,6 +967,11 @@ for (const item of rebusItems()) {
  *   „… în relație cu mediul natural și social”;
  * - the parts of the body of animals: CP 4.1 „Formularea unor observații asupra mediului apropiat folosind limbajul comun,
  *   reprezentări prin desene…” (contents „Plante și animale: Părți componente”);
+ * - the properties of addition (the order of the terms, 0): I 1.4 „Efectuarea de adunări și scăderi, mental și în scris, în
+ *   concentrul 0-100” (contents „Evidențierea proprietăților adunării (comutativitate, asociativitate, element neutru - fără
+ *   precizarea terminologiei)”);
+ * - the net of the cube: II 2.2 „Evidențierea unor caracteristici simple specifice formelor geometrice plane și corpurilor
+ *   geometrice identificate în diferite contexte” (contents „Cub, cuboid, cilindru, sferă, con: construcție după desfășurare dată”);
  * - the numbers up to 1000: II 1.1 „Scrierea, citirea și formarea numerelor până la 1000”; comparing, ordering, the line and
  *   rounding: II 1.2 „Compararea numerelor în concentrul 0-1000”, 1.3 „Ordonarea numerelor … folosind poziționarea pe axa
  *   numerelor, estimări, aproximări”;
@@ -981,6 +986,7 @@ const P6_CODES: Record<string, string[]> = {
   'p6fin:1': ['1.3'], 'p6fin:2': ['1.3', '4.1'], p6prop: ['1.3'], p6sin: [], p6semn: ['4.3'],
   p6axa: ['1.2', '1.3', '1.4'], p6rep: ['1.5'], p6timp: ['6.2'], p6grija: ['3.2'], p6anim: ['4.1'],
   'p6mie:1': ['1.1'], 'p6mie:2': ['1.2', '1.3'], p6inm: ['1.5', '1.6'], p6prob: ['5.2'], p6vii: ['4.2', '5.1'], p6pam: ['4.2', '5.1'],
+  p6adun: ['1.4'], p6desf: ['2.2'],
 };
 for (const item of p6Items()) {
   const level = p6SetLevel(item)!;

@@ -11,7 +11,7 @@ import type { M5Task, Rand } from './mate5-data';
 import type { M4Task } from './mate4-data';
 import type { StiTask } from './stiinte-pages';
 import { P6_CLR, P6_LEVELS, P6_MEDIU, isP6Item, p6Items, p6KindOf, p6Parts, type P6Kind, type P6Level } from './p6-sets';
-import { axaSheet, inmSheet, mieSheet, probSheet, repSheet, type GroupItem, type P6Body, type P6Own, type P6Task } from './p6-data';
+import { adunSheet, axaSheet, desfSheet, inmSheet, mieSheet, probSheet, repSheet, type GroupItem, type Net, type P6Body, type P6Own, type P6Task } from './p6-data';
 import { animSheet, grijaSheet, pamSheet, timpSheet, viiSheet } from './p6-env';
 import { finSheet, propSheet, semnSheet, sinSheet } from './p6-clr';
 
@@ -45,6 +45,8 @@ export const P6_TITLES: Record<P6Kind, string[]> = {
   p6prob: ['Probleme cu înmulțire și împărțire'],
   p6vii: ['Ce au în comun viețuitoarele'],
   p6pam: ['Pământul: uscat, apă și aer; ziua și noaptea'],
+  p6adun: ['Proprietățile adunării: ordinea termenilor, adunarea cu 0'],
+  p6desf: ['Desfășurarea cubului'],
 };
 const P6_SHORT: Record<P6Kind, string[]> = {
   p6fin: ['ultimul sunet', 'primul și ultimul sunet'],
@@ -61,6 +63,8 @@ const P6_SHORT: Record<P6Kind, string[]> = {
   p6prob: ['probleme cu · și :'],
   p6vii: ['viețuitoarele'],
   p6pam: ['Pământul, ziua și noaptea'],
+  p6adun: ['ordinea termenilor, 0'],
+  p6desf: ['desfășurarea cubului'],
 };
 
 /** The groups of the picker: a section, a title, a text and the kinds in it. */
@@ -69,7 +73,8 @@ export const P6_GROUPS: { sec: 'litere' | 'ortografie' | 'comunicare' | 'mem' | 
   { sec: 'ortografie', title: 'Clasa pregătitoare: cuvinte cu sens asemănător', text: 'POM – COPAC, DAR – CADOU: cuvinte care spun același lucru, cu imagini, fără terminologie.', kinds: ['p6sin'] },
   { sec: 'comunicare', title: 'Clasa pregătitoare: spun prin desene și semne', text: 'Cum te simți (fețe), un semn desenat pentru un mesaj, un desen care povestește.', kinds: ['p6semn'] },
   { sec: 'mem', title: 'Clasa pregătitoare: axa numerelor, adunări repetate, timpul', text: 'Axa 0–10 și 0–31; grupe de imagini adunate și luate; ce durează mai mult, ieri și mâine, anotimpurile și lunile.', kinds: ['p6axa', 'p6rep', 'p6timp'] },
-  { sec: 'mem', title: 'Clasa a II-a: numerele până la 1000, înmulțirea, împărțirea', text: 'Sute, zeci și unități, cu cifre și cu litere; comparare, rotunjire; proprietățile înmulțirii, proba împărțirii, probleme.', kinds: ['p6mie', 'p6inm', 'p6prob'] },
+  { sec: 'mem', title: 'Clasa I: proprietățile adunării', text: 'Schimbăm ordinea termenilor, adunăm și scădem 0, adunăm întâi numerele care fac 10.', kinds: ['p6adun'] },
+  { sec: 'mem', title: 'Clasa a II-a: numerele până la 1000, înmulțirea, împărțirea', text: 'Sute, zeci și unități, cu cifre și cu litere; comparare, rotunjire; proprietățile înmulțirii, proba împărțirii, probleme; desfășurarea cubului.', kinds: ['p6mie', 'p6inm', 'p6prob', 'p6desf'] },
   { sec: 'mediu', title: 'Explorarea mediului: grija pentru mediu, animalele, viețuitoarele, Pământul', text: 'Corect sau greșit (CP, clasa a II-a); părțile corpului la animale (CP); viu și neviu; uscat, apă, aer; ziua și noaptea (clasa a II-a).', kinds: ['p6grija', 'p6anim', 'p6vii', 'p6pam'] },
 ];
 
@@ -96,6 +101,7 @@ const SHEETS: Record<P6Kind, (n: number, r: Rand) => P6Body> = {
   p6fin: finSheet, p6prop: propSheet, p6sin: (_, r) => sinSheet(r), p6semn: (_, r) => semnSheet(r),
   p6axa: axaSheet, p6rep: (_, r) => repSheet(r), p6timp: timpSheet, p6grija: grijaSheet, p6anim: (_, r) => animSheet(r),
   p6mie: mieSheet, p6inm: inmSheet, p6prob: (_, r) => probSheet(r), p6vii: (_, r) => viiSheet(r), p6pam: (_, r) => pamSheet(r),
+  p6adun: (_, r) => adunSheet(r), p6desf: (_, r) => desfSheet(r),
 };
 
 export interface P6Sheet extends P6Body { item: string; level: P6Level; title: string }
@@ -259,6 +265,32 @@ function layOwn(task: P6Own, w: number, extra: number): Laid {
         });
       });
     }
+    case 'nets': {
+      const cols = task.nets.length;
+      const colW = w / cols;
+      const s = 6.2;
+      const cellH = 5 * s + 16;
+      return withHead(task.heading, w, cellH, 0, (ops, x, y) => {
+        task.nets.forEach((n, i) => {
+          const cx0 = x + i * colW;
+          card(ops, cx0 + 1, y + 1, colW - 2, cellH - 2);
+          label(ops, i, cx0 + 3, y + 6);
+          const [nw, nh] = netSize(n);
+          netOps(ops, n, cx0 + colW / 2 - (nw * s) / 2, y + 4 + (5 * s - nh * s) / 2, s, '#FEF3C7');
+          const pw = 13, gap = 3;
+          pill(ops, 'DA', cx0 + colW / 2 - pw - gap / 2, y + 5 * s + 9.5, pw, 8, 4);
+          pill(ops, 'NU', cx0 + colW / 2 + gap / 2, y + 5 * s + 9.5, pw, 8, 4);
+        });
+      });
+    }
+    case 'bignet': {
+      const [nw, nh] = netSize(task.net);
+      // a big square, but the whole net within about 76 mm of height (four squares tall at most)
+      const s = Math.min(24, (w - 10) / nw, 76 / nh);
+      return withHead(task.heading, w, nh * s + 4, 0, (ops, x, y) => {
+        netOps(ops, task.net, x + w / 2 - (nw * s) / 2, y + 2, s);
+      });
+    }
     case 'groups': {
       const icon = 6.4, step = 7.2;
       const pitch = 27 + extra * 0.6;
@@ -299,7 +331,24 @@ function layOwn(task: P6Own, w: number, extra: number): Laid {
   }
 }
 
-const isOwn = (t: P6Task): t is P6Own => t.t === 'cards' || t.t === 'faces' || t.t === 'sentences' || t.t === 'groups';
+/** A net: solid outline (to cut), dashed lines between two squares (to fold); `s` mm a square. */
+function netOps(ops: DrawOp[], net: Net, x: number, y: number, s: number, fill = PAPER): void {
+  const has = new Set(net.cells.map(([cx, cy]) => `${cx},${cy}`));
+  for (const [cx, cy] of net.cells) ops.push({ t: 'rect', x: x + cx * s, y: y + cy * s, w: s, h: s, fill });
+  for (const [cx, cy] of net.cells) {
+    const x0 = x + cx * s, y0 = y + cy * s;
+    const edges: [boolean, number, number, number, number][] = [
+      [has.has(`${cx},${cy - 1}`), x0, y0, x0 + s, y0], [has.has(`${cx},${cy + 1}`), x0, y0 + s, x0 + s, y0 + s],
+      [has.has(`${cx - 1},${cy}`), x0, y0, x0, y0 + s], [has.has(`${cx + 1},${cy}`), x0 + s, y0, x0 + s, y0 + s],
+    ];
+    for (const [inside, x1, y1, x2, y2] of edges) {
+      ops.push(inside ? { t: 'line', x1, y1, x2, y2, stroke: '#64748B', strokeWidth: 0.35, dash: [1.2, 1] } : { t: 'line', x1, y1, x2, y2, stroke: INK, strokeWidth: 0.6 });
+    }
+  }
+}
+const netSize = (net: Net) => [Math.max(...net.cells.map(([x]) => x)) + 1, Math.max(...net.cells.map(([, y]) => y)) + 1];
+
+const isOwn = (t: P6Task): t is P6Own => t.t === 'cards' || t.t === 'faces' || t.t === 'sentences' || t.t === 'groups' || t.t === 'nets' || t.t === 'bignet';
 
 function layTask(task: P6Task, w: number, extra: number): Laid {
   return isOwn(task) ? layOwn(task, w, extra) : m5LayTask(task, w, extra);
@@ -385,6 +434,10 @@ export function p6TaskAnswers(task: P6Task): string[] {
       return task.rows.map((r, i) => (r.show ? `${letterOf(i)} ${words(r.words)}` : `${letterOf(i)} „${r.sentence}” – ${words(r.words)}`));
     case 'groups':
       return task.items.map((g, i) => `${lab(i, task.items.length)}${groupExpr(g)}`);
+    case 'nets':
+      return task.nets.map((n, i) => `${letterOf(i)} ${n.cube ? 'DA' : 'NU'}`);
+    case 'bignet':
+      return ['cubul lipit'];
   }
 }
 
