@@ -148,8 +148,10 @@
 
 /*
  * Inter – the font of the site text, served from the site itself (public/fonts/inter, OFL licence in
- * LICENSE.txt there). Two variable files split by unicode-range, so a page in Romanian loads latin plus
- * latin-ext (Ă Â Î Ș Ț) and nothing from Google at build or run time.
+ * LICENSE.txt there). Variable files split by unicode-range, so a page in Romanian loads latin (with Â Î) plus
+ * the few letters of Romanian beyond it (Ă Ș Ț, and Ş Ţ with a cedilla, as pasted text has them: 3 KB, cut from
+ * latin-ext with pyftsubset) and nothing from Google at build or run time. The rest of latin-ext (a name with
+ * Ł or Ő typed in a field) is fetched only by a page that shows such a letter.
  */
 @font-face {
   font-family: 'Inter';
@@ -165,7 +167,15 @@
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  unicode-range: U+0100-0101, U+0104-015D, U+0160-0161, U+0164-0217, U+021C-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter/inter-ro-wght-normal.woff2') format('woff2-variations'), url('/fonts/inter/inter-ro-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0102-0103, U+015E-015F, U+0162-0163, U+0218-021B;
 }
 :root { --font-inter: 'Inter'; }
 
