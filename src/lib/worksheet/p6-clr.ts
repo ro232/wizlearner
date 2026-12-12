@@ -175,3 +175,28 @@ export function semnSheet(r: Rand): P6Body {
     ],
   };
 }
+
+// ───────────────────────── p6par — feelings and opinions in words (clasa a II-a) ─────────────────────────
+
+const FEEL_WORDS = [{ pic: '😄', name: 'bucuros' }, { pic: '😢', name: 'trist' }, { pic: '😨', name: 'speriat' }, { pic: '😠', name: 'supărat' }];
+const SITUATIONS_II: [string, string][] = [
+  ['🏆', 'Echipa ta câștigă un concurs.'], ['🧸', 'Pierzi o jucărie dragă.'], ['🌩️', 'Afară tună și fulgeră.'], ['🎂', 'Prietenii vin la ziua ta.'],
+  ['🏫', 'Ai un coleg nou în bancă.'], ['🖌️', 'Cineva râde de desenul tău.'], ['🐕', 'Un câine necunoscut aleargă spre tine.'], ['🎁', 'Faci o surpriză mamei.'],
+  ['🌧️', 'Excursia se amână din cauza ploii.'], ['📚', 'Termini de citit o carte lungă.'],
+];
+const OPINION_TOPICS = ['excursiile cu clasa', 'animalele de companie', 'cărțile cu povești', 'sportul', 'vacanța de vară', 'temele pentru acasă', 'jocurile în aer liber', 'serbările școlare'];
+
+export function parSheet(r: Rand): P6Body {
+  const rows: FaceRow[] = shuffle(SITUATIONS_II, r).slice(0, 4).map(([pic, text]) => ({ pic, text, answer: null }));
+  const topic = pick(r, OPINION_TOPICS);
+  return {
+    instruction: 'Spunem în cuvinte ce simțim și ce credem.',
+    help: 'Folosește cuvinte ca: mă bucur, mă întristez, mi-e teamă, mă supăr; eu cred că…, pentru că…',
+    note: 'Pentru adult: nu există răspunsuri greșite; urmăriți propozițiile întregi, cu literă mare și punct, și explicația cu „pentru că”.',
+    tasks: [
+      { t: 'faces', heading: 'Cum te-ai simți? Încercuiește fața.', rows, faces: FEEL_WORDS },
+      sti({ t: 'write', heading: 'Alege o situație de mai sus. Scrie ce ai simți și de ce.', lines: 2, example: 'M-aș bucura mult, pentru că îmi plac surprizele.' }),
+      sti({ t: 'write', heading: `Ce părere ai despre ${topic}? Scrie: „Eu cred că…, pentru că…”`, lines: 3, example: 'o părere a copilului, cu o explicație după „pentru că”' }),
+    ],
+  };
+}

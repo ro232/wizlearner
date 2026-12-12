@@ -13,7 +13,7 @@ import type { StiTask } from './stiinte-pages';
 import { P6_CLR, P6_LEVELS, P6_MEDIU, isP6Item, p6Items, p6KindOf, p6Parts, type P6Kind, type P6Level } from './p6-sets';
 import { adunSheet, axaSheet, desfSheet, inmSheet, mieSheet, probSheet, repSheet, type GroupItem, type Net, type P6Body, type P6Own, type P6Task } from './p6-data';
 import { animSheet, grijaSheet, pamSheet, timpSheet, viiSheet } from './p6-env';
-import { finSheet, propSheet, semnSheet, sinSheet } from './p6-clr';
+import { finSheet, parSheet, propSheet, semnSheet, sinSheet } from './p6-clr';
 
 export { isP6Item, p6Items };
 
@@ -35,6 +35,7 @@ export const P6_TITLES: Record<P6Kind, string[]> = {
   p6prop: ['Câte cuvinte are propoziția?', 'Ascultă propoziția: o linie pentru fiecare cuvânt'],
   p6sin: ['Cuvinte cu sens asemănător'],
   p6semn: ['Spun prin desene și semne'],
+  p6par: ['Spun ce simt și ce cred'],
   p6axa: ['Axa numerelor de la 0 la 10', 'Axa numerelor până la 31'],
   p6rep: ['Adunări și scăderi repetate'],
   p6timp: ['Cât durează? Ieri, azi, mâine', 'Anotimpurile și lunile anului'],
@@ -53,6 +54,7 @@ const P6_SHORT: Record<P6Kind, string[]> = {
   p6prop: ['câte cuvinte', 'o linie pentru fiecare cuvânt'],
   p6sin: ['sens asemănător'],
   p6semn: ['desene și semne'],
+  p6par: ['ce simt și ce cred'],
   p6axa: ['axa 0–10', 'axa până la 31'],
   p6rep: ['adunări și scăderi repetate'],
   p6timp: ['cât durează, ieri, mâine', 'anotimpuri și luni'],
@@ -72,6 +74,7 @@ export const P6_GROUPS: { sec: 'litere' | 'ortografie' | 'comunicare' | 'mem' | 
   { sec: 'litere', title: 'Clasa pregătitoare: ultimul sunet, cuvintele propoziției', text: 'Cu ce sunet se termină cuvântul; primul și ultimul sunet; câte cuvinte are propoziția, o linie pentru fiecare cuvânt.', kinds: ['p6fin', 'p6prop'] },
   { sec: 'ortografie', title: 'Clasa pregătitoare: cuvinte cu sens asemănător', text: 'POM – COPAC, DAR – CADOU: cuvinte care spun același lucru, cu imagini, fără terminologie.', kinds: ['p6sin'] },
   { sec: 'comunicare', title: 'Clasa pregătitoare: spun prin desene și semne', text: 'Cum te simți (fețe), un semn desenat pentru un mesaj, un desen care povestește.', kinds: ['p6semn'] },
+  { sec: 'comunicare', title: 'Clasa a II-a: spun ce simt și ce cred', text: 'Sentimente numite în cuvinte, o părere scrisă cu „pentru că”.', kinds: ['p6par'] },
   { sec: 'mem', title: 'Clasa pregătitoare: axa numerelor, adunări repetate, timpul', text: 'Axa 0–10 și 0–31; grupe de imagini adunate și luate; ce durează mai mult, ieri și mâine, anotimpurile și lunile.', kinds: ['p6axa', 'p6rep', 'p6timp'] },
   { sec: 'mem', title: 'Clasa I: proprietățile adunării', text: 'Schimbăm ordinea termenilor, adunăm și scădem 0, adunăm întâi numerele care fac 10.', kinds: ['p6adun'] },
   { sec: 'mem', title: 'Clasa a II-a: numerele până la 1000, înmulțirea, împărțirea', text: 'Sute, zeci și unități, cu cifre și cu litere; comparare, rotunjire; proprietățile înmulțirii, proba împărțirii, probleme; desfășurarea cubului.', kinds: ['p6mie', 'p6inm', 'p6prob', 'p6desf'] },
@@ -98,7 +101,7 @@ export const isP6Mediu = (item: string) => P6_MEDIU.includes(p6KindOf(item)!);
 // ───────────────────────── the sheet of an item ─────────────────────────
 
 const SHEETS: Record<P6Kind, (n: number, r: Rand) => P6Body> = {
-  p6fin: finSheet, p6prop: propSheet, p6sin: (_, r) => sinSheet(r), p6semn: (_, r) => semnSheet(r),
+  p6fin: finSheet, p6prop: propSheet, p6sin: (_, r) => sinSheet(r), p6semn: (_, r) => semnSheet(r), p6par: (_, r) => parSheet(r),
   p6axa: axaSheet, p6rep: (_, r) => repSheet(r), p6timp: timpSheet, p6grija: grijaSheet, p6anim: (_, r) => animSheet(r),
   p6mie: mieSheet, p6inm: inmSheet, p6prob: (_, r) => probSheet(r), p6vii: (_, r) => viiSheet(r), p6pam: (_, r) => pamSheet(r),
   p6adun: (_, r) => adunSheet(r), p6desf: (_, r) => desfSheet(r),

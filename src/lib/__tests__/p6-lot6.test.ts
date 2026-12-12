@@ -43,12 +43,12 @@ const levelOf = (item: string): SchoolLevel => p6SetLevel(item)!;
 const build = (item: string, v: number, extra: Partial<WorksheetConfig> = {}) => buildWorksheetPages(games([item], { curriculumLevel: levelOf(item), mathAnswers: true, ...(v > 1 ? { variantSeed: v } : {}), ...extra }), 'full');
 const hash = (p: PageOps) => createHash('sha1').update(pageToSvg(p)).digest('hex');
 const texts = (p: PageOps) => flattenOps(p.ops).flatMap((o) => (o.t === 'text' ? [o.text] : []));
-const CLR_KINDS = /^p6(fin|prop|sin|semn):/;
+const CLR_KINDS = /^p6(fin|prop|sin|semn|par):/;
 const MEDIU_KINDS = /^p6(grija|anim|vii|pam):/;
 
 describe('the items', () => {
-  it('23 new sets, each for one class, keys of their own, parsed, kept by the store, drawn, labelled', () => {
-    expect(ITEMS).toHaveLength(23);
+  it('24 new sets, each for one class, keys of their own, parsed, kept by the store, drawn, labelled', () => {
+    expect(ITEMS).toHaveLength(24);
     for (const item of ITEMS) {
       expect(isP6Item(item), item).toBe(true);
       expect(itemFitsCategory(item, 'games'), item).toBe(true);
@@ -73,7 +73,7 @@ describe('the items', () => {
 
   it('the codes of the programmes, only in the class of the set', () => {
     const want: Record<string, string[]> = {
-      'p6fin:1': ['1.3'], 'p6fin:2': ['1.3', '4.1'], p6prop: ['1.3'], p6sin: [], p6semn: ['4.3'],
+      'p6fin:1': ['1.3'], 'p6fin:2': ['1.3', '4.1'], p6prop: ['1.3'], p6sin: [], p6semn: ['4.3'], p6par: ['4.3'],
       p6axa: ['1.2', '1.3', '1.4'], p6rep: ['1.5'], p6timp: ['6.2'], p6grija: ['3.2'], p6anim: ['4.1'],
       'p6mie:1': ['1.1'], 'p6mie:2': ['1.2', '1.3'], p6inm: ['1.5', '1.6'], p6prob: ['5.2'], p6vii: ['4.2', '5.1'], p6pam: ['4.2', '5.1'], p6adun: ['1.4'], p6desf: ['2.2'],
     };

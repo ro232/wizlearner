@@ -954,6 +954,8 @@ for (const item of rebusItems()) {
  * - feelings by faces, a sign drawn for a message, a drawing that tells: CP 4.3 „Exprimarea unor idei, trăiri personale și
  *   informații prin intermediul limbajelor neconvenționale”;
  * - words of similar meaning: no code, as the other vocabulary sheets (no competence names vocabulary).
+ * Comunicare în limba română, clasa a II-a: feelings and an opinion written in words: II 4.3 „Exprimarea unor idei,
+ *   sentimente, păreri prin intermediul limbajelor convenționale”.
  * Matematică și explorarea mediului:
  * - the number line 0–10 / 0–31: CP 1.2 „Compararea numerelor în concentrul 0-31” (ordering), 1.3 „Ordonarea numerelor în
  *   concentrul 0-31, folosind poziționarea pe axa numerelor”, 1.4 „Efectuarea de adunări și scăderi … prin adăugarea
@@ -983,7 +985,7 @@ for (const item of rebusItems()) {
  *   a unor date din mediul cunoscut”.
  */
 const P6_CODES: Record<string, string[]> = {
-  'p6fin:1': ['1.3'], 'p6fin:2': ['1.3', '4.1'], p6prop: ['1.3'], p6sin: [], p6semn: ['4.3'],
+  'p6fin:1': ['1.3'], 'p6fin:2': ['1.3', '4.1'], p6prop: ['1.3'], p6sin: [], p6semn: ['4.3'], p6par: ['4.3'],
   p6axa: ['1.2', '1.3', '1.4'], p6rep: ['1.5'], p6timp: ['6.2'], p6grija: ['3.2'], p6anim: ['4.1'],
   'p6mie:1': ['1.1'], 'p6mie:2': ['1.2', '1.3'], p6inm: ['1.5', '1.6'], p6prob: ['5.2'], p6vii: ['4.2', '5.1'], p6pam: ['4.2', '5.1'],
   p6adun: ['1.4'], p6desf: ['2.2'],

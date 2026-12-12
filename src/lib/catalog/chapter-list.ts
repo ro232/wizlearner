@@ -122,7 +122,7 @@ const CHAPTER_OF: Record<string, string> = {
   // ── lot 6, „Rebusuri” (rebus-sets.ts)
   rebimg: 'Rebusuri', rebdef: 'Rebusuri', rebvert: 'Rebusuri',
   // ── lot 6, the gaps of the programmes of CP–II (p6-sets.ts)
-  p6fin: 'Sunetul de început', p6prop: 'Scriere', p6sin: 'Vocabular', p6semn: 'Povestea, semne și mesaje',
+  p6fin: 'Sunetul de început', p6prop: 'Scriere', p6sin: 'Vocabular', p6semn: 'Povestea, semne și mesaje', p6par: 'Povestea, semne și mesaje',
   p6axa: 'Numerele: numărare, comparare, șiruri', p6rep: 'Înmulțirea și împărțirea', p6timp: 'Timpul: ceasul și calendarul',
   p6mie: 'Numerele: numărare, comparare, șiruri', p6inm: 'Înmulțirea și împărțirea', p6prob: 'Probleme',
   p6grija: 'Materiale și reciclare', p6anim: 'Animalele', p6vii: 'Ființe vii', p6pam: 'Ziua, noaptea și spațiul',
