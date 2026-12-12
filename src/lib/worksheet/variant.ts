@@ -14,6 +14,7 @@ import { hasCls2Variants } from './cls2-sets';
 import { hasM4Variants } from './mate4-sets';
 import { hasM5Variants } from './mate5-sets';
 import { hasRebusVariants } from './rebus-sets';
+import { hasP6Variants } from './p6-sets';
 
 /**
  * „Altă variantă”: the picture and logic sheets of „Jocuri” are drawn from their pools of pictures,
@@ -94,6 +95,7 @@ export function hasVariants(item: string): boolean {
   if (hasM5Variants(item)) return true;
   // ── lot 6, „Rebusuri” (rebus-sets.ts)
   if (hasRebusVariants(item)) return true;
+  if (hasP6Variants(item)) return true;
   // the sets of clasa I added to older kinds with the fourth lot of mathematics
   if (/^(colsum:[78]|place:4|coord:4|sides:2|cmps:[67])$/.test(item)) return true;
   return VARIANT_ITEM.test(item);

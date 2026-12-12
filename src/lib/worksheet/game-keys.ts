@@ -32,6 +32,7 @@ import { m4KeySection } from './mate4-pages';
 import { m5KeySection } from './mate5-pages';
 // ── lot 6, „Rebusuri” (rebus-pages.ts)
 import { rebusKeyExtras, rebusKeySection } from './rebus-pages';
+import { p6KeySection } from './p6-pages';
 import { litKeySection } from './lit-pages';
 import { variantOf, withVariant } from './variant';
 import { mulSignOf, withMulSign } from './mul-sign';
@@ -93,6 +94,9 @@ function keySection(config: WorksheetConfig, item: string): KeySection | null {
   // ── lot 6: „Rebusuri” (rebus-pages.ts)
   const rebus = rebusKeySection(item);
   if (rebus) return rebus;
+  // the sixth lot: the gaps of the programmes of CP–II (p6-pages.ts)
+  const p6 = p6KeySection(item);
+  if (p6) return p6;
   const [kind, arg = ''] = item.split(':');
   const n = Number(arg);
   switch (kind) {

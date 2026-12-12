@@ -40,6 +40,7 @@ import { m4Items, m4ShortLabel } from '@/lib/worksheet/mate4-pages';
 import { M5_GROUPS, m5Items, m5ShortLabel } from '@/lib/worksheet/mate5-pages';
 // ── lot 6, „Rebusuri” (rebus-pages.ts)
 import { REBUS_GROUPS, rebusItems, rebusShortLabel } from '@/lib/worksheet/rebus-pages';
+import { P6_GROUPS, p6Items, p6ShortLabel } from '@/lib/worksheet/p6-pages';
 import { ProblemNamesField } from './problem-names-field';
 import { LIT_GROUP_TITLES, litItems, litShortLabel } from '@/lib/worksheet/lit-pages';
 import { LiteracyFields } from './literacy-fields';
@@ -265,7 +266,7 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
       case 'prewrite':
         return [...PATTERN_IDS];
       case 'games':
-        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items(), ...sirItems(), ...ortItems(), ...m2Items(), ...litruItems(), ...stiItems(), ...m4Items(), ...m5Items(),
+        return [...uppercaseLetters(alphabet).map((l) => `find:${l}`), ...COUNT_RANGES, ...DOT_SHAPES.map((d) => `dots:${d}`), ...phonologyItems(), ...sortingItems(), ...readingItems(), ...wordItems(), ...funItems(), ...exploreItems(), ...clrItems(), ...memItems(), ...subjectItems(), ...r34Items(), ...m34Items(), ...en2Items(), ...moreItems(), ...litItems(), ...fise2Items(), ...sirItems(), ...ortItems(), ...m2Items(), ...litruItems(), ...stiItems(), ...m4Items(), ...m5Items(), ...p6Items(),
           // ── lot 4, clasa I (cls1-pages.ts)
           ...cls1Items(),
           // ── lot 5, clasa I, Comunicare (cls1b-pages.ts)
@@ -543,6 +544,8 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
               { sec: 'calcul', title: 'Adunări și scăderi în coloană', text: 'Pe pătrățele, unitățile sub unități: fără și cu trecere peste ordin (clasa I); cu cifra lipsă (clasa a II-a).', items: allItems.filter((i) => i.startsWith('colv:')), cols: 'grid-cols-2 sm:grid-cols-3', show: m4ShortLabel, tall: true },
               // the fifth lot of MEM of clasa I–II (mate5-pages.ts): comparisons, the hundred table, money, durations, orientation, energy
               ...M5_GROUPS.map(({ sec, title, text, kinds }) => ({ sec, title, text, items: allItems.filter((i) => kinds.some((k) => i.startsWith(`${k}:`))), cols: 'grid-cols-1 sm:grid-cols-2', show: m5ShortLabel, tall: true, ...(sec === 'mediu' ? { fold: true } : {}) })),
+              // the sixth lot (p6-pages.ts): the gaps of the programmes of CP–II (the last sound, the sentence, the number line, 0–1000, the environment)
+              ...P6_GROUPS.map(({ sec, title, text, kinds }) => ({ sec, title, text, items: allItems.filter((i) => kinds.some((k) => i.startsWith(`${k}:`))), cols: 'grid-cols-1 sm:grid-cols-2', show: p6ShortLabel, tall: true })),
               // spelling, punctuation, the alphabet and vocabulary of CP–II (orto-pages.ts), as the programme lists them
               { sec: 'ortografie', title: 'Ortografie: majuscula și semnele de punctuație', text: 'Litera mare la început de propoziție și la nume; punctul, semnul întrebării, linia de dialog (clasa I); semnul exclamării, virgula, două puncte (clasa a II-a).', items: ['scr:1', 'scr:2', 'scr:9'], cols: 'grid-cols-1 sm:grid-cols-3', show: ortShortLabel, tall: true },
               { sec: 'ortografie', title: 'Ortografie: reguli de scriere (clasa a II-a)', text: 'Câte o regulă pe fișă: completează, alege forma corectă, corectează greșeala.', items: ['scr:3', 'scr:4', 'scr:5', 'scr:6', 'scr:7', 'scr:8'], cols: 'grid-cols-2 sm:grid-cols-3', show: ortShortLabel, tall: true },
