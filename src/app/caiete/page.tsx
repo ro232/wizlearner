@@ -20,6 +20,9 @@ import { DownloadError } from '@/components/worksheet/download-error';
 import { pagini } from '@/components/worksheet/plural';
 import { useDownload } from '@/hooks/use-download';
 import { LibraryLink } from '@/components/search/library-link';
+import { useWithIcons } from '@/hooks/use-icons';
+import { withIcons } from '@/lib/hints/icons';
+import type { PageOps } from '@/lib/glyphs/types';
 
 
 /**
@@ -73,6 +76,8 @@ function bookConfig(id: BookId, level: Difficulty, withWords: boolean, name: str
   };
 }
 
+const NO_PAGES: PageOps[] = [];
+
 export default function WorkbooksPage() {
   const [book, setBook] = useState<BookId>('upper');
   const [level, setLevel] = useState<Difficulty>('beginner');
@@ -93,14 +98,21 @@ export default function WorkbooksPage() {
   }, []);
 
   const config = useMemo(() => bookConfig(book, level, withWords, name), [book, level, withWords, name]);
-  const all = useMemo(() => buildWorksheetPages(config, 'full'), [config]);
-  const mine = useMemo(() => (tier === 'free' ? buildWorksheetPages(config, 'free') : all), [config, tier, all]);
+  // built with their pictures (fetched first when they are not here yet: hints/icons.ts)
+  const built = useWithIcons(() => {
+    const full = buildWorksheetPages(config, 'full');
+    return { all: full, mine: tier === 'free' ? buildWorksheetPages(config, 'free') : full };
+  }, [config, tier]);
+  const all = built.value?.all ?? NO_PAGES;
+  const mine = built.value?.mine ?? NO_PAGES;
   const isLetters = book !== 'digits' && book !== 'numbers20';
   const title = BOOKS.find((b) => b.id === book)!.title;
 
   const download = () =>
     run('download', async () => {
       track('workbook_download', { book, level, words: withWords, tier });
+      // the pages of the settings as they are now, with every picture
+      const mine = await withIcons(() => buildWorksheetPages(config, tier === 'free' ? 'free' : 'full'));
       await downloadPagesPdf(mine, `caiet-${book}-${level}.pdf`);
       void logDownload('workbook', `${BOOKS.find((b) => b.id === book)!.title} · ${LEVELS.find((l) => l[0] === level)![1]}`, { book, level, withWords }, mine.length);
       return tier === 'free' ? `Paginile gratuite sunt descărcate: ${mine.length}.` : `Caietul e gata: ${pagini(mine.length)}.`;

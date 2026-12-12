@@ -67,6 +67,8 @@ import { isLitItem, litItems, litKindOf, litSetLevel } from '@/lib/worksheet/lit
 import { itemConfig, itemParam, type ItemRef } from './item-link';
 import { entryConfig } from './entry-config';
 import { fold, words, type CatalogEntry, type SubjectId } from './search';
+// built on the server (the search, the library): every picture is there at once (hints/icons-all.ts)
+import '@/lib/hints/icons-all';
 
 const LEVELS: SchoolLevel[] = SCHOOL_LEVELS.map((l) => l.id);
 const inSchoolOrder = (levels: Iterable<SchoolLevel>) => LEVELS.filter((l) => new Set(levels).has(l));

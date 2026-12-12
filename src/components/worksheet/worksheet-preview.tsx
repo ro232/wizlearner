@@ -3,6 +3,8 @@
 import { useMemo } from 'react';
 import type { WorksheetConfig, Tier } from '@/types';
 import { buildWorksheetPages, hasContent } from '@/lib/worksheet/layout';
+import { apartFromPictures } from '@/lib/hints/icons';
+import { useWithIcons } from '@/hooks/use-icons';
 import type { PageOps } from '@/lib/glyphs/types';
 import { PagesPreview } from './pages-preview';
 
@@ -28,9 +30,10 @@ interface WorksheetPreviewProps {
  * printout matches the screen.
  */
 export function WorksheetPreview({ config, tier = 'free', className, width = 420, emptyMessage = 'Alege ce exersăm ca să vezi fișa', pageIndex, onPageChange, onDraw, pages: given }: WorksheetPreviewProps) {
-  const built = useMemo(() => (given ? null : buildWorksheetPages(config, tier)), [given, config, tier]);
+  // built with its pictures (fetched first when they are not here yet; the previous sheet stays meanwhile)
+  const built = useWithIcons(() => (given ? null : buildWorksheetPages(config, tier)), [given, config, tier]).value;
   const pages = given ?? built ?? [];
-  const isEmpty = useMemo(() => !hasContent(config, tier), [config, tier]);
+  const isEmpty = useMemo(() => apartFromPictures(() => !hasContent(config, tier)), [config, tier]);
   return (
     <PagesPreview
       pages={pages}

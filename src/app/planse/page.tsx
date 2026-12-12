@@ -25,6 +25,9 @@ import {
 import { CARD_SET_TITLES, type CardSet } from '@/lib/printables/cards';
 import { DIPLOMAS, diplomaById } from '@/lib/printables/diplomas';
 import type { DiplomaText } from '@/lib/printables/diplomas';
+import { useWithIcons } from '@/hooks/use-icons';
+import { withIcons } from '@/lib/hints/icons';
+import type { PageOps } from '@/lib/glyphs/types';
 
 const PRODUCTS: { kind: PrintableKind; icon: typeof Type; sub: string }[] = [
   { kind: 'alphabet', icon: Type, sub: 'o literă pe pagină, cu imagine' },
@@ -62,6 +65,8 @@ function Choice<T extends string | number | boolean>({ title, value, options, on
  * in analytics, not in a saved project or the download history — those get the settings alone
  * (sanitizePrintable). What the free plan downloads: see allowedPrintable in src/lib/printables.
  */
+const NO_PAGES: PageOps[] = [];
+
 export default function PrintablesPage() {
   const tier = useWorksheetStore((s) => s.tier);
   const [s, setS] = useState<PrintableSettings>({ ...DEFAULT_PRINTABLE, letters: [...ALPHABETS.ro] });
@@ -94,7 +99,9 @@ export default function PrintablesPage() {
   );
   const allowed = useMemo(() => allowedPrintable(s, text, tier), [s, text, tier]);
   // the preview shows what the button downloads; when nothing of it is free, the whole thing
-  const pages = useMemo(() => (allowed ? buildPrintablePages(allowed.settings, allowed.text, tier) : buildPrintablePages(s, text, tier)), [allowed, s, text, tier]);
+  const buildPages = () => (allowed ? buildPrintablePages(allowed.settings, allowed.text, tier) : buildPrintablePages(s, text, tier));
+  // with their pictures (fetched first when they are not here yet: hints/icons.ts)
+  const pages = useWithIcons(buildPages, [allowed, s, text, tier]).value ?? NO_PAGES;
   const count = allowed ? printableCount(allowed.settings, allowed.text) : printableCount(s, text);
 
   const usesLetters = s.kind === 'alphabet' || (s.kind === 'cards' && ['letters', 'syllables', 'pictures'].includes(s.cardSet));
@@ -103,6 +110,7 @@ export default function PrintablesPage() {
   const go = (what: 'download' | 'print') => {
     if (!allowed) return setShowPaywall(true);
     void run(what, async () => {
+      const pages = await withIcons(buildPages);
       const id = PRINTABLE_IDS[s.kind];
       track('printable_download', { kind: id, format: what === 'print' ? 'print' : 'pdf', tier, pages: pages.length, count, named: s.kind === 'diploma' && list.names.length > 0 });
       // the history keeps how it was made, never the names or the typed texts

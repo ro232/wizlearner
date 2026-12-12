@@ -27,6 +27,9 @@ import { logDownload, takeProject } from '@/lib/projects';
 import type { Difficulty, LetterMode, Script } from '@/types';
 import { SCHOOL_LEVELS, sheetCompetenceLabel, type SchoolLevel } from '@/lib/curriculum/sheet';
 import { HomeworkButton } from '@/components/homework/homework-dialog';
+import { useWithIcons } from '@/hooks/use-icons';
+import { withIcons } from '@/lib/hints/icons';
+import type { PageOps } from '@/lib/glyphs/types';
 
 
 const EXAMPLE = 'Ana Popescu\nȘtefan\nMaria-Ioana\nLuca\nIrina';
@@ -40,6 +43,8 @@ const LEVELS: { id: Difficulty; label: string; short: string }[] = [
 const label = 'block text-xs font-bold text-slate-700 uppercase tracking-wider';
 const pill = (active: boolean) =>
   `rounded-lg border font-bold transition-colors ${active ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white text-ink hover:border-brand'}`;
+
+const NO_PAGES: PageOps[] = [];
 
 export default function GroupPage() {
   const tier = useWorksheetStore((s) => s.tier);
@@ -154,11 +159,12 @@ export default function GroupPage() {
   // What the preview shows is exactly what the button downloads.
   const previewNames = names.length ? names.slice(0, limit) : ['Ana'];
   const previewKeys = names.length ? list.keys.slice(0, limit) : ['Ana'];
-  const { pages } = useMemo(
-    () => buildGroupPages({ names: previewNames, keys: previewKeys, themeId, letters, letterMode, script, difficulty, levels, withFindPages: withFind, curriculumLevel, variantSeed, letterPictures }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  const buildPages = () => buildGroupPages({ names: previewNames, keys: previewKeys, themeId, letters, letterMode, script, difficulty, levels, withFindPages: withFind, curriculumLevel, variantSeed, letterPictures }).pages;
+  // with their pictures (fetched first when they are not here yet: hints/icons.ts)
+  const pages = useWithIcons(
+    buildPages,
     [previewKeys.join('\n'), themeId, letters, letterMode, script, difficulty, levels, withFind, curriculumLevel, variantSeed, letterPictures],
-  );
+  ).value ?? NO_PAGES;
 
   // The plan follows the class: CP / grădiniță or clasa I have different textbook orders.
   function applyWeek(w: number, level: SchoolLevel | undefined = curriculumLevel) {
@@ -230,6 +236,7 @@ export default function GroupPage() {
     run('download', async () => {
       const count = previewNames.length;
       const planPart = week ? `-sapt-${week}` : '';
+      const pages = await withIcons(buildPages);
       await downloadPagesPdf(pages, `fise-grupa${planPart}-${themeId ?? 'litere'}.pdf`);
       // history keeps the settings only, never the children's names
       void logDownload('group', `Grupă: ${copii(count)}${themeId ? ` · ${themeById(themeId)?.title ?? themeId}` : ''}`, { themeId, letters, letterMode, script, difficulty, withFind, letterPictures, ...(variantSeed > 1 ? { variantSeed } : {}) }, pages.length);

@@ -5,6 +5,7 @@ import { buildWorksheetPages } from '@/lib/worksheet/layout';
 import { drawPageToCanvas } from '@/lib/glyphs/backends/canvas';
 import { buildPagesDocx, DOCX_DPI, type DocxFontFiles, type RasterizePage } from '@/lib/glyphs/backends/docx';
 import { loadEmbeddedFonts, safeFilename, worksheetFilename, type EmbeddedFonts } from './generate-pdf';
+import { withIcons } from '@/lib/hints/icons';
 
 /**
  * „Descarcă Word”: the same pages as the PDF (same layout, same plan rules: the pages are built
@@ -74,5 +75,5 @@ export async function downloadPagesDocx(pages: PageOps[], filename: string): Pro
 
 /** Generate and download the worksheet as Word, the pages the PDF has (answers page included). */
 export async function generateWorksheetDocx(config: WorksheetConfig, tier: Tier): Promise<void> {
-  await downloadPagesDocx(buildWorksheetPages(config, tier), worksheetFilename(config));
+  await downloadPagesDocx(await withIcons(() => buildWorksheetPages(config, tier)), worksheetFilename(config));
 }

@@ -5,6 +5,7 @@ import { buildBookPages, type BookConfig } from '@/lib/book/interior';
 import { buildCoverPage } from '@/lib/book/cover';
 import { loadEmbeddedFonts, newPdfDocument, safeFilename, type EmbeddedFonts } from './generate-pdf';
 import { FontLoadError } from './errors';
+import { withIcons } from '@/lib/hints/icons';
 
 /**
  * A book for print: KDP rejects files whose fonts are not embedded, so there is no stand-in
@@ -43,10 +44,10 @@ function slug(title: string): string {
 
 export async function downloadBookInterior(config: BookConfig): Promise<void> {
   const fonts = await loadEmbeddedFonts();
-  createBookInteriorPdf(config, fonts).save(safeFilename(`${slug(config.title)}-interior.pdf`));
+  pagesToDoc(await withIcons(() => buildBookPages(config)), fonts).save(safeFilename(`${slug(config.title)}-interior.pdf`));
 }
 
 export async function downloadBookCover(config: BookConfig, pageCount: number): Promise<void> {
   const fonts = await loadEmbeddedFonts();
-  createBookCoverPdf(config, pageCount, fonts).save(safeFilename(`${slug(config.title)}-coperta.pdf`));
+  pagesToDoc([await withIcons(() => buildCoverPage(config, pageCount))], fonts).save(safeFilename(`${slug(config.title)}-coperta.pdf`));
 }

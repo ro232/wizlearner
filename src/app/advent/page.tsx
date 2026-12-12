@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { CalendarDays, Download, Printer, UserRound } from 'lucide-react';
 import { Navbar } from '@/components/layout/navbar';
 import { Footer } from '@/components/layout/footer';
@@ -14,6 +14,9 @@ import { useDownload } from '@/hooks/use-download';
 import { downloadPagesPdf, printPagesPdf } from '@/lib/pdf/actions';
 import { track } from '@/lib/analytics';
 import { ADVENT_LEVELS, adventDateTitle, buildAdventPages, cleanAdventName, type AdventLevel } from '@/lib/worksheet/advent';
+import { useWithIcons } from '@/hooks/use-icons';
+import { withIcons } from '@/lib/hints/icons';
+import type { PageOps } from '@/lib/glyphs/types';
 
 /** Lowercase identifiers for analytics (see ALLOWED_PROPS in src/lib/analytics.ts). */
 const LEVEL_ID: Record<AdventLevel, string> = { presc: 'presc', CP: 'cp', I: 'clasa-1' };
@@ -24,6 +27,8 @@ const LEVEL_ID: Record<AdventLevel, string> = { presc: 'presc', CP: 'cp', I: 'cl
  * The name only lives in this page: it is not stored, not sent and not written to the download
  * history (same rule as /nume).
  */
+const NO_PAGES: PageOps[] = [];
+
 export default function AdventPage() {
   const [name, setName] = useState('');
   const [level, setLevel] = useState<AdventLevel>('presc');
@@ -32,11 +37,13 @@ export default function AdventPage() {
   const busy = busyWith !== null;
   const tier = useWorksheetStore((s) => s.tier);
 
-  const pages = useMemo(() => buildAdventPages(level, name, tier), [level, name, tier]);
+  // with their pictures (fetched first when they are not here yet: hints/icons.ts)
+  const pages = useWithIcons(() => buildAdventPages(level, name, tier), [level, name, tier]).value ?? NO_PAGES;
   const clean = cleanAdventName(name);
 
   const go = (what: 'download' | 'print') =>
     run(what, async () => {
+      const pages = await withIcons(() => buildAdventPages(level, name, tier));
       track('advent_download', { level: LEVEL_ID[level], pages: pages.length, format: what === 'print' ? 'print' : 'pdf', tier });
       if (what === 'print') return printPagesPdf(pages);
       const who = clean ? `-${clean.toLowerCase().replace(/\s+/g, '-')}` : '';

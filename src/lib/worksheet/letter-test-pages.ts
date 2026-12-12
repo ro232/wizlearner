@@ -2,7 +2,7 @@ import type { DrawOp, Glyph } from '@/lib/glyphs/types';
 import type { LetterMode, Tier, WorksheetConfig } from '@/types';
 import { glyphBounds } from '@/lib/glyphs/render';
 import { cursiveWord } from '@/lib/glyphs/cursive';
-import { iconOps } from '@/lib/hints/icons';
+import { apartFromPictures, iconOps } from '@/lib/hints/icons';
 import { isItemAllowed } from '@/lib/access';
 import { madeWith, BRAND_NAME } from '@/lib/brand';
 import { textWidthMm } from '@/lib/book/text';
@@ -460,7 +460,7 @@ function testTasks(config: WorksheetConfig, tier: Tier): { tasks: Task[]; item: 
 
 /** The numbered instructions of the test, as printed („1. Încercuiește litera M.” …), with their scores; for the controls. */
 export function letterTestOutline(config: WorksheetConfig, tier: Tier): { prompt: string; score: number }[] {
-  return testTasks(config, tier)?.tasks.map((t, i) => ({ prompt: `${i + 1}. ${t.prompt}`, score: t.score })) ?? [];
+  return apartFromPictures(() => testTasks(config, tier))?.tasks.map((t, i) => ({ prompt: `${i + 1}. ${t.prompt}`, score: t.score })) ?? [];
 }
 
 /** The pages of the test (the pupil's, then the answers when asked); empty when the letter is not on this plan. */

@@ -1,22 +1,23 @@
 'use client';
 
-import { useMemo } from 'react';
 import { useWorksheetStore } from '@/stores/worksheet-store';
 import { iconOps } from '@/lib/hints/icons';
 import { withPictureStyle, type PictureStyle } from '@/lib/hints/picture-style';
 import { flattenOps } from '@/lib/glyphs/geometry';
 import { subpathsToSvgD } from '@/lib/glyphs/backends/svg';
+import { useWithIcons } from '@/hooks/use-icons';
 
 const SAMPLE = '🍎';
 const SIZE = 20; // mm, a picture as big as on most sheets: the line of the outline is the one it prints with
 
 /** The apple of the sheets, drawn exactly as it prints: in colour or as the outline to colour in. */
 function Sample({ style }: { style: PictureStyle }) {
-  const paths = useMemo(
+  // the apple is fetched with its group when it is not here yet (hints/icons.ts)
+  const paths = useWithIcons(
     () => flattenOps(withPictureStyle(style, () => iconOps(SAMPLE, SIZE / 2, SIZE / 2, SIZE))).flatMap((op) =>
       op.t === 'path' ? [{ d: subpathsToSvgD(op.subpaths, op.closed), fill: op.fill ?? 'none', stroke: op.stroke ?? 'none', strokeWidth: op.strokeWidth }] : []),
     [style],
-  );
+  ).value ?? [];
   return (
     <svg viewBox={`-0.6 -0.6 ${SIZE + 1.2} ${SIZE + 1.2}`} width={34} height={34} aria-hidden className="shrink-0">
       {paths.map((p, i) => (

@@ -4,6 +4,8 @@ import { childSheetConfig } from '@/lib/worksheet/group';
 import { presetById, presetConfig } from '@/lib/curriculum/presets';
 import { pageToSvg } from '@/lib/glyphs/backends/svg';
 import { DOOR_THUMBS, type DoorThumb } from '@/components/home/door-thumbs';
+// on the server every picture is there at once (the browser fetches them per sheet: hints/icons.ts)
+import '@/lib/hints/icons-all';
 
 /**
  * The small sheets on the home page's square tiles: page 1 of a real sheet of each kind, as a static

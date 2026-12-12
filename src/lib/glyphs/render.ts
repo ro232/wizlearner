@@ -62,8 +62,40 @@ export function isDotStroke(stroke: Stroke): boolean {
   return stroke.subpaths.length === 1 && polylineLength(flattenSubpath(stroke.subpaths[0])) < DOT_LENGTH_LIMIT;
 }
 
+/** A deep copy of plain draw-ops (every value kept as it is: -0, NaN, undefined). */
+function copyOps<T>(v: T): T {
+  if (Array.isArray(v)) return v.map(copyOps) as T;
+  if (v && typeof v === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const k in v) out[k] = copyOps((v as Record<string, unknown>)[k]);
+    return out as T;
+  }
+  return v;
+}
+
+/**
+ * The model letters (numbers on the start of the strokes, arrows) take long to place, and the same letter in the same
+ * style is drawn again on every row and every build of the sheet (each change in the generator, the summary and the
+ * preview): their draw-ops are kept per glyph and style, and every caller gets its own copy.
+ */
+const drawn = new WeakMap<Glyph, Map<string, DrawOp[]>>();
+
 /** Draw-ops for one glyph, in glyph units with the origin at the glyph's (0, 0). */
 export function renderGlyph(glyph: Glyph, style: GlyphStyle): DrawOp[] {
+  if (!style.arrows && !style.startDots) return drawGlyph(glyph, style);
+  let byStyle = drawn.get(glyph);
+  if (!byStyle) drawn.set(glyph, (byStyle = new Map()));
+  const key = JSON.stringify(style);
+  let ops = byStyle.get(key);
+  if (!ops) {
+    ops = drawGlyph(glyph, style);
+    if (byStyle.size >= 32) byStyle.clear();
+    byStyle.set(key, ops);
+  }
+  return copyOps(ops);
+}
+
+function drawGlyph(glyph: Glyph, style: GlyphStyle): DrawOp[] {
   const ops: DrawOp[] = [];
   const w = style.strokeWidth;
 
@@ -411,6 +443,8 @@ export function arrowPath(span: ArrowSpan, outline: Pt[], centre: Pt, w: number,
     }
   const need = w * 1.05;
   let best: { path: Pt[]; room: number } | null = null;
+  // the outline sorted along x: only its points less than `room` away along x can come nearer than `room`
+  const xs = outline.slice().sort((a, b) => a.x - b.x);
   for (const off of [ARROW_OFFSET, 2.6]) {
     for (const [from, to] of off === ARROW_OFFSET ? windows : windows.slice(0, 1)) {
       const samples = gentlePart(sampleSpan({ pts: span.pts, from, to }));
@@ -427,8 +461,10 @@ export function arrowPath(span: ArrowSpan, outline: Pt[], centre: Pt, w: number,
         // far out to the left or right an arrow runs into the page margin or the next letter
         if (box) for (const q of path) if (q.x < box.minX - w * 2.4 || q.x > box.maxX + w * 2.4) room = Math.min(room, w * 0.9);
         for (const q of path) {
-          for (const o of outline) room = Math.min(room, dist(q, o));
+          room = nearerThan(q, xs, room);
           for (const t of taken) room = Math.min(room, dist(q, t) + w * 0.3);
+          // short of room already, and no better than the best so far: this path is neither taken nor kept
+          if (room < need && best && room <= best.room) break;
         }
         if (room >= need) return path;
         if (!best || room > best.room) best = { path, room };
@@ -437,6 +473,21 @@ export function arrowPath(span: ArrowSpan, outline: Pt[], centre: Pt, w: number,
   }
   // nothing beside the stroke is free (a tiny letter): better no arrow than one over the ink
   return best && best.room >= w * 0.95 ? best.path : [];
+}
+
+/**
+ * min(room, the distance from q to the nearest point of `xs`), `xs` sorted by x: the same value as going through
+ * all of them, but only the points closer than `room` along x are measured (the others are at least that far).
+ */
+function nearerThan(q: Pt, xs: Pt[], room: number): number {
+  let lo = 0, hi = xs.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (xs[mid].x < q.x) lo = mid + 1; else hi = mid;
+  }
+  for (let i = lo; i < xs.length && xs[i].x - q.x < room; i++) room = Math.min(room, dist(q, xs[i]));
+  for (let i = lo - 1; i >= 0 && q.x - xs[i].x < room; i--) room = Math.min(room, dist(q, xs[i]));
+  return room;
 }
 
 /** A thin arrow along the stroke, beside it, with a small head at the end. */

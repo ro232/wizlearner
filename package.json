@@ -12,7 +12,8 @@
     "e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck && npm test",
-    "sheets:preview": "RENDER_SHEETS=1 vitest run src/lib/__tests__/sheets-preview.test.ts"
+    "sheets:preview": "RENDER_SHEETS=1 vitest run src/lib/__tests__/sheets-preview.test.ts",
+    "icons:groups": "ICON_GROUPS_WRITE=1 vitest run src/lib/__tests__/icon-groups.build.test.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",

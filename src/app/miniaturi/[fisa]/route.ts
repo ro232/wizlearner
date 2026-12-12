@@ -1,6 +1,8 @@
 import { thumbConfigs } from '@/lib/catalog/library';
 import { thumbSvg } from '@/lib/catalog/thumb-svg';
 import { buildWorksheetPages } from '@/lib/worksheet/layout';
+// on the server every picture is there at once (the browser fetches them per sheet: hints/icons.ts)
+import '@/lib/hints/icons-all';
 
 /**
  * The small pictures of the cards of „Fișe gata făcute” (/cauta, /fise-de-sezon, „Fișe asemănătoare”):

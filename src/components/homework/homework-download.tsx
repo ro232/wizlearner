@@ -1,6 +1,6 @@
 'use client';
 
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import Link from 'next/link';
 import { Download, Loader2, Lock } from 'lucide-react';
 import { PagesPreview } from '@/components/worksheet/pages-preview';
@@ -14,6 +14,9 @@ import { themeById } from '@/lib/themes';
 import { HOMEWORK_NAME_MAX, homeworkChildName, homeworkPages } from '@/lib/homework/pages';
 import { LEVEL_LABEL, type Homework } from '@/lib/homework/shared';
 import { BRAND_NAME } from '@/lib/brand';
+import { useWithIcons } from '@/hooks/use-icons';
+import { withIcons } from '@/lib/hints/icons';
+import type { PageOps } from '@/lib/glyphs/types';
 
 const DATE = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Bucharest' });
 
@@ -30,17 +33,20 @@ function contents(hw: Homework): string {
  * drawn into the preview and the PDF on the phone and is not sent anywhere, not even to analytics
  * (which gets only whether a name was typed).
  */
+const NO_PAGES: PageOps[] = [];
+
 export function HomeworkDownload({ homework }: { homework: Homework }) {
   const [name, setName] = useState('');
   const shownName = useDeferredValue(name);
-  const pages = useMemo(() => homeworkPages(homework, shownName), [homework, shownName]);
+  // with their pictures (fetched first when they are not here yet: hints/icons.ts)
+  const pages = useWithIcons(() => homeworkPages(homework, shownName), [homework, shownName]).value ?? NO_PAGES;
   const { busy, error, run } = useDownload();
   const category = homework.kind === 'sheet' ? homework.config.category : 'letters';
 
   const download = () =>
     run('download', async () => {
       const childName = homeworkChildName(name);
-      const all = homeworkPages(homework, childName);
+      const all = await withIcons(() => homeworkPages(homework, childName));
       track('homework_download', { kind: homework.kind, category, level: homework.level?.toLowerCase(), pages: all.length, named: !!childName });
       await downloadPagesPdf(all, `Tema${childName ? `-${childName}` : ''}-${BRAND_NAME}.pdf`);
       return childName ? `Fișa lui ${childName} e descărcată. Spor la lucru!` : 'Fișa e descărcată. Spor la lucru!';

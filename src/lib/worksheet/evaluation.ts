@@ -1,6 +1,6 @@
 import type { DrawOp, Subpath } from '@/lib/glyphs/types';
 import type { Tier, WorksheetConfig } from '@/types';
-import { iconOps } from '@/lib/hints/icons';
+import { apartFromPictures, iconOps } from '@/lib/hints/icons';
 import { madeWith, BRAND_NAME } from '@/lib/brand';
 import { textWidthMm, wrapText } from '@/lib/book/text';
 import { isItemAllowed } from '@/lib/access';
@@ -996,7 +996,7 @@ export function buildEvaluationPages(config: WorksheetConfig, tier: Tier): Sheet
 export function evaluationPageSplit(config: WorksheetConfig, tier: Tier): { pupil: number; key: number } | null {
   if (!config.evaluation || (config.category !== 'math' && config.category !== 'games')) return null;
   // laid out with the sheet's multiplication sign, as the printed evaluation is (a „×” is wider than the drawn dot)
-  const pages = withMulSign(mulSignOf(config), () => withTaught(taughtOf(config), () => buildEvaluationPages(config, tier), taughtOrderOf(config)));
+  const pages = apartFromPictures(() => withMulSign(mulSignOf(config), () => withTaught(taughtOf(config), () => buildEvaluationPages(config, tier), taughtOrderOf(config))));
   if (!pages.length) return null;
   const key = pages.filter((p) => p.answerKey).length;
   return { pupil: pages.length - key, key };

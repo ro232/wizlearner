@@ -8,8 +8,9 @@ import { SITE_NAME, DEFAULT_DESCRIPTION, DEFAULT_TITLE, OG_IMAGE } from "@/lib/s
 
 /**
  * Inter, the one font of the site UI (400 text, 500/600 labels and buttons, 700 headings), self-hosted:
- * @font-face in globals.css, files in public/fonts/inter. The latin file is preloaded; latin-ext
- * (Ă Â Î Ș Ț) follows on first use. No Google fetch at build time, so CI cannot fail on it.
+ * @font-face in globals.css, files in public/fonts/inter. The latin file and the 3 KB of Romanian letters
+ * beyond it (Ă Ș Ț) are preloaded; the rest of latin-ext follows only where such a letter is shown.
+ * No Google fetch at build time, so CI cannot fail on it.
  *
  * The sheets keep their own font: the canvas preview draws with "Nunito" (declared in globals.css and
  * fetched only by the pages that draw a sheet) and the PDFs embed their TTF copies.
@@ -45,6 +46,7 @@ export default function RootLayout({
     <html lang="ro">
       <head>
         <link rel="preload" href="/fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/inter/inter-ro-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body className="font-sans antialiased">
         <StoreHydration />

@@ -7,6 +7,8 @@ import { flattenOps } from '@/lib/glyphs/geometry';
 import { opToSvg } from '@/lib/glyphs/backends/svg';
 import { CLASS_SCOPE } from '@/lib/features';
 import { BRAND_NAME, BRAND_WORDMARK } from '@/lib/brand';
+// on the server every picture is there at once (the browser fetches them per sheet: hints/icons.ts)
+import '@/lib/hints/icons-all';
 
 /**
  * The picture shown when a link to the site is shared (WhatsApp, Facebook…): logo, one line of

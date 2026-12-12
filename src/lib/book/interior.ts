@@ -2,7 +2,7 @@ import type { DrawOp, Glyph, PageOps } from '@/lib/glyphs/types';
 import type { Script } from '@/types';
 import { cursiveGlyph, cursiveWord } from '@/lib/glyphs/cursive';
 import { ALPHABETS, getGlyph, hintFor, normalizeKey, type Alphabet } from '@/lib/glyphs/data';
-import { iconOps, ICON_CREDIT, ICON_CREDIT_EN } from '@/lib/hints/icons';
+import { apartFromPictures, iconOps, ICON_CREDIT, ICON_CREDIT_EN } from '@/lib/hints/icons';
 import { MARK_INK, renderGlyph, type TraceVariant } from '@/lib/glyphs/render';
 import { PATTERN_IDS, PATTERN_LABELS, patternGlyph, type PatternId } from '@/lib/glyphs/patterns';
 import {
@@ -274,7 +274,7 @@ export function buildBookPages(config: BookConfig): PageOps[] {
 }
 
 export function countBookPages(config: BookConfig): number {
-  return buildBookPages(config).length;
+  return apartFromPictures(() => buildBookPages(config).length);
 }
 
 // ───────────────────────── shared pieces ─────────────────────────

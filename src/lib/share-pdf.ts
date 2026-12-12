@@ -32,7 +32,10 @@ const toFile = (blob: Blob, name: string) => new File([blob], name, { type: 'app
 export async function worksheetPdfFile(config: WorksheetConfig, tier: Tier): Promise<File> {
   const pdf = await sheet();
   const fonts = await pdf.loadEmbeddedFonts();
-  return toFile(pdf.createWorksheetPdf(config, tier, fonts).output('blob'), pdf.safeFilename(pdf.worksheetFilename(config)));
+  // the sheet engine and the pictures come with the button too (this module is in the home page's first load)
+  const [{ buildWorksheetPages }, { withIcons }] = await Promise.all([import('@/lib/worksheet/layout'), import('@/lib/hints/icons')]);
+  const pages = await withIcons(() => buildWorksheetPages(config, tier));
+  return toFile(pdf.createPagesPdf(pages, fonts).output('blob'), pdf.safeFilename(pdf.worksheetFilename(config)));
 }
 
 /** Given pages (the sheet with the teacher's edits) as the file of that worksheet. */
