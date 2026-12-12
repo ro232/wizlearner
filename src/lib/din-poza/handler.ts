@@ -44,7 +44,7 @@ export interface PhotoDeps {
 
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 // Romanian with diacritics takes many tokens: 400 cut the JSON in the middle on real photos
-const MAX_TOKENS = 1200;
+const MAX_TOKENS = 2500;
 
 export const MESSAGES: Record<PhotoErrorCode, string> = {
   off: 'Funcția „Fișă din poză” nu e pornită.',
@@ -105,7 +105,8 @@ Cum alegi:
 TIPURI (cod: ce exersează; parametru):
 ${TOPIC_LIST}
 
-Răspunzi DOAR cu un obiect JSON, fără alt text:
+Nu transcrie textul de pe pagină și nu explica raționamentul. Primul caracter al răspunsului este „{”, ultimul „}”.
+Răspunzi DOAR cu un obiect JSON compact, fără alt text:
 {"detected": "o propoziție scurtă în română: ce exersează pagina (tema, intervalul de numere sau literele)", "clasa": "G" | "P" | "1" | "2" | null, "query": "2–4 cuvinte de căutat în bibliotecă", "topics": [{"t": "cod din TIPURI", "range": 10, "letter": "M"}], "matches": [{"id": "cod din listă", "reason": "de ce se potrivește, max 12 cuvinte"}]}`;
 
 /** The body of the call: the instructions and the list (cached), then the photo and one line. */
@@ -113,6 +114,8 @@ export function requestBody(model: string, catalogText: string, mediaType: Accep
   return {
     model,
     max_tokens: MAX_TOKENS,
+    // a short classification: no extended thinking, so the whole budget goes to the JSON
+    thinking: { type: 'disabled' },
     system: [
       { type: 'text', text: SYSTEM_PROMPT },
       { type: 'text', text: `LISTA (cod, titlu, clase, variante):\n${catalogText}`, cache_control: { type: 'ephemeral' } },
@@ -215,7 +218,9 @@ export async function handleDinPoza(request: Request, deps: PhotoDeps): Promise<
     cacheRead: usage.cache_read_input_tokens ?? 0,
   };
   if (!answer) {
-    log({ ...tokens, matches: 0, error: 'unreadable', stop: data.stop_reason ?? null });
+    // the kinds and the length of what came back (never its text: it may quote the page)
+    const kinds = (data.content ?? []).map((c) => `${c.type}:${(c.text ?? '').length}`).join(',');
+    log({ ...tokens, matches: 0, error: 'unreadable', stop: data.stop_reason ?? null, kinds });
     return fail('unreadable');
   }
   log({ ...tokens, matches: answer.matches.length, topics: answer.topics.length });
