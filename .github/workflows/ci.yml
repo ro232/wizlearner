@@ -31,6 +31,9 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+        env:
+          # „Fișă din poză” (prototip): pornită doar în build-ul testelor; e2e/din-poza.spec.ts simulează API-ul, fără cheie
+          NEXT_PUBLIC_DIN_POZA: '1'
       - uses: actions/upload-artifact@v4
         with:
           name: build
