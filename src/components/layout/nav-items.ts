@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
-import { Pencil, Files, Users, CalendarCheck, CalendarRange, ClipboardCheck, LayoutGrid, PenLine, QrCode, Puzzle } from 'lucide-react';
+import { Camera, Pencil, Files, Users, CalendarCheck, CalendarRange, ClipboardCheck, LayoutGrid, PenLine, QrCode, Puzzle } from 'lucide-react';
 import { HOMEWORK_ENABLED } from '@/lib/features';
+import { dinPozaEnabled } from '@/lib/din-poza/flag';
 
 export interface NavLink {
   href: string;
@@ -26,6 +27,7 @@ export type NavItem = ({ kind: 'link' } & NavLink) | ({ kind: 'group' } & NavGro
  */
 export const PAGE_NAMES = {
   '/generator': 'Fă o fișă',
+  '/din-poza': 'Din poză',
   '/cauta': 'Fișe',
   '/grupa': 'Fișe pentru grupă cu nume',
   '/saptamana': 'Litera săptămânii',
@@ -56,6 +58,8 @@ export type NamedPage = keyof typeof PAGE_NAMES;
 export const NAV_ITEMS: NavItem[] = [
   { kind: 'link', href: '/cauta', label: PAGE_NAMES['/cauta'], icon: Files },
   { kind: 'link', href: '/generator', label: PAGE_NAMES['/generator'], icon: Pencil },
+  // „Fișă din poză” (/din-poza): in the menu while it is switched on (NEXT_PUBLIC_DIN_POZA)
+  ...(dinPozaEnabled() ? [{ kind: 'link' as const, href: '/din-poza', label: PAGE_NAMES['/din-poza'], text: 'Fotografiezi pagina, primești fișa sau testul', icon: Camera }] : []),
   {
     kind: 'group',
     id: 'clasa',
