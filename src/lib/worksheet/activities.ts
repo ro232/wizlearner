@@ -61,6 +61,7 @@ import { isRebusItem } from './rebus-sets';
 import { buildP6Page, p6Label } from './p6-pages';
 import { isP6Item } from './p6-sets';
 import { buildMixPages, mixLabel } from './mix-pages';
+import { buildTestPages } from './test-pages';
 import { isMixItem } from './mix-sets';
 import { buildLitPage, litLabel } from './lit-pages';
 import { isLitItem } from './lit-sets';
@@ -542,7 +543,8 @@ export function buildActivityPages(config: WorksheetConfig, tier: Tier, allowed:
       continue;
     }
     // „Fișă recapitulativă”: one short section per topic of config.mixTopics, on one or two pages (mix-pages.ts)
-    const mix = buildMixPages(config, item, tier);
+    // „Test asemănător”: the same topics as a multiple-choice test (config.mixFormat 'test', test-pages.ts)
+    const mix = buildTestPages(config, item, tier) ?? buildMixPages(config, item, tier);
     if (mix) {
       pages.push(...mix);
       continue;

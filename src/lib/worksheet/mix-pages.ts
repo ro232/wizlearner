@@ -54,7 +54,7 @@ function vecini(m: MixTopic, r: Rand): P6Task {
   return m4({ t: 'eq', heading: 'Scrie vecinii numerelor: numărul dinainte și numărul de după.', items, cols: 2 });
 }
 
-const STEPS: Record<number, number[]> = { 10: [1], 20: [1, 2], 31: [1, 2, 5], 100: [1, 2, 5, 10], 1000: [1, 10, 100, 5] };
+export const STEPS: Record<number, number[]> = { 10: [1], 20: [1, 2], 31: [1, 2, 5], 100: [1, 2, 5, 10], 1000: [1, 10, 100, 5] };
 function sir(m: MixTopic, r: Rand, short = false): P6Task {
   const R = m.range!;
   const count = 6;
@@ -149,7 +149,7 @@ function interval(m: MixTopic, r: Rand, short = false): P6Task {
 }
 
 /** The smallest numbers of an operation: bigger ranges ask for bigger numbers. */
-const lowOf = (R: number) => (R >= 1000 ? 20 : R >= 100 ? 5 : 2);
+export const lowOf = (R: number) => (R >= 1000 ? 20 : R >= 100 ? 5 : 2);
 const digitsOf = (n: number) => [n % 10, Math.floor(n / 10) % 10, Math.floor(n / 100) % 10];
 /**
  * The programme: clasa I adds and subtracts in 0–100 without passing over ten, clasa a II-a in 0–1000 without passing over
@@ -231,7 +231,7 @@ function axa(m: MixTopic, r: Rand, short = false): P6Task {
 }
 
 /** Problems of one operation, our own: the text with {a} and {b}, the question, the unit; `big` fits numbers up to 1000. */
-const PROBLEMS: { op: '+' | '−'; text: string; q: string; unit: string; big?: boolean }[] = [
+export const PROBLEMS: { op: '+' | '−'; text: string; q: string; unit: string; big?: boolean }[] = [
   { op: '+', text: 'Pe o creangă sunt {a} vrăbii. Mai vin {b} vrăbii.', q: 'Câte vrăbii sunt acum pe creangă?', unit: 'vrăbii' },
   { op: '+', text: 'Maria are {a} creioane colorate. Bunica îi mai dă {b} creioane.', q: 'Câte creioane are acum Maria?', unit: 'creioane' },
   { op: '+', text: 'În coș sunt {a} mere roșii și {b} mere verzi.', q: 'Câte mere sunt în coș?', unit: 'mere' },
@@ -270,7 +270,7 @@ function probleme(m: MixTopic, r: Rand, short = false, level?: string): P6Task {
   return { t: 'problem', heading: 'Rezolvă problemele: scrie operația și rezultatul.', items };
 }
 /** „25 vrăbii” → „25 de vrăbii” (the numbers that ask for „de”), for both numbers of a problem. */
-function fixDe(text: string, a: number, b: number): string {
+export function fixDe(text: string, a: number, b: number): string {
   let out = text;
   for (const n of Array.from(new Set([a, b]))) {
     const withDe = cnt(n, 'X').replace(/ X$/, '');
@@ -282,8 +282,8 @@ function fixDe(text: string, a: number, b: number): string {
 // ───────────────────────── Comunicare ─────────────────────────
 
 /** The pictured words a child names alone, whose first letter is plainly their first sound (no ce/ci/ge/gi/che/ghi, no diphthong). */
-const SOUND_WORDS: PhonoWord[] = PHONO_WORDS.filter((w) => namedAlone(w.word) && !/^(c|g)(e|i|h)/i.test(w.word) && !/^(ea|ia|ie|io|iu|oa)/i.test(w.word) && w.word[0].toLocaleUpperCase('ro') === w.initial);
-const OTHER_LETTERS = ['A', 'Ă', 'B', 'C', 'D', 'E', 'F', 'G', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'Ș', 'T', 'U', 'V'];
+export const SOUND_WORDS: PhonoWord[] = PHONO_WORDS.filter((w) => namedAlone(w.word) && !/^(c|g)(e|i|h)/i.test(w.word) && !/^(ea|ia|ie|io|iu|oa)/i.test(w.word) && w.word[0].toLocaleUpperCase('ro') === w.initial);
+export const OTHER_LETTERS = ['A', 'Ă', 'B', 'C', 'D', 'E', 'F', 'G', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'Ș', 'T', 'U', 'V'];
 
 function sunetinitial(m: MixTopic, r: Rand, short = false): P6Task {
   const L = m.letter;
@@ -306,7 +306,7 @@ function sunetfinal(_m: MixTopic, r: Rand, short = false): P6Task {
   return { ...task, cells: task.cells.slice(0, k), choices: task.choices?.slice(0, k) };
 }
 
-const SYL_WORDS: PhonoWord[] = PHONO_WORDS.filter((w) => namedAlone(w.word) && w.syllables.length <= 4);
+export const SYL_WORDS: PhonoWord[] = PHONO_WORDS.filter((w) => namedAlone(w.word) && w.syllables.length <= 4);
 function silabe(_m: MixTopic, r: Rand, short = false): P6Task {
   let words: PhonoWord[] = [];
   for (let t = 0; t < 200; t++) {
@@ -321,7 +321,7 @@ function silabe(_m: MixTopic, r: Rand, short = false): P6Task {
 }
 
 /** Letters easy to take for one another, to choose among. */
-const LOOK_ALIKE: Record<string, string> = {
+export const LOOK_ALIKE: Record<string, string> = {
   A: 'ĂÂHV', Ă: 'AÂ', Â: 'AĂÎ', B: 'PRDE', C: 'OGD', D: 'OBP', E: 'FBL', F: 'EPT', G: 'COC', H: 'NMA', I: 'ÎLT', Î: 'IÂ', J: 'IUL',
   K: 'RXH', L: 'IET', M: 'NHV', N: 'MHZ', O: 'CDG', P: 'RBF', R: 'PBK', S: 'ȘZC', Ș: 'SȚ', T: 'ȚFI', Ț: 'TȘ', U: 'VOJ', V: 'UAM', X: 'KZV', Z: 'SNX',
 };

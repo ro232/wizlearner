@@ -34,6 +34,7 @@ import { m5KeySection } from './mate5-pages';
 import { rebusKeyExtras, rebusKeySection } from './rebus-pages';
 import { p6KeySection } from './p6-pages';
 import { mixKeySection } from './mix-pages';
+import { testKeySection } from './test-pages';
 import { litKeySection } from './lit-pages';
 import { variantOf, withVariant } from './variant';
 import { mulSignOf, withMulSign } from './mul-sign';
@@ -99,7 +100,7 @@ function keySection(config: WorksheetConfig, item: string): KeySection | null {
   const p6 = p6KeySection(item);
   if (p6) return p6;
   // „Fișă recapitulativă” (mix-pages.ts): its topics are in the config
-  const mix = mixKeySection(config, item);
+  const mix = testKeySection(config, item) ?? mixKeySection(config, item);
   if (mix) return mix;
   const [kind, arg = ''] = item.split(':');
   const n = Number(arg);

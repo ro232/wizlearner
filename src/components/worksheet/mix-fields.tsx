@@ -5,6 +5,8 @@ import { useWorksheetStore } from '@/stores/worksheet-store';
 import { MIX_ITEM, sanitizeMixTopics } from '@/lib/worksheet/mix-sets';
 import { chosenTopics, rowsOf, type MixRow } from '@/lib/worksheet/mix-edit';
 import { MixTopicsEditor } from '@/components/din-poza/mix-topics-editor';
+import { TestFormatFields, type StoryMode } from '@/components/din-poza/test-format';
+import { cleanTestText } from '@/lib/worksheet/test-text';
 
 /**
  * „Fișă recapitulativă” in the generator (under the picker of „Jocuri”, only when the sheet is chosen): the same checklist
@@ -29,9 +31,28 @@ export function MixFields() {
     setRows(next);
     useWorksheetStore.setState((s) => ({ config: { ...s.config, mixTopics: chosenTopics(next) } }));
   };
+  // „Test asemănător”: the format and the story (test-pages.ts); the story written for the photo stays in the config
+  const photoText = cleanTestText(config.testText);
+  const format = config.mixFormat === 'test' ? 'test' : 'fisa';
+  const story: StoryMode = config.mixStory === false ? 'none' : photoText ? 'photo' : 'pool';
+  const patch = (p: Partial<typeof config>, drop: (keyof typeof config)[] = []) =>
+    useWorksheetStore.setState((s) => {
+      const next = { ...s.config, ...p };
+      for (const k of drop) delete next[k];
+      return { config: next };
+    });
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-3" data-mix-fields>
-      <p className="mb-2 text-sm font-bold text-slate-800">Fișă recapitulativă: temele fișei</p>
+    <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-3" data-mix-fields>
+      <TestFormatFields
+        compact
+        format={format}
+        onFormat={(f) => (f === 'test' ? patch({ mixFormat: 'test' }) : patch({}, ['mixFormat']))}
+        story={story}
+        onStory={(m) => (m === 'none' ? patch({ mixStory: false }) : m === 'pool' ? patch({}, ['mixStory', 'testText']) : patch({}, ['mixStory']))}
+        photoText={photoText}
+        onPhotoText={(t) => patch({ testText: t })}
+      />
+      <p className="mb-2 text-sm font-bold text-slate-800">{format === 'test' ? 'Testul: temele' : 'Fișă recapitulativă: temele fișei'}</p>
       <MixTopicsEditor rows={rows} onRows={change} level={config.curriculumLevel} compact />
     </div>
   );

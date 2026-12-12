@@ -21,6 +21,7 @@ import { isM5Item } from '@/lib/worksheet/mate5-sets';
 import { isRebusItem } from '@/lib/worksheet/rebus-sets';
 import { isP6Item } from '@/lib/worksheet/p6-sets';
 import { isMixItem, sanitizeMixTopics } from '@/lib/worksheet/mix-sets';
+import { cleanTestText } from '@/lib/worksheet/test-text';
 import { isLitItem } from '@/lib/worksheet/lit-sets';
 import { sanitizeLiteracy } from '@/lib/worksheet/lit-cloze';
 import { cleanTaughtUpTo } from '@/lib/worksheet/taught';
@@ -287,6 +288,13 @@ export function sanitizeConfig(raw: unknown): WorksheetConfig {
     const mixTopics = sanitizeMixTopics(r.mixTopics, config.curriculumLevel);
     if (mixTopics.length) config.mixTopics = mixTopics;
     else config.selectedItems = config.selectedItems.filter((i) => !isMixItem(i));
+    // „Test asemănător” (test-pages.ts): the format, no story, the story written for the photo (checked again)
+    if (mixTopics.length && r.mixFormat === 'test') {
+      config.mixFormat = 'test';
+      if (r.mixStory === false) config.mixStory = false;
+      const testText = cleanTestText(r.testText);
+      if (testText) config.testText = testText;
+    }
   }
   // „Lecția literei”: Romanian letters only, one letter or group (the first chosen); the rows are counted by the lesson
   if (category === 'letters' && alphabet === 'ro' && r.lesson && typeof r.lesson === 'object' && !Array.isArray(r.lesson)) {

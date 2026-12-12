@@ -238,6 +238,17 @@ recap('pana-la-1000', 'II', [{ t: 'adunari', range: 1000 }, { t: 'scaderi', rang
 recap('comunicare-mediu', 'CP', [{ t: 'sunetinitial', letter: 'M' }, { t: 'silabe' }, { t: 'litera', letter: 'M' }, { t: 'propozitie' }, { t: 'anotimpuri' }, { t: 'plante' }]);
 recap('pana-la-100', 'I', [{ t: 'descompunere', range: 20 }, { t: 'zeciunitati', range: 100 }, { t: 'sir', range: 100 }, { t: 'axa', range: 100 }, { t: 'probleme', range: 100 }, { t: 'sunetfinal' }]);
 sheet('recapitulare-mediu-varianta-3', { category: 'games', selectedItems: ['mix:1'], curriculumLevel: 'I', mathAnswers: true, variantSeed: 3, mixTopics: [{ t: 'animale' }, { t: 'vietuitoare' }, { t: 'sunetinitial' }, { t: 'compara', range: 20 }, { t: 'probleme', range: 20 }] });
+// „Test asemănător” (test-pages.ts): the photographed contest test of clasa I (story, numbers up to 100), a test of Comunicare
+// and the environment without a story, one up to 1000 and a story written for the photo (config.testText)
+const grila = (name: string, patch: Partial<WorksheetConfig>) => sheet(`test-grila-${name}`, { category: 'games', selectedItems: ['mix:1'], mathAnswers: true, mixFormat: 'test', ...patch });
+grila('clasa-1-100', { curriculumLevel: 'I', mixTopics: [{ t: 'lipsa', range: 100 }, { t: 'probleme', range: 100 }, { t: 'sir', range: 100 }, { t: 'compara', range: 100 }] });
+grila('clasa-1-varianta-4', { curriculumLevel: 'I', variantSeed: 4, mixTopics: [{ t: 'lipsa', range: 100 }, { t: 'probleme', range: 100 }, { t: 'sir', range: 100 }, { t: 'compara', range: 100 }] });
+grila('comunicare-mediu', { curriculumLevel: 'I', mixStory: false, mixTopics: [{ t: 'sunetinitial', letter: 'M' }, { t: 'silabe' }, { t: 'litera', letter: 'M' }, { t: 'propozitie' }, { t: 'anotimpuri' }, { t: 'plante' }] });
+grila('pana-la-1000', { curriculumLevel: 'II', mixTopics: [{ t: 'adunari', range: 1000 }, { t: 'scaderi', range: 1000 }, { t: 'zeciunitati', range: 1000 }, { t: 'ordoneaza', range: 1000 }, { t: 'vecini', range: 1000 }, { t: 'pare', range: 1000 }] });
+grila('poveste-din-poza', {
+  curriculumLevel: 'I', mixTopics: [{ t: 'sir', range: 31 }, { t: 'probleme', range: 31 }, { t: 'compara', range: 31 }, { t: 'vecini', range: 31 }],
+  testText: { title: 'Ariciul și merele', text: 'Ariciul Tic se plimbă prin livadă într-o dimineață de toamnă. Sub un măr găsește 12 mere roșii. Lângă gard mai găsește 7 mere galbene. Le duce pe toate acasă, în culcușul lui de frunze.', question: 'Câte mere a găsit Tic în total?', a: 12, b: 7, op: '+' },
+});
 // „Imaginile: Contur de colorat” (hints/picture-style.ts): every picture as an outline to colour in, the credit at the foot of
 // the pages; the road signs, the colours in English and the coloured beads stay in colour; the help of the sudoku, of
 // „Șiruri cu imagini” and the daisy of the differences say what fits an uncoloured picture

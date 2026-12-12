@@ -22,8 +22,8 @@ import type { CardCell, FaceRow, P6Body, SentenceRow } from './p6-data';
 /** The words whose last letter is their last sound, named from the picture alone. */
 // the shoe can be „gheată”, the crescent „semilună”: same first sound or none, but another last sound
 const LAST_SOUND_AMBIGUOUS = new Set(['pantof', 'lună']);
-const FINAL_WORDS: PhonoWord[] = PHONO_WORDS.filter((w) => namedAlone(w.word) && !/i$/.test(w.word) && !LAST_SOUND_AMBIGUOUS.has(w.word));
-const lastOf = (w: PhonoWord) => w.word.slice(-1).toLocaleUpperCase('ro');
+export const FINAL_WORDS: PhonoWord[] = PHONO_WORDS.filter((w) => namedAlone(w.word) && !/i$/.test(w.word) && !LAST_SOUND_AMBIGUOUS.has(w.word));
+export const lastOf = (w: PhonoWord) => w.word.slice(-1).toLocaleUpperCase('ro');
 const LETTERS = ['A', 'Ă', 'B', 'C', 'D', 'E', 'F', 'G', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'Ș', 'T', 'U', 'V'];
 
 /** The letter of the last sound and two others (the first sound of the word when it differs, so it is a real choice). */
