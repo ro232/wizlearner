@@ -92,7 +92,6 @@ const RAW: [string, string, string, string, SortCategory, Colour][] = [
   ['leu', 'leului', 'un leu', '🦁', 'salbatice', 'yellow'],
   ['tigru', 'tigrului', 'un tigru', '🐯', 'salbatice', 'orange'],
   ['vulpe', 'vulpii', 'o vulpe', '🦊', 'salbatice', 'orange'],
-  ['lup', 'lupului', 'un lup', '🐺', 'salbatice', 'grey'],
   ['urs', 'ursului', 'un urs', '🐻', 'salbatice', 'brown'],
   ['elefant', 'elefantului', 'un elefant', '🐘', 'salbatice', 'grey'],
   ['zebră', 'zebrei', 'o zebră', '🦓', 'salbatice', 'white'],

@@ -87,7 +87,7 @@ describe('the chipmunk, the ram and the road sign', () => {
   };
 
   it('no sheet of the catalogue draws them, in any class, variants 1–3, with its answers', () => {
-    expect(SHAPES.size).toBe(2);
+    expect(SHAPES.size).toBe(Object.keys(NEVER_PICTURE).length);
     // the finder finds them where they are
     const control = new Set<string>();
     drawn([{ t: 'group', tx: 0, ty: 0, scale: 1, ops: [...iconOps('🐑', 20, 20, 12), ...iconOps('🐿️', 40, 20, 12)] }], control);

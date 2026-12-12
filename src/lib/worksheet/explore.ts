@@ -359,7 +359,7 @@ export const EAT_SETS: [string, string, string, string][][] = [
 
 const tame = (rows: ChoiceRow[]): ChoiceSet => two('Domestic sau sălbatic?', 'Încercuiește cum este fiecare animal: domestic sau sălbatic.', 'DOMESTIC', 'SĂLBATIC', rows);
 export const TAME_SETS: ChoiceSet[] = [
-  tame([row('🐄', 'vaca', 0), row('🐻', 'ursul', 1), row('🐔', 'găina', 0), row('🐺', 'lupul', 1), row('🐖', 'porcul', 0), row('🦊', 'vulpea', 1), row('🐎', 'calul', 0), row('🐗', 'mistrețul', 1)]),
+  tame([row('🐄', 'vaca', 0), row('🐻', 'ursul', 1), row('🐔', 'găina', 0), row('🦁', 'leul', 1), row('🐖', 'porcul', 0), row('🦊', 'vulpea', 1), row('🐎', 'calul', 0), row('🐗', 'mistrețul', 1)]),
   tame([row('🐖', 'porcul', 0), row('🦁', 'leul', 1), row('🐈', 'pisica', 0), row('🐘', 'elefantul', 1), row('🐐', 'capra', 0), row('🦒', 'girafa', 1), row('🐕', 'câinele', 0), row('🦌', 'cerbul', 1)]),
   tame([row('🦃', 'curcanul', 0), row('🐯', 'tigrul', 1), row('🐓', 'cocoșul', 0), row('🦓', 'zebra', 1), row('🐏', 'berbecul', 0), row('🐊', 'crocodilul', 1), row('🐂', 'boul', 0), row('🦔', 'ariciul', 1)]),
 ];
@@ -398,7 +398,7 @@ const mat = (rows: ChoiceRow[]): ChoiceSet => ({ title: 'Din ce este făcut?', i
 export const MAT_SETS: ChoiceSet[] = [
   mat([row('🪑', 'scaunul', 0), row('🔑', 'cheia', 1), row('🪥', 'periuța de dinți', 2), row('🫙', 'borcanul', 3), row('✏️', 'creionul', 0), row('🥄', 'lingura', 1), row('🪮', 'pieptenele', 2), row('💡', 'becul', 3)]),
   mat([row('🚪', 'ușa', 0), row('🪙', 'moneda', 1), row('🧴', 'flaconul', 2), row('🥛', 'paharul', 3), row('🪵', 'bușteanul', 0), row('📎', 'agrafa', 1), row('🥏', 'discul zburător', 2), row('🧪', 'eprubeta', 3)]),
-  mat([row('🎻', 'vioara', 0), row('🔔', 'clopotul', 1), row('🪀', 'jucăria yo-yo', 2), row('🍾', 'sticla', 3), row('🛷', 'sania', 0), row('🥫', 'conserva', 1), row('🎲', 'zarul', 2), row('🔮', 'globul de sticlă', 3)]),
+  mat([row('🎻', 'vioara', 0), row('🔔', 'clopotul', 1), row('🪀', 'jucăria yo-yo', 2), row('🫙', 'borcanul', 3), row('🛷', 'sania', 0), row('🥫', 'conserva', 1), row('🎲', 'zarul', 2), row('🔮', 'globul de sticlă', 3)]),
 ];
 
 /** recycle:1 three containers, recycle:2 with the compost; recycle:3: sentences, right or not (RECYCLE_SAY). */
@@ -406,12 +406,12 @@ export const RECYCLE_SETS: ChoiceSet[] = [
   {
     title: 'Reciclăm', instruction: 'Încercuiește unde aruncăm fiecare lucru, ca să fie reciclat.',
     choices: [{ label: 'PLASTIC, METAL', symbol: '' }, { label: 'HÂRTIE, CARTON', symbol: '' }, { label: 'STICLĂ', symbol: '' }],
-    rows: [row('🪣', 'găleata de plastic', 0), row('📰', 'ziarul', 1), row('🍾', 'sticla', 2), row('🥫', 'conserva', 0), row('📦', 'cutia de carton', 1), row('🫙', 'borcanul', 2), row('🧴', 'flaconul', 0), row('📄', 'foaia de hârtie', 1)],
+    rows: [row('🪣', 'găleata de plastic', 0), row('📰', 'ziarul', 1), row('🥛', 'paharul de sticlă', 2), row('🥫', 'conserva', 0), row('📦', 'cutia de carton', 1), row('🫙', 'borcanul', 2), row('🧴', 'flaconul', 0), row('📄', 'foaia de hârtie', 1)],
   },
   {
     title: 'Reciclăm', instruction: 'Încercuiește unde aruncăm fiecare lucru. La compost merg resturile de plante.',
     choices: [{ label: 'PLASTIC, METAL', symbol: '' }, { label: 'HÂRTIE, CARTON', symbol: '' }, { label: 'STICLĂ', symbol: '' }, { label: 'COMPOST', symbol: '' }],
-    rows: [row('🧴', 'flaconul', 0), row('✉️', 'plicul', 1), row('🍾', 'sticla', 2), row('🍂', 'frunzele uscate', 3), row('🥫', 'conserva', 0), row('📦', 'cutia de carton', 1), row('🫙', 'borcanul', 2), row('🥬', 'frunzele de salată', 3)],
+    rows: [row('🧴', 'flaconul', 0), row('✉️', 'plicul', 1), row('🥛', 'paharul de sticlă', 2), row('🍂', 'frunzele uscate', 3), row('🥫', 'conserva', 0), row('📦', 'cutia de carton', 1), row('🫙', 'borcanul', 2), row('🥬', 'frunzele de salată', 3)],
   },
 ];
 export const RECYCLE_SAY: SentenceSet = {
