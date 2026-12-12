@@ -20,7 +20,7 @@ export const PICTURE_THEMES: Record<string, string[]> = {
   animale: [
     'cal', 'urs', 'lup', 'leu', 'vacă', 'porc', 'rață', 'melc', 'vulpe', 'capră', 'tigru', 'zebră', 'arici', 'focă', 'panda', 'pisică',
     'iepure', 'girafă', 'broască', 'maimuță', 'elefant', 'pinguin', 'delfin', 'rechin', 'fluture', 'albină', 'furnică', 'șarpe',
-    'papagal', 'cămilă', 'lebădă', 'veveriță', 'balenă', 'țestoasă', 'cangur',
+    'papagal', 'cămilă', 'lebădă', 'balenă', 'țestoasă', 'cangur',
   ],
   acasa: [
     'pat', 'ușă', 'bec', 'ceas', 'minge', 'tobă', 'robot', 'balon', 'cadou', 'săpun', 'tort', 'pâine', 'suc', 'inel', 'scară', 'coș',
