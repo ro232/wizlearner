@@ -49,3 +49,14 @@ describe('the description keeps <, > and =', () => {
     expect(a.detected).not.toContain('<b>');
   });
 });
+
+describe('the story questions never push a topic out', () => {
+  it('eight topics with a story: every topic has its question (two pages if needed)', () => {
+    const T: MixTopic[] = [{ t: 'interval', range: 31 }, { t: 'adunari', range: 31 }, { t: 'scaderi', range: 31 }, { t: 'compara', range: 31 }, { t: 'pare', range: 31 }, { t: 'ordoneaza', range: 31 }, { t: 'propozitie' }, { t: 'silabe' }];
+    for (let v = 1; v <= 20; v++) {
+      const plan = testPlan(cfg(T), v);
+      for (const m of T) expect(plan.items.some((i) => i.topic === m.t), `${m.t} v${v}`).toBe(true);
+      expect(plan.pages.length).toBeLessThanOrEqual(2);
+    }
+  });
+});

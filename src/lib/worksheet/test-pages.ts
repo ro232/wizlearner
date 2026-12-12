@@ -449,9 +449,10 @@ function itemsOf(config: PlanConfig, n: number, variant: number): { story?: Test
   const per: Raw[][] = topics.map(() => []);
   const seen = new Set(storyItems.map((i) => i.q));
   let total = storyItems.length;
-  for (let k = 0; total < n && k < 5; k++) {
+  // every topic gets its question first (the story's questions do not push one out), then more up to n
+  for (let k = 0; (k === 0 || total < n) && k < 5; k++) {
     topics.forEach((m, ti) => {
-      if (total >= n) return;
+      if (k > 0 && total >= n) return;
       for (let t = 0; t < 6; t++) {
         const it = topicItem(m, k + 10 * t, variant, level);
         if (!it) break;
