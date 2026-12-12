@@ -180,7 +180,7 @@ export const MOVE_SET: ChoiceSet = {
 export const MOVE_SETS: ChoiceSet[] = [
   MOVE_SET,
   { ...MOVE_SET, rows: [row('🦋', 'fluturele', 0), row('🐳', 'balena', 1), row('🐘', 'elefantul', 2), row('🐛', 'omida', 3), row('🦜', 'papagalul', 0), row('🐠', 'peștele', 1), row('🐈', 'pisica', 2), row('🪱', 'râma', 3)] },
-  { ...MOVE_SET, rows: [row('🦉', 'bufnița', 0), row('🦈', 'rechinul', 1), row('🦓', 'zebra', 2), row('🐍', 'șarpele', 3), row('🐦', 'vrabia', 0), row('🐋', 'balena', 1), row('🐫', 'cămila', 2), row('🐌', 'melcul', 3)] },
+  { ...MOVE_SET, rows: [row('🦉', 'bufnița', 0), row('🦈', 'rechinul', 1), row('🦓', 'zebra', 2), row('🐍', 'șarpele', 3), row('🐦', 'vrabia', 0), row('🐳', 'balena', 1), row('🐫', 'cămila', 2), row('🐌', 'melcul', 3)] },
 ];
 
 // ───────────────────────── young animals ─────────────────────────

@@ -353,7 +353,7 @@ export function warmColdRows(variant = currentVariant()): [string, string, 0 | 1
 /** weather:3 — PLOAIE, NINSOARE, VÂNT, FULGER. */
 export const WEATHER_SAY_POOL: S[][] = [
   [
-    ['☂️', 'Deschid umbrela ca să nu mă ud.'], ['🌈', 'După ea, apare curcubeul.'], ['🥾', 'Îmi pun cizmele și sar prin bălți.'], ['🍄', 'După ea, în pădure răsar ciupercile.'],
+    ['☂️', 'Deschid umbrela ca să nu mă ud.'], ['🌈', 'După ea, apare curcubeul.'], ['🥾', 'Îmi pun ghetele și sar prin bălți.'], ['🍄', 'După ea, în pădure răsar ciupercile.'],
     ['🪟', 'Picăturile de apă bat în geam.'],
   ],
   [

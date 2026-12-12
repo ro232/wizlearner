@@ -614,10 +614,18 @@ export function unitsAnswers(s: UnitsSheet): string[] {
   ];
 }
 
+/** The question does not fit at a readable size before the options: it goes on its own line, the options under it. */
+const QUESTION_MIN = 3.8;
+function stacked(c: ChoiceItem, x0: number, x1: number, optW: number): boolean {
+  return fit(c.text, 4.2, x1 - 3 * optW - 2 * 3 - x0 - 12) < QUESTION_MIN;
+}
+
 function choiceRow(ops: DrawOp[], c: ChoiceItem, label: string, x0: number, x1: number, cy: number, optW: number): void {
-  ops.push({ t: 'text', x: x0, y: cy + 1.4, text: label, size: 3.6, fill: MUTED, weight: 'bold' });
-  const optsX = x1 - 3 * optW - 2 * 3;
-  ops.push({ t: 'text', x: x0 + 8, y: cy + 1.5, text: c.text, size: fit(c.text, 4.2, optsX - x0 - 12), fill: INK, weight: 'bold' });
+  const two = stacked(c, x0, x1, optW);
+  ops.push({ t: 'text', x: x0, y: (two ? cy - 6 : cy) + 1.4, text: label, size: 3.6, fill: MUTED, weight: 'bold' });
+  const optsX = two ? x0 + 8 : x1 - 3 * optW - 2 * 3;
+  ops.push({ t: 'text', x: x0 + 8, y: (two ? cy - 6 : cy) + 1.5, text: c.text, size: two ? fit(c.text, 4.2, x1 - x0 - 8) : fit(c.text, 4.2, optsX - x0 - 12), fill: INK, weight: 'bold' });
+  if (two) cy += 4;
   c.options.forEach((o, k) => {
     const x = optsX + k * (optW + 3);
     ops.push({ t: 'rect', x, y: cy - 4.5, w: optW, h: 9, rx: 4.5, fill: PAPER, stroke: '#94A3B8', strokeWidth: 0.4 });
@@ -630,7 +638,7 @@ export function unitsOps(s: UnitsSheet, x0: number, x1: number, top: number, bot
   const rowH = 12;
   const heads = ['1. Ce unitate de măsură folosim? Încercuiește.', '2. Cu ce măsurăm? Încercuiește.', '3. Completează.'];
   const convRows = Math.ceil(s.conversions.length / 2);
-  const used = 3 * 9 + (s.units.length + s.tools.length + convRows) * rowH + convRows * 4;
+  const used = 3 * 9 + (s.units.length + s.tools.length + convRows) * rowH + convRows * 4 + 8 * s.tools.length;
   const gap = Math.min(16, Math.max(6, (bottom - top - used) / 2));
   let y = top;
   ops.push({ t: 'text', x: x0, y: y + 5, text: heads[0], size: 4.4, fill: INK, weight: 'bold' });
@@ -640,8 +648,14 @@ export function unitsOps(s: UnitsSheet, x0: number, x1: number, top: number, bot
   ops.push({ t: 'text', x: x0, y: y + 5, text: heads[1], size: 4.4, fill: INK, weight: 'bold' });
   y += 9;
   const toolW = Math.max(22, ...s.tools.flatMap((t) => t.options.map((o) => textWidthMm(o, 4.2) + 6)));
-  s.tools.forEach((u, i) => choiceRow(ops, u, letter(i), x0, x1, y + i * rowH + rowH / 2, toolW));
-  y += s.tools.length * rowH + gap;
+  // a row whose question goes above its options takes one line more
+  let ty = y;
+  s.tools.forEach((u, i) => {
+    const h = stacked(u, x0, x1, toolW) ? rowH + 8 : rowH;
+    choiceRow(ops, u, letter(i), x0, x1, ty + h / 2, toolW);
+    ty += h;
+  });
+  y = ty + gap;
   ops.push({ t: 'text', x: x0, y: y + 5, text: heads[2], size: 4.4, fill: INK, weight: 'bold' });
   y += 9;
   const colW = (x1 - x0) / 2;

@@ -256,7 +256,7 @@ const GAP_RAW: [string, number, string, string, string][][] = [
     ['căpșună', 1, 'ă', 'a', 'e'],
     ['înghețată', 2, 'g', 'c', 'j'],
     ['lumânare', 3, 'â', 'a', 'ă'],
-    ['ambulanță', 2, 'b', 'p', 'd'],
+    ['hipopotam', 2, 'p', 'b', 'd'],
     ['crocodil', 5, 'd', 't', 'b'],
     ['microfon', 5, 'f', 'v', 'p'],
     ['trompetă', 4, 'p', 'b', 't'],

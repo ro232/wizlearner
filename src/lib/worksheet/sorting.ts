@@ -165,6 +165,10 @@ const RAW: [string, string, string, string, SortCategory, Colour][] = [
 const ALSO_LIKE: Record<string, SortCategory[]> = {
   zmeu: ['aer'],
   balon: ['aer'],
+  // the animals of „diverse”: the fish swims (and is a pet in an aquarium), the butterfly and the bee fly
+  pește: ['apa', 'domestice'],
+  fluture: ['aer', 'salbatice'],
+  albină: ['aer', 'salbatice'],
   ursuleț: ['domestice', 'salbatice'],
   bicicletă: ['jucarii'],
   trotinetă: ['jucarii'],

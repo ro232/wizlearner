@@ -627,10 +627,10 @@ function dtabSheet(n: number, r: Rand): Omit<M2Sheet, 'item' | 'level'> {
 
 // ───────────────────────── Corpuri geometrice ─────────────────────────
 
-/** Things with the shape of a solid, each clearly that shape (no gift box: a cube or a cuboid; no fruit: never round enough). */
+/** Things with the shape of a solid, each clearly that shape (no gift box nor the cardboard box 📦: drawn as a cube as much as a cuboid; no fruit: never round enough). */
 export const SOLID_THINGS: SolidObject[] = [
   { icon: '🎲', name: 'zarul', solid: 'cub' }, { icon: '🧊', name: 'cubul de gheață', solid: 'cub' },
-  { icon: '📦', name: 'cutia', solid: 'cuboid' }, { icon: '🧱', name: 'cărămida', solid: 'cuboid' }, { icon: '📕', name: 'cartea', solid: 'cuboid' }, { icon: '🧃', name: 'cutia de suc', solid: 'cuboid' },
+  { icon: '🧱', name: 'cărămida', solid: 'cuboid' }, { icon: '📕', name: 'cartea', solid: 'cuboid' }, { icon: '🧃', name: 'cutia de suc', solid: 'cuboid' },
   { icon: '⚽', name: 'mingea', solid: 'sferă' }, { icon: '🌍', name: 'globul', solid: 'sferă' },
   { icon: '🥫', name: 'conserva', solid: 'cilindru' }, { icon: '🕯️', name: 'lumânarea', solid: 'cilindru' }, { icon: '🥁', name: 'toba', solid: 'cilindru' }, { icon: '🧻', name: 'rola de hârtie', solid: 'cilindru' },
 ];

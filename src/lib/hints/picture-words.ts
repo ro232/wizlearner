@@ -24,6 +24,7 @@ export const MISREAD: Readonly<Record<string, string>> = {
 
 /** The picture is right, but a child who sees it alone gives it another name. */
 export const NAMED_OTHERWISE: Readonly<Record<string, string>> = {
+  ambulanță: 'the ambulance is „salvare” (salvarea) for most children in Romania: another first sound',
   busolă: 'the compass reads as a clock face (ceas), and the word is rare at 5–8',
   cadă: 'the bathtub is named „baie” as often as „cadă”',
   gărgăriță: 'the ladybird is „buburuză” in much of the country',

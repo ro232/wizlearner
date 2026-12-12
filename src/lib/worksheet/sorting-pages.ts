@@ -1,4 +1,5 @@
 import type { DrawOp, PageOps, Pt } from '@/lib/glyphs/types';
+import { adultNote as sharedAdultNote } from './page-kit';
 import type { Tier, WorksheetConfig } from '@/types';
 import { iconOps } from '@/lib/hints/icons';
 import { madeWith, BRAND_NAME } from '@/lib/brand';
@@ -119,8 +120,8 @@ function frame(ops: DrawOp[], config: WorksheetConfig, title: string, instructio
 
 /** One line for the adult under the activity, shrunk to the width of the page. */
 function adultNote(ops: DrawOp[], text: string): void {
-  const size = Math.min(2.8, (2.8 * (W - 2 * M)) / Math.max(1, textWidthMm(text, 2.8) * 1.04));
-  ops.push({ t: 'text', x: M, y: BOTTOM + 7, text, size, fill: MUTED });
+  // the shared one (page-kit.ts): a long note goes on two lines instead of shrinking below 2.4 mm
+  sharedAdultNote(ops, text);
 }
 
 function footer(ops: DrawOp[], tier: Tier): void {

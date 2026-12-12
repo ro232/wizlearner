@@ -113,8 +113,9 @@ export const GIRLS = ['Ana', 'Ioana', 'Elena', 'Sara', 'Maria', 'Irina', 'Bianca
 export const BOYS = ['Mihai', 'Radu', 'Matei', 'Luca', 'Andrei', 'Tudor', 'Vlad', 'Dan', 'Petru', 'Victor', 'Paul', 'Ștefan', 'Sergiu'];
 export const TOWNS = ['Sibiu', 'Iași', 'Brașov', 'Arad', 'Galați', 'Suceava', 'Oradea', 'Constanța', 'Craiova', 'Bacău', 'Tulcea', 'Deva', 'Buzău', 'Pitești', 'Focșani'];
 export const RIVERS = ['Olt', 'Mureș', 'Prut', 'Siret', 'Someș', 'Argeș', 'Jiu', 'Timiș', 'Ialomița'];
-export const DOGS = ['Grivei', 'Azorel', 'Rex', 'Lăbuș', 'Bubu', 'Tobi'];
-export const CATS = ['Pufi', 'Miți', 'Tigrică', 'Fulguț', 'Mițu'];
+// no name that is also a common word when printed alone („fulguț”, „bubu”): the sheet sorts them into capital and small letters
+export const DOGS = ['Grivei', 'Azorel', 'Rex', 'Lăbuș', 'Max', 'Tobi'];
+export const CATS = ['Pufi', 'Miți', 'Tigrică', 'Felix', 'Mițu'];
 const NAMES = [...GIRLS, ...BOYS];
 
 /**
@@ -660,7 +661,7 @@ export type VGroup = (typeof VGROUPS)[number];
 export const VGROUP_PICTURES: [string, VGroup, string][] = [
   ['floare', 'oa', '🌷'], ['soare', 'oa', '☀️'], ['vioară', 'oa', '🎻'], ['broască', 'oa', '🐸'], ['foarfecă', 'oa', '✂️'],
   ['țestoasă', 'oa', '🐢'], ['șoarece', 'oa', '🐭'], ['stea', 'ea', '⭐'], ['dovleac', 'ea', '🎃'], ['găleată', 'ea', '🪣'], ['iepure', 'ie', '🐇'],
-  ['piersică', 'ie', '🍑'], ['pieptene', 'ie', '🪮'], ['piatră', 'ia', '🪨'],
+  ['piersică', 'ie', '🍑'], ['piatră', 'ia', '🪨'],
 ];
 /** Words and every vowel group in them (diphthongs only: no hiatus, no group after c or g). */
 export const VGROUP_WORDS: [string, VGroup[]][] = [
@@ -921,7 +922,8 @@ function sensAnt(level: 'I' | 'II', rand: Rand): OrtTask[] {
 /** Sentences with a word of two meanings: the sentence, the word, the picture of its meaning and of the other meaning. */
 export const HOMONYM_PICTURES: { word: string; pics: [string, string]; meanings: [string, string]; sentences: [string, number][] }[] = [
   { word: 'cheie', pics: ['🔑', '🔧'], meanings: ['cheia de la ușă', 'unealta'], sentences: [['Am descuiat ușa cu cheia.', 0], ['Tata strânge șurubul cu o cheie.', 1], ['Mama a pierdut cheia de la casă.', 0], ['Mecanicul are o cheie mare.', 1]] },
-  { word: 'leu', pics: ['🦁', '🪙'], meanings: ['animalul', 'banul'], sentences: [['Leul doarme la umbră.', 0], ['Am găsit un leu pe trotuar.', 1], ['Leul are o coamă bogată.', 0], ['În pușculiță am pus un leu.', 1]] },
+  // not „leu” (🦁 / 🪙): there is no coin of 1 leu, only the banknote
+  { word: 'somn', pics: ['😴', '🐟'], meanings: ['dormitul', 'peștele'], sentences: [['Bebelușul are nevoie de somn.', 0], ['Bunicul a prins un somn mare în lac.', 1], ['După joacă, somnul vine repede.', 0], ['Somnul are mustăți lungi.', 1]] },
   { word: 'vas', pics: ['🚢', '🍲'], meanings: ['corabia', 'oala'], sentences: [['Vasul a plecat din port.', 0], ['Supa fierbe într-un vas mare.', 1], ['Pe mare plutește un vas alb.', 0], ['Bunica spală vasul de supă.', 1]] },
 ];
 /** Words of two meanings, the meanings, sentences with the number of the meaning. */

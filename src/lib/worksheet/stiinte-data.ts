@@ -656,7 +656,7 @@ export const LEGS: (readonly [string, string, number])[] = [
   ['🦉', 'bufnița', 2],
   ['🪰', 'musca', 6],
 ];
-/** An animal and what tells it apart; the groups say which may not share a page (the fish and the snake both have scales). */
+/** An animal and what tells it apart; the groups say which may not share a page (the fish and the snake both have scales; the dog, the cat and the hedgehog all have fur and four legs). */
 export const BODY_DESC: (readonly [string, string, string, string])[] = [
   ['🐦', 'pasărea', 'Are pene, aripi și cioc.', 'bird'],
   ['🐟', 'peștele', 'Are solzi și înotătoare.', 'scales'],
@@ -668,7 +668,8 @@ export const BODY_DESC: (readonly [string, string, string, string])[] = [
   ['🕷️', 'păianjenul', 'Are opt picioare.', 'spider'],
   ['🐸', 'broasca', 'Are pielea netedă și umedă și sare.', 'frog'],
   ['🐢', 'țestoasa', 'Are o carapace tare, în care își ascunde capul.', 'shell'],
-  ['🦔', 'ariciul', 'Are spatele acoperit cu țepi.', 'spines'],
+  // with the furred animals: a hedgehog also has fur (on its belly) and four legs, „blană și patru picioare” would fit it too
+  ['🦔', 'ariciul', 'Are spatele acoperit cu țepi.', 'fur'],
 ];
 export const BODY_PARTS: Ask[] = [
   ['🐘', 'Elefantul ia apa cu …', 'trompa', 'coada'],
