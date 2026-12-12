@@ -845,6 +845,9 @@ function exerciseCells(e: Exercise, x: number, cy: number, size: number, maxW: n
   const total = widths.reduce((a, w) => a + w + gap, -gap);
   const scale = column ? column.scale : Math.min(1, maxW / total);
   let cx = x;
+  // „6 □ 3” (compare): the number after the box starts right after it, as the one before ends right before it; aligned
+  // to the right it would leave a hole („6 □   3” under „8 □ 10”)
+  const compare = e.cells.length === 3 && e.cells[1] === null && e.cells[0] !== null && e.cells[2] !== null;
   e.cells.forEach((c, k) => {
     const w = widths[k] * scale;
     // the slot of this cell in its column: as wide as the widest cell under it (the cell's own width alone)
@@ -857,7 +860,7 @@ function exerciseCells(e: Exercise, x: number, cy: number, size: number, maxW: n
       ops.push({ t: 'rect', x: off > 1e-9 ? cx + off : cx, y: cy - b / 2, w: boxW * scale, h: b, rx: 1.6, fill: '#FFFFFF', stroke: INK, strokeWidth: 0.5 });
     } else {
       // a number right-aligned in its slot; a sign („+”, „=”, „<”) centred in it
-      const centre = off <= 1e-9 ? cx + w / 2 : /\d/.test(c) ? cx + off + w / 2 : cx + slot / 2;
+      const centre = off <= 1e-9 || (compare && k === 2) ? cx + w / 2 : /\d/.test(c) ? cx + off + w / 2 : cx + slot / 2;
       ops.push({ t: 'text', x: centre, y: cy + size * 0.36 * scale, text: c, size: size * scale, fill: INK, weight: 'bold', align: 'center' });
     }
     cx += slot + gap * scale;
