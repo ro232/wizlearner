@@ -42,7 +42,7 @@ export type Block =
   | { t: 'text'; title: string; paragraphs: string[]; author?: string; size?: number }
   | { t: 'write'; heading?: string; prompts?: string[]; rows: number | 'fill'; ruling: Ruling; answer?: string }
   | { t: 'question'; heading: string; rows: number; ruling: Ruling; answer: string }
-  | { t: 'table'; heading: string; bank: string[]; columns: string[]; answers: string[][]; rows: number }
+  | { t: 'table'; heading: string; bank: string[]; columns: string[]; answers: string[][]; rows: number; rowH?: number }
   | { t: 'draw'; heading: string; height: number; draw: (ops: DrawOp[], x: number, y: number, w: number, h: number) => void; answers: string[]; score?: number }
   | { t: 'expr'; heading: string; items: Expr[]; cols?: number; size?: number }
   | { t: 'mc'; heading: string; items: MC[] };
@@ -136,9 +136,13 @@ export function inkWidth(text: string, size: number): number {
  */
 export function inkText(ops: DrawOp[], text: string, x: number, y: number, size: number, fill = INK, weight?: 'bold'): number {
   const out = printed(text);
-  if (out.trim()) ops.push({ t: 'text', x, y, text: out, size, fill, ...(weight ? { weight } : {}) });
+  // words after an arrow: each piece of text its own, placed where the arrow ends (letters are narrower in the regular weight
+  // than measured, so one text with spaces would bring the word under the arrow's head)
+  const pieces = /→[^·→]*\p{L}/u.test(text);
+  if (out.trim() && !pieces) ops.push({ t: 'text', x, y, text: out, size, fill, ...(weight ? { weight } : {}) });
   let at = 0;
   for (const part of text.split(/([·→])/)) {
+    if (pieces && part !== TIMES && part !== ARROW && part.trim()) ops.push({ t: 'text', x: x + at, y, text: part, size, fill, ...(weight ? { weight } : {}) });
     if (part === TIMES) {
       const gw = tw(' ', size);
       ops.push({ t: 'circle', cx: x + at + gw / 2, cy: y - size * 0.3, r: size * 0.1, fill });
@@ -262,7 +266,7 @@ export function blockHeight(b: Block, w: number, fillTo = 0): number {
     case 'question':
       return head + b.rows * rowPitch(b.ruling) + 3;
     case 'table':
-      return head + chipRows(b.bank, w).length * 9 + 2 + 8 + b.rows * 8.5 + 2;
+      return head + chipRows(b.bank, w).length * 9 + 2 + 8 + b.rows * (b.rowH ?? 8.5) + 2;
     case 'draw':
       return head + b.height;
     case 'expr': {
@@ -548,14 +552,15 @@ export function drawBlock(ops: DrawOp[], b: Block, x: number, y: number, w: numb
       cy += 2;
       const n = b.columns.length;
       const cw = w / n;
-      const th = 8 + b.rows * 8.5;
+      const rh = b.rowH ?? 8.5;
+      const th = 8 + b.rows * rh;
       ops.push({ t: 'rect', x, y: cy, w, h: th, rx: 1.5, fill: PAPER, stroke: INK, strokeWidth: 0.45 });
       ops.push({ t: 'line', x1: x, y1: cy + 8, x2: x + w, y2: cy + 8, stroke: INK, strokeWidth: 0.4 });
       b.columns.forEach((c, k) => {
         if (k) ops.push({ t: 'line', x1: x + k * cw, y1: cy, x2: x + k * cw, y2: cy + th, stroke: INK, strokeWidth: 0.35 });
         ops.push({ t: 'text', x: x + k * cw + cw / 2, y: cy + 5.6, text: c, size: fitSize(c, BODY, cw - 3), fill: INK, weight: 'bold', align: 'center' });
       });
-      for (let r = 1; r < b.rows; r++) ops.push({ t: 'line', x1: x, y1: cy + 8 + r * 8.5, x2: x + w, y2: cy + 8 + r * 8.5, stroke: CELL_STROKE, strokeWidth: 0.3 });
+      for (let r = 1; r < b.rows; r++) ops.push({ t: 'line', x1: x, y1: cy + 8 + r * rh, x2: x + w, y2: cy + 8 + r * rh, stroke: CELL_STROKE, strokeWidth: 0.3 });
       return;
     }
     case 'draw':
