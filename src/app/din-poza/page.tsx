@@ -22,7 +22,7 @@ export default function DinPozaPage() {
       <main>
         <div className="max-w-[760px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-12">
           <h1 className="text-[32px] sm:text-5xl font-bold leading-tight text-ink">
-            Fișă din poză {on && <span className="align-middle rounded-md bg-amber-100 px-2 py-0.5 text-sm font-bold text-amber-900">test</span>}
+            Fișă din poză {on && <span className="align-middle rounded-md bg-amber-100 px-2 py-0.5 text-sm font-bold text-amber-900">nou</span>}
           </h1>
           {on ? (
             <>

@@ -89,10 +89,10 @@ test('/din-poza: nothing fits → a kind word and the search; not configured →
   await expect(page.locator('[data-photo-error="unconfigured"]')).toContainText('nu e configurată');
 });
 
-test('/generator step 1 has the small „Din poză (test)” link while the switch is on', async ({ page }) => {
+test('/generator step 1 has the small „Fă fișa dintr-o poză” link while the switch is on', async ({ page }) => {
   await page.goto('/generator');
   const link = page.locator('[data-din-poza-link]');
-  await expect(link).toHaveText('Din poză (test)');
+  await expect(link).toHaveText('Fă fișa dintr-o poză');
   await expect(link).toHaveAttribute('href', '/din-poza');
   // not in the main menu
   await expect(page.locator('header a[href="/din-poza"], nav a[href="/din-poza"]')).toHaveCount(0);
