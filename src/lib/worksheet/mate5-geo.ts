@@ -207,7 +207,7 @@ export function intextSheet(_n: number, r: Rand): M5Body {
   });
   return {
     instruction: 'Interior și exterior: privește desenul și rezolvă.',
-    help: 'Interiorul este înăuntrul figurii; exteriorul este în afara ei. Un număr poate fi în interiorul a două figuri.',
+    help: 'Interiorul este înăuntrul figurii, exteriorul în afara ei. Un număr poate fi în două figuri.',
     note: 'Pentru adult: copilul poate colora ușor interiorul cercului cu o culoare și interiorul pătratului cu alta.',
     tasks: [
       { t: 'venn', heading: 'Privește cercul, pătratul și numerele.', venn },

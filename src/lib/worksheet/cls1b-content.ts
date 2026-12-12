@@ -88,7 +88,7 @@ export const RIDDLES: readonly { text: string; pic: string; name: string; others
   { text: 'Este mare, are o trompă lungă și urechi mari.', pic: '🐘', name: 'elefantul', others: ['🦒', '🐻'] },
   { text: 'Are gâtul foarte lung și mănâncă frunze din copaci.', pic: '🦒', name: 'girafa', others: ['🐘', '🐄'] },
   { text: 'Este rotundă, sare și o lovim cu piciorul.', pic: '⚽', name: 'mingea', others: ['🎈', '🍎'] },
-  { text: 'Are țepi pe spate și doarme toată iarna.', pic: '🦔', name: 'ariciul', others: ['🐿️', '🐰'] },
+  { text: 'Are țepi pe spate și doarme toată iarna.', pic: '🦔', name: 'ariciul', others: ['🦊', '🐰'] },
   { text: 'Este galbenă, acră și are coaja groasă.', pic: '🍋', name: 'lămâia', others: ['🍌', '🍐'] },
   { text: 'Are roți, pedale și ghidon.', pic: '🚲', name: 'bicicleta', others: ['🚗', '🚂'] },
   { text: 'Ne apără de ploaie și o deschidem când plouă.', pic: '☂️', name: 'umbrela', others: ['🎒', '🧣'] },
@@ -104,9 +104,9 @@ export const RIDDLES: readonly { text: string; pic: string; name: string; others
 /** A word with two meanings: for each, a sentence and a picture. */
 export const SAME_FORM: readonly { word: string; a: [string, string]; b: [string, string] }[] = [
   { word: 'cheie', a: ['Am descuiat ușa cu cheia.', '🔑'], b: ['Tata strânge un șurub cu cheia.', '🔧'] },
-  { word: 'leu', a: ['Leul este regele animalelor.', '🦁'], b: ['Am pus un leu în pușculiță.', '🪙'] },
+  { word: 'mare', a: ['Vara mergem la mare.', '🌊'], b: ['Elefantul este un animal mare.', '🐘'] },
   { word: 'ac', a: ['Bunica coase cu acul și ața.', '🪡'], b: ['Ariciul are ace pe spate.', '🦔'] },
-  { word: 'creastă', a: ['Cocoșul are creasta roșie.', '🐓'], b: ['Am urcat pe creasta muntelui.', '⛰️'] },
+  { word: 'creastă', a: ['Găina are creasta roșie.', '🐔'], b: ['Am urcat pe creasta muntelui.', '⛰️'] },
   { word: 'aripă', a: ['Vrabia își întinde aripile.', '🐦'], b: ['Avionul are două aripi mari.', '✈️'] },
   { word: 'zebră', a: ['Zebra are dungi albe și negre.', '🦓'], b: ['Traversăm strada pe zebră.', '🚸'] },
 ];
@@ -185,7 +185,7 @@ export const PICTURE_SENTENCES: readonly [string, string][] = [
   ['🐝', 'Albina strânge nectar din flori.'], ['🦒', 'Girafa are gâtul lung.'], ['🐘', 'Elefantul are o trompă lungă.'],
   ['🦉', 'Bufnița vânează noaptea.'], ['🐸', 'Broasca sare în lac.'], ['🐢', 'Țestoasa merge încet.'], ['🍦', 'Înghețata se topește la soare.'],
   ['☂️', 'Umbrela ne apără de ploaie.'], ['🎒', 'Ghiozdanul meu este plin de cărți.'], ['🦔', 'Ariciul are țepi pe spate.'],
-  ['🐿️', 'Veverița ronțăie o alună.'], ['🎂', 'Pe tort sunt șapte lumânări.'], ['🐄', 'Vaca ne dă lapte.'], ['🚀', 'Racheta zboară spre Lună.'],
+  ['🎂', 'Pe tort sunt șapte lumânări.'], ['🐄', 'Vaca ne dă lapte.'], ['🚀', 'Racheta zboară spre Lună.'],
   ['⚽', 'Copiii lovesc mingea cu piciorul.'], ['🌷', 'Laleaua a înflorit în grădină.'], ['🐻', 'Ursul caută miere în scorbură.'],
 ];
 
@@ -193,7 +193,7 @@ export const PICTURE_SENTENCES: readonly [string, string][] = [
 export const PICTURE_WORDS: readonly [string, string, string, string][] = [
   ['Pe masă este un', '🍎', 'măr', '.'], ['Tata citește o', '📕', 'carte', '.'], ['În acvariu înoată un', '🐟', 'pește', '.'],
   ['Ana are un', '🎈', 'balon', 'roșu.'], ['Pe cer strălucește', '☀️', 'soarele', '.'], ['Bunica are o', '🐄', 'vacă', 'în curte.'],
-  ['Pe floare stă un', '🦋', 'fluture', '.'], ['Dan pleacă la școală cu', '🎒', 'ghiozdanul', 'în spate.'], ['Iarna facem un om de', '❄️', 'zăpadă', '.'],
+  ['Pe floare stă un', '🦋', 'fluture', '.'], ['Dan pleacă la școală cu', '🎒', 'ghiozdanul', 'în spate.'], ['Pe mănușă mi-a căzut un', '❄️', 'fulg', '.'],
   ['În pădure trăiește un', '🐻', 'urs', 'mare.'], ['Mama a cumpărat un', '🍉', 'pepene', '.'], ['Copiii se joacă cu', '⚽', 'mingea', '.'],
   ['Pe lac înoată o', '🦆', 'rață', '.'], ['Am o', '🚲', 'bicicletă', 'nouă.'], ['Când plouă, deschid', '☂️', 'umbrela', '.'],
   ['În grădină a înflorit o', '🌷', 'lalea', '.'], ['Pisica bea', '🥛', 'lapte', '.'],
@@ -214,10 +214,10 @@ export const THEMES: readonly { name: string; pics: [string, string, string]; ba
   { name: 'La mare', pics: ['🌊', '🐚', '☀️'], bank: ['mare', 'nisip', 'scoici', 'valuri', 'soare'], starts: ['Vara mergem la', 'Pe plajă găsesc', 'Valurile sunt'], story: ['Familia lui Radu', 'a plecat vara la mare.', 'Radu a strâns scoici și a construit un castel de nisip.', 'Seara, a privit apusul cu mama.'] },
   { name: 'În grădină', pics: ['🌷', '🐝', '🦋'], bank: ['flori', 'albină', 'fluture', 'grădină', 'stropitoare'], starts: ['În grădină cresc', 'Albina zboară', 'Eu ud florile cu'], story: ['Ilinca', 'a ajutat-o pe bunica în grădină.', 'Au plantat lalele și au udat florile.', 'Primăvara, grădina era plină de flori.'] },
   { name: 'La școală', pics: ['🎒', '📚', '✏️'], bank: ['ghiozdan', 'carte', 'creion', 'colegi', 'clasă'], starts: ['În ghiozdan am', 'La școală învăț', 'Colegul meu de bancă'], story: ['Luca', 'a venit în prima zi de școală.', 'A cunoscut-o pe doamna învățătoare și pe colegi.', 'Acasă, i-a spus mamei că îi place școala.'] },
-  { name: 'La fermă', pics: ['🐄', '🐑', '🐔'], bank: ['vacă', 'oaie', 'găină', 'ouă', 'lapte'], starts: ['La fermă trăiesc', 'Vaca ne dă', 'Găina face'], story: ['Toma', 'a fost în vizită la ferma unchiului.', 'A dat de mâncare găinilor și a mângâiat o oaie.', 'La plecare, a primit ouă proaspete.'] },
+  { name: 'La fermă', pics: ['🐄', '🐴', '🐔'], bank: ['vacă', 'cal', 'găină', 'ouă', 'lapte'], starts: ['La fermă trăiesc', 'Vaca ne dă', 'Găina face'], story: ['Toma', 'a fost în vizită la ferma unchiului.', 'A dat de mâncare găinilor și a mângâiat un cal.', 'La plecare, a primit ouă proaspete.'] },
   { name: 'În pădure', pics: ['🐻', '🌲', '🍄'], bank: ['pădure', 'urs', 'brad', 'ciuperci', 'veveriță'], starts: ['În pădure sunt', 'Veverița strânge', 'Ursul caută'], story: ['Elevii clasei I', 'au mers în excursie la pădure.', 'Au văzut o veveriță și au ascultat păsările.', 'Au plecat acasă obosiți, dar veseli.'] },
   { name: 'Ploaia', pics: ['🌧️', '☂️', '🌈'], bank: ['ploaie', 'umbrelă', 'bălți', 'curcubeu', 'nori'], starts: ['Pe cer sunt', 'Când plouă, iau', 'După ploaie apare'], story: ['Irina', 'stătea la fereastră, pentru că ploua.', 'Ploaia s-a oprit și pe cer a apărut un curcubeu.', 'Irina l-a desenat în caiet.'] },
-  { name: 'Primăvara', pics: ['🌸', '🐦', '🌱'], bank: ['flori', 'păsări', 'muguri', 'iarbă', 'soare'], starts: ['Primăvara înfloresc', 'Păsările se întorc', 'Iarba este'], story: ['Vlad', 'a ieșit cu bunica la plimbare, primăvara.', 'Au văzut flori de cireș și păsări care își făceau cuib.', 'Vlad a cules un buchet de ghiocei pentru mama.'] },
+  { name: 'Primăvara', pics: ['🌸', '🐦', '🌱'], bank: ['flori', 'păsări', 'muguri', 'iarbă', 'soare'], starts: ['Primăvara înfloresc', 'Păsările se întorc', 'Iarba este'], story: ['Vlad', 'a ieșit cu bunica la plimbare, primăvara.', 'Au văzut flori de cireș și păsări care își făceau cuib.', 'Vlad a cules din grădină un buchet de flori pentru mama.'] },
   { name: 'Vara', pics: ['☀️', '🍉', '🍦'], bank: ['soare', 'pepene', 'înghețată', 'vacanță', 'cald'], starts: ['Vara este', 'În vacanță mergem', 'Îmi place să mănânc'], story: ['Petru', 'a stat vara la bunici, la țară.', 'A înotat în râu și a mâncat pepene în fiecare zi.', 'La sfârșitul vacanței, nu voia să plece.'] },
 ];
 
@@ -250,7 +250,7 @@ export const DIALOGUES: readonly { title: string; who: [[string, string], [strin
   { title: 'Hai la joacă!', who: [['👦', 'Vlad'], ['👧', 'Irina']], lines: [[0, 'Irina, vii la joacă în parc?', ''], [1, null, 'Da, vin! Iau și mingea.'], [0, 'Te aștept lângă leagăne.', ''], [1, null, 'Bine, ajung în cinci minute.']] },
   { title: 'Cadoul', who: [['👵', 'bunica'], ['👧', 'Maria']], lines: [[0, 'La mulți ani, Maria! Acesta este cadoul tău.', ''], [1, null, 'Mulțumesc, bunico! Ce frumos este!'], [0, 'Îți place?', ''], [1, null, 'Îmi place foarte mult!']] },
   { title: 'Îmi cer scuze', who: [['👦', 'Toma'], ['👦', 'Petru']], lines: [[0, 'Au! Mi-ai călcat pe picior!', ''], [1, null, 'Iartă-mă, nu am vrut!'], [0, 'Nu-i nimic.', ''], [1, null, 'Data viitoare sunt mai atent.']] },
-  { title: 'La telefon', who: [['👧', 'Elena'], ['👴', 'bunicul']], lines: [[1, 'Alo! Cine este?', ''], [0, null, 'Eu sunt, Elena, nepoata ta!'], [1, 'Bună, Elena! Ce mai faci?', ''], [0, null, 'Bine! Vin la tine sâmbătă.']] },
+  { title: 'La telefon', who: [['👧', 'Elena'], ['👴', 'bunicul']], lines: [[1, 'Alo! Cine este?', ''], [0, null, 'Sunt eu, Elena, nepoata ta!'], [1, 'Bună, Elena! Ce mai faci?', ''], [0, null, 'Bine! Vin la tine sâmbătă.']] },
   { title: 'La cumpărături', who: [['👩', 'vânzătoarea'], ['👦', 'Bogdan']], lines: [[1, 'Bună ziua! Aș dori o pâine, vă rog.', ''], [0, 'Poftim pâinea! Altceva mai dorești?', ''], [1, null, 'Nu, mulțumesc. Cât costă?'], [0, 'Trei lei.', ''], [1, null, 'Poftim banii. La revedere!']] },
   { title: 'La doctor', who: [['👨', 'doctorul'], ['👧', 'Oana']], lines: [[0, 'Bună ziua, Oana! Ce te doare?', ''], [1, null, 'Mă doare gâtul.'], [0, 'Deschide gura, te rog. Spune „aaa”!', ''], [1, null, 'Aaa! Este grav?'], [0, 'Nu. Bea ceai cald și te vei face bine.', '']] },
   { title: 'Vecinul nou', who: [['👦', 'Tudor'], ['👧', 'Mara']], lines: [[1, 'Bună! Tu ești vecinul nou?', ''], [0, null, 'Da, ne-am mutat ieri. Eu sunt Tudor.'], [1, 'Eu sunt Mara. Vrei să ne jucăm?', ''], [0, null, 'Da! Ce joc alegem?']] },
@@ -289,8 +289,8 @@ export const SURVEYS: readonly { q: string; topic: string; options: [string, str
 
 /** The kinds of animals of the little book, with animals to choose from (picture, name). */
 export const PROJECT_GROUPS: readonly { name: string; animals: [string, string][] }[] = [
-  { name: 'animale de la fermă', animals: [['🐄', 'vaca'], ['🐑', 'oaia'], ['🐔', 'găina'], ['🐷', 'porcul'], ['🐴', 'calul'], ['🐐', 'capra']] },
-  { name: 'animale din pădure', animals: [['🐻', 'ursul'], ['🦊', 'vulpea'], ['🐺', 'lupul'], ['🐿️', 'veverița'], ['🦔', 'ariciul'], ['🦉', 'bufnița']] },
+  { name: 'animale de la fermă', animals: [['🐄', 'vaca'], ['🦃', 'curcanul'], ['🐔', 'găina'], ['🐷', 'porcul'], ['🐴', 'calul'], ['🐐', 'capra']] },
+  { name: 'animale din pădure', animals: [['🐻', 'ursul'], ['🦊', 'vulpea'], ['🐺', 'lupul'], ['🐗', 'mistrețul'], ['🦔', 'ariciul'], ['🦉', 'bufnița']] },
   { name: 'animale din apă', animals: [['🐟', 'peștele'], ['🐬', 'delfinul'], ['🐳', 'balena'], ['🐙', 'caracatița'], ['🦀', 'crabul'], ['🐢', 'țestoasa']] },
   { name: 'păsări', animals: [['🦉', 'bufnița'], ['🐦', 'vrabia'], ['🦢', 'lebăda'], ['🦆', 'rața'], ['🐧', 'pinguinul'], ['🦜', 'papagalul']] },
   { name: 'insecte', animals: [['🐝', 'albina'], ['🦋', 'fluturele'], ['🐞', 'buburuza'], ['🐜', 'furnica']] },
@@ -343,7 +343,7 @@ export const WRITINGS: readonly WritingKind[] = [
       ['Sâmbătă, 6 decembrie', 'Ghetuțele pline', 'Dimineața am găsit în ghete dulciuri și o carte.', 'M-am bucurat foarte mult.'],
       ['Duminică, 20 octombrie', 'La bunici', 'Am cules mere cu bunicul și am hrănit găinile.', 'Mi-a plăcut mult la țară.'],
       ['Miercuri, 14 ianuarie', 'Prima ninsoare', 'A nins toată noaptea. În curte am făcut un om de zăpadă.', 'Am fost foarte vesel.'],
-      ['Vineri, 1 iunie', 'Ziua copilului', 'Am fost în parc cu colegii. Am mâncat înghețată și ne-am jucat.', 'A fost o zi minunată.'],
+      ['Vineri, 1 iunie', 'Ziua Copilului', 'Am fost în parc cu colegii. Am mâncat înghețată și ne-am jucat.', 'A fost o zi minunată.'],
       ['Joi, 9 aprilie', 'Puiul de vrabie', 'Am găsit un pui de vrabie căzut din cuib. Tata l-a pus la loc.', 'Am fost îngrijorat, apoi liniștit.'],
     ],
     situations: [

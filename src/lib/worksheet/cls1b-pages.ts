@@ -28,7 +28,7 @@ export { isCls1bItem, cls1bItems };
 /** The groups of the picker: a title, a text and the kinds in it. */
 export const CLS1B_GROUPS: { sec: 'citire' | 'ortografie'; title: string; text: string; kinds: Cls1bKind[]; fold?: boolean }[] = [
   { sec: 'citire', title: 'Clasa I: fișă de citit, doar cu literele învățate', text: 'Silabe, cuvinte despărțite în silabe și întregi, propoziții: doar cu literele învățate până la litera fișei. Pe litere și grupuri, în ordinea manualului ales.', kinds: ['citlit'], fold: true },
-  { sec: 'citire', title: 'Clasa I: dictare, litere de tipar și de mână', text: 'Cuvinte și propoziții dictate (textul pe pagina cu răspunsuri); cuvântul de tipar unit cu cel de mână; cele patru forme ale literei.', kinds: ['dictat', 'tipmana'] },
+  { sec: 'citire', title: 'Clasa I: dictare, litere de tipar și de mână', text: 'Cuvinte și propoziții dictate (textul pe pagina adultului); cuvântul de tipar unit cu cel de mână; cele patru forme ale literei.', kinds: ['dictat', 'tipmana'] },
   { sec: 'citire', title: 'Clasa I: schema cuvântului, silabele cuvântului', text: 'Schema cu linii pentru silabe și puncte pentru sunete; locul silabei; silabele care formează numele imaginii.', kinds: ['schema', 'silcol'] },
   { sec: 'ortografie', title: 'Clasa I: î sau â, b sau d, s sau ș, t sau ț', text: 'Cuvinte de completat cu litera potrivită: cealaltă literă nu face niciun cuvânt.', kinds: ['compl'] },
   { sec: 'citire', title: 'Clasa I: după model, însușiri, cuvinte cu două înțelesuri', text: 'Unul și mai multe, cuvântul „mic”, eu / tu / el; lucrul și însușirea lui, ghicitori; același cuvânt, alt înțeles; intrusul; jocuri cu litere și silabe.', kinds: ['transf', 'insus', 'omon', 'intrus', 'joccuv'] },
@@ -389,7 +389,8 @@ function layOwn(task: Cls1bTask, w: number): Box | null {
             ops.push(...iconOps(row.pic, lx + 5, cy, 10));
             lx += 12;
           }
-          const leadW = 50;
+          // the leads as wide as the widest of the task (at most 50 mm), so the options keep their size
+          const leadW = Math.min(50, Math.max(...task.rows.map((q) => rw(q.lead, 5) + (q.pic ? 12 : 0))) + 4);
           txt(ops, row.lead, lx, cy, 5, leadW - (lx - x - 9));
           let px = x + 9 + leadW + 4;
           const room = (x + w - 4 - px) / row.options.length;

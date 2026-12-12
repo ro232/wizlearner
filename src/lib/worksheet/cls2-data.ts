@@ -350,11 +350,12 @@ function c2comp(item: string, n: number, variant: number, r: Rand): Cls2Page[] {
         ],
       },
       {
-        title: 'Scrie povestea', instruction: 'Scrie povestea din imagini, în 4–7 propoziții. Dă-i un titlu.', help: CHECK.join(' '),
-        note: `Pentru adult: povestea din imagini (exemplu): ${captions}`,
+        title: 'Scrie povestea', instruction: 'Scrie povestea din imagini, în 4–7 propoziții. Dă-i un titlu.', help: 'Scrie titlul la mijloc, apoi povestea, cu alineat.',
+        note: 'Pentru adult: un exemplu de poveste este pe pagina cu răspunsuri.',
         blocks: [
           { t: 'chips', heading: 'Cuvinte care leagă propozițiile:', words: LINKS },
-          { t: 'write', heading: 'Titlul și povestea.', rows: 'fill', ruling: R, answer: `${n === 3 ? `Ordinea imaginilor: ${order.map((k) => k + 1).join(', ')} (de sus în jos, de la stânga la dreapta). ` : ''}Exemplu: „${story.titles[0]}”. ${captions}` },
+          { t: 'write', heading: 'Verifică la sfârșit:', prompts: CHECK.map((c) => `• ${c}`), rows: 0, ruling: R },
+          { t: 'write', heading: 'Titlul și povestea.', rows: 'fill', ruling: R, answer: `Exemplu: „${story.titles[0]}”. ${captions}` },
         ],
       },
     ];
@@ -410,6 +411,8 @@ function c2desc(item: string, n: number, variant: number): Cls2Page[] {
 // ───────────────────────── c2gram — the word ─────────────────────────
 
 const ex = (s: string) => `de exemplu: ${s}`;
+/** The rows of a sorting table: as tall as a tip II writing row (the body and the stems, 13.5 mm), for a pupil of clasa a II-a. */
+const TABLE_ROW = 13.5;
 
 function c2gram(n: number, r: Rand): Cls2Page[] {
   const page = (title: string, instruction: string, help: string, note: string, blocks: Cls2Block[]): Cls2Page[] => [{ title, instruction, help, note, blocks }];
@@ -420,8 +423,8 @@ function c2gram(n: number, r: Rand): Cls2Page[] {
       ['Cuvântul care denumește un lucru: {}', [pick(NAMING.lucruri.filter((w) => !l.includes(w)), 1, r)[0], pick(NAMING.fiinte, 1, r)[0], pick(NAMING.fenomene, 1, r)[0]]],
       ['Cuvântul care denumește un fenomen al naturii: {}', [pick(NAMING.fenomene.filter((w) => !p.includes(w)), 1, r)[0], pick(NAMING.lucruri, 1, r)[0], pick(NAMING.fiinte, 1, r)[0]]],
     ];
-    return page('Cuvinte care denumesc', 'Unele cuvinte denumesc ființe, lucruri sau fenomene ale naturii.', 'Ființele trăiesc (oameni, animale). Lucrurile le folosim. Fenomenele naturii: ploaia, vântul.', 'Pentru adult: fără termeni gramaticali; întrebați „Cine este?”, „Ce este?”.', [
-      { t: 'table', heading: 'Scrie fiecare cuvânt în coloana potrivită.', bank: shuffle([...f, ...l, ...p], r), columns: ['ființe', 'lucruri', 'fenomene ale naturii'], answers: [f, l, p], rows: 3 },
+    return page('Cuvinte care denumesc', 'Unele cuvinte denumesc ființe, lucruri sau fenomene ale naturii.', 'Ființele sunt oamenii și animalele. Lucrurile le folosim. Fenomenele naturii: ploaia, vântul.', 'Pentru adult: fără termeni gramaticali; întrebați „Cine este?”, „Ce este?”.', [
+      { t: 'table', heading: 'Scrie fiecare cuvânt în coloana potrivită.', bank: shuffle([...f, ...l, ...p], r), columns: ['ființe', 'lucruri', 'fenomene ale naturii'], answers: [f, l, p], rows: 3, rowH: TABLE_ROW },
       { t: 'choice', heading: 'Încercuiește cuvântul potrivit.', items: asks.map(([text, opts]) => choiceOf(text, opts, r)) },
       { t: 'rows', heading: 'Scrie câte trei cuvinte care denumesc:', items: [{ text: 'animale', rows: 1 }, { text: 'lucruri din clasă', rows: 1 }], answers: [`a) ${ex('pisică, urs, vulpe')}`, `b) ${ex('bancă, tablă, creion')}`] },
     ]);
@@ -455,7 +458,7 @@ function c2gram(n: number, r: Rand): Cls2Page[] {
     const sents = pick(SORT_SENTENCES, 3, r);
     const asks = ['denumește o ființă sau un lucru', 'arată o însușire', 'arată o acțiune'];
     return page('Denumesc, însușiri, acțiuni', 'Sortează cuvintele: ce denumesc, cum este, ce face.', 'Întreabă: Cine? Ce? – Cum este? – Ce face?', 'Pentru adult: sunt trei feluri de cuvinte, fără termeni gramaticali.', [
-      { t: 'table', heading: 'Scrie fiecare cuvânt în coloana potrivită.', bank: shuffle([...a, ...b, ...c], r), columns: ['denumesc', 'arată cum este', 'arată ce face'], answers: [a, b, c], rows: 3 },
+      { t: 'table', heading: 'Scrie fiecare cuvânt în coloana potrivită.', bank: shuffle([...a, ...b, ...c], r), columns: ['denumesc', 'arată cum este', 'arată ce face'], answers: [a, b, c], rows: 3, rowH: TABLE_ROW },
       { t: 'mc', heading: 'Citește propoziția și încercuiește litera cuvântului cerut.', items: sents.map((s, i) => mcOf(`„${s[0]}” Cuvântul care ${asks[i]}:`, [s[1 + i], ...[1, 2, 3].filter((k) => k !== 1 + i).map((k) => s[k])], r)) },
       q('Scrie o propoziție cu un cuvânt care arată o însușire.', 'răspuns liber'),
     ]);
@@ -532,7 +535,7 @@ function c2sil(n: number, r: Rand): Cls2Page[] {
     title: 'Câte silabe?', instruction: 'Sortează cuvintele după numărul de silabe.', help: 'Spune cuvântul rar și bate din palme: câte bătăi, atâtea silabe.',
     note: 'Pentru adult: la intrus, copilul spune pentru fiecare cuvânt câte silabe are.',
     blocks: [
-      { t: 'table', heading: 'Scrie fiecare cuvânt în coloana potrivită.', bank: shuffle(cols.flat().map((w) => w.word), r), columns: ['o silabă', 'două silabe', 'trei silabe', 'patru silabe'], answers: cols.map((c) => c.map((w) => w.word)), rows: 3 },
+      { t: 'table', heading: 'Scrie fiecare cuvânt în coloana potrivită.', bank: shuffle(cols.flat().map((w) => w.word), r), columns: ['o silabă', 'două silabe', 'trei silabe', 'patru silabe'], answers: cols.map((c) => c.map((w) => w.word)), rows: 3, rowH: TABLE_ROW },
       { t: 'choice', heading: 'Încercuiește intrusul: cuvântul cu alt număr de silabe.', items: odd },
       q('Desparte în silabe cuvintele cu patru silabe din tabel.', cols[3].map((w) => w.syllables.join('-')).join(', '), 1),
     ],
