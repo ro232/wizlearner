@@ -6,6 +6,7 @@
 import type { SchoolLevel } from '@/lib/curriculum/sheet';
 import { fold } from '@/lib/catalog/search';
 import type { PhotoCatalog } from './catalog-list';
+import { sanitizeMixTopics, type MixTopic } from '@/lib/worksheet/mix-sets';
 
 export const MAX_MATCHES = 3;
 const MAX_DETECTED = 220;
@@ -24,6 +25,8 @@ export interface PhotoAnswer {
   /** Words for „Caută în bibliotecă” (/cauta?q=…). */
   query: string;
   matches: PhotoMatch[];
+  /** The topics of the combined sheet („Fișă recapitulativă”): types of our closed list, cleaned (mix-sets.ts). */
+  topics: MixTopic[];
 }
 
 /** Plain text, one line, cut to a length: no control characters, no markup survives a React text node anyway. */
@@ -72,7 +75,7 @@ function queryFrom(detected: string): string {
 
 /**
  * The model's text → the answer, or null when it is not the JSON asked for (no description). Ids not in the
- * list are dropped, duplicates too; at most three.
+ * list are dropped, duplicates too; at most three. Topics not in our list of exercise types are dropped; at most six.
  */
 export function parseAnswer(raw: string, catalog: Pick<PhotoCatalog, 'codes'>): PhotoAnswer | null {
   const data = extractJson(raw);
@@ -92,5 +95,7 @@ export function parseAnswer(raw: string, catalog: Pick<PhotoCatalog, 'codes'>): 
     matches.push({ id, reason: text((m as Record<string, unknown>).reason, MAX_REASON) });
     if (matches.length === MAX_MATCHES) break;
   }
-  return { detected, ...(level ? { level } : {}), query, matches };
+  // the topics: only types of our list, with a range or a letter we have, each once, at most six (mix-sets.ts)
+  const topics = sanitizeMixTopics(obj.topics, level);
+  return { detected, ...(level ? { level } : {}), query, matches, topics };
 }
