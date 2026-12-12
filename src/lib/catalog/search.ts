@@ -103,6 +103,8 @@ export interface CatalogEntry {
   seo?: string;
   /** Its page on the site, per class, where it has one (/fise-de-lucru/…, /fise/…): the card links there. */
   detail?: Partial<Record<SchoolLevel, string>>;
+  /** Its own page (/fisa/<page>, catalog/sheet-page.ts), for the classes without a `detail`. */
+  page?: string;
 }
 
 export interface Filters {
@@ -170,8 +172,10 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   verbe: ['actiuni'],
   adjectiv: ['insusiri'],
   adjective: ['insusiri'],
-  despartire: ['silabe'],
-  despartirea: ['silabe'],
+  despartire: ['desparte', 'silabe'],
+  despartirea: ['desparte', 'silabe'],
+  compunere: ['povestea', 'descrierea', 'intamplare'],
+  compuneri: ['compunere', 'povestea', 'descrierea', 'intamplare'],
   ortograme: ['sa', 'sau'],
   punctuatie: ['punctul', 'semnul', 'semnele'],
   punctuatia: ['punctul', 'semnul', 'semnele'],
@@ -211,7 +215,9 @@ export function queryTokens(q: string): string[] {
 export interface Prepared {
   entry: CatalogEntry;
   title: string;
+  /** The words of the title before its brackets: what the sheet is („Biletul”); `paren`, the ones in them: which variant („clasa a II-a, 2”). */
   titleWords: string[];
+  parenWords: string[];
   restWords: string[];
   moreWords: string[];
   /** Codes per class, folded; `all` is every class together. */
@@ -232,8 +238,9 @@ export function prepare(entries: CatalogEntry[]): Prepared[] {
     return {
       entry,
       title: fold(entry.title),
-      titleWords: words(entry.title),
-      restWords: words(`${entry.family} ${entry.text ?? ''} ${subject[entry.subject]} ${kind[entry.kind]} ${classWords}`),
+      titleWords: words(entry.title.replace(/\(.*$/, '')),
+      parenWords: words(entry.title.match(/\(.*$/)?.[0] ?? ''),
+      restWords: words(`${entry.family} ${chapterTitle(entry)} ${entry.text ?? ''} ${subject[entry.subject]} ${kind[entry.kind]} ${classWords}`),
       moreWords: entry.words ? entry.words.split(' ') : [],
       codes,
     };
@@ -245,10 +252,10 @@ export function prepare(entries: CatalogEntry[]): Prepared[] {
  * beginning without the last letter or two, so that „adunare” finds „Adunări” and „silabe” finds
  * „silabă”. One- and two-letter words („i”, „2”) must be the whole word.
  */
-function fit(token: string, list: string[]): number {
+function fit(token: string, list: string[], stems = true): number {
   let best = 0;
-  const stem1 = token.length >= 5 ? token.slice(0, -1) : null;
-  const stem2 = token.length >= 7 ? token.slice(0, -2) : null;
+  const stem1 = stems && token.length >= 5 ? token.slice(0, -1) : null;
+  const stem2 = stems && token.length >= 7 ? token.slice(0, -2) : null;
   for (const w of list) {
     if (w === token) return 1;
     if (token.length < 3) continue;
@@ -266,12 +273,17 @@ function tokenScore(token: string, p: Prepared, level?: SchoolLevel): number {
     // „1.4” also finds preschool's „D.1.4”? No: codes are compared whole, as teachers write them.
     if (codes.includes(token)) return 80;
   }
+  // a word is found at the start of a word, never inside one: „compunere” is not in „Descompunerea”
   const inTitle = fit(token, p.titleWords);
   if (inTitle) return 100 * inTitle;
-  if (token.length >= 3 && p.title.includes(token)) return 45;
+  // in the brackets of the title, a little lower: „grupuri de litere” finds „Grupurile de litere” before
+  // „Încercuiește vocalele (clasa I, grupuri de litere)”
+  const inParen = fit(token, p.parenWords);
+  if (inParen) return 85 * inParen;
   const inRest = fit(token, p.restWords);
   if (inRest) return 40 * inRest;
-  const inMore = fit(token, p.moreWords);
+  // the words printed on the sheet are many: only the word itself or its beginning („compune” does not find „compunere”)
+  const inMore = fit(token, p.moreWords, false);
   return inMore ? 15 * inMore : 0;
 }
 
@@ -299,11 +311,12 @@ export function search(prepared: Prepared[], filters: Filters): CatalogEntry[] {
     if (!matchesFilters(p.entry, filters)) return;
     let score = 0;
     for (const t of tokens) {
-      const s = Math.max(tokenScore(t, p, filters.level), ...(SYNONYMS[t] ?? []).map((alt) => 0.9 * tokenScore(alt, p, filters.level)));
+      // the words a teacher's word stands for, the closest first: 0.9 of its score, then 0.85, 0.8 …
+      const s = Math.max(tokenScore(t, p, filters.level), ...(SYNONYMS[t] ?? []).map((alt, i) => Math.max(0.6, 0.9 - 0.05 * i) * tokenScore(alt, p, filters.level)));
       if (!s) return;
       score += s;
     }
-    hits.push({ entry: p.entry, score, size: tokens.length ? p.titleWords.length : 0, at });
+    hits.push({ entry: p.entry, score, size: tokens.length ? p.titleWords.length + p.parenWords.length / 10 : 0, at });
   });
   // equally good: the shorter title first („Adunări” before „Adunări 0–31”), then the catalogue's order
   return hits.sort((a, b) => b.score - a.score || a.size - b.size || a.at - b.at).map((h) => h.entry);
@@ -334,7 +347,7 @@ export function downloadHref(entry: CatalogEntry, level?: SchoolLevel): string {
 /** Where the card itself leads: the sheet's own page when it has one, else the generator. */
 export function cardHref(entry: CatalogEntry, level?: SchoolLevel): string {
   if (entry.seo) return `/fise/${entry.seo}`;
-  return entry.detail?.[openLevel(entry, level)] ?? entryHref(entry, level);
+  return entry.detail?.[openLevel(entry, level)] ?? (entry.page ? `/fisa/${entry.page}` : entryHref(entry, level));
 }
 
 /**
