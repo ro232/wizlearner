@@ -6,7 +6,7 @@ import { Camera, Download, ImagePlus, Loader2, RotateCcw, Search, ShieldCheck, S
 import { DEFAULT_CONFIG, type WorksheetConfig } from '@/types';
 import { WorksheetPreview } from '@/components/worksheet/worksheet-preview';
 import { MIX_ITEM, mixParam } from '@/lib/worksheet/mix-sets';
-import { chosenTopics, rowsOf, type MixRow } from '@/lib/worksheet/mix-edit';
+import { chosenTopics, oneRange, rowsOf, type MixRow } from '@/lib/worksheet/mix-edit';
 import { MixTopicsEditor } from './mix-topics-editor';
 import { SheetRowItem } from '@/components/search/sheet-list';
 import { displayTitle, type SheetRow } from '@/lib/catalog/sheet-rows';
@@ -46,7 +46,7 @@ export function mixHref(level: ClassId, rows: MixRow[], download: boolean): stri
  * class, add a related topic), the sheet drawn live, and the generator's address to download or personalise it.
  */
 function MixFromPhoto({ result }: { result: PhotoResult }) {
-  const [rows, setRows] = useState<MixRow[]>(() => rowsOf(result.topics ?? []));
+  const [rows, setRows] = useState<MixRow[]>(() => oneRange(rowsOf(result.topics ?? []), result.level));
   const [level, setLevel] = useState<ClassId>(() => (CLASSES.some((c) => c.id === result.level) ? (result.level as ClassId) : 'I'));
   const topics = chosenTopics(rows);
   const config = useMemo<WorksheetConfig>(() => ({ ...DEFAULT_CONFIG, category: 'games', selectedItems: [MIX_ITEM], curriculumLevel: level, mixTopics: chosenTopics(rows) }), [level, rows]);

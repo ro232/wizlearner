@@ -16,10 +16,21 @@ export const rowsOf = (topics: MixTopic[]): MixRow[] => topics.map((topic) => ({
 /** The topics that go on the sheet: the ticked rows, at most MIX_MAX. */
 export const chosenTopics = (rows: MixRow[]): MixTopic[] => rows.filter((r) => r.on).map((r) => r.topic).slice(0, MIX_MAX);
 
-/** The range shown in the chooser: the largest of the mathematics topics, or the class's. */
+/**
+ * The range shown in the chooser: the one most of the mathematics topics have (a tie: the smaller, so a page of numbers up
+ * to 25 with one comparison the model read as „up to 100” stays up to 31), or the class's.
+ */
 export function commonRange(rows: MixRow[], level?: string): number {
   const ranges = rows.filter((r) => isMathMix(r.topic.t) && r.topic.range).map((r) => r.topic.range!);
-  return ranges.length ? Math.max(...ranges) : levelRange(level);
+  if (!ranges.length) return levelRange(level);
+  const count = new Map<number, number>();
+  for (const x of ranges) count.set(x, (count.get(x) ?? 0) + 1);
+  return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+}
+
+/** The rows of a photo, every mathematics topic at the one range of the chooser (the sheet never mixes ranges). */
+export function oneRange(rows: MixRow[], level?: string): MixRow[] {
+  return withRange(rows, commonRange(rows, level));
 }
 
 /** The letter shown in the chooser: the first letter of a topic, else none. */

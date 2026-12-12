@@ -149,7 +149,7 @@ function interval(m: MixTopic, r: Rand, short = false): P6Task {
 }
 
 /** The smallest numbers of an operation: bigger ranges ask for bigger numbers. */
-const lowOf = (R: number) => (R >= 1000 ? 20 : R >= 100 ? 5 : 1);
+const lowOf = (R: number) => (R >= 1000 ? 20 : R >= 100 ? 5 : 2);
 const digitsOf = (n: number) => [n % 10, Math.floor(n / 10) % 10, Math.floor(n / 100) % 10];
 /**
  * The programme: clasa I adds and subtracts in 0–100 without passing over ten, clasa a II-a in 0–1000 without passing over
@@ -170,7 +170,7 @@ function adunari(m: MixTopic, r: Rand, short = false, level?: string): P6Task {
   const lo = lowOf(R);
   const plainOnly = plainOps(R, level);
   const items = unique(r, 6, (rr) => {
-    const s = int(rr, 2 * lo, R);
+    const s = int(rr, Math.max(2 * lo, Math.ceil(R / 3)), R);
     const a = int(rr, lo, s - lo);
     return plainOnly && !noCarry(a, s - a) ? null : { a, b: s - a, s };
   }, (x) => `${x.a}+${x.b}`).map(({ a, b, s }, i): Eq => (i === 5 ? { text: `${a} + {} = ${s}`, answers: [b] } : { text: `${a} + ${b} = {}`, answers: [s] }));
@@ -182,7 +182,7 @@ function scaderi(m: MixTopic, r: Rand, short = false, level?: string): P6Task {
   const lo = lowOf(R);
   const plainOnly = plainOps(R, level);
   const items = unique(r, 6, (rr) => {
-    const a = int(rr, 2 * lo, R);
+    const a = int(rr, Math.max(2 * lo, Math.ceil(R / 3)), R);
     const b = int(rr, lo, a - lo);
     return plainOnly && !noBorrow(a, b) ? null : { a, b, d: a - b };
   }, (x) => `${x.a}-${x.b}`).map(({ a, b, d }, i): Eq => (i === 5 ? { text: `${a} ${MINUS} {} = ${d}`, answers: [b] } : { text: `${a} ${MINUS} ${b} = {}`, answers: [d] }));
