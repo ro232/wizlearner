@@ -46,7 +46,7 @@ export const P6_TITLES: Record<P6Kind, string[]> = {
   p6prob: ['Probleme cu înmulțire și împărțire'],
   p6vii: ['Ce au în comun viețuitoarele'],
   p6pam: ['Pământul: uscat, apă și aer; ziua și noaptea'],
-  p6adun: ['Proprietățile adunării: ordinea termenilor, adunarea cu 0'],
+  p6adun: ['Ordinea termenilor și numărul 0 (proprietăți)'],
   p6desf: ['Desfășurarea cubului'],
 };
 const P6_SHORT: Record<P6Kind, string[]> = {
