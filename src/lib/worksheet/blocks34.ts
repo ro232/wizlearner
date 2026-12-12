@@ -125,7 +125,8 @@ const rwInk = (text: string, size: number) => Math.max(inkWidth(text, size), rw(
 
 /** The width of a text at `size`, the multiplication dots and the arrows as they are drawn. */
 export function inkWidth(text: string, size: number): number {
-  return tw(printed(text), size);
+  // a text with words after an arrow is drawn in pieces (inkText): its width is the one drawn
+  return /→[^·→]*\p{L}/u.test(text) ? inkText([], text, 0, 0, size) : tw(printed(text), size);
 }
 
 /**
@@ -141,8 +142,14 @@ export function inkText(ops: DrawOp[], text: string, x: number, y: number, size:
   const pieces = /→[^·→]*\p{L}/u.test(text);
   if (out.trim() && !pieces) ops.push({ t: 'text', x, y, text: out, size, fill, ...(weight ? { weight } : {}) });
   let at = 0;
+  // in pieces, nothing starts before the room the app's rough estimate gives the text before it (rw)
+  let fence = 0;
   for (const part of text.split(/([·→])/)) {
-    if (pieces && part !== TIMES && part !== ARROW && part.trim()) ops.push({ t: 'text', x: x + at, y, text: part, size, fill, ...(weight ? { weight } : {}) });
+    if (pieces && part.trim()) at = Math.max(at, fence);
+    if (pieces && part !== TIMES && part !== ARROW && part.trim()) {
+      ops.push({ t: 'text', x: x + at, y, text: part, size, fill, ...(weight ? { weight } : {}) });
+      fence = at + rw(part, size) + 0.3;
+    }
     if (part === TIMES) {
       const gw = tw(' ', size);
       ops.push({ t: 'circle', cx: x + at + gw / 2, cy: y - size * 0.3, r: size * 0.1, fill });
@@ -155,7 +162,7 @@ export function inkText(ops: DrawOp[], text: string, x: number, y: number, size:
       at += gw;
     } else at += tw(part, size);
   }
-  return tw(out, size);
+  return pieces ? Math.max(at, fence) : tw(out, size);
 }
 
 const FBOX_W = 9;
