@@ -548,7 +548,7 @@ interface Theme { scene: string; kinds: [string, string, 'mulți' | 'multe'][] }
 /** Things to count, by theme: the picture, the plural, the agreement of „mai mulți / mai multe”. */
 export const DATA_THEMES: Theme[] = [
   { scene: 'În coșul cu fructe', kinds: [['🍎', 'mere', 'multe'], ['🍐', 'pere', 'multe'], ['🍓', 'căpșuni', 'multe'], ['🍌', 'banane', 'multe'], ['🍒', 'cireșe', 'multe']] },
-  { scene: 'La fermă', kinds: [['🐔', 'găini', 'multe'], ['🐑', 'oi', 'multe'], ['🐄', 'vaci', 'multe'], ['🐖', 'porci', 'mulți'], ['🦆', 'rațe', 'multe']] },
+  { scene: 'La fermă', kinds: [['🐔', 'găini', 'multe'], ['🐐', 'capre', 'multe'], ['🐄', 'vaci', 'multe'], ['🐖', 'porci', 'mulți'], ['🦆', 'rațe', 'multe']] },
   { scene: 'În cutia cu jucării', kinds: [['🧸', 'ursuleți', 'mulți'], ['⚽', 'mingi', 'multe'], ['🪁', 'zmeie', 'multe'], ['🚗', 'mașinuțe', 'multe'], ['🎲', 'zaruri', 'multe']] },
   { scene: 'În parcarea școlii', kinds: [['🚗', 'mașini', 'multe'], ['🚌', 'autobuze', 'multe'], ['🚲', 'biciclete', 'multe'], ['🛴', 'trotinete', 'multe'], ['🚜', 'tractoare', 'multe']] },
   { scene: 'În grădină', kinds: [['🦋', 'fluturi', 'mulți'], ['🐝', 'albine', 'multe'], ['🐌', 'melci', 'mulți'], ['🐜', 'furnici', 'multe'], ['🌷', 'lalele', 'multe']] },
@@ -627,10 +627,10 @@ function dtabSheet(n: number, r: Rand): Omit<M2Sheet, 'item' | 'level'> {
 
 // ───────────────────────── Corpuri geometrice ─────────────────────────
 
-/** Things with the shape of a solid, each clearly that shape (no gift box: a cube or a cuboid; no fruit: never round enough). */
+/** Things with the shape of a solid, each clearly that shape (no gift box nor the cardboard box 📦: drawn as a cube as much as a cuboid; no fruit: never round enough). */
 export const SOLID_THINGS: SolidObject[] = [
   { icon: '🎲', name: 'zarul', solid: 'cub' }, { icon: '🧊', name: 'cubul de gheață', solid: 'cub' },
-  { icon: '📦', name: 'cutia', solid: 'cuboid' }, { icon: '🧱', name: 'cărămida', solid: 'cuboid' }, { icon: '📕', name: 'cartea', solid: 'cuboid' }, { icon: '🧃', name: 'cutia de suc', solid: 'cuboid' },
+  { icon: '🧱', name: 'cărămida', solid: 'cuboid' }, { icon: '📕', name: 'cartea', solid: 'cuboid' }, { icon: '🧃', name: 'cutia de suc', solid: 'cuboid' },
   { icon: '⚽', name: 'mingea', solid: 'sferă' }, { icon: '🌍', name: 'globul', solid: 'sferă' },
   { icon: '🥫', name: 'conserva', solid: 'cilindru' }, { icon: '🕯️', name: 'lumânarea', solid: 'cilindru' }, { icon: '🥁', name: 'toba', solid: 'cilindru' }, { icon: '🧻', name: 'rola de hârtie', solid: 'cilindru' },
 ];

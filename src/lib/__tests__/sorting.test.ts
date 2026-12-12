@@ -44,7 +44,7 @@ describe('the pictures and their word forms', () => {
   it('the irregular genitives are spelled out, not derived', () => {
     const gen = (w: string) => obj(w).gen;
     expect([gen('minge'), gen('mașină'), gen('câine'), gen('masă'), gen('pară'), gen('ceapă'), gen('vânătă')]).toEqual(['mingii', 'mașinii', 'câinelui', 'mesei', 'perei', 'cepei', 'vinetei']);
-    expect([gen('barcă'), gen('șapcă'), gen('carte'), gen('oaie'), gen('floare'), gen('vioară'), gen('lună')]).toEqual(['bărcii', 'șepcii', 'cărții', 'oii', 'florii', 'viorii', 'lunii']);
+    expect([gen('barcă'), gen('șapcă'), gen('carte'), gen('floare'), gen('vioară'), gen('lună')]).toEqual(['bărcii', 'șepcii', 'cărții', 'florii', 'viorii', 'lunii']);
   });
 
   it('pictures whose group can be argued are not in the list', () => {

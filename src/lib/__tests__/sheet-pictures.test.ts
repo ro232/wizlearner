@@ -35,8 +35,8 @@ const VARIANTS = Array.from({ length: 30 }, (_, i) => i + 1);
 
 /** The picture each left-out word has (or had) in the icon set, to look for on the drawn pages. */
 const LEFT_OUT_PICTURE: Record<string, string> = {
-  pian: '🎹', cocoș: '🐓', ceață: '🌫️', mască: '🎭',
-  busolă: '🧭', cadă: '🛁', gărgăriță: '🐞', insulă: '🏝️', oglindă: '🪞', plic: '✉️', portocală: '🍊', val: '🌊',
+  pian: '🎹', cocoș: '🐓', ceață: '🌫️', mască: '🎭', oaie: '🐑', veveriță: '🐿️',
+  ambulanță: '🚑', busolă: '🧭', cadă: '🛁', gărgăriță: '🐞', insulă: '🏝️', oglindă: '🪞', plic: '✉️', portocală: '🍊', val: '🌊',
 };
 /** The pictures given up for a clearer one: the whale without its spout. */
 const GIVEN_UP: Record<string, string> = { balenă: '🐋' };

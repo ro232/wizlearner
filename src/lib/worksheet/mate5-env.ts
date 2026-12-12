@@ -144,16 +144,27 @@ export const ORGAN_ROLE: Record<string, string> = {
   stomacul: 'Primește hrana și o digeră.',
   rinichii: 'Curăță sângele și formează urina.',
 };
-/** The transformations of water: the sentence and the right and the wrong name. */
+/**
+ * The transformations of water: the sentence and the right and the wrong answer. In clasa I the child says what the water
+ * does in its own words („îngheață”, „se topește”); the term of the programme („Transformări ale apei: solidificare, topire,
+ * evaporare, fierbere, condensare”) follows in brackets, to be learnt, not to be guessed.
+ */
+const W = {
+  topire: 'se topește (topire)',
+  solid: 'îngheață (solidificare)',
+  evap: 'se face abur (evaporare)',
+  fierb: 'fierbe (fierbere)',
+  cond: 'aburul se face apă (condensare)',
+} as const;
 const WATER_CHANGE: [string, string, string][] = [
-  ['Gheața scoasă din congelator se face apă.', 'topire', 'fierbere'],
-  ['Apa pusă la congelator se face gheață.', 'solidificare', 'evaporare'],
-  ['Băltoaca se usucă la soare.', 'evaporare', 'solidificare'],
-  ['Apa din ceainic face bule mari și aburi.', 'fierbere', 'topire'],
-  ['După un duș fierbinte, pe oglindă apar picături de apă.', 'condensare', 'topire'],
-  ['Omul de zăpadă se face apă primăvara.', 'topire', 'condensare'],
-  ['Rufele ude se usucă pe sârmă.', 'evaporare', 'condensare'],
-  ['Iarna, apa din lac se face gheață.', 'solidificare', 'fierbere'],
+  ['Gheața scoasă din congelator…', W.topire, W.fierb],
+  ['Apa pusă la congelator…', W.solid, W.evap],
+  ['Apa din băltoacă, la soare…', W.evap, W.solid],
+  ['Apa din ceainic, pusă pe foc…', W.fierb, W.topire],
+  ['După un duș fierbinte, pe oglinda rece…', W.cond, W.topire],
+  ['Omul de zăpadă, primăvara…', W.topire, W.cond],
+  ['Apa din rufele ude, la soare…', W.evap, W.cond],
+  ['Iarna, apa din lac…', W.solid, W.fierb],
 ];
 
 /** The parts of the plant as on „Părțile plantei” (explore-pages.ts PLANT words). */

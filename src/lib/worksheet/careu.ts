@@ -71,11 +71,11 @@ interface CareuTheme {
 
 /** The themes of the sets (each word with its picture in POOL; a test checks it). */
 export const CAREU_THEMES: CareuTheme[] = [
-  { title: 'animale', words: ['pisică', 'câine', 'vacă', 'oaie', 'capră', 'rață', 'porc', 'cal', 'urs', 'lup', 'leu', 'melc', 'vulpe', 'iepure', 'zebră', 'tigru', 'girafă', 'găină', 'focă', 'panda', 'arici'] },
+  { title: 'animale', words: ['pisică', 'câine', 'vacă', 'capră', 'rață', 'porc', 'cal', 'urs', 'lup', 'leu', 'melc', 'vulpe', 'iepure', 'zebră', 'tigru', 'girafă', 'găină', 'focă', 'panda', 'arici'] },
   { title: 'fructe și legume', words: ['măr', 'pară', 'banană', 'lămâie', 'roșie', 'ceapă', 'cartof', 'morcov', 'pepene', 'cireșe', 'porumb', 'vânătă', 'ananas'] },
   { title: 'acasă și la școală', words: ['carte', 'creion', 'riglă', 'casă', 'ușă', 'pat', 'cadă', 'ceas', 'săpun', 'scară', 'plic', 'lupă', 'bec', 'minge', 'robot', 'tobă', 'mătură'] },
   { title: 'vremea și natura', words: ['fulg', 'sanie', 'fular', 'brad', 'soare', 'nor', 'lună', 'stea', 'fulger', 'munte', 'val', 'pom', 'frunză', 'floare'] },
-  { title: 'animale sălbatice', words: ['elefant', 'crocodil', 'girafă', 'maimuță', 'pinguin', 'rinocer', 'leopard', 'cangur', 'cămilă', 'veveriță', 'broască', 'bufniță', 'țestoasă', 'papagal', 'delfin', 'rechin', 'balenă', 'tigru', 'vulpe', 'zebră'] },
+  { title: 'animale sălbatice', words: ['elefant', 'crocodil', 'girafă', 'maimuță', 'pinguin', 'rinocer', 'leopard', 'cangur', 'cămilă', 'broască', 'bufniță', 'țestoasă', 'papagal', 'delfin', 'rechin', 'balenă', 'tigru', 'vulpe', 'zebră'] },
   { title: 'transport și jucării', words: ['mașină', 'autobuz', 'tractor', 'avion', 'vapor', 'barcă', 'tren', 'rachetă', 'sanie', 'minge', 'tobogan', 'robot', 'ursuleț', 'zmeu', 'parașută', 'trompetă', 'chitară', 'vioară'] },
 ];
 

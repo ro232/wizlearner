@@ -108,7 +108,6 @@ export const SAME_FORM: readonly { word: string; a: [string, string]; b: [string
   { word: 'ac', a: ['Bunica coase cu acul și ața.', '🪡'], b: ['Ariciul are ace pe spate.', '🦔'] },
   { word: 'creastă', a: ['Găina are creasta roșie.', '🐔'], b: ['Am urcat pe creasta muntelui.', '⛰️'] },
   { word: 'aripă', a: ['Vrabia își întinde aripile.', '🐦'], b: ['Avionul are două aripi mari.', '✈️'] },
-  { word: 'zebră', a: ['Zebra are dungi albe și negre.', '🦓'], b: ['Traversăm strada pe zebră.', '🚸'] },
 ];
 
 // ───────────────────────── compl — î / â, b / d, s / ș, t / ț ─────────────────────────

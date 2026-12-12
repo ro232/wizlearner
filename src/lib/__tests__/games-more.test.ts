@@ -120,7 +120,7 @@ const STRESS: [string, string, string][] = [
   ['pară', 'PA-ră', 'ară'], ['scară', 'SCA-ră', 'ară'], ['chitară', 'chi-TA-ră', 'ară'], ['vioară', 'vi-OA-ră', 'ară'],
   ['floare', 'FLOA-re', 'are'], ['soare', 'SOA-re', 'are'],
   ['lupă', 'LU-pă', 'upă'], ['cupă', 'CU-pă', 'upă'], ['supă', 'SU-pă', 'upă'],
-  ['veveriță', 've-ve-RI-ță', 'iță'], ['gărgăriță', 'găr-gă-RI-ță', 'iță'],
+  ['gărgăriță', 'găr-gă-RI-ță', 'iță'],
   ['maimuță', 'mai-MU-ță', 'uță'], ['periuță', 'pe-ri-U-ță', 'uță'],
   ['delfin', 'del-FIN', 'in'], ['rechin', 're-CHIN', 'in'], ['pinguin', 'pin-GUIN', 'in'],
   ['albină', 'al-BI-nă', 'ină'], ['găină', 'gă-I-nă', 'ină'], ['mașină', 'ma-ȘI-nă', 'ină'],

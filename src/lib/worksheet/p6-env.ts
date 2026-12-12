@@ -224,12 +224,12 @@ const PARTS: [string, string, string, string[]][] = [
   ['🐦', 'Pasărea', 'cioc', ['trompă', 'solzi']], ['🐄', 'Vaca', 'coarne', ['aripi', 'cioc']], ['🐌', 'Melcul', 'cochilie', ['aripi', 'coarne mari']],
   ['🦋', 'Fluturele', 'aripi', ['cioc', 'coadă lungă']], ['🐢', 'Țestoasa', 'carapace', ['aripi', 'trompă']], ['🦒', 'Girafa', 'gâtul lung', ['aripi', 'cioc']],
   ['🐇', 'Iepurele', 'urechi lungi', ['cioc', 'înotătoare']], ['🦔', 'Ariciul', 'țepi', ['aripi', 'înotătoare']], ['🦀', 'Crabul', 'clești', ['aripi', 'trompă']],
-  ['🐿️', 'Veverița', 'coadă stufoasă', ['cioc', 'solzi']], ['🦆', 'Rața', 'cioc', ['coarne', 'trompă']], ['🐱', 'Pisica', 'mustăți', ['cioc', 'aripi']],
+  ['🦆', 'Rața', 'cioc', ['coarne', 'trompă']], ['🐱', 'Pisica', 'mustăți', ['cioc', 'aripi']],
 ];
 /** Animals and how many legs they have. */
 const LEGS: [string, string, number][] = [
   ['🐶', 'câinele', 4], ['🐔', 'găina', 2], ['🦆', 'rața', 2], ['🐄', 'vaca', 4], ['🐱', 'pisica', 4], ['🐴', 'calul', 4],
-  ['🐷', 'porcul', 4], ['🐑', 'oaia', 4], ['🐧', 'pinguinul', 2], ['🦢', 'lebăda', 2], ['🦉', 'bufnița', 2], ['🐐', 'capra', 4], ['🦋', 'fluturele', 6], ['🐜', 'furnica', 6],
+  ['🐷', 'porcul', 4], ['🐧', 'pinguinul', 2], ['🦢', 'lebăda', 2], ['🦉', 'bufnița', 2], ['🐐', 'capra', 4], ['🦋', 'fluturele', 6], ['🐜', 'furnica', 6],
 ];
 
 export function animSheet(r: Rand): P6Body {

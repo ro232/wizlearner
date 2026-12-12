@@ -85,7 +85,6 @@ const RAW: [string, string, string, string, SortCategory, Colour][] = [
   ['pisică', 'pisicii', 'o pisică', '🐱', 'domestice', 'yellow'],
   ['câine', 'câinelui', 'un câine', '🐶', 'domestice', 'brown'],
   ['vacă', 'vacii', 'o vacă', '🐄', 'domestice', 'white'],
-  ['oaie', 'oii', 'o oaie', '🐑', 'domestice', 'white'],
   ['cal', 'calului', 'un cal', '🐴', 'domestice', 'brown'],
   ['porc', 'porcului', 'un porc', '🐷', 'domestice', 'pink'],
   ['capră', 'caprei', 'o capră', '🐐', 'domestice', 'grey'],
@@ -99,7 +98,6 @@ const RAW: [string, string, string, string, SortCategory, Colour][] = [
   ['zebră', 'zebrei', 'o zebră', '🦓', 'salbatice', 'white'],
   ['girafă', 'girafei', 'o girafă', '🦒', 'salbatice', 'yellow'],
   ['hipopotam', 'hipopotamului', 'un hipopotam', '🦛', 'salbatice', 'grey'],
-  ['veveriță', 'veveriței', 'o veveriță', '🐿️', 'salbatice', 'brown'],
   ['arici', 'ariciului', 'un arici', '🦔', 'salbatice', 'brown'],
   // se deplasează pe apă
   ['barcă', 'bărcii', 'o barcă', '⛵', 'apa', 'white'],
@@ -167,6 +165,10 @@ const RAW: [string, string, string, string, SortCategory, Colour][] = [
 const ALSO_LIKE: Record<string, SortCategory[]> = {
   zmeu: ['aer'],
   balon: ['aer'],
+  // the animals of „diverse”: the fish swims (and is a pet in an aquarium), the butterfly and the bee fly
+  pește: ['apa', 'domestice'],
+  fluture: ['aer', 'salbatice'],
+  albină: ['aer', 'salbatice'],
   ursuleț: ['domestice', 'salbatice'],
   bicicletă: ['jucarii'],
   trotinetă: ['jucarii'],

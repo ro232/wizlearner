@@ -68,8 +68,23 @@ export function frame(ops: DrawOp[], config: WorksheetConfig, title: string, ins
 
 /** One line for the adult under the activity, shrunk to the width of the page. */
 export function adultNote(ops: DrawOp[], text: string): void {
-  const size = Math.min(2.8, (2.8 * (W - 2 * M)) / Math.max(1, textWidthMm(text, 2.8) * 1.04));
-  ops.push({ t: 'text', x: M, y: BOTTOM + 7, text, size, fill: MUTED });
+  const sizeOf = (t: string) => Math.min(2.8, (2.8 * (W - 2 * M)) / Math.max(1, textWidthMm(t, 2.8) * 1.04));
+  const size = sizeOf(text);
+  if (size >= 2.4) {
+    ops.push({ t: 'text', x: M, y: BOTTOM + 7, text, size, fill: MUTED });
+    return;
+  }
+  // too long for one readable line (the pieces of „Decupează”: 1.5 mm): two lines, broken between words near the middle
+  const words = text.split(' ');
+  let cut = 1;
+  let best = Infinity;
+  for (let k = 1; k < words.length; k++) {
+    const d = Math.abs(textWidthMm(words.slice(0, k).join(' '), 2.8) - textWidthMm(words.slice(k).join(' '), 2.8));
+    if (d < best) [best, cut] = [d, k];
+  }
+  const lines = [words.slice(0, cut).join(' '), words.slice(cut).join(' ')];
+  const two = Math.min(...lines.map(sizeOf));
+  lines.forEach((line, i) => ops.push({ t: 'text', x: M, y: BOTTOM + 5.4 + i * 3.6, text: line, size: two, fill: MUTED }));
 }
 
 export function footer(ops: DrawOp[], tier: Tier): void {

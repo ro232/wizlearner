@@ -433,16 +433,16 @@ function partiSheet(n: number): R34Sheet {
       level, pages: [{
         title: 'Părțile de vorbire', instruction: 'Citește textul, apoi rezolvă.', help: 'Substantivul numește ființe, lucruri, fenomene; adjectivul arată cum sunt; verbul arată ce fac.',
         blocks: [
-          { t: 'text', title: 'În grădină', paragraphs: ['Bunica udă florile parfumate. Un fluture galben zboară deasupra lor. Motanul cel leneș doarme la soare. Eu culeg căpșuni dulci și le pun în coș.'], size: 4.4 },
+          { t: 'text', title: 'În grădină', paragraphs: ['Bunica îngrijește florile parfumate. Un fluture galben zboară deasupra lor. Motanul cel leneș doarme la soare. Eu culeg căpșuni dulci și le pun în coș.'], size: 4.4 },
           {
             t: 'table', heading: 'Scrie fiecare cuvânt din text în coloana potrivită.',
-            bank: ['bunica', 'udă', 'parfumate', 'fluture', 'galben', 'zboară', 'motanul', 'leneș', 'doarme', 'căpșuni', 'dulci', 'culeg'],
+            bank: ['bunica', 'îngrijește', 'parfumate', 'fluture', 'galben', 'zboară', 'motanul', 'leneș', 'doarme', 'căpșuni', 'dulci', 'culeg'],
             columns: ['Substantive', 'Adjective', 'Verbe'],
-            answers: [['bunica', 'fluture', 'motanul', 'căpșuni'], ['parfumate', 'galben', 'leneș', 'dulci'], ['udă', 'zboară', 'doarme', 'culeg']], rows: 4,
+            answers: [['bunica', 'fluture', 'motanul', 'căpșuni'], ['parfumate', 'galben', 'leneș', 'dulci'], ['îngrijește', 'zboară', 'doarme', 'culeg']], rows: 4,
           },
           {
             t: 'choice', heading: 'Încercuiește pronumele care poate ține locul cuvântului de la începutul propoziției.',
-            items: [ch('Bunica udă florile. → {} udă florile.', 'Ea', 'El'), ch('Motanul doarme. → {} doarme.', 'El', 'Ea'), ch('Florile sunt parfumate. → {} sunt parfumate.', 'Ele', 'Ei')],
+            items: [ch('Bunica îngrijește florile. → {} îngrijește florile.', 'Ea', 'El'), ch('Motanul doarme. → {} doarme.', 'El', 'Ea'), ch('Florile sunt parfumate. → {} sunt parfumate.', 'Ele', 'Ei')],
           },
           {
             t: 'fill', heading: 'Scrie cuvintele la plural (mai multe).',

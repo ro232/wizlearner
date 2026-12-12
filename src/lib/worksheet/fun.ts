@@ -306,9 +306,9 @@ export const SCENES: Scene[] = [
   },
   {
     short: 'fermă · 4', title: 'la fermă', ground: 'meadow',
-    objects: [o('🏡', 'casa', 17, 26, 22), o('🐄', 'vaca', 50, 40, 16), o('🐑', 'oaia', 76, 46, 13), o('🐔', 'găina', 31, 48, 10), o('🚜', 'tractorul', 84, 25, 16), o('☀️', 'soarele', 52, 9, 12), o('🌻', 'floarea-soarelui', 6, 48, 9), o('🐖', 'porcul', 60, 51, 9)],
+    objects: [o('🏡', 'casa', 17, 26, 22), o('🐄', 'vaca', 50, 40, 16), o('🐐', 'capra', 76, 46, 13), o('🐔', 'găina', 31, 48, 10), o('🚜', 'tractorul', 84, 25, 16), o('☀️', 'soarele', 52, 9, 12), o('🌻', 'floarea-soarelui', 6, 48, 9), o('🐖', 'porcul', 60, 51, 9)],
     diffs: [
-      { t: 'changed', i: 2, e: '🐐', desc: 'O capră în loc de oaie.' },
+      { t: 'changed', i: 2, e: '🦆', desc: 'O rață în loc de capră.' },
       { t: 'missing', i: 3, desc: 'Lipsește găina.' },
       { t: 'moved', i: 5, x: 66, y: 9, desc: 'Soarele s-a mutat spre dreapta.' },
       { t: 'missing', i: 6, desc: 'Lipsește floarea-soarelui.' },
@@ -316,7 +316,7 @@ export const SCENES: Scene[] = [
   },
   {
     short: 'pădure · 5', title: 'în pădure', ground: 'meadow',
-    objects: [o('🌲', 'bradul', 13, 24, 22), o('🌳', 'copacul', 87, 24, 22), o('🦊', 'vulpea', 32, 43, 13), o('🦔', 'ariciul', 60, 49, 10), o('🍄', 'ciuperca', 76, 49, 9), o('🐿️', 'veverița', 50, 31, 11), o('🦉', 'bufnița', 67, 12, 10), o('🐝', 'albina', 29, 14, 8), o('🌙', 'luna', 45, 8, 9)],
+    objects: [o('🌲', 'bradul', 13, 24, 22), o('🌳', 'copacul', 87, 24, 22), o('🦊', 'vulpea', 32, 43, 13), o('🦔', 'ariciul', 60, 49, 10), o('🍄', 'ciuperca', 76, 49, 9), o('🐇', 'iepurele', 50, 31, 11), o('🦉', 'bufnița', 67, 12, 10), o('🐝', 'albina', 29, 14, 8), o('🌙', 'luna', 45, 8, 9)],
     diffs: [
       { t: 'missing', i: 4, desc: 'Lipsește ciuperca.' },
       { t: 'changed', i: 2, e: '🐻', desc: 'Un urs în loc de vulpe.' },
@@ -372,7 +372,7 @@ export const SCENE_SWAPS: Record<number, [string, string][]>[] = [
   // la fermă
   {
     1: [['🐎', 'Un cal în loc de vacă.']],
-    2: [['🐐', 'O capră în loc de oaie.']],
+    2: [['🐇', 'Un iepure în loc de capră.']],
     3: [['🦆', 'O rață în loc de găină.']],
     4: [['🚗', 'O mașină în loc de tractor.']],
     7: [['🐕', 'Un câine în loc de porc.']],
@@ -382,7 +382,7 @@ export const SCENE_SWAPS: Record<number, [string, string][]>[] = [
     2: [['🐻', 'Un urs în loc de vulpe.'], ['🐺', 'Un lup în loc de vulpe.']],
     3: [['🐌', 'Un melc în loc de arici.']],
     4: [['🌷', 'O lalea în loc de ciupercă.']],
-    5: [['🐇', 'Un iepure în loc de veveriță.']],
+    5: [['🐭', 'Un șoarece în loc de iepure.']],
     6: [['🐦', 'O pasăre în loc de bufniță.']],
     7: [['🦋', 'Un fluture în loc de albină.']],
   },
@@ -410,10 +410,10 @@ export interface TraceSet {
 
 export const TRACE_SETS: TraceSet[] = [
   { short: 'linii drepte', patterns: ['horizontal'], pairs: [['🐰', '🥕'], ['🐝', '🌼'], ['🐕', '🦴'], ['🐒', '🍌'], ['🐦', '🌳']] },
-  { short: 'valuri', patterns: ['waves'], pairs: [['🦋', '🌷'], ['🐟', '🐚'], ['🚗', '🏠'], ['🐿️', '🌰'], ['🐧', '🐟']] },
+  { short: 'valuri', patterns: ['waves'], pairs: [['🦋', '🌷'], ['🐟', '🐚'], ['🚗', '🏠'], ['🦔', '🍎'], ['🐧', '🐟']] },
   { short: 'zigzag', patterns: ['zigzag'], pairs: [['🚀', '⭐'], ['🐸', '🍃'], ['🐔', '🌽'], ['🐭', '🧀'], ['🐱', '🥛']] },
   { short: 'cupe, castel', patterns: ['cups', 'castle'], pairs: [['🐌', '🍃'], ['🚂', '🏠'], ['🐻', '🍯'], ['🐄', '🌾'], ['🐞', '🌷']] },
-  { short: 'bucle', patterns: ['loops'], pairs: [['🐝', '🌻'], ['🪁', '☁️'], ['🐦', '🪺'], ['🐿️', '🌳'], ['🦋', '🌼']] },
+  { short: 'bucle', patterns: ['loops'], pairs: [['🐝', '🌻'], ['🪁', '☁️'], ['🐦', '🪺'], ['🦉', '🌳'], ['🦋', '🌼']] },
   { short: 'iarna', patterns: ['horizontal', 'waves', 'zigzag', 'cups', 'loops'], pairs: [['🎅', '🎄'], ['🦌', '🛷'], ['⛄', '🥕'], ['🐧', '🐟'], ['🐻‍❄️', '🧊']] },
 ];
 
@@ -446,7 +446,7 @@ export const SHADOW_SETS: ShadowSet[] = [
   { short: 'fructe, legume', title: 'fructe și legume', pictures: [['🍌', 'banană'], ['🍐', 'pară'], ['🥕', 'morcov'], ['🍇', 'struguri'], ['🌽', 'porumb'], ['🍉', 'pepene']] },
   { short: 'transport', title: 'mijloace de transport', pictures: [['🚲', 'bicicletă'], ['✈️', 'avion'], ['🚁', 'elicopter'], ['⛵', 'barcă'], ['🚂', 'tren'], ['🚀', 'rachetă']] },
   { short: 'jucării', title: 'jucării și obiecte', pictures: [['🪁', 'zmeu'], ['🎈', 'balon'], ['🧸', 'ursuleț'], ['☂️', 'umbrelă'], ['🎸', 'chitară'], ['🛴', 'trotinetă']] },
-  { short: 'sălbatice', title: 'animale sălbatice', pictures: [['🦋', 'fluture'], ['🐢', 'țestoasă'], ['🐿️', 'veveriță'], ['🐊', 'crocodil'], ['🦘', 'cangur'], ['🦀', 'crab']] },
+  { short: 'sălbatice', title: 'animale sălbatice', pictures: [['🦋', 'fluture'], ['🐢', 'țestoasă'], ['🦒', 'girafă'], ['🐊', 'crocodil'], ['🦘', 'cangur'], ['🦀', 'crab']] },
   // the „Crăciun” theme of the group sheets (themes.ts): the same six pictures
   { short: 'Crăciun', title: 'de Crăciun', pictures: (CRACIUN?.words ?? []).map((w) => [w.emoji, themeName(w.word, w.proper)] as [string, string]) },
 ];

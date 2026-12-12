@@ -63,7 +63,7 @@ export const MORE_FILL: Record<'I' | 'II', FillSentence[]> = {
     ['Brutarul coace pâinea în ___.', 'cuptor', 'frigider', 'dulap'],
     ['Pescarul a prins un pește cu ___.', 'undița', 'umbrela', 'perna'],
     ['Iarna, lacul din parc este acoperit de ___.', 'gheață', 'nisip', 'flori'],
-    ['Croitorul coase nasturii cu ___ și ață.', 'acul', 'lingura', 'ciocanul'],
+    ['Croitorul coase nasturii cu ___ și cu ața.', 'acul', 'lingura', 'ciocanul'],
     ['Medicul veterinar are grijă de ___.', 'animale', 'mașini', 'clădiri'],
     ['Fotbaliștii aleargă pe teren după ___.', 'minge', 'pernă', 'umbrelă'],
     ['Când am febră, mama îmi pune ___.', 'termometrul', 'pălăria', 'penarul'],
@@ -130,7 +130,7 @@ export const MORE_TEXTS: Record<'I' | 'II', ReadingText[]> = {
     },
     {
       title: 'Veverița',
-      picture: '🐿️',
+      picture: '🌰',
       sentences: ['În parc trăiește o veveriță.', 'Ea are coada stufoasă.', 'Toamna, veverița strânge alune.', 'Le ascunde într-o scorbură.', 'Iarna, are ce mânca.'],
       questions: [
         { q: 'Unde trăiește veverița?', options: ['în pădure', 'în parc', 'în grădină'], answer: 1 },

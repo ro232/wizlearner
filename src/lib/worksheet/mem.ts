@@ -507,7 +507,7 @@ export type Solid = 'cub' | 'cuboid' | 'cilindru' | 'sferă' | 'con';
 export const SOLIDS: Solid[] = ['cub', 'cuboid', 'cilindru', 'sferă', 'con'];
 /** An everyday object of the shape of each solid, with its name. */
 export const SOLID_OBJECTS: Record<Solid, [string, string]> = {
-  cub: ['🎲', 'zarul'], cuboid: ['📦', 'cutia'], cilindru: ['🥫', 'conserva'], sferă: ['⚽', 'mingea'], con: ['🍦', 'cornetul'],
+  cub: ['🎲', 'zarul'], cuboid: ['🧱', 'cărămida'], cilindru: ['🥫', 'conserva'], sferă: ['⚽', 'mingea'], con: ['🍦', 'cornetul'],
 };
 /** „Câte vârfuri are…?” and „Câte fețe are…?”, as asked on the sheet, with the answers. */
 export const SOLID_FACTS: TermSentence[] = [
