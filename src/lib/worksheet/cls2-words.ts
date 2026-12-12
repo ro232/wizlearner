@@ -100,7 +100,7 @@ export const MESSAGES2: MsgKind[] = [
       ['Constanța, 15 iulie', 'Dragă bunico,', 'Suntem la mare de trei zile. Apa este caldă și am adunat multe scoici.', 'Te îmbrățișez, Clara'],
       ['Sibiu, 2 august', 'Dragă Mihai,', 'Am vizitat cetatea și am urcat în turnul cu ceas. Se vedea tot orașul!', 'Pe curând, Victor'],
       ['Brașov, 20 februarie', 'Dragi părinți,', 'La munte ninge mult. Am învățat să schiez și nu am căzut deloc.', 'Vă pup, Elena'],
-      ['Suceava, 10 iunie', 'Dragă Daria,', 'Am fost în excursie cu clasa la mănăstiri. Ți-am cumpărat o carte poștală.', 'Cu drag, Ioana'],
+      ['Suceava, 10 iunie', 'Dragă Daria,', 'Am fost în excursie cu clasa la mănăstiri. Ți-am cumpărat un semn de carte.', 'Cu drag, Ioana'],
       ['Tulcea, 5 august', 'Dragă bunicule,', 'Am mers cu barca prin Deltă și am văzut pelicani. Erau foarte mari!', 'Nepotul tău, Andrei'],
       ['Iași, 1 mai', 'Dragă Sergiu,', 'Am fost la Grădina Botanică. Am văzut flori de toate culorile.', 'Prietenul tău, Dan'],
     ],
@@ -112,7 +112,7 @@ export const MESSAGES2: MsgKind[] = [
       { text: 'Scrie o carte poștală unei verișoare, de la bunici, de la țară.', questions: ['Unde ești și ce dată este?', 'Ce animale ai văzut?', 'Ce faci toată ziua?'], bank: ['Dragă', 'sunt la bunici', 'am văzut', 'mă joc', 'te aștept'], example: ['Vaslui, 8 iulie', 'Dragă Bianca,', 'Sunt la bunici. Am văzut un mânz și mă joc toată ziua în curte.', 'Te aștept, (numele tău)'] },
     ],
     fields: [{ label: 'Locul, data', rows: 1 }, { label: 'Adresarea', rows: 1 }, { label: 'Mesajul', rows: 4 }, { label: 'Încheierea și semnătura', rows: 1 }],
-    help: 'Cartea poștală are: locul și data, formula de adresare, mesajul, încheierea și semnătura; în dreapta, adresa.',
+    help: 'Părțile: locul și data, adresarea, mesajul, încheierea; în dreapta, adresa.',
   },
   {
     title: 'Anunțul',
@@ -133,7 +133,7 @@ export const MESSAGES2: MsgKind[] = [
       { text: 'Scrie un anunț despre un spectacol al clasei.', questions: ['Ce spectacol este?', 'Unde are loc?', 'Când are loc?'], bank: ['Spectacol', 'de teatru', 'vă așteptăm', 'în sala', 'joi', 'la ora'], example: ['Spectacol de teatru', 'Elevii clasei a II-a joacă povestea „Ridichea uriașă”.', 'În sala de festivități, joi, la ora 12.', 'Elevii clasei a II-a'] },
       { text: 'Scrie un anunț: ai găsit un penar pe holul școlii.', questions: ['Ce ai găsit?', 'Cum arată?', 'Unde îl poate lua cel care l-a pierdut?'], bank: ['Am găsit', 'un penar', 'verde', 'pe hol', 'în clasa', 'poate fi luat'], example: ['Am găsit un penar', 'Am găsit un penar verde, cu creioane colorate.', 'Era pe holul de la etajul 1. Poate fi luat din clasa a II-a B.', '(numele tău)'] },
     ],
-    fields: [{ label: 'Titlul', rows: 1 }, { label: 'Ce anunț?', rows: 3 }, { label: 'Unde, când?', rows: 2 }, { label: 'Cine anunță?', rows: 1 }],
+    fields: [{ label: 'Titlul', rows: 1 }, { label: 'Ce anunți?', rows: 3 }, { label: 'Unde, când?', rows: 2 }, { label: 'Cine anunță?', rows: 1 }],
     help: 'Anunțul este scurt și clar: un titlu, ce anunțăm, unde și când, cine anunță.',
   },
   {
@@ -253,11 +253,11 @@ export const DESC_OBJECTS: DescTheme[] = [
   { title: 'Ursulețul de pluș', icon: '🧸', plan: ['Cum arată?', 'Cum este blana lui?', 'Ce mărime are?', 'De la cine l-ai primit?', 'Ce faci cu el?'], bank: ['pufos', 'moale', 'maro', 'ochi rotunzi', 'drăgălaș', 'îl îmbrățișez'] },
   { title: 'Umbrela', icon: '☂️', plan: ['Ce culoare are?', 'Ce formă are când este deschisă?', 'Din ce este făcută?', 'Când o folosești?', 'Cum te apără?'], bank: ['colorată', 'rotundă', 'mâner', 'ploaie', 'uscat', 'se deschide'] },
   { title: 'Bicicleta', icon: '🚲', plan: ['Ce culoare are?', 'Ce părți are?', 'Cum merge?', 'Unde mergi cu ea?', 'De ce îți place?'], bank: ['roți', 'pedale', 'ghidon', 'sonerie', 'rapidă', 'strălucitoare'] },
-  { title: 'Lampa de pe birou', icon: '💡', plan: ['Ce formă are?', 'Ce culoare are?', 'Cum se aprinde?', 'Când o folosești?', 'Cum te ajută?'], bank: ['luminoasă', 'înaltă', 'bec', 'buton', 'seara', 'citesc'] },
+  { title: 'Lampa de pe birou', plan: ['Ce formă are?', 'Ce culoare are?', 'Cum se aprinde?', 'Când o folosești?', 'Cum te ajută?'], bank: ['luminoasă', 'înaltă', 'bec', 'buton', 'seara', 'citesc'] },
   { title: 'Cana mea', icon: '☕', plan: ['Ce formă are?', 'Ce culoare și ce desen are?', 'Din ce este făcută?', 'Ce bei din ea?', 'De ce este specială?'], bank: ['rotundă', 'toartă', 'albă', 'desen', 'ceai cald', 'lapte'] },
-  { title: 'Păpușa', icon: '🪆', plan: ['Cum arată?', 'Ce haine are?', 'Ce mărime are?', 'Cum o îngrijești?', 'De ce îți este dragă?'], bank: ['frumoasă', 'colorată', 'rochiță', 'basma', 'mică', 'veselă'] },
+  { title: 'Păpușa', plan: ['Cum arată?', 'Ce haine are?', 'Ce mărime are?', 'Cum o îngrijești?', 'De ce îți este dragă?'], bank: ['frumoasă', 'colorată', 'rochiță', 'basma', 'mică', 'veselă'] },
   { title: 'Ceasul deșteptător', icon: '⏰', plan: ['Ce formă are?', 'Ce culoare are?', 'Ce are pe cadran?', 'Cum sună?', 'Când te trezește?'], bank: ['rotund', 'cifre', 'limbi', 'ticăie', 'sună tare', 'dimineața'] },
-  { title: 'Penarul', icon: '✏️', plan: ['Ce formă și ce culoare are?', 'Din ce este făcut?', 'Ce ții în el?', 'Cum îl închizi?', 'Cum îl păstrezi în ordine?'], bank: ['creioane', 'radieră', 'ascuțitoare', 'fermoar', 'ordonat', 'colorat'] },
+  { title: 'Penarul', plan: ['Ce formă și ce culoare are?', 'Din ce este făcut?', 'Ce ții în el?', 'Cum îl închizi?', 'Cum îl păstrezi în ordine?'], bank: ['creioane', 'radieră', 'ascuțitoare', 'fermoar', 'ordonat', 'colorat'] },
   { title: 'Zmeul', icon: '🪁', plan: ['Ce formă are?', 'Ce culori are?', 'Din ce este făcut?', 'Cum zboară?', 'Unde îl înalți?'], bank: ['coadă', 'sfoară', 'colorat', 'ușor', 'vânt', 'sus'] },
   { title: 'Sania', icon: '🛷', plan: ['Din ce este făcută?', 'Ce formă are?', 'Ce culoare are?', 'Unde te dai cu ea?', 'Cu cine te dai?'], bank: ['lemn', 'tălpici', 'sfoară', 'rapidă', 'deal', 'zăpadă'] },
 ];
@@ -266,7 +266,7 @@ export const DESC_ANIMALS: DescTheme[] = [
   { title: 'Pisica', icon: '🐱', plan: ['Cum arată?', 'Cum este blana ei?', 'Ce face toată ziua?', 'Ce mănâncă?', 'De ce îți place?'], bank: ['pufoasă', 'mustăți', 'gheare', 'toarce', 'jucăușă', 'leneșă'] },
   { title: 'Câinele', icon: '🐶', plan: ['Cum arată?', 'Ce culoare are blana?', 'Ce face?', 'Ce mănâncă?', 'Cum îl îngrijești?'], bank: ['credincios', 'latră', 'coadă', 'jucăuș', 'blană deasă', 'prieten'] },
   { title: 'Iepurele', icon: '🐰', plan: ['Cum arată?', 'Cum sunt urechile lui?', 'Unde trăiește?', 'Ce mănâncă?', 'Cum se mișcă?'], bank: ['urechi lungi', 'pufos', 'fricos', 'sare', 'morcovi', 'iarbă'] },
-  { title: 'Veverița', icon: '🐿️', plan: ['Cum arată?', 'Cum este coada ei?', 'Unde trăiește?', 'Ce mănâncă?', 'Ce face toamna?'], bank: ['roșcată', 'coadă stufoasă', 'sprintenă', 'alune', 'copaci', 'scorbură'] },
+  { title: 'Veverița', plan: ['Cum arată?', 'Cum este coada ei?', 'Unde trăiește?', 'Ce mănâncă?', 'Ce face toamna?'], bank: ['roșcată', 'coadă stufoasă', 'sprintenă', 'alune', 'copaci', 'scorbură'] },
   { title: 'Ursul', icon: '🐻', plan: ['Cum arată?', 'Cum este blana lui?', 'Unde trăiește?', 'Ce mănâncă?', 'Ce face iarna?'], bank: ['mare', 'puternic', 'maro', 'miere', 'pădure', 'bârlog'] },
   { title: 'Vulpea', icon: '🦊', plan: ['Cum arată?', 'Ce culoare are blana?', 'Unde trăiește?', 'Ce mănâncă?', 'Ce se spune despre ea în povești?'], bank: ['roșcată', 'șireată', 'coadă lungă', 'vizuină', 'pădure', 'isteață'] },
   { title: 'Ariciul', icon: '🦔', plan: ['Cum arată?', 'Ce are pe spate?', 'Unde trăiește?', 'Ce mănâncă?', 'Ce face când se sperie?'], bank: ['țepi', 'mic', 'ghem', 'frunze', 'noaptea', 'insecte'] },
@@ -350,8 +350,11 @@ export const ACTIONS: [string, string][] = [
   ['Mama {_} o poveste.', 'citește'], ['Grădinarul {_} florile.', 'udă'],
 ];
 
-/** Words that tell an action, and words that do not (they name, or tell what something is like). */
-export const ACTION_WORDS = ['citește', 'scrie', 'aleargă', 'cântă', 'doarme', 'sare', 'înoată', 'desenează', 'zboară', 'mănâncă', 'râde', 'spală', 'udă', 'construiește', 'ascultă', 'plantează'];
+/**
+ * Words that tell an action, and words that do not (they name, or tell what something is like). No action word that is also
+ * a name or a quality when printed alone („sare”, „udă”).
+ */
+export const ACTION_WORDS = ['citește', 'scrie', 'aleargă', 'cântă', 'doarme', 'coase', 'înoată', 'desenează', 'zboară', 'mănâncă', 'râde', 'spală', 'gătește', 'construiește', 'ascultă', 'plantează'];
 export const NOT_ACTIONS = ['carte', 'frumos', 'masă', 'verde', 'minge', 'mic', 'școală', 'rapid', 'floare', 'vesel', 'creion', 'înalt', 'grădină', 'dulce', 'nor', 'harnic'];
 /** Words that tell what something is like (for the sorting of c2gram:4). */
 export const TRAIT_WORDS = ['frumos', 'verde', 'mic', 'rapid', 'vesel', 'înalt', 'dulce', 'harnic', 'rotund', 'curajos', 'blând', 'cald'];
@@ -392,7 +395,7 @@ export const PLURAL_SENTENCES: [string, string][] = [
 
 /** The right form of the word: a sentence with a gap, the form that fits, the form that does not. */
 export const AGREEMENT: [string, string, string][] = [
-  ['Florile din grădină sunt {}.', 'frumoase', 'frumos'], ['Mărul de pe masă este {}.', 'roșu', 'roșii'], ['Pisicile sunt {}.', 'jucăușe', 'jucăușă'],
+  ['Florile sunt {}.', 'frumoase', 'frumos'], ['Mărul este {}.', 'roșu', 'roșii'], ['Pisicile sunt {}.', 'jucăușe', 'jucăușă'],
   ['Copiii sunt {}.', 'veseli', 'vesel'], ['Zăpada este {}.', 'albă', 'albi'], ['Merele sunt {}.', 'coapte', 'copt'],
   ['Băiatul este {}.', 'înalt', 'înaltă'], ['Fetița este {}.', 'harnică', 'harnic'], ['Caietele sunt {}.', 'noi', 'nou'],
   ['Frunzele sunt {}.', 'galbene', 'galben'], ['Cerul este {}.', 'senin', 'senină'], ['Stelele sunt {}.', 'strălucitoare', 'strălucitor'],
