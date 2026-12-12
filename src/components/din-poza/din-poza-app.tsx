@@ -105,6 +105,14 @@ export function DinPozaApp() {
         </div>
       )}
 
+      {preview && (
+        <figure className="mt-5" data-photo-preview>
+          {/* eslint-disable-next-line @next/next/no-img-element -- the teacher's own photo, in this page's memory only */}
+          <img src={preview} alt="Poza ta, micșorată" className="max-h-72 w-auto max-w-full rounded-lg border border-line object-contain" />
+          <figcaption className="mt-1 text-sm text-slate-600">Poza ta (rămâne doar pe acest ecran)</figcaption>
+        </figure>
+      )}
+
       <div ref={status} tabIndex={-1} aria-live="polite" className="mt-6 outline-none">
         {state.kind === 'busy' && (
           <p className="flex items-center gap-2.5 text-base font-semibold text-ink" data-photo-busy>
@@ -117,16 +125,17 @@ export function DinPozaApp() {
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[15px] text-amber-950" data-photo-error={state.code}>
             <p className="font-semibold">{state.message}</p>
             {state.code !== 'unconfigured' && state.code !== 'off' && <p className="mt-1">Sau caută fișa în <Link href="/cauta" className="font-bold underline underline-offset-2">bibliotecă</Link>.</p>}
+            {preview && (
+              <button type="button" onClick={reset} className="mt-2 inline-flex min-h-11 items-center gap-2 font-bold text-brand" data-photo-again>
+                <RotateCcw className="h-5 w-5 shrink-0" aria-hidden /> Încearcă altă poză
+              </button>
+            )}
           </div>
         )}
 
         {state.kind === 'done' && (
           <section aria-label="Ce am găsit" data-photo-result>
             <div className="flex items-start gap-3">
-              {preview && (
-                // eslint-disable-next-line @next/next/no-img-element -- the teacher's own photo, in this page's memory only
-                <img src={preview} alt="Poza ta, micșorată" className="h-20 w-auto max-w-[30%] shrink-0 rounded-md border border-line object-cover" />
-              )}
               <p className="text-base leading-snug text-ink" data-photo-detected>
                 <span className="font-bold">Am văzut:</span> {state.result.detected}
               </p>

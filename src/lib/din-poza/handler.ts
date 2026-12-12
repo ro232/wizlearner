@@ -40,7 +40,8 @@ export interface PhotoDeps {
 }
 
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
-const MAX_TOKENS = 400;
+// Romanian with diacritics takes many tokens: 400 cut the JSON in the middle on real photos
+const MAX_TOKENS = 1200;
 
 export const MESSAGES: Record<PhotoErrorCode, string> = {
   off: 'Funcția „Fișă din poză” nu e pornită.',
@@ -183,7 +184,7 @@ export async function handleDinPoza(request: Request, deps: PhotoDeps): Promise<
     return fail(res.status === 429 || res.status === 529 ? 'rate' : 'upstream');
   }
 
-  let data: { content?: { type?: string; text?: string }[]; usage?: ApiUsage };
+  let data: { content?: { type?: string; text?: string }[]; usage?: ApiUsage; stop_reason?: string };
   try {
     data = await res.json();
   } catch {
@@ -200,7 +201,7 @@ export async function handleDinPoza(request: Request, deps: PhotoDeps): Promise<
     cacheRead: usage.cache_read_input_tokens ?? 0,
   };
   if (!answer) {
-    log({ ...tokens, matches: 0, error: 'unreadable' });
+    log({ ...tokens, matches: 0, error: 'unreadable', stop: data.stop_reason ?? null });
     return fail('unreadable');
   }
   log({ ...tokens, matches: answer.matches.length });
