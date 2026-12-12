@@ -32,7 +32,7 @@ export const THEMES: Theme[] = [
   {
     id: 'animale-domestice', title: 'Animale domestice', when: 'oricând', icon: '🐄',
     words: [
-      { word: 'VACĂ', emoji: '🐄' }, { word: 'OAIE', emoji: '🐑' }, { word: 'CAL', emoji: '🐴' },
+      { word: 'VACĂ', emoji: '🐄' }, { word: 'CAPRĂ', emoji: '🐐' }, { word: 'CAL', emoji: '🐴' },
       { word: 'PORC', emoji: '🐷' }, { word: 'CÂINE', emoji: '🐶' }, { word: 'PISICĂ', emoji: '🐱' },
     ],
   },

@@ -24,9 +24,9 @@ export const MORE_STORIES: Story[] = [
   {
     titles: ['Fularul de lână', 'Mingea pierdută', 'Vara la mare'],
     panels: [
-      { pics: [pic('🐑', 54, 37, 42), pic('☀️', 86, 13, 14)], ground: 'grass', caption: 'Oaia are lâna lungă și deasă.' },
-      { pics: [pic('🧑‍🌾', 24, 37, 30), pic('✂️', 46, 30, 12), pic('🐑', 72, 41, 30)], ground: 'grass', caption: 'Fermierul tunde lâna oii.' },
+      { pics: [pic('👵', 24, 36, 30), pic('🧶', 58, 42, 16), pic('🧶', 78, 42, 16)], ground: 'floor', extras: [{ kind: 'table', x: 68, y: 50, s: 50 }], caption: 'Bunica are două ghemuri de lână.' },
       { pics: [pic('👵', 24, 36, 30), pic('🧶', 58, 42, 16), pic('🧣', 80, 42, 18)], ground: 'floor', extras: [{ kind: 'table', x: 68, y: 50, s: 50 }], caption: 'Bunica împletește din lână un fular.' },
+      { pics: [pic('👵', 24, 36, 30), pic('🧣', 50, 42, 16), pic('👦', 76, 37, 28)], ground: 'floor', caption: 'Bunica îi dă fularul nepotului.' },
       { pics: [pic('👦', 46, 31, 30), pic('🧣', 46, 47, 15)], ground: 'snow', extras: [{ kind: 'flakes', x: 50, y: 40, s: 1 }], caption: 'Iarna, băiatul poartă fularul cel nou.' },
     ],
   },
@@ -200,7 +200,7 @@ export const MORE_LISTEN_CP: ListenSet[] = [
     title: 'Veverița',
     sentences: ['Toamna, veverița adună alune.', 'Ea le ascunde într-o scorbură de copac.', 'Iarna, când ninge, veverița are ce mânca.', 'Ea doarme mult, cu coada ca o pătură.'],
     questions: [
-      pq('Despre cine este povestea?', ['🦊', 'despre vulpe'], ['🐻', 'despre urs'], ['🐿️', 'despre veveriță'], 2),
+      pq('Când adună veverița alune?', ['🌷', 'primăvara'], ['☀️', 'vara'], ['🍂', 'toamna'], 2),
       pq('Ce adună veverița?', ['🥜', 'alune'], ['🍄', 'ciuperci'], ['🍎', 'mere'], 0),
       pq('Unde ascunde veverița alunele?', ['🪨', 'sub o piatră'], ['🌳', 'într-un copac'], ['🏠', 'într-o casă'], 1),
       pq('Când are veverița ce mânca?', ['☀️', 'vara'], ['🌷', 'primăvara'], ['❄️', 'iarna'], 2),

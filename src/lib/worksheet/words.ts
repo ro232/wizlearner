@@ -77,7 +77,7 @@ export const CP_WORDS: readonly string[] = [
 
 /** Clasa I: two to four syllables, with the letter groups and the diphthongs. */
 export const I_WORDS: readonly string[] = [
-  'leu', 'ceas', 'oaie', 'stea', 'zmeu', 'ceapă', 'minge', 'arici', 'avion', 'câine', 'găină', 'pâine', 'roșie', 'sanie', 'soare',
+  'leu', 'ceas', 'stea', 'zmeu', 'ceapă', 'minge', 'arici', 'avion', 'câine', 'găină', 'pâine', 'roșie', 'sanie', 'soare',
   'albină', 'cartof', 'floare', 'girafă', 'lebădă', 'morcov', 'pisică', 'ureche', 'vioară', 'ananas', 'banană', 'creion', 'iepure',
   'lămâie', 'mașină', 'mănuși', 'mătură', 'pepene', 'rochie', 'scoică', 'broască', 'chitară', 'fluture', 'lingură', 'burete', 'umbrelă',
 ];
@@ -85,7 +85,7 @@ export const I_WORDS: readonly string[] = [
 /** Clasa a II-a: long words. */
 export const II_WORDS: readonly string[] = [
   'autobuz', 'bufniță', 'căpșună', 'dovleac', 'elefant', 'maimuță', 'pensulă', 'rachetă', 'rinocer', 'semafor', 'telefon', 'unicorn',
-  'usturoi', 'șoarece', 'crocodil', 'ghiozdan', 'veveriță', 'ciupercă', 'foarfecă', 'ochelari', 'piersică', 'struguri', 'țestoasă',
+  'usturoi', 'șoarece', 'crocodil', 'ghiozdan', 'ciupercă', 'foarfecă', 'ochelari', 'piersică', 'struguri', 'țestoasă',
   'bicicletă', 'ciocolată', 'elicopter', 'hipopotam', 'înghețată', 'trandafir', 'trotinetă', 'castravete',
 ];
 

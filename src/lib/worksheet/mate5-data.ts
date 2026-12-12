@@ -650,6 +650,14 @@ function notesOf(r: Rand, lei: number, bani: number, notes: number[], maxPieces:
   return [...out, ...coins];
 }
 
+/** What a child buys with less than 1 leu, at its price in bani. */
+export const BANI_THINGS: [string, number[]][] = [
+  ['o bomboană', [20, 25, 30, 40, 50]],
+  ['o pungă de hârtie', [30, 40, 50]],
+  ['un abțibild', [50, 60, 70, 75, 80, 90]],
+  ['o bucată de cretă colorată', [40, 50, 60]],
+];
+
 export function banimSheet(n: number, r: Rand): M5Body {
   if (n === 1) {
     const counts = unique(r, 3, (rr) => coinsOf(rr, int(rr, 7, 99), 6), (m) => m.join());
@@ -712,8 +720,9 @@ export function banimSheet(n: number, r: Rand): M5Body {
     return { text: `Ai ${cnt(pay, 'lei')}. Cumperi ${what} care costă ${cnt(price, 'lei')}. Cât rest primești?`, a: pay, op: MINUS as Op, b: price, r: pay - price };
   }, (s) => s.text);
   const baniChange = unique(r, 1, (rr) => {
-    const price = pick(rr, [20, 30, 40, 45, 50, 60, 70, 75, 80, 85, 90]);
-    const what = pick(rr, ['o gumă de șters', 'un plic cu semințe de flori', 'o acadea', 'un creion']);
+    // things a child really buys for less than a leu (a pencil, an eraser or a lollipop cost more than 1 leu)
+    const [what, prices] = pick(rr, BANI_THINGS);
+    const price = pick(rr, prices);
     return { text: `Ai 1 leu. Cumperi ${what} care costă ${baniText(price)}. Câți bani primești rest?`, a: 100, op: MINUS as Op, b: price, r: 100 - price };
   }, (s) => s.text);
   const xch: FillItem[] = second

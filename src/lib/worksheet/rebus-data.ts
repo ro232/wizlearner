@@ -12,7 +12,7 @@
  * The picture themes: words whose picture (reading.ts READ_PICTURES, phonology.ts PHONO_WORDS) a child names alone, as
  * the word (hints/picture-words.ts namedAlone). Left out besides, as a crossword gives no printed word: the pictures a
  * child could name with another word, above all one of the same length, which the cells would not tell apart (🐕 câine /
- * cățel, 🐑 oaie / miel, 🐭 șoarece / șoricel, 🐔 găină / cocoș, 🐊 crocodil / aligator, 🦉 bufniță / cucuvea, 📕 carte /
+ * cățel, oaie / miel, 🐭 șoarece / șoricel, 🐔 găină / cocoș, 🐊 crocodil / aligator, 🦉 bufniță / cucuvea, 📕 carte /
  * caiet, 🥛 lapte / pahar, 👞 pantof / gheată, 🌳 pom / copac, 🌹 trandafir / floare, 🦀 crab / rac, ❄️ fulg / zăpadă,
  * 🏆 cupă / trofeu, ✋ mână / palmă, 🧣 fular / eșarfă, 🐆 leopard / ghepard).
  */

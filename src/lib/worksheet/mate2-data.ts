@@ -548,7 +548,7 @@ interface Theme { scene: string; kinds: [string, string, 'mulți' | 'multe'][] }
 /** Things to count, by theme: the picture, the plural, the agreement of „mai mulți / mai multe”. */
 export const DATA_THEMES: Theme[] = [
   { scene: 'În coșul cu fructe', kinds: [['🍎', 'mere', 'multe'], ['🍐', 'pere', 'multe'], ['🍓', 'căpșuni', 'multe'], ['🍌', 'banane', 'multe'], ['🍒', 'cireșe', 'multe']] },
-  { scene: 'La fermă', kinds: [['🐔', 'găini', 'multe'], ['🐑', 'oi', 'multe'], ['🐄', 'vaci', 'multe'], ['🐖', 'porci', 'mulți'], ['🦆', 'rațe', 'multe']] },
+  { scene: 'La fermă', kinds: [['🐔', 'găini', 'multe'], ['🐐', 'capre', 'multe'], ['🐄', 'vaci', 'multe'], ['🐖', 'porci', 'mulți'], ['🦆', 'rațe', 'multe']] },
   { scene: 'În cutia cu jucării', kinds: [['🧸', 'ursuleți', 'mulți'], ['⚽', 'mingi', 'multe'], ['🪁', 'zmeie', 'multe'], ['🚗', 'mașinuțe', 'multe'], ['🎲', 'zaruri', 'multe']] },
   { scene: 'În parcarea școlii', kinds: [['🚗', 'mașini', 'multe'], ['🚌', 'autobuze', 'multe'], ['🚲', 'biciclete', 'multe'], ['🛴', 'trotinete', 'multe'], ['🚜', 'tractoare', 'multe']] },
   { scene: 'În grădină', kinds: [['🦋', 'fluturi', 'mulți'], ['🐝', 'albine', 'multe'], ['🐌', 'melci', 'mulți'], ['🐜', 'furnici', 'multe'], ['🌷', 'lalele', 'multe']] },

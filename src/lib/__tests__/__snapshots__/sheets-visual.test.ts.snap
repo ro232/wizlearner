@@ -122,10 +122,10 @@ exports[`how every kind of sheet looks > caiet-nume 1`] = `
 
 exports[`how every kind of sheet looks > careul-de-litere 1`] = `
 [
-  "2f958bf65c0a8f15",
-  "8b75d569a9683b42",
+  "32b18a3e58edc10c",
+  "70037c03298bec08",
   "5bc0f824241c0afc",
-  "ef3bd7341542d90b",
+  "0e6dc163984b2165",
   "31c7a8da2ed2373a",
 ]
 `;
@@ -406,9 +406,9 @@ exports[`how every kind of sheet looks > comunicare-presc 1`] = `
 exports[`how every kind of sheet looks > contur-cartonase-silabe 1`] = `
 [
   "7a42bec046b093a8",
-  "c32c2f13c0385c22",
-  "81ec75ee333bc725",
-  "fe85a911f656fade",
+  "87a5b2edc8417463",
+  "8956d97d7f0651ed",
+  "8f8666479b4c0df7",
 ]
 `;
 
@@ -433,9 +433,9 @@ exports[`how every kind of sheet looks > contur-culori-semne-regularitati 1`] = 
 
 exports[`how every kind of sheet looks > contur-evaluare 1`] = `
 [
-  "3109e5dde6f9f1d2",
-  "6a23c26c01a6cdf2",
-  "b61e8f315edc40e0",
+  "ba829ac8af239274",
+  "615a15f12188bb7e",
+  "054a5e85e3d9c58d",
 ]
 `;
 
@@ -454,13 +454,13 @@ exports[`how every kind of sheet looks > contur-jocuri-gradinita 1`] = `
 [
   "53c3950b640e9aaf",
   "df35a6fd57d27685",
-  "dcd56c18fc355ae9",
+  "a155d364267f4540",
   "65641eddd437587d",
   "cfeb8108544c4612",
   "3c3a549aa6dc5ff7",
   "30312775bc424db9",
   "71ed8233538c3af1",
-  "1538b34cffd0bba5",
+  "0f009f7e02f2a2e9",
   "bce1892e86cd4504",
 ]
 `;
@@ -544,8 +544,8 @@ exports[`how every kind of sheet looks > cu-ce-sunet-incepe 1`] = `
   "3a730457fb3ae807",
   "dae04af0c471b3ac",
   "dd51ccef8f2076fc",
-  "38fcacd984c9194f",
-  "866c368e8dda6f11",
+  "90b70cf33dad3667",
+  "e7979421e2bf6320",
 ]
 `;
 
@@ -570,11 +570,11 @@ exports[`how every kind of sheet looks > cuvinte-cp-litere-mici 1`] = `
 
 exports[`how every kind of sheet looks > cuvinte-litere-lipsa-1-2 1`] = `
 [
-  "8e14905407798948",
-  "5061e645ef3ed5ff",
+  "cd2532fc7eec16f9",
+  "2316f8c4378162b1",
   "7e40c8964b57bd7d",
-  "65c215ff7ce75789",
-  "687a6478cd4679b5",
+  "bfa82415583a1d1d",
+  "89c68357d3ce173b",
 ]
 `;
 
@@ -589,10 +589,10 @@ exports[`how every kind of sheet looks > cuvinte-litere-lipsa-cp 1`] = `
 exports[`how every kind of sheet looks > cuvinte-ordoneaza-literele 1`] = `
 [
   "9a63c8b0d57c6799",
-  "a61951014525eb4a",
+  "c37418acdda4ca7c",
   "539694b4715225e3",
   "6ea8883cec4a00d6",
-  "fd3d72bde30b100d",
+  "a7df2d6528f2cc44",
 ]
 `;
 
@@ -676,8 +676,8 @@ exports[`how every kind of sheet looks > descompunerea-numerelor-pregatitoare 1`
 
 exports[`how every kind of sheet looks > despartirea-la-capat-de-rand 1`] = `
 [
-  "e790564b9e212c60",
-  "0d7acc9741ca12a3",
+  "c2c87c7fada057a7",
+  "06eaf9c022480cdd",
 ]
 `;
 
@@ -789,8 +789,8 @@ exports[`how every kind of sheet looks > evaluare-clr-I 1`] = `
 
 exports[`how every kind of sheet looks > evaluare-gradinita-presc 1`] = `
 [
-  "528632055ed4c26f",
-  "b5a42c8720547773",
+  "31666cbbce9a2d2d",
+  "eb1b471ab99a9def",
 ]
 `;
 
@@ -872,13 +872,13 @@ exports[`how every kind of sheet looks > explorare-noi-presc 1`] = `
 exports[`how every kind of sheet looks > explorare-noi-scoala 1`] = `
 [
   "7466a220aa94f366",
-  "4d9689d40a0ed72f",
+  "e266b594d69e4c79",
   "fd5e2bcb6280b679",
   "f31982ae0bfb327c",
   "727cc48b7b0079ad",
   "ee885b7d4e43df2c",
-  "2183696979941e74",
-  "ee3dfb42fc448821",
+  "4673db1a2c91b088",
+  "0c97e1479253f7d0",
   "c2f6c1c6724afc00",
   "7c0599a8b5bef83d",
   "e6d1db5d82719a5e",
@@ -886,8 +886,8 @@ exports[`how every kind of sheet looks > explorare-noi-scoala 1`] = `
   "86282718580228dd",
   "4552f590daccaa10",
   "8cafefde1dd219ba",
-  "4a994d9b97cca447",
-  "7c803622a208af9a",
+  "f7d1ad4709e8add4",
+  "bbbcd0f841f15332",
   "fc290be4cbbdb610",
 ]
 `;
@@ -896,24 +896,24 @@ exports[`how every kind of sheet looks > explorare-presc 1`] = `
 [
   "f5ffd0fe03674082",
   "8b9c0f6c58bfbefd",
-  "38c6136ec7fcb8d1",
+  "3ecae140c42d8fd1",
   "a84eaaea63c93f54",
-  "25bdaa2e9f3cd985",
+  "1c2e0b2c022e4cbf",
   "acab1ba8faa6a702",
   "dbc0e884af45644c",
   "0d73f37cd2a55c0d",
   "41a57b59d5dddd4a",
-  "bf79388f5247ab9d",
+  "18116e8680375061",
 ]
 `;
 
 exports[`how every kind of sheet looks > explorare-scoala 1`] = `
 [
   "5d6b1ac797b6d545",
-  "21c4c589d31ca33e",
+  "539268599a3f8b9a",
   "38c6cc947823f089",
   "165f65c84b2fd2f7",
-  "086d60b187b26876",
+  "4fd8d68f85ac7854",
 ]
 `;
 
@@ -970,10 +970,10 @@ exports[`how every kind of sheet looks > fun-linii-umbre 1`] = `
 exports[`how every kind of sheet looks > gaseste-greseala 1`] = `
 [
   "aaf4a48b1c9141e4",
-  "25f753335c16b37b",
-  "00e11b3feb268ab8",
+  "7917f35b2fd27b6a",
+  "0868951a60119c26",
   "cbe0f45338f21bf5",
-  "88a32e04b0a18cf8",
+  "797e0f8151577127",
 ]
 `;
 
@@ -1015,8 +1015,8 @@ exports[`how every kind of sheet looks > grupuri-de-litere-clasa-2 1`] = `
 
 exports[`how every kind of sheet looks > grupuri-de-vocale-clasa-1 1`] = `
 [
-  "fc13d3e69452c489",
-  "36a9fde7e29995ba",
+  "04874ebe35d312dd",
+  "bfbb6508634f36be",
 ]
 `;
 
@@ -1069,11 +1069,11 @@ exports[`how every kind of sheet looks > jocuri-raspunsuri 1`] = `
   "9831fb8404a5d58d",
   "5fbf05112242e82e",
   "a75b2612e1ec1933",
-  "084ebbcdbd455e95",
+  "9b66f053f4da8c20",
   "caacc6a7ad59607b",
   "dbc65c42195d06ba",
   "1d4674ab99b8b765",
-  "248a851f3a81c0d5",
+  "33c2ac5735a3b346",
   "c14cb4ceeaedc6ea",
 ]
 `;
@@ -1117,12 +1117,12 @@ exports[`how every kind of sheet looks > limba-engleza 1`] = `
 
 exports[`how every kind of sheet looks > lipeste-silabele 1`] = `
 [
-  "7f9fef2dd030d90e",
-  "459d93db1e4340e2",
-  "799d2f162c26127b",
+  "e78ab780577a90e9",
+  "56e2ecfbb2cb42c2",
+  "d83f042e4ddfadd2",
   "34ecc6d1c3dd60fe",
-  "4b89f09ae7e10aae",
-  "9a6ed43eb6cf6160",
+  "ad446fed679bbfee",
+  "0fadfdbd8d7fbc48",
 ]
 `;
 
@@ -1666,13 +1666,13 @@ exports[`how every kind of sheet looks > probleme-10 1`] = `
 
 exports[`how every kind of sheet looks > probleme-20 1`] = `
 [
-  "49a4447c832c0b1f",
+  "c6c1c6349660347b",
 ]
 `;
 
 exports[`how every kind of sheet looks > probleme-31 1`] = `
 [
-  "cd5e254c1fd61475",
+  "4bb49c8b39dcccfe",
 ]
 `;
 
@@ -1828,8 +1828,8 @@ exports[`how every kind of sheet looks > sortare 1`] = `
   "e576e6eb2626000c",
   "6fd76af409a6cbef",
   "deddc6cc5b25ce41",
-  "1614338baac2c7cf",
-  "5daf18f8cb52010e",
+  "91682a6e9af6b462",
+  "b643ea6716b160de",
   "77b039f82851c85f",
   "8353452634675d01",
 ]
@@ -2014,20 +2014,20 @@ exports[`how every kind of sheet looks > tabla-inmultirii-4-6-partiala 1`] = `
 
 exports[`how every kind of sheet looks > test-A-mana-raspunsuri 1`] = `
 [
-  "8067c668fa63e52d",
-  "b5e3f9a38aa10147",
+  "66c5240378428fd7",
+  "b51cc1d482f8cea6",
 ]
 `;
 
 exports[`how every kind of sheet looks > test-M-mari 1`] = `
 [
-  "1108af46a8ea96fd",
+  "6f0200da8c7b57dc",
 ]
 `;
 
 exports[`how every kind of sheet looks > test-che-mici 1`] = `
 [
-  "2332b80697be5899",
+  "78fc71826f3e266c",
 ]
 `;
 
@@ -2051,8 +2051,8 @@ exports[`how every kind of sheet looks > trecerea-peste-10-pregatitoare 1`] = `
 exports[`how every kind of sheet looks > varianta-3-evaluare 1`] = `
 [
   "54862aba54683f9d",
-  "87ca71974e79a0cb",
-  "9967f965d233cab8",
+  "ede85148a2ac4c43",
+  "a296414efa1e0d0e",
 ]
 `;
 
@@ -2062,19 +2062,19 @@ exports[`how every kind of sheet looks > varianta-7-gradinita 1`] = `
   "6fd1027c5e529140",
   "999a2b915ad9b6cd",
   "3af3ffad2e6eb4a4",
-  "a67c7b6c3f80c240",
+  "0125e319db988c0d",
   "6315c32cfeff3843",
   "551304ad23c45a5f",
   "02b0e88760eaa381",
   "590f1eb9619f0e5f",
   "7545257cf3319298",
   "d0398d515b0f605a",
-  "099b9c1b5dab0913",
+  "de8f6656b3e2034f",
   "1578f51c2ea13f52",
   "57ba808660fc3df3",
   "711a5b644ef918a6",
   "a4b75d6c18d72843",
-  "b169fa6a9990c798",
+  "4ba7b9239cfc2b25",
   "10b9e091d0894450",
 ]
 `;
@@ -2082,9 +2082,9 @@ exports[`how every kind of sheet looks > varianta-7-gradinita 1`] = `
 exports[`how every kind of sheet looks > varianta-12-scoala 1`] = `
 [
   "8d87025e5c84aa85",
-  "54f84b0e18122384",
-  "91776cb4a0511394",
-  "a02c79f1d1067554",
+  "9a2fa0471a9ee3d7",
+  "a64206a29eb40462",
+  "980a72c6d7959bdb",
   "dcf17d486c63c33f",
   "c1b917cac8de7f17",
   "dc49145b375e6daf",
@@ -2094,7 +2094,7 @@ exports[`how every kind of sheet looks > varianta-12-scoala 1`] = `
   "fd9e3f997c485f33",
   "5cbffc9f50d904fc",
   "d7794ca638810796",
-  "6e19ab886784bafc",
+  "7ab7d113d3028f05",
   "0cef22e0592f4ed3",
   "87b0008cafe24235",
 ]
@@ -2126,15 +2126,15 @@ exports[`how every kind of sheet looks > vocabular-pregatitoare 1`] = `
 
 exports[`how every kind of sheet looks > vocalele 1`] = `
 [
-  "c4ed1e86018f4dc8",
-  "08d56bad77e2353e",
-  "e9f99756eb56dcd0",
+  "3b1612ffa231fcec",
+  "3cf1e5d1117ce45e",
+  "c2ae57e25058eb5a",
   "1694c07ad79d532d",
   "20441caef995735e",
-  "0e739b5318dcd356",
-  "41b97692c9dbf459",
-  "4faad6cf389b0f81",
-  "59a123a0d96790b0",
+  "38e8ed1a3c6fdbc2",
+  "905c8619c2f3c5e6",
+  "b5b74738043723ba",
+  "8d24a7c54b0d2313",
 ]
 `;
 

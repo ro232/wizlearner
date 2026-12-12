@@ -391,7 +391,7 @@ export const JOB_USE_POOL: { person: string; job: string; uses: [string, string]
 /** Picture, the English word, the Romanian word: animals a child of 5–8 names at once (six on a sheet). */
 export const EN_ANIMALS: [string, string, string][] = [
   ['🐶', 'dog', 'câine'], ['🐱', 'cat', 'pisică'], ['🐟', 'fish', 'pește'], ['🐄', 'cow', 'vacă'], ['🐷', 'pig', 'porc'], ['🐴', 'horse', 'cal'],
-  ['🦆', 'duck', 'rață'], ['🐑', 'sheep', 'oaie'], ['🐰', 'rabbit', 'iepure'], ['🐭', 'mouse', 'șoarece'], ['🐸', 'frog', 'broască'], ['🐻', 'bear', 'urs'],
+  ['🦆', 'duck', 'rață'], ['🐔', 'hen', 'găină'], ['🐰', 'rabbit', 'iepure'], ['🐭', 'mouse', 'șoarece'], ['🐸', 'frog', 'broască'], ['🐻', 'bear', 'urs'],
   ['🦁', 'lion', 'leu'], ['🐒', 'monkey', 'maimuță'], ['🐘', 'elephant', 'elefant'], ['🐐', 'goat', 'capră'], ['🐍', 'snake', 'șarpe'], ['🦒', 'giraffe', 'girafă'],
   ['🦊', 'fox', 'vulpe'], ['🐢', 'turtle', 'țestoasă'], ['🐧', 'penguin', 'pinguin'],
 ];

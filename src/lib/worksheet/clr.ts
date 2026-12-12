@@ -641,7 +641,7 @@ export const LISTEN_SETS: ListenSet[] = [
     title: 'Iepurașul din grădină',
     sentences: ['Un iepuraș intră în grădina bunicului.', 'El roade un morcov, apoi încă unul.', 'Câinele Azor îl vede și latră.', 'Iepurașul fuge repede în pădure.'],
     questions: [
-      pq('Despre cine este povestea?', ['🐿️', 'veverița'], ['🦔', 'ariciul'], ['🐇', 'iepurașul'], 2),
+      pq('Despre cine este povestea?', ['🦊', 'vulpea'], ['🦔', 'ariciul'], ['🐇', 'iepurașul'], 2),
       pq('Ce roade iepurașul?', ['🥕', 'un morcov'], ['🍎', 'un măr'], ['🥬', 'o salată'], 0),
       pq('Cine latră?', ['🐱', 'pisica'], ['🐕', 'câinele'], ['🐓', 'cocoșul'], 1),
       pq('Unde fuge iepurașul?', ['🏠', 'în casă'], ['🌊', 'la apă'], ['🌲', 'în pădure'], 2),
@@ -669,11 +669,11 @@ export const LISTEN_SETS: ListenSet[] = [
   },
   {
     title: 'La fermă',
-    sentences: ['Sara merge la ferma bunicilor.', 'Dimineața, ea dă grăunțe găinilor.', 'Apoi mângâie un miel alb.', 'La prânz, bunica îi dă lapte proaspăt.'],
+    sentences: ['Sara merge la ferma bunicilor.', 'Dimineața, ea dă grăunțe găinilor.', 'Apoi mângâie un cățel alb.', 'La prânz, bunica îi dă lapte proaspăt.'],
     questions: [
       pq('Despre ce este povestea?', ['🏡', 'despre o zi la fermă'], ['🏫', 'despre o zi la școală'], ['🏖️', 'despre o zi la mare'], 0),
       pq('Cui îi dă Sara grăunțe?', ['🐟', 'peștilor'], ['🐱', 'pisicii'], ['🐔', 'găinilor'], 2),
-      pq('Ce animal mângâie Sara?', ['🐖', 'un purcel'], ['🐑', 'un miel'], ['🐴', 'un cal'], 1),
+      pq('Ce animal mângâie Sara?', ['🐖', 'un purcel'], ['🐕', 'un cățel'], ['🐴', 'un cal'], 1),
       pq('Ce bea Sara la prânz?', ['🥛', 'lapte'], ['🧃', 'suc'], ['🫖', 'ceai'], 0),
     ],
   },

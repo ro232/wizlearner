@@ -89,7 +89,6 @@ export const CLASH: string[][] = [
   ['urs', 'ursuleț'],
   ['casă', 'castel'],
   ['ceapă', 'usturoi'],
-  ['capră', 'oaie'],
   ['cal', 'zebră'],
   ['chitară', 'vioară'],
   ['hipopotam', 'rinocer', 'elefant'],

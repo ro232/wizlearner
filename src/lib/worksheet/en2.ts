@@ -876,7 +876,7 @@ export const MATE_THEMES: Theme[] = [
     intro: (n) => [`Elevii clasei a II-a au vizitat o fermă de lângă oraș. ${n[0]}, ${n[1]}, ${pair(n[2], n[3])} au aflat câte animale din fiecare fel trăiesc acolo.`, 'Ei au notat numerele în tabelul de mai jos.'],
     cats: [
       { label: 'găini', noun: 'găini', of: 'găinilor', icon: '🐔', pic: 'o găină' }, { label: 'rațe', noun: 'rațe', of: 'rațelor', icon: '🦆', pic: 'o rață' },
-      { label: 'oi', noun: 'oi', of: 'oilor', icon: '🐑', pic: 'o oaie' }, { label: 'iepuri', noun: 'iepuri', of: 'iepurilor', icon: '🐇', pic: 'un iepure' },
+      { label: 'capre', noun: 'capre', of: 'caprelor', icon: '🐐', pic: 'o capră' }, { label: 'iepuri', noun: 'iepuri', of: 'iepurilor', icon: '🐇', pic: 'un iepure' },
     ],
     have: (n, c) => `La fermă trăiesc ${nde(n, c.noun)}.`, total: 'Colegii lor au vrut să afle câte animale trăiesc la fermă, în total.',
     add: { icon: '🥚', what: 'ouă', text: (name, k, g) => `${name} a pus câte ${k} ouă în fiecare dintre cele ${g} cofraje. Câte ouă a pus ${name} în total?` },

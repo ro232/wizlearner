@@ -658,7 +658,7 @@ export const VGROUPS = ['oa', 'ea', 'ia', 'ie', 'ua', 'uă'] as const;
 export type VGroup = (typeof VGROUPS)[number];
 /** Pictured words, the vowel group to complete (never after c or g, where e and i only mark the sound: ceapă, gheață). */
 export const VGROUP_PICTURES: [string, VGroup, string][] = [
-  ['floare', 'oa', '🌷'], ['soare', 'oa', '☀️'], ['oaie', 'oa', '🐑'], ['vioară', 'oa', '🎻'], ['broască', 'oa', '🐸'], ['foarfecă', 'oa', '✂️'],
+  ['floare', 'oa', '🌷'], ['soare', 'oa', '☀️'], ['vioară', 'oa', '🎻'], ['broască', 'oa', '🐸'], ['foarfecă', 'oa', '✂️'],
   ['țestoasă', 'oa', '🐢'], ['șoarece', 'oa', '🐭'], ['stea', 'ea', '⭐'], ['dovleac', 'ea', '🎃'], ['găleată', 'ea', '🪣'], ['iepure', 'ie', '🐇'],
   ['piersică', 'ie', '🍑'], ['pieptene', 'ie', '🪮'], ['piatră', 'ia', '🪨'],
 ];

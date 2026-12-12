@@ -18,6 +18,8 @@ export const MISREAD: Readonly<Record<string, string>> = {
   cocoș: 'the 🐓 drawing reads as a hen (găină)',
   ceață: '🌫️ reads as clouds (nori)',
   mască: '🎭 is two theatre masks',
+  oaie: '🐑 is drawn as a ram with curled horns (berbec), not the ewe a child is taught',
+  veveriță: '🐿️ is drawn as a chipmunk (striped back), not the red squirrel of Romania',
 };
 
 /** The picture is right, but a child who sees it alone gives it another name. */
@@ -41,6 +43,20 @@ export const CLEARER_PICTURE: Readonly<Record<string, string>> = {
   supă: '🥣',
 };
 
+/**
+ * Pictures that are the picture of no word on a sheet: what they show is not what a child of 5–8 in Romania calls the
+ * word they were used for (the chipmunk for „veveriță”, the ram for „oaie” or „miel”). Kept out of every family.
+ */
+export const NEVER_PICTURE: Readonly<Record<string, string>> = {
+  '🐿️': 'a chipmunk (striped back): not „veveriță”',
+  '🐑': 'a ram with curled horns: not „oaie”, nor „miel”',
+};
+
+/** Pictures that never stand for these words: 🚸 is the road sign „Atenție, copii!”, not the crossing („zebră”, „trecere”). */
+export const NOT_FOR: Readonly<Record<string, RegExp>> = {
+  '🚸': /zebr|trecere|traversa/i,
+};
+
 /** Pictures that stand for one word only. */
 export const ONE_WORD_PICTURE: Readonly<Record<string, string>> = {
   '🎹': 'xilofon',
@@ -57,7 +73,11 @@ export const namedAlone = (word: string): boolean => !LEFT_OUT_SET.has(word);
 /** The picture may stand next to the printed word (to read it, to copy it, to find it in a grid). */
 export const shownWithWord = (word: string): boolean => !MISREAD_SET.has(word);
 
-/** Whether `picture` may be the picture of `word` at all: the clearer picture where there is one, 🎹 only for „xilofon”. */
+/**
+ * Whether `picture` may be the picture of `word` at all: the clearer picture where there is one, 🎹 only for „xilofon”,
+ * never 🐿️ nor 🐑, never 🚸 for the crossing.
+ */
 export function pictureFits(word: string, picture: string): boolean {
+  if (picture in NEVER_PICTURE || NOT_FOR[picture]?.test(word)) return false;
   return (ONE_WORD.get(picture) ?? word) === word && (CLEARER.get(word) ?? picture) === picture;
 }

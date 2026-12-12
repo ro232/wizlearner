@@ -133,7 +133,6 @@ export const READ_PICTURES: Record<string, string> = {
   ureche: '👂',
   urs: '🐻',
   vacă: '🐄',
-  veveriță: '🐿️',
   vioară: '🎻',
   // the words of the sets added later: clasa pregătitoare (short words) …
   ac: '🪡', barcă: '⛵', brad: '🎄', brânză: '🧀', cactus: '🌵', cadă: '🛁', capră: '🐐', carte: '📕', clopot: '🔔', coș: '🧺',
@@ -145,7 +144,7 @@ export const READ_PICTURES: Record<string, string> = {
   ananas: '🍍', arici: '🦔', autobuz: '🚌', avion: '✈️', banană: '🍌', bufniță: '🦉', cadou: '🎁', calculator: '💻',
   caracatiță: '🐙', castel: '🏰', ceas: '🕒', ciupercă: '🍄', creion: '✏️', curcubeu: '🌈', cămilă: '🐫', căpșună: '🍓', câine: '🐕',
   dinozaur: '🦖', dovleac: '🎃', elefant: '🐘', fantomă: '👻', foarfecă: '✂️', furnică: '🐜', găină: '🐔', găleată: '🪣', iepure: '🐇',
-  lanternă: '🔦', leopard: '🐆', leu: '🦁', lămâie: '🍋', maimuță: '🐒', mașină: '🚗', mănuși: '🧤', mătură: '🧹', oaie: '🐑',
+  lanternă: '🔦', leopard: '🐆', leu: '🦁', lămâie: '🍋', maimuță: '🐒', mașină: '🚗', mănuși: '🧤', mătură: '🧹',
   ochelari: '👓', papagal: '🦜', pensulă: '🖌️', pepene: '🍉', periuță: '🪥', piersică: '🍑', pinguin: '🐧', pâine: '🍞',
   pălărie: '🎩', rachetă: '🚀', rinocer: '🦏', rochie: '👗', roșie: '🍅', sanie: '🛷', scoică: '🐚', semafor: '🚦', soare: '☀️',
   stea: '⭐', struguri: '🍇', telefon: '📱', termometru: '🌡️', tobogan: '🛝', trotinetă: '🛴', unicorn: '🦄', ursuleț: '🧸',
@@ -177,7 +176,7 @@ export const MATCH_SETS: string[][] = [
   ['tigru', 'șarpe', 'castel', 'pantof', 'cactus', 'fulg'],
   // clasa I (sets 12–16)
   ['ceas', 'iepure', 'pâine', 'soare', 'creion', 'găină'],
-  ['mașină', 'căpșună', 'șoarece', 'foarfecă', 'stea', 'oaie'],
+  ['mașină', 'căpșună', 'șoarece', 'foarfecă', 'stea', 'ochelari'],
   ['arici', 'lămâie', 'pinguin', 'rochie', 'zmeu', 'bufniță'],
   ['maimuță', 'banană', 'avion', 'pălărie', 'ciupercă', 'leu'],
   ['câine', 'roșie', 'sanie', 'pepene', 'mănuși', 'curcubeu'],
@@ -253,7 +252,7 @@ const GAP_RAW: [string, number, string, string, string][][] = [
   ],
   // clasa a II-a: ă, â, ș, ț and the letter groups
   [
-    ['veveriță', 6, 'ț', 't', 'ș'],
+    ['țestoasă', 0, 'ț', 't', 'ș'],
     ['căpșună', 1, 'ă', 'a', 'e'],
     ['înghețată', 2, 'g', 'c', 'j'],
     ['lumânare', 3, 'â', 'a', 'ă'],
@@ -332,7 +331,7 @@ const GAP_RAW: [string, number, string, string, string][][] = [
     ['găină', 3, 'n', 'm', 'l'],
     ['mașină', 2, 'ș', 's', 'j'],
     ['stea', 1, 't', 'd', 'p'],
-    ['oaie', 1, 'a', 'e', 'u'],
+    ['banană', 3, 'a', 'o', 'e'],
   ],
   [
     ['căpșună', 3, 'ș', 's', 'j'],

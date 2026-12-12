@@ -59,7 +59,7 @@ export const NOUNS = {
   buburuza: noun('buburuză', 'buburuze', 'f', '🐞'),
   rata: noun('rață', 'rațe', 'f', '🦆'),
   peste: noun('pește', 'pești', 'm', '🐟'),
-  oaie: noun('oaie', 'oi', 'f', '🐑'),
+  vaca: noun('vacă', 'vaci', 'f', '🐄'),
   gaina: noun('găină', 'găini', 'f', '🐔'),
   frunza: noun('frunză', 'frunze', 'f', '🍁'),
   castana: noun('castană', 'castane', 'f', '🌰'),
@@ -105,7 +105,7 @@ interface Scene {
   text: (q: Q) => string;
 }
 
-const { mar, para, portocala, banana, capsuna, rosie, castravete, morcov, cartof, ou, paine, bomboana, balon, carte, masina, minge, stea, lalea, trandafir, brad, fluture, albina, buburuza, rata, peste, oaie, gaina, frunza, castana, sanie } = NOUNS;
+const { mar, para, portocala, banana, capsuna, rosie, castravete, morcov, cartof, ou, paine, bomboana, balon, carte, masina, minge, stea, lalea, trandafir, brad, fluture, albina, buburuza, rata, peste, vaca, gaina, frunza, castana, sanie } = NOUNS;
 
 /** „am / mai primesc”: how many in all. */
 const ADD: Scene[] = [
@@ -118,7 +118,7 @@ const ADD: Scene[] = [
   { id: 'baloane', max: 31, nouns: [balon], text: (q) => `Tata a umflat ${q.A}, iar mama a umflat ${q.B}. Câte baloane au umflat împreună?` },
   { id: 'lac', max: 31, nouns: [rata], text: (q) => `Pe lac înoată ${q.A}. Mai ${v(q.b, 'vine', 'vin')} ${q.B}. Câte rațe sunt acum pe lac?` },
   { id: 'acvariu', max: 20, nouns: [peste], text: (q) => `În acvariu sunt ${q.A}. Tata mai pune ${q.B}. Câți pești sunt acum în acvariu?` },
-  { id: 'pajiste', max: 100, nouns: [oaie], text: (q) => `Pe pajiște pasc ${q.A}. Mai ${v(q.b, 'vine', 'vin')} ${q.B}. Câte oi sunt acum pe pajiște?` },
+  { id: 'pajiste', max: 100, nouns: [vaca], text: (q) => `Pe pajiște pasc ${q.A}. Mai ${v(q.b, 'vine', 'vin')} ${q.B}. Câte vaci sunt acum pe pajiște?` },
   { id: 'ferma', max: 1000, min: 20, nouns: [gaina], text: (q) => `La fermă sunt ${q.A}. Fermierul mai cumpără ${q.B}. Câte găini sunt acum la fermă?` },
   { id: 'borcan', max: 100, nouns: [bomboana], text: (q) => `În borcan sunt ${q.A}. Mama mai pune ${q.B}. Câte bomboane sunt acum în borcan?` },
   { id: 'veverita', max: 31, nouns: [castana], text: (q) => `Veverița a adunat ${q.A}. Apoi a mai găsit ${q.B}. Câte castane are acum veverița?` },
@@ -145,7 +145,7 @@ const SUB: Scene[] = [
   { id: 'borcan', max: 100, nouns: [bomboana], text: (q) => `În borcan sunt ${q.A}. Copiii mănâncă ${q.B}. Câte bomboane au rămas în borcan?` },
   { id: 'raft', max: 100, nouns: [carte], text: (q) => `Pe raft sunt ${q.A}. Copiii iau ${q.B} la școală. Câte cărți au rămas pe raft?` },
   { id: 'pom', max: 100, nouns: [mar, para], text: (q) => `Într-un pom sunt ${q.A}. Bunicul culege ${q.B}. ${cate(q.x)} ${q.x.many} au rămas în pom?` },
-  { id: 'pajiste', max: 100, nouns: [oaie], text: (q) => `Pe pajiște pasc ${q.A}. Pleacă spre stână ${q.B}. Câte oi au rămas pe pajiște?` },
+  { id: 'pajiste', max: 100, nouns: [vaca], text: (q) => `Pe pajiște pasc ${q.A}. Pleacă spre grajd ${q.B}. Câte vaci au rămas pe pajiște?` },
   { id: 'cer', max: 100, nouns: [stea], text: (q) => `Pe cer strălucesc ${q.A}. Norii acoperă ${q.B}. Câte stele se mai văd?` },
   { id: 'brutarie', max: 1000, min: 20, nouns: [paine], text: (q) => `Brutăria a copt ${q.A}. Până la prânz a vândut ${q.B}. Câte pâini au rămas?` },
   { id: 'magazin', max: 1000, min: 20, nouns: [minge], text: (q) => `Magazinul avea ${q.A}. Azi a vândut ${q.B}. Câte mingi au rămas în magazin?` },
@@ -165,7 +165,7 @@ const CMP: Scene[] = [
   { id: 'clase', max: 100, nouns: [lalea, trandafir, brad], text: (q) => `Clasa noastră a plantat ${q.A}. Clasa vecină a plantat cu ${q.B} ${maiMulte(q.x, q.more)}. ${cate(q.x)} ${q.x.many} a plantat clasa vecină?` },
   { id: 'lacuri', max: 31, nouns: [rata], text: (q) => `Pe un lac înoată ${q.A}. Pe celălalt lac înoată cu ${q.B} ${maiMulte(q.x, q.more)}. Câte rațe înoată pe celălalt lac?` },
   { id: 'brutarii', max: 1000, min: 20, nouns: [paine], text: (q) => `Prima brutărie a copt ${q.A}. A doua brutărie a copt cu ${q.B} ${maiMulte(q.x, q.more)}. Câte pâini a copt a doua brutărie?` },
-  { id: 'ferme', max: 1000, min: 20, nouns: [gaina, oaie, rata], text: (q) => `La prima fermă sunt ${q.A}. La a doua fermă sunt cu ${q.B} ${maiMulte(q.x, q.more)}. ${cate(q.x)} ${q.x.many} sunt la a doua fermă?` },
+  { id: 'ferme', max: 1000, min: 20, nouns: [gaina, vaca, rata], text: (q) => `La prima fermă sunt ${q.A}. La a doua fermă sunt cu ${q.B} ${maiMulte(q.x, q.more)}. ${cate(q.x)} ${q.x.many} sunt la a doua fermă?` },
   { id: 'parcari', max: 100, nouns: [masina], text: (q) => `În parcarea școlii sunt ${q.A}. În parcarea magazinului sunt cu ${q.B} ${maiMulte(q.x, q.more)}. Câte mașini sunt în parcarea magazinului?` },
   { id: 'stupi', max: 1000, min: 100, nouns: [albina], text: (q) => `Într-un stup sunt ${q.A}. În stupul vecin sunt cu ${q.B} ${maiMulte(q.x, q.more)}. Câte albine sunt în stupul vecin?` },
   { id: 'borcane', max: 100, nouns: [bomboana], text: (q) => `Într-un borcan sunt ${q.A}. În celălalt borcan sunt cu ${q.B} ${maiMulte(q.x, q.more)}. Câte bomboane sunt în celălalt borcan?` },

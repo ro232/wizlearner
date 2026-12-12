@@ -130,7 +130,7 @@ export const MORE_TEXTS: Record<'I' | 'II', ReadingText[]> = {
     },
     {
       title: 'Veverița',
-      picture: '🐿️',
+      picture: '🌰',
       sentences: ['În parc trăiește o veveriță.', 'Ea are coada stufoasă.', 'Toamna, veverița strânge alune.', 'Le ascunde într-o scorbură.', 'Iarna, are ce mânca.'],
       questions: [
         { q: 'Unde trăiește veverița?', options: ['în pădure', 'în parc', 'în grădină'], answer: 1 },

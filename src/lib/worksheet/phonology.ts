@@ -162,7 +162,7 @@ const RAW: [string, string, string, string][] = [
   ['vulpe', 'vul-pe', 'V', '🦊'],
   ['vacă', 'va-că', 'V', '🐄'],
   ['vulcan', 'vul-can', 'V', '🌋'],
-  ['veveriță', 've-ve-ri-ță', 'V', '🐿️'],
+  ['vapor', 'va-por', 'V', '🚢'],
   ['zar', 'zar', 'Z', '🎲'],
   ['zebră', 'ze-bră', 'Z', '🦓'],
 ];

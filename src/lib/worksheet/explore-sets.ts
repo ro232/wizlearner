@@ -88,8 +88,8 @@ function drawSentences(base: string, variant: number, first: SentenceSet, pools:
 
 /** home: ÎN PĂDURE, LA FERMĂ, ÎN APĂ. The wolf and the fox are the animals of the forest of the grădiniță theme. */
 export const HOME_POOL: P[][] = [
-  [['🐻', 'ursul'], ['🐿️', 'veverița'], ['🦔', 'ariciul'], ['🐗', 'mistrețul'], ['🦌', 'cerbul'], ['🦡', 'bursucul'], ['🐺', 'lupul'], ['🦊', 'vulpea']],
-  [['🐄', 'vaca'], ['🐑', 'oaia'], ['🐔', 'găina'], ['🐖', 'porcul'], ['🐐', 'capra'], ['🐴', 'calul'], ['🦃', 'curcanul'], ['🐏', 'berbecul'], ['🐂', 'boul']],
+  [['🐻', 'ursul'], ['🦔', 'ariciul'], ['🐗', 'mistrețul'], ['🦌', 'cerbul'], ['🦡', 'bursucul'], ['🐺', 'lupul'], ['🦊', 'vulpea']],
+  [['🐄', 'vaca'], ['🐔', 'găina'], ['🐖', 'porcul'], ['🐐', 'capra'], ['🐴', 'calul'], ['🦃', 'curcanul'], ['🐏', 'berbecul'], ['🐂', 'boul']],
   [['🐟', 'peștele'], ['🐠', 'peștele'], ['🐬', 'delfinul'], ['🐙', 'caracatița'], ['🐳', 'balena'], ['🦀', 'crabul'], ['🦈', 'rechinul'], ['🦞', 'racul'], ['🪼', 'meduza']],
 ];
 
@@ -97,14 +97,14 @@ export const HOME_POOL: P[][] = [
 export const MOVE_POOL: P[][] = [
   [['🦅', 'vulturul'], ['🐝', 'albina'], ['🦋', 'fluturele'], ['🦜', 'papagalul'], ['🦉', 'bufnița'], ['🐦', 'pasărea'], ['🪰', 'musca']],
   [['🐟', 'peștele'], ['🐠', 'peștele'], ['🐬', 'delfinul'], ['🐳', 'balena'], ['🦈', 'rechinul']],
-  [['🦒', 'girafa'], ['🐎', 'calul'], ['🐘', 'elefantul'], ['🐈', 'pisica'], ['🦓', 'zebra'], ['🐫', 'cămila'], ['🐄', 'vaca'], ['🦏', 'rinocerul'], ['🐆', 'leopardul'], ['🐐', 'capra'], ['🐑', 'oaia']],
+  [['🦒', 'girafa'], ['🐎', 'calul'], ['🐘', 'elefantul'], ['🐈', 'pisica'], ['🦓', 'zebra'], ['🐫', 'cămila'], ['🐄', 'vaca'], ['🦏', 'rinocerul'], ['🐆', 'leopardul'], ['🐐', 'capra']],
   [['🐍', 'șarpele'], ['🐌', 'melcul'], ['🐛', 'omida'], ['🪱', 'râma']],
 ];
 
 /** cover: BLANĂ, PENE, SOLZI (the reptiles of the programme have scales; no shark, no tortoise). */
 export const COVER_POOL: P[][] = [
   [
-    ['🐻', 'ursul'], ['🐱', 'pisica'], ['🐇', 'iepurele'], ['🐕', 'câinele'], ['🦊', 'vulpea'], ['🐿️', 'veverița'], ['🦁', 'leul'], ['🐒', 'maimuța'], ['🐼', 'ursul panda'],
+    ['🐻', 'ursul'], ['🐱', 'pisica'], ['🐇', 'iepurele'], ['🐕', 'câinele'], ['🦊', 'vulpea'], ['🦁', 'leul'], ['🐒', 'maimuța'], ['🐼', 'ursul panda'],
     ['🐺', 'lupul'], ['🐯', 'tigrul'], ['🐻‍❄️', 'ursul polar'], ['🐭', 'șoarecele'], ['🐨', 'koala'], ['🐆', 'leopardul'], ['🦡', 'bursucul'],
   ],
   [['🐔', 'găina'], ['🦉', 'bufnița'], ['🦆', 'rața'], ['🦜', 'papagalul'], ['🦅', 'vulturul'], ['🦢', 'lebăda'], ['🐧', 'pinguinul'], ['🦚', 'păunul'], ['🐦', 'pasărea'], ['🦃', 'curcanul'], ['🪿', 'gâsca']],
@@ -113,9 +113,9 @@ export const COVER_POOL: P[][] = [
 
 /** tame: DOMESTIC, SĂLBATIC. */
 export const TAME_POOL: P[][] = [
-  [['🐄', 'vaca'], ['🐔', 'găina'], ['🐑', 'oaia'], ['🐎', 'calul'], ['🐖', 'porcul'], ['🐈', 'pisica'], ['🐐', 'capra'], ['🐕', 'câinele'], ['🦃', 'curcanul'], ['🐏', 'berbecul'], ['🐂', 'boul']],
+  [['🐄', 'vaca'], ['🐔', 'găina'], ['🐎', 'calul'], ['🐖', 'porcul'], ['🐈', 'pisica'], ['🐐', 'capra'], ['🐕', 'câinele'], ['🦃', 'curcanul'], ['🐏', 'berbecul'], ['🐂', 'boul']],
   [
-    ['🐻', 'ursul'], ['🐺', 'lupul'], ['🦊', 'vulpea'], ['🐿️', 'veverița'], ['🦁', 'leul'], ['🐘', 'elefantul'], ['🦒', 'girafa'], ['🦌', 'cerbul'], ['🐯', 'tigrul'], ['🦓', 'zebra'],
+    ['🐻', 'ursul'], ['🐺', 'lupul'], ['🦊', 'vulpea'], ['🦁', 'leul'], ['🐘', 'elefantul'], ['🦒', 'girafa'], ['🦌', 'cerbul'], ['🐯', 'tigrul'], ['🦓', 'zebra'],
     ['🐊', 'crocodilul'], ['🦔', 'ariciul'], ['🐗', 'mistrețul'], ['🦡', 'bursucul'], ['🐒', 'maimuța'], ['🦏', 'rinocerul'], ['🦛', 'hipopotamul'], ['🦘', 'cangurul'], ['🐼', 'ursul panda'],
     ['🐨', 'koala'], ['🐆', 'leopardul'],
   ],
@@ -141,7 +141,7 @@ const PLACE_SYMBOL: Record<Place, string> = { BALTA: '🪷', PĂDUREA: '🌲', '
 /** The animals of each place. The pond and the delta share theirs: a table never has both. */
 export const HABITAT_POOL: Record<Place, P[]> = {
   BALTA: [['🦢', 'lebăda'], ['🦆', 'rața sălbatică'], ['🐸', 'broasca']],
-  PĂDUREA: [['🐻', 'ursul brun'], ['🐿️', 'veverița'], ['🦌', 'cerbul'], ['🦔', 'ariciul'], ['🐗', 'mistrețul'], ['🦡', 'bursucul']],
+  PĂDUREA: [['🐻', 'ursul brun'], ['🦌', 'cerbul'], ['🦔', 'ariciul'], ['🐗', 'mistrețul'], ['🦡', 'bursucul']],
   'DELTA DUNĂRII': [['🦢', 'lebăda'], ['🦆', 'rața sălbatică'], ['🐸', 'broasca']],
   'MAREA NEAGRĂ': [['🐬', 'delfinul'], ['🦀', 'crabul'], ['🪼', 'meduza']],
   DEȘERTUL: [['🐫', 'cămila'], ['🦂', 'scorpionul']],
@@ -149,7 +149,7 @@ export const HABITAT_POOL: Record<Place, P[]> = {
   'POLUL SUD': [['🐧', 'pinguinul']],
 };
 /** Next to the delta (which has woods of its own, and wild boars), only the forest animals the delta has not. */
-const FOREST_NEXT_TO_DELTA = ['ursul brun', 'veverița', 'cerbul'];
+const FOREST_NEXT_TO_DELTA = ['ursul brun', 'cerbul'];
 /** The tables: five places of the programme each, the pond never with the delta nor with the sea (as in the first three). */
 export const HABITAT_TABLES: Place[][] = [
   ['PĂDUREA', 'DEȘERTUL', 'POLUL NORD', 'POLUL SUD', 'MAREA NEAGRĂ'],
@@ -176,7 +176,7 @@ export function habitatSet(n: number, variant = currentVariant()): ChoiceSet {
 
 /** Animal, its name, its young. The goose and the duck (both with a „boboc”), and the hen and the duck, never together. */
 export const BABY_POOL: [string, string, string][] = [
-  ['🐄', 'vaca', 'VIȚEL'], ['🐑', 'oaia', 'MIEL'], ['🐔', 'găina', 'PUI'], ['🐎', 'calul', 'MÂNZ'], ['🐐', 'capra', 'IED'], ['🐖', 'porcul', 'PURCEL'], ['🐕', 'câinele', 'CĂȚEL'],
+  ['🐄', 'vaca', 'VIȚEL'], ['🐔', 'găina', 'PUI'], ['🐎', 'calul', 'MÂNZ'], ['🐐', 'capra', 'IED'], ['🐖', 'porcul', 'PURCEL'], ['🐕', 'câinele', 'CĂȚEL'],
   ['🐈', 'pisica', 'PISOI'], ['🦆', 'rața', 'RĂȚUȘCĂ'], ['🐇', 'iepurele', 'IEPURAȘ'], ['🪿', 'gâsca', 'BOBOC'], ['🐸', 'broasca', 'MORMOLOC'], ['🐻', 'ursul', 'URSULEȚ'],
 ];
 const BABY_APART = [['rața', 'gâsca'], ['rața', 'găina']];
@@ -217,14 +217,12 @@ export const EAT_POOL: [string, string, string, string[]][] = [
   ['🦭', 'foca', 'fish', ['fish']],
   ['🦋', 'fluturele', 'flower', ['flower']],
   ['🦒', 'girafa', 'leaves', ['leaves']],
-  ['🐿️', 'veverița', 'nuts', ['nuts', 'apple', 'corn', 'grain']],
   ['🐈', 'pisica', 'fish', ['fish', 'mouse', 'meat']],
   ['🐌', 'melcul', 'lettuce', ['lettuce', 'leaves', 'grass', 'flower', 'carrot', 'apple']],
   ['🐛', 'omida', 'leaves', ['leaves', 'lettuce']],
   ['🐺', 'lupul', 'meat', ['meat', 'bone', 'mouse']],
   ['🐬', 'delfinul', 'fish', ['fish']],
   ['🐨', 'koala', 'leaves', ['leaves']],
-  ['🐑', 'oaia', 'grass', ['grass', 'leaves', 'grain', 'corn', 'lettuce', 'carrot', 'apple']],
   ['🐦', 'pasărea', 'grain', ['grain', 'corn', 'worm', 'fly']],
   ['🐯', 'tigrul', 'meat', ['meat', 'bone']],
 ];
@@ -528,7 +526,7 @@ export const RECYCLE_SAY_POOL: S[][] = [
   [
     ['🚿', 'Las apa să curgă cât mă spăl pe dinți.', '#tap'], ['🌳', 'Rup crengile copacilor.', '#tree'], ['🌲', 'Las gunoaie în pădure.', '#bin'], ['🪺', 'Iau ouăle din cuibul păsărilor.', '#birds'],
     ['🌹', 'Rup florile din parc.', '#flowers'], ['📺', 'Las televizorul pornit când nu mă uit la el.', '#light'], ['🦋', 'Prind fluturi și îi țin închiși într-un borcan.', '#insects'],
-    ['🏖️', 'Las sticla goală pe plajă.', '#bottles'], ['🍬', 'Arunc hârtia de la bomboană pe stradă.', '#bin'], ['🐿️', 'Alerg după veverițele din parc ca să le sperii.', '#animals'],
+    ['🏖️', 'Las sticla goală pe plajă.', '#bottles'], ['🍬', 'Arunc hârtia de la bomboană pe stradă.', '#bin'], ['🐦', 'Alerg după păsările din parc ca să le sperii.', '#animals'],
   ],
 ];
 export function recycleSay(variant = currentVariant()): SentenceSet {

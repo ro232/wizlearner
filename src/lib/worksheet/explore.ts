@@ -135,11 +135,11 @@ const HOME_CHOICES: Choice[] = [{ label: 'ÎN PĂDURE', symbol: '🌲' }, { labe
 export const HOME_SETS: ChoiceSet[] = [
   {
     title: 'Cine unde trăiește?', instruction: 'Încercuiește locul unde trăiește fiecare animal.', choices: HOME_CHOICES,
-    rows: [row('🐻', 'ursul', 0), row('🐄', 'vaca', 1), row('🐟', 'peștele', 2), row('🐿️', 'veverița', 0), row('🐑', 'oaia', 1), row('🐬', 'delfinul', 2), row('🦔', 'ariciul', 0), row('🐔', 'găina', 1)],
+    rows: [row('🐻', 'ursul', 0), row('🐄', 'vaca', 1), row('🐟', 'peștele', 2), row('🦊', 'vulpea', 0), row('🐐', 'capra', 1), row('🐬', 'delfinul', 2), row('🦔', 'ariciul', 0), row('🐔', 'găina', 1)],
   },
   {
     title: 'Cine unde trăiește?', instruction: 'Încercuiește locul unde trăiește fiecare animal.', choices: HOME_CHOICES,
-    rows: [row('🐙', 'caracatița', 2), row('🐖', 'porcul', 1), row('🐻', 'ursul', 0), row('🐳', 'balena', 2), row('🐐', 'capra', 1), row('🐿️', 'veverița', 0), row('🦀', 'crabul', 2), row('🐴', 'calul', 1)],
+    rows: [row('🐙', 'caracatița', 2), row('🐖', 'porcul', 1), row('🐻', 'ursul', 0), row('🐳', 'balena', 2), row('🐐', 'capra', 1), row('🦔', 'ariciul', 0), row('🦀', 'crabul', 2), row('🐴', 'calul', 1)],
   },
   {
     title: 'Cine unde trăiește?', instruction: 'Încercuiește locul unde trăiește fiecare animal.', choices: HOME_CHOICES,
@@ -152,7 +152,7 @@ export const HABITAT_SET: ChoiceSet = {
   title: 'Mediile de viață',
   instruction: 'Pune un X în coloana mediului de viață al fiecărui animal.',
   choices: [{ label: 'PĂDUREA', symbol: '🌲' }, { label: 'DEȘERTUL', symbol: '🏜️' }, { label: 'POLUL NORD', symbol: '🧊' }, { label: 'POLUL SUD', symbol: '🧊' }, { label: 'MAREA NEAGRĂ', symbol: '🌊' }],
-  rows: [row('🐻', 'ursul brun', 0), row('🐫', 'cămila', 1), row('🐻‍❄️', 'ursul polar', 2), row('🐧', 'pinguinul', 3), row('🐬', 'delfinul', 4), row('🐿️', 'veverița', 0), row('🦀', 'crabul', 4), row('🦔', 'ariciul', 0)],
+  rows: [row('🐻', 'ursul brun', 0), row('🐫', 'cămila', 1), row('🐻‍❄️', 'ursul polar', 2), row('🐧', 'pinguinul', 3), row('🐬', 'delfinul', 4), row('🦌', 'cerbul', 0), row('🦀', 'crabul', 4), row('🦔', 'ariciul', 0)],
 };
 
 /** The three tables of „Medii de viață” (the contents of clasa a II-a: „lacul/iazul/balta, pădurea, Delta Dunării, Marea Neagră, deșertul, Polul Nord, Polul Sud”). */
@@ -166,7 +166,7 @@ export const HABITAT_SETS: ChoiceSet[] = [
   {
     ...HABITAT_SET,
     choices: [{ label: 'DELTA DUNĂRII', symbol: '🪷' }, { label: 'PĂDUREA', symbol: '🌲' }, { label: 'MAREA NEAGRĂ', symbol: '🌊' }, { label: 'DEȘERTUL', symbol: '🏜️' }, { label: 'POLUL SUD', symbol: '🧊' }],
-    rows: [row('🐸', 'broasca', 0), row('🦌', 'cerbul', 1), row('🐬', 'delfinul', 2), row('🦂', 'scorpionul', 3), row('🐧', 'pinguinul', 4), row('🪼', 'meduza', 2), row('🐿️', 'veverița', 1), row('🦢', 'lebăda', 0)],
+    rows: [row('🐸', 'broasca', 0), row('🦌', 'cerbul', 1), row('🐬', 'delfinul', 2), row('🦂', 'scorpionul', 3), row('🐧', 'pinguinul', 4), row('🪼', 'meduza', 2), row('🦔', 'ariciul', 1), row('🦢', 'lebăda', 0)],
   },
 ];
 
@@ -187,8 +187,8 @@ export const MOVE_SETS: ChoiceSet[] = [
 
 /** Animal, its name, its young (as printed). */
 export const BABY_SETS: [string, string, string][][] = [
-  [['🐄', 'vaca', 'VIȚEL'], ['🐑', 'oaia', 'MIEL'], ['🐔', 'găina', 'PUI'], ['🐎', 'calul', 'MÂNZ'], ['🐐', 'capra', 'IED'], ['🐖', 'porcul', 'PURCEL']],
-  [['🐕', 'câinele', 'CĂȚEL'], ['🐈', 'pisica', 'PISOI'], ['🦆', 'rața', 'RĂȚUȘCĂ'], ['🐇', 'iepurele', 'IEPURAȘ'], ['🐄', 'vaca', 'VIȚEL'], ['🐑', 'oaia', 'MIEL']],
+  [['🐄', 'vaca', 'VIȚEL'], ['🐕', 'câinele', 'CĂȚEL'], ['🐔', 'găina', 'PUI'], ['🐎', 'calul', 'MÂNZ'], ['🐐', 'capra', 'IED'], ['🐖', 'porcul', 'PURCEL']],
+  [['🐕', 'câinele', 'CĂȚEL'], ['🐈', 'pisica', 'PISOI'], ['🦆', 'rața', 'RĂȚUȘCĂ'], ['🐇', 'iepurele', 'IEPURAȘ'], ['🐄', 'vaca', 'VIȚEL'], ['🐐', 'capra', 'IED']],
   // the goose here, without the duck (both have a „boboc”)
   [['🪿', 'gâsca', 'BOBOC'], ['🐸', 'broasca', 'MORMOLOC'], ['🐻', 'ursul', 'URSULEȚ'], ['🐈', 'pisica', 'PISOI'], ['🐕', 'câinele', 'CĂȚEL'], ['🐔', 'găina', 'PUI']],
 ];
@@ -346,7 +346,7 @@ const COVER_CHOICES: Choice[] = [{ label: 'BLANĂ', symbol: '' }, { label: 'PENE
 const cover = (rows: ChoiceRow[]): ChoiceSet => ({ title: 'Cu ce este acoperit corpul?', instruction: 'Încercuiește cu ce este acoperit corpul fiecărui animal.', choices: COVER_CHOICES, rows });
 export const COVER_SETS: ChoiceSet[] = [
   cover([row('🐻', 'ursul', 0), row('🐔', 'găina', 1), row('🐟', 'peștele', 2), row('🐱', 'pisica', 0), row('🦉', 'bufnița', 1), row('🐍', 'șarpele', 2), row('🐇', 'iepurele', 0), row('🦆', 'rața', 1)]),
-  cover([row('🐕', 'câinele', 0), row('🦜', 'papagalul', 1), row('🐊', 'crocodilul', 2), row('🦊', 'vulpea', 0), row('🦅', 'vulturul', 1), row('🦎', 'șopârla', 2), row('🐿️', 'veverița', 0), row('🐓', 'cocoșul', 1)]),
+  cover([row('🐕', 'câinele', 0), row('🦜', 'papagalul', 1), row('🐊', 'crocodilul', 2), row('🦊', 'vulpea', 0), row('🦅', 'vulturul', 1), row('🦎', 'șopârla', 2), row('🐺', 'lupul', 0), row('🐓', 'cocoșul', 1)]),
   cover([row('🦁', 'leul', 0), row('🦢', 'lebăda', 1), row('🐠', 'peștele', 2), row('🐒', 'maimuța', 0), row('🐧', 'pinguinul', 1), row('🐍', 'șarpele', 2), row('🐼', 'ursul panda', 0), row('🦚', 'păunul', 1)]),
 ];
 
@@ -354,12 +354,12 @@ export const COVER_SETS: ChoiceSet[] = [
 export const EAT_SETS: [string, string, string, string][][] = [
   [['🐇', 'iepurele', '🥕', 'morcovul'], ['🐻', 'ursul', '🍯', 'mierea'], ['🐕', 'câinele', '🦴', 'osul'], ['🐭', 'șoarecele', '🧀', 'cașcavalul'], ['🐒', 'maimuța', '🍌', 'banana'], ['🐔', 'găina', '🌽', 'porumbul']],
   [['🐸', 'broasca', '🪰', 'musca'], ['🦉', 'bufnița', '🐁', 'șoarecele'], ['🐄', 'vaca', '🌿', 'iarba'], ['🐝', 'albina', '🌼', 'floarea'], ['🐧', 'pinguinul', '🐟', 'peștele'], ['🐼', 'ursul panda', '🎍', 'bambusul']],
-  [['🦁', 'leul', '🥩', 'carnea'], ['🐦', 'vrabia', '🪱', 'râma'], ['🦭', 'foca', '🐟', 'peștele'], ['🦋', 'fluturele', '🌷', 'floarea'], ['🦒', 'girafa', '🍃', 'frunzele'], ['🐿️', 'veverița', '🥜', 'alunele']],
+  [['🦁', 'leul', '🥩', 'carnea'], ['🐦', 'vrabia', '🪱', 'râma'], ['🦭', 'foca', '🐟', 'peștele'], ['🦋', 'fluturele', '🌷', 'floarea'], ['🦒', 'girafa', '🍃', 'frunzele'], ['🐭', 'șoarecele', '🧀', 'cașcavalul']],
 ];
 
 const tame = (rows: ChoiceRow[]): ChoiceSet => two('Domestic sau sălbatic?', 'Încercuiește cum este fiecare animal: domestic sau sălbatic.', 'DOMESTIC', 'SĂLBATIC', rows);
 export const TAME_SETS: ChoiceSet[] = [
-  tame([row('🐄', 'vaca', 0), row('🐻', 'ursul', 1), row('🐔', 'găina', 0), row('🐺', 'lupul', 1), row('🐑', 'oaia', 0), row('🦊', 'vulpea', 1), row('🐎', 'calul', 0), row('🐿️', 'veverița', 1)]),
+  tame([row('🐄', 'vaca', 0), row('🐻', 'ursul', 1), row('🐔', 'găina', 0), row('🐺', 'lupul', 1), row('🐖', 'porcul', 0), row('🦊', 'vulpea', 1), row('🐎', 'calul', 0), row('🐗', 'mistrețul', 1)]),
   tame([row('🐖', 'porcul', 0), row('🦁', 'leul', 1), row('🐈', 'pisica', 0), row('🐘', 'elefantul', 1), row('🐐', 'capra', 0), row('🦒', 'girafa', 1), row('🐕', 'câinele', 0), row('🦌', 'cerbul', 1)]),
   tame([row('🦃', 'curcanul', 0), row('🐯', 'tigrul', 1), row('🐓', 'cocoșul', 0), row('🦓', 'zebra', 1), row('🐏', 'berbecul', 0), row('🐊', 'crocodilul', 1), row('🐂', 'boul', 0), row('🦔', 'ariciul', 1)]),
 ];
