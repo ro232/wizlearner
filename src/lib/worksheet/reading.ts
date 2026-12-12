@@ -548,7 +548,7 @@ const FILL_RAW: [string, string, string, string][][] = [
     ['Maimuța mănâncă o ___.', 'banană', 'pernă', 'lampă'],
     ['Scriu tema în ___.', 'caiet', 'pahar', 'pantof'],
     ['Rândunica își face ___ sub streașină.', 'cuib', 'pat', 'cort'],
-    ['În pat, eu ___.', 'dorm', 'înot', 'schiez'],
+    ['Noaptea, eu ___ în pat.', 'dorm', 'înot', 'schiez'],
     ['Mingea este ___.', 'rotundă', 'pătrată', 'ascuțită'],
   ],
   [

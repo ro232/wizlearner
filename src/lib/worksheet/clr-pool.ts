@@ -200,7 +200,7 @@ export const MORE_LISTEN_CP: ListenSet[] = [
     title: 'Veverița',
     sentences: ['Toamna, veverița adună alune.', 'Ea le ascunde într-o scorbură de copac.', 'Iarna, când ninge, veverița are ce mânca.', 'Ea doarme mult, cu coada ca o pătură.'],
     questions: [
-      pq('Când adună veverița alune?', ['🌷', 'primăvara'], ['☀️', 'vara'], ['🍂', 'toamna'], 2),
+      pq('Despre ce este povestea?', ['🌰', 'despre alunele veveriței'], ['🍄', 'despre ciuperci'], ['⛄', 'despre un om de zăpadă'], 0),
       pq('Ce adună veverița?', ['🥜', 'alune'], ['🍄', 'ciuperci'], ['🍎', 'mere'], 0),
       pq('Unde ascunde veverița alunele?', ['🪨', 'sub o piatră'], ['🌳', 'într-un copac'], ['🏠', 'într-o casă'], 1),
       pq('Când are veverița ce mânca?', ['☀️', 'vara'], ['🌷', 'primăvara'], ['❄️', 'iarna'], 2),

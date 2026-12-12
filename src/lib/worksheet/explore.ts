@@ -166,7 +166,7 @@ export const HABITAT_SETS: ChoiceSet[] = [
   {
     ...HABITAT_SET,
     choices: [{ label: 'DELTA DUNĂRII', symbol: '🪷' }, { label: 'PĂDUREA', symbol: '🌲' }, { label: 'MAREA NEAGRĂ', symbol: '🌊' }, { label: 'DEȘERTUL', symbol: '🏜️' }, { label: 'POLUL SUD', symbol: '🧊' }],
-    rows: [row('🐸', 'broasca', 0), row('🦌', 'cerbul', 1), row('🐬', 'delfinul', 2), row('🦂', 'scorpionul', 3), row('🐧', 'pinguinul', 4), row('🪼', 'meduza', 2), row('🦔', 'ariciul', 1), row('🦢', 'lebăda', 0)],
+    rows: [row('🐸', 'broasca', 0), row('🦌', 'cerbul', 1), row('🐬', 'delfinul', 2), row('🦂', 'scorpionul', 3), row('🐧', 'pinguinul', 4), row('🪼', 'meduza', 2), row('🐻', 'ursul brun', 1), row('🦢', 'lebăda', 0)],
   },
 ];
 

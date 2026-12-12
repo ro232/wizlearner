@@ -446,7 +446,7 @@ export const SHADOW_SETS: ShadowSet[] = [
   { short: 'fructe, legume', title: 'fructe și legume', pictures: [['🍌', 'banană'], ['🍐', 'pară'], ['🥕', 'morcov'], ['🍇', 'struguri'], ['🌽', 'porumb'], ['🍉', 'pepene']] },
   { short: 'transport', title: 'mijloace de transport', pictures: [['🚲', 'bicicletă'], ['✈️', 'avion'], ['🚁', 'elicopter'], ['⛵', 'barcă'], ['🚂', 'tren'], ['🚀', 'rachetă']] },
   { short: 'jucării', title: 'jucării și obiecte', pictures: [['🪁', 'zmeu'], ['🎈', 'balon'], ['🧸', 'ursuleț'], ['☂️', 'umbrelă'], ['🎸', 'chitară'], ['🛴', 'trotinetă']] },
-  { short: 'sălbatice', title: 'animale sălbatice', pictures: [['🦋', 'fluture'], ['🐢', 'țestoasă'], ['🦔', 'arici'], ['🐊', 'crocodil'], ['🦘', 'cangur'], ['🦀', 'crab']] },
+  { short: 'sălbatice', title: 'animale sălbatice', pictures: [['🦋', 'fluture'], ['🐢', 'țestoasă'], ['🦒', 'girafă'], ['🐊', 'crocodil'], ['🦘', 'cangur'], ['🦀', 'crab']] },
   // the „Crăciun” theme of the group sheets (themes.ts): the same six pictures
   { short: 'Crăciun', title: 'de Crăciun', pictures: (CRACIUN?.words ?? []).map((w) => [w.emoji, themeName(w.word, w.proper)] as [string, string]) },
 ];

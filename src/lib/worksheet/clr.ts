@@ -170,9 +170,9 @@ export const STORIES: Story[] = [
   {
     titles: ['Tortul', 'Supa de legume', 'La piață'],
     panels: [
-      { pics: [pic('🧑‍🍳', 25, 37, 28), pic('🥚', 50, 43, 11), pic('🥛', 65, 41, 15), pic('🧈', 82, 44, 13)], ground: 'floor', extras: [{ kind: 'table', x: 66, y: 50, s: 56 }], caption: 'Bucătarul pune pe masă ouă, lapte și unt.' },
-      { pics: [pic('🧑‍🍳', 25, 37, 28), pic('🥣', 66, 38, 26)], ground: 'floor', extras: [{ kind: 'table', x: 66, y: 50, s: 56 }], caption: 'Le amestecă într-un castron.' },
-      { pics: [pic('🧑‍🍳', 25, 37, 28), pic('🎂', 66, 34, 32)], ground: 'floor', extras: [{ kind: 'table', x: 66, y: 50, s: 56 }], caption: 'Tortul este gata.' },
+      { pics: [pic('👵', 25, 36, 30), pic('🥚', 50, 43, 11), pic('🥛', 65, 41, 15), pic('🧈', 82, 44, 13)], ground: 'floor', extras: [{ kind: 'table', x: 66, y: 50, s: 56 }], caption: 'Bunica pune pe masă ouă, lapte și unt.' },
+      { pics: [pic('👵', 25, 36, 30), pic('🥣', 66, 38, 26)], ground: 'floor', extras: [{ kind: 'table', x: 66, y: 50, s: 56 }], caption: 'Le amestecă într-un castron.' },
+      { pics: [pic('👵', 25, 36, 30), pic('🎂', 66, 34, 32)], ground: 'floor', extras: [{ kind: 'table', x: 66, y: 50, s: 56 }], caption: 'Tortul este gata.' },
       { pics: [pic('👦', 28, 38, 26), pic('👧', 86, 38, 26), pic('🍰', 48, 43, 14), pic('🍰', 66, 43, 14)], ground: 'floor', extras: [{ kind: 'table', x: 57, y: 50, s: 40 }], caption: 'Copiii mănâncă felii de tort.' },
     ],
   },
@@ -207,8 +207,8 @@ export const STORIES: Story[] = [
     titles: ['Supa de legume', 'Tortul', 'Mărul din livadă'],
     panels: [
       { pics: [pic('🥕', 40, 42, 17), pic('🥔', 58, 44, 14), pic('🧅', 74, 43, 15), pic('🥕', 88, 42, 17)], ground: 'floor', extras: [{ kind: 'table', x: 63, y: 50, s: 66 }], caption: 'Pe masă sunt morcovi, cartofi și o ceapă.' },
-      { pics: [pic('🧑‍🍳', 25, 37, 28), pic('🔪', 58, 40, 20), pic('🥕', 80, 43, 16)], ground: 'floor', extras: [{ kind: 'table', x: 68, y: 50, s: 54 }], caption: 'Bucătarul taie legumele.' },
-      { pics: [pic('🧑‍🍳', 25, 37, 28), pic('🍲', 66, 36, 30), pic('🔥', 66, 55, 12)], ground: 'floor', caption: 'Supa fierbe în oală.' },
+      { pics: [pic('👵', 25, 36, 30), pic('🔪', 58, 40, 20), pic('🥕', 80, 43, 16)], ground: 'floor', extras: [{ kind: 'table', x: 68, y: 50, s: 54 }], caption: 'Bunica taie legumele.' },
+      { pics: [pic('👵', 25, 36, 30), pic('🍲', 66, 36, 30), pic('🔥', 66, 55, 12)], ground: 'floor', caption: 'Supa fierbe în oală.' },
       { pics: [pic('👦', 26, 37, 28), pic('🥣', 66, 39, 24)], ground: 'floor', extras: [{ kind: 'table', x: 66, y: 50, s: 50 }], caption: 'Băiatul mănâncă supa.' },
     ],
   },
