@@ -4,6 +4,7 @@ import { isItemAllowed } from '@/lib/access';
 import { activityLabel, countSet, findGrid, isActivityItem } from './activities';
 import { caseOf, firstSet, soundSet, splitSet, sylSet } from './phonology-pages';
 import { SORT_SETS, gridLayout, groupSet, oddRows, sceneLayout, sortPictures } from './sorting-pages';
+import { prescPosKey } from './presc-pos';
 import { CATEGORY_NAMES } from './sorting';
 import { readingKeySection } from './reading-pages';
 import { wordKeySection } from './words-pages';
@@ -149,6 +150,7 @@ function keySection(config: WorksheetConfig, item: string): KeySection | null {
     case 'group':
       return { title: activityLabel(item), entries: [list(groupSet(n, 0).kinds.map((k) => `${k.object.word}: ${k.count}`))], perLine: 1 };
     case 'pos': {
+      if (n === 7) return { title: activityLabel(item), entries: prescPosKey(), perLine: 2, numbered: true };
       if (n > 4) return null; // drawings: nothing to check
       const questions = n <= 2 ? sceneLayout(n, 0).questions : gridLayout(n, 0).questions;
       return { title: activityLabel(item), entries: questions.map((q) => q.answer.word), perLine: 5, numbered: true };
@@ -159,7 +161,12 @@ function keySection(config: WorksheetConfig, item: string): KeySection | null {
     // the fun preschool sheets and „Explorarea mediului”: nothing for „Urmărește linia”
     default:
       // and the sheets that fill the gaps of the programme: nothing for the messages the child writes (note:1–3)
-      return wordKeySection(config, item) ?? funKeySection(item) ?? exploreKeySection(item) ?? clrKeySection(item) ?? memKeySection(item) ?? subjectKeySection(item) ?? m34KeySection(item) ?? r34KeySection(item) ?? moreKeySection(config, item) ?? litKeySection(config, item);
+      // grădiniță (lot 7): the sets of clasa pregătitoare of „Ascultă și răspunde” are named for the group
+      if (config.curriculumLevel === 'presc' && item.startsWith('listen:')) {
+        const s = clrKeySection(item);
+        return s && { ...s, title: s.title.replace('(clasa pregătitoare, ', '(grădiniță, ') };
+      }
+      return wordKeySection(config, item) ?? funKeySection(item) ?? exploreKeySection(item) ?? clrKeySection(item) ?? memKeySection(item) ?? subjectKeySection(item, config.curriculumLevel === 'presc') ?? m34KeySection(item) ?? r34KeySection(item) ?? moreKeySection(config, item) ?? litKeySection(config, item);
   }
 }
 

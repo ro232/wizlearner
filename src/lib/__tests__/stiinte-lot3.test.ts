@@ -118,7 +118,8 @@ describe('the items', () => {
     for (const item of ITEMS) {
       const [level, codes] = CODES[item];
       expect(sheetCompetences(games([item]), level).map((r) => `${r.programme} ${r.code}`), item).toEqual(codes.map((c) => `mem-p-ii ${c}`));
-      for (const l of ['presc', 'CP', 'I', 'II', 'III', 'IV'] as const) if (l !== level) expect(sheetCompetences(games([item]), l), `${item} ${l}`).toEqual([]);
+      // sanat:1 also in grădiniță since lot 7 (presc-open.test.ts): A 3.2
+      for (const l of ['presc', 'CP', 'I', 'II', 'III', 'IV'] as const) if (l !== level && !(item === 'sanat:1' && l === 'presc')) expect(sheetCompetences(games([item]), l), `${item} ${l}`).toEqual([]);
       // no sheet prints 3.2, an attitude
       expect(codes).not.toContain('3.2');
     }
@@ -129,8 +130,9 @@ describe('the items', () => {
     expect(entries.map((e) => e.id)).toEqual(ITEMS.map((i) => `games:${i}`));
     for (const e of entries) {
       const item = e.id.replace(/^games:/, '');
-      expect(e.levels, item).toEqual([CODES[item][0]]);
-      expect(e.codes).toEqual({ [CODES[item][0]]: CODES[item][1] });
+      // sanat:1 also in grădiniță since lot 7 (presc-open.test.ts)
+      expect(e.levels, item).toEqual(item === 'sanat:1' ? ['presc', CODES[item][0]] : [CODES[item][0]]);
+      expect(e.codes).toEqual({ ...(item === 'sanat:1' ? { presc: ['A.3.2'] } : {}), [CODES[item][0]]: CODES[item][1] });
       expect(e.free, item).toBe(FREE.includes(item));
       expect(e.answers).toBe(true);
       expect(e.subject).toBe('mediu');
@@ -143,7 +145,8 @@ describe('the items', () => {
 describe('„Altă variantă”: ten different sheets', () => {
   it('variants 1–10 build, give ten different first pages, variant 1 is the default sheet, each with its answers page', () => {
     const entries = liveCatalog().flatMap((e) => e.levels.map((level) => ({ e, level, config: entryConfig(e, level) }))).filter((x) => x.config?.selectedItems.every(isStiItem));
-    expect(entries.length).toBe(20);
+    // 20, and sanat:1 in grădiniță (lot 7)
+    expect(entries.length).toBe(21);
     for (const { e, config } of entries) {
       const seen = new Set<string>();
       const plain = JSON.stringify(buildWorksheetPages(config!, 'full'));

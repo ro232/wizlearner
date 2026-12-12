@@ -56,7 +56,8 @@ describe('the items', () => {
   const items = sortingItems();
 
   it('are activities with a label, and the store keeps exactly these', () => {
-    expect(items).toHaveLength(4 * SORTING_SETS);
+    // and pos:7, the simpler scene of grădiniță (lot 7)
+    expect(items).toHaveLength(4 * SORTING_SETS + 1);
     for (const i of items) {
       expect(isActivityItem(i), i).toBe(true);
       expect(activityLabel(i)).toBe(sortingLabel(i));
@@ -64,11 +65,11 @@ describe('the items', () => {
     }
     expect(sortingLabel('sort:1')).toBe('Sortează: fructe, legume');
     expect(sortingLabel('odd:4')).toBe('Ce nu se potrivește? (4)');
-    for (const no of ['sort:0', 'sort:7', 'odd:', 'group:x', 'pos:10', 'sorts:1', 'pos']) {
+    for (const no of ['sort:0', 'sort:7', 'odd:7', 'pos:8', 'odd:', 'group:x', 'pos:10', 'sorts:1', 'pos']) {
       expect(isSortingItem(no), no).toBe(false);
       expect(itemFitsCategory(no, 'games'), no).toBe(isActivityItem(no));
     }
-    expect(sanitizeConfig(games(['sort:1', 'pos:6', 'pos:7', 'odd:3'])).selectedItems).toEqual(['sort:1', 'pos:6', 'odd:3']);
+    expect(sanitizeConfig(games(['sort:1', 'pos:6', 'pos:7', 'pos:8', 'odd:3'])).selectedItems).toEqual(['sort:1', 'pos:6', 'pos:7', 'odd:3']);
     expect(itemFitsCategory('sort:1', 'letters')).toBe(false);
   });
 
@@ -352,13 +353,16 @@ describe('the competences', () => {
     expect(label('group:1', 'II')).toBeNull();
   });
 
-  it('orientation: MEM 2.1 in CP and clasa I; nothing in preschool or clasa a II-a', () => {
+  it('orientation: MEM 2.1 in CP and clasa I; E 3.1 in preschool (lot 7); nothing in clasa a II-a', () => {
     for (const n of sets) {
-      expect(label(`pos:${n}`, 'presc')).toBeNull();
+      expect(label(`pos:${n}`, 'presc')).toBe('Comportament vizat E.3.1 · Curriculum pentru educație timpurie, nivel preșcolar');
       expect(label(`pos:${n}`, 'CP')).toBe(`Competența specifică 2.1 · ${MEM('clasa pregătitoare')}`);
       expect(label(`pos:${n}`, 'I')).toBe(`Competența specifică 2.1 · ${MEM('clasa I')}`);
       expect(label(`pos:${n}`, 'II')).toBeNull();
     }
+    // pos:7, the scene of grădiniță: only there
+    expect(label('pos:7', 'presc')).toBe('Comportament vizat E.3.1 · Curriculum pentru educație timpurie, nivel preșcolar');
+    for (const level of ['CP', 'I', 'II'] as const) expect(label('pos:7', level)).toBeNull();
     // with a sorting page on the same sheet: both codes
     expect(sheetCompetenceLabel(games(['sort:1', 'pos:1']), 'CP')).toBe(`Competențele specifice 2.1, 5.1 · ${MEM('clasa pregătitoare')}`);
   });

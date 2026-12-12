@@ -599,7 +599,7 @@ describe('the competences', () => {
       'sign:4': { CP: ['3.3'] }, 'sign:5': { CP: ['3.3'] }, 'sign:6': { I: ['3.3'] }, 'sign:7': { I: ['3.3'] }, 'sign:8': { II: ['3.3'] }, 'sign:9': { II: ['3.3'] },
       'note:2': { CP: ['4.2'] }, 'note:10': { CP: ['4.2'] }, 'msg:3': { II: ['3.1'] }, 'msg:9': { II: ['3.1'] }, 'written:2': { presc: ['D.3.3'] },
       // listening: the meaning of the message and its details, in the class of the set; the book card: interest in books
-      'listen:1': { CP: ['1.1', '1.2'] }, 'listen:6': { CP: ['1.1', '1.2'] }, 'listen:7': { I: ['1.1', '1.2'] }, 'listen:12': { I: ['1.1', '1.2'] },
+      'listen:1': { presc: ['D.1.1', 'D.1.2'], CP: ['1.1', '1.2'] }, 'listen:6': { presc: ['D.1.1', 'D.1.2'], CP: ['1.1', '1.2'] }, 'listen:7': { I: ['1.1', '1.2'] }, 'listen:12': { I: ['1.1', '1.2'] },
       'listen:13': { II: ['1.1', '1.2'] }, 'listen:18': { II: ['1.1', '1.2'] },
       'book:1': { CP: ['3.4'] }, 'book:2': { I: ['3.4'] }, 'book:3': { II: ['3.4'] }, 'book:4': { CP: ['3.4'] }, 'book:5': { I: ['3.4'] }, 'book:6': { II: ['3.4'] },
       'terms:1': { CP: ['1.6'] }, 'terms:2': { CP: ['1.6'] }, 'terms:3': { I: ['1.6'] }, 'terms:4': { I: ['1.6'] }, 'terms:5': { II: ['1.6'] }, 'terms:6': { II: ['1.6'] },
@@ -615,7 +615,8 @@ describe('the competences', () => {
     // every set that has a class prints a code there and nowhere else
     for (const item of CLR) {
       const own = clrSetLevel(item);
-      if (own && item !== 'sign:1') for (const level of LEVELS) expect(codes(item, level).length > 0, `${item} ${level}`).toBe(level === own);
+      // …and the sets of clasa pregătitoare of „Ascultă și răspunde” in grădiniță too (lot 7)
+      if (own && item !== 'sign:1') for (const level of LEVELS) expect(codes(item, level).length > 0, `${item} ${level}`).toBe(level === own || (level === 'presc' && own === 'CP' && item.startsWith('listen:')));
     }
     expect(sheetCompetenceLabel(games(['pict:1']), 'presc')).toBe('Comportament vizat E.2.5 · Curriculum pentru educație timpurie, nivel preșcolar');
     // the sign sets 2 and 3 and the terms sets keep their own class

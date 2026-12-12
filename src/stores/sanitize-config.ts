@@ -53,7 +53,7 @@ const GAME_ITEM = /^(find:.+|count:(5|10)|dots:(star|heart|house|fish|boat|tree)
 // „Sunete și silabe” (phonology-pages.ts: isPhonologyItem)
 const PHONO_ITEM = /^(sound:(A|B|C|D|F|L|M|P|R|S|T|U|V)|(first|syl|split):[1-6])$/;
 // sorting, grouping and spatial orientation (sorting-pages.ts: isSortingItem)
-const SORTING_ITEM = /^(sort|odd|group|pos):[1-6]$/;
+const SORTING_ITEM = /^((sort|odd|group|pos):[1-6]|pos:7)$/;
 // „Citire și scriere” (reading.ts: isReadingItem)
 const READING_ITEM = /^read:((match|draw|fill|order):([1-9]|1[0-6])|(gap|copy):([1-9]|1\d|2[0-4])|text:([1-9]|1\d|20))$/;
 // … and its word work (word-sets.ts: isWordItem)
@@ -64,7 +64,7 @@ const FUN_ITEM = /^(color|colsum|maze|diff|trace|shadow):[1-6]$/;
 const LOT4_EXTRA_ITEM = /^(colsum:[78]|place:4|coord:4|sides:2)$/;
 const EXPLORE_ITEM = /^((plant|body|senses|home|habitat|move|baby|weather|wear|melt|cycle|cover|eat|tame|alive|food|mat|recycle|day|obs):[1-3]|(water|space):[1-4]|season:[1-7])$/;
 // Arte vizuale, Dezvoltare personală, limba engleză (subjects.ts: isSubjectItem)
-const SUBJECT_ITEM = /^((sym|model|en):[1-3]|(cut|lines|feel):[12]|(me|hyg|habit|job|jobuse|rules):1)$/;
+const SUBJECT_ITEM = /^((sym|model):[1-4]|en:[1-3]|(cut|lines|feel):[12]|(me|hyg|habit|job|jobuse|rules):1)$/;
 // the sheets that fill the gaps of the programme (clr.ts: isClrItem, mem.ts: isMemItem)
 const CLR_ITEM = /^(story:([1-9]|1[0-2])|(sign|msg):[1-9]|note:([1-9]|10)|written:[12]|listen:([1-9]|1[0-8])|book:[1-6])$/;
 const MEM_ITEM = /^(terms:[1-6]|(place|coord):[1-3]|regular:[1-4]|(sort2|plan|cause|pict):[12]|(sides|solid|around|more):1)$/;

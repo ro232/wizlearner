@@ -414,7 +414,10 @@ function p6Page(config: WorksheetConfig, sheet: P6Sheet, tier: Tier): PageOps {
 /** The page of a set, or null when the item is not one of these sheets. */
 export function buildP6Page(config: WorksheetConfig, item: string, tier: Tier): PageOps | null {
   if (!isP6Item(item)) return null;
-  return p6Page(config, p6Sheet(item), tier);
+  const sheet = p6Sheet(item);
+  // grădiniță (lot 7, presc-open.ts): the sentences are heard, not read
+  if (item === 'p6prop:1' && config.curriculumLevel === 'presc') return p6Page(config, { ...sheet, help: 'Ascultă propoziția. Pentru fiecare cuvânt colorează o căsuță, apoi scrie câte cuvinte are.' }, tier);
+  return p6Page(config, sheet, tier);
 }
 
 // ───────────────────────── the answers ─────────────────────────

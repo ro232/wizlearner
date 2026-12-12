@@ -59,7 +59,20 @@ export const SYMMETRY_POOL_3: SymmetrySet[] = [
   { name: 'pom cu mere', half: ['...ggg', '.ggggg', 'ggrggg', 'gggggr', '.grggg', '..gggg', '.....k', '.....k', '....kk', '...ggg'] },
 ];
 
-export const SYMMETRY_POOLS = [SYMMETRY_POOL_1, SYMMETRY_POOL_2, SYMMETRY_POOL_3];
+/** Grădiniță, as „ciupercă”: 6 × 5 big squares, one or two colours. */
+export const SYMMETRY_POOL_4: SymmetrySet[] = [
+  { name: 'inimă', half: ['.r.', 'rrr', 'rrr', '.rr', '..r'] },
+  { name: 'brad', half: ['..g', '.gg', 'ggg', '..k', '..k'] },
+  { name: 'casă', half: ['..r', '.rr', 'rrr', '.yy', '.yy'] },
+  { name: 'lalea', half: ['r.r', 'rrr', '.rr', '..g', '..g'] },
+  { name: 'rachetă', half: ['..b', '.bb', '.bb', 'bbb', '..o'] },
+  { name: 'măr', half: ['..k', '.rr', 'rrr', 'rrr', '.rr'] },
+  { name: 'fundă', half: ['p..', 'pp.', 'ppp', 'pp.', 'p..'] },
+  { name: 'coroană', half: ['y..', 'y.y', 'yyy', 'yyy', 'rrr'] },
+  { name: 'clopoțel', half: ['..y', '.yy', '.yy', 'yyy', '..k'] },
+];
+
+export const SYMMETRY_POOLS = [SYMMETRY_POOL_1, SYMMETRY_POOL_2, SYMMETRY_POOL_3, SYMMETRY_POOL_4];
 
 // ───────────────────────── „Desenează după model” ─────────────────────────
 
@@ -104,7 +117,21 @@ export const MODEL_POOL_3: ModelSet[] = [
   { name: 'avion', dots: 8, lines: [[[0, 3], [1, 2], [6, 2], [7, 3], [6, 4], [1, 4], [0, 3]], [[3, 4], [4, 7], [5, 7], [5, 4]], [[1, 2], [0, 0], [1, 0], [2, 2]]] },
 ];
 
-export const MODEL_POOLS = [MODEL_POOL_1, MODEL_POOL_2, MODEL_POOL_3];
+/** Grădiniță, as „căsuță”: 5 × 5 dots, 3–6 long strokes. */
+export const MODEL_POOL_4: ModelSet[] = [
+  { name: 'pătrat', dots: 5, lines: [[[0, 0], [4, 0], [4, 4], [0, 4], [0, 0]]] },
+  { name: 'triunghi', dots: 5, lines: [[[2, 0], [4, 4], [0, 4], [2, 0]]] },
+  { name: 'steag', dots: 5, lines: [[[1, 4], [1, 0], [4, 1], [1, 2]]] },
+  { name: 'cort', dots: 5, lines: [[[0, 4], [2, 0], [4, 4], [0, 4]], [[2, 4], [2, 2]]] },
+  { name: 'zmeu', dots: 5, lines: [[[2, 0], [4, 2], [2, 4], [0, 2], [2, 0]]] },
+  { name: 'scară', dots: 5, lines: [[[1, 0], [1, 4]], [[3, 0], [3, 4]], [[1, 1], [3, 1]], [[1, 3], [3, 3]]] },
+  { name: 'săgeată', dots: 5, lines: [[[0, 2], [4, 2]], [[2, 0], [4, 2], [2, 4]]] },
+  { name: 'fereastră', dots: 5, lines: [[[0, 0], [4, 0], [4, 4], [0, 4], [0, 0]], [[2, 0], [2, 4]], [[0, 2], [4, 2]]] },
+  { name: 'brad', dots: 5, lines: [[[2, 0], [4, 3], [0, 3], [2, 0]], [[2, 3], [2, 4]]] },
+  { name: 'pahar', dots: 5, lines: [[[0, 0], [1, 4], [3, 4], [4, 0]]] },
+];
+
+export const MODEL_POOLS = [MODEL_POOL_1, MODEL_POOL_2, MODEL_POOL_3, MODEL_POOL_4];
 
 // ───────────────────────── „Decupează și lipește” ─────────────────────────
 
