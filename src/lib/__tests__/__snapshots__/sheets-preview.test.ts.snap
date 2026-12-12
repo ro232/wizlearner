@@ -1713,6 +1713,45 @@ exports[`how every kind of sheet looks > randuri-pe-element-litere 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > recapitulare-comunicare-mediu 1`] = `
+[
+  "5511405d21d0deca",
+  "60ff48a703ecb91c",
+  "67670f7fdd68a39e",
+]
+`;
+
+exports[`how every kind of sheet looks > recapitulare-din-poza-10 1`] = `
+[
+  "d56b10ee8d9b9058",
+  "6fac50da708d37bf",
+]
+`;
+
+exports[`how every kind of sheet looks > recapitulare-mediu-varianta-3 1`] = `
+[
+  "daf03c278aa44f44",
+  "a694576768c80ef4",
+  "e9fc2f3546f36608",
+]
+`;
+
+exports[`how every kind of sheet looks > recapitulare-pana-la-100 1`] = `
+[
+  "9b5fe502fbd58efb",
+  "f672f2babc984aad",
+  "af3744d738129fef",
+]
+`;
+
+exports[`how every kind of sheet looks > recapitulare-pana-la-1000 1`] = `
+[
+  "d348522292c3e117",
+  "57064e6a24d98665",
+  "9b5f3a4cfa323ae8",
+]
+`;
+
 exports[`how every kind of sheet looks > romana-3-lectura 1`] = `
 [
   "cfbc7f3619d10952",
@@ -2028,6 +2067,49 @@ exports[`how every kind of sheet looks > test-M-mari 1`] = `
 exports[`how every kind of sheet looks > test-che-mici 1`] = `
 [
   "78fc71826f3e266c",
+]
+`;
+
+exports[`how every kind of sheet looks > test-grila-clasa-1-100 1`] = `
+[
+  "30b8c1b1e01ce192",
+  "d630edc8934c6ee2",
+]
+`;
+
+exports[`how every kind of sheet looks > test-grila-clasa-1-varianta-4 1`] = `
+[
+  "b60eb1b794c8dcdd",
+  "99659db680a8be03",
+]
+`;
+
+exports[`how every kind of sheet looks > test-grila-comunicare-mediu 1`] = `
+[
+  "3d3984cebac1ea66",
+  "eb38996d67797375",
+]
+`;
+
+exports[`how every kind of sheet looks > test-grila-opt-teme-din-doua-poze 1`] = `
+[
+  "dcf112791abc2a15",
+  "0fd82fc57de76d6a",
+  "9db0b8aabf7c5f83",
+]
+`;
+
+exports[`how every kind of sheet looks > test-grila-pana-la-1000 1`] = `
+[
+  "067364399b4597f3",
+  "40a36077029eb228",
+]
+`;
+
+exports[`how every kind of sheet looks > test-grila-poveste-din-poza 1`] = `
+[
+  "994086e90eca4f55",
+  "7d8bc639d5f151c9",
 ]
 `;
 

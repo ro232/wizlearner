@@ -200,6 +200,20 @@ export interface WorksheetConfig {
   taughtUpTo?: string;
   /** The order of letters of `taughtUpTo`: 'plan' the plan „Litera săptămânii”; unset, the order of the EDU textbook. */
   taughtOrder?: 'plan';
+  /**
+   * „Fișă recapitulativă” (worksheet/mix-sets.ts, the item "mix:1"): the topics of the sheet in their order, each a type of
+   * exercise and its range or letter. Only with that item; cleaned by mix-sets.ts sanitizeMixTopics.
+   */
+  mixTopics?: { t: string; range?: number; letter?: string }[];
+  /**
+   * „Test asemănător” (worksheet/test-pages.ts): the same topics drawn as a multiple-choice test (A/B/C, points, PUNCTAJ).
+   * Only with the item "mix:1"; unset: the ordinary combined sheet.
+   */
+  mixFormat?: 'test';
+  /** The test without a story at the top (unset: with one). */
+  mixStory?: false;
+  /** The story written for the photographed test (worksheet/test-text.ts, checked by cleanTestText); unset: one of ours. */
+  testText?: { title: string; text: string; question: string; a: number; b: number; op: '+' | '−' };
 
   // Header
   childName: string;
