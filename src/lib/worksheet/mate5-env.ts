@@ -49,7 +49,7 @@ export function terraSheet(_n: number, r: Rand): M5Body {
   const season: FillItem = next ? { text: `După ${SEASONS[s]} vine {_}.`, answers: [SEASONS[(s + 1) % 4]] } : { text: `Înainte de ${SEASONS[s]} este {_}.`, answers: [SEASONS[(s + 3) % 4]] };
   return {
     instruction: 'Soarele și Pământul: scrie, completează, alege.',
-    help: 'Pământul se învârte în jurul lui însuși (zi și noapte) și în jurul Soarelui (un an, cu cele patru anotimpuri).',
+    help: 'Pământul se învârte (zi și noapte) și înconjoară Soarele într-un an.',
     note: 'Pentru adult: în camera întunecată, luminați cu o lanternă (Soarele) un glob sau o minge pe care o rotiți încet.',
     tasks: [
       { t: 'sun', heading: 'Scrie lângă fiecare număr: Soarele, ziua sau noaptea.', sun: { sunLeft: r() < 0.5, marks } },
@@ -64,7 +64,7 @@ export function terraSheet(_n: number, r: Rand): M5Body {
 /** What gives what: the sentence and the right and the wrong word (printed in either order). */
 const ENERGY_USES: [string, string, string][] = [
   ['Lanterna luminează cu ajutorul …', 'bateriilor', 'vântului'],
-  ['Morile de vânt produc …', 'electricitate', 'apă'],
+  ['Morile de vânt de azi produc …', 'electricitate', 'apă'],
   ['Soba în care ard lemne ne dă …', 'căldură', 'electricitate'],
   ['Panourile solare transformă lumina Soarelui în …', 'electricitate', 'cărbune'],
   ['Benzina pentru mașini se face din …', 'petrol', 'apă'],
@@ -77,7 +77,7 @@ const ENERGY_USES: [string, string, string][] = [
 ];
 /** What gives light, heat or electricity, each only one of them for a child (answer 0 lumină, 1 căldură, 2 electricitate). */
 const ENERGY_FORMS: [string, string, number][] = [
-  ['🔦', 'lanterna', 0], ['💡', 'becul aprins', 0], ['🕯️', 'lumânarea', 0],
+  ['🔦', 'lanterna', 0], ['💡', 'becul aprins', 0],
   ['☕', 'ceaiul fierbinte', 1], ['🍲', 'ciorba fierbinte', 1],
   ['🔌', 'priza', 2], ['🔋', 'bateria', 2],
 ];
@@ -111,7 +111,7 @@ export function energSheet(n: number, r: Rand): M5Body {
     });
     return {
       instruction: 'Formele de energie și sursele lor: încercuiește, alege.',
-      help: 'Lumina, căldura și electricitatea sunt forme de energie. Le primim de la Soare, de la vânt, de la apă, din cărbuni și din petrol.',
+      help: 'Lumina, căldura și electricitatea sunt forme de energie.',
       note: 'Pentru adult: priza este periculoasă; vorbiți despre aparatele din casă și de unde vine electricitatea lor.',
       tasks: [
         sti({ t: 'grid', heading: 'Ce ne dă fiecare: lumină, căldură sau electricitate? Încercuiește.', choices: forms, cells: shuffle(cells, r), cols: 2, size: 16 }),
@@ -124,7 +124,7 @@ export function energSheet(n: number, r: Rand): M5Body {
   if (src.every((s) => s[1]) || src.every((s) => !s[1])) src[0] = SOURCES.find((s) => s[1] !== src[0][1])!;
   return {
     instruction: 'Sursele de energie: care se termină și care nu se termină.',
-    help: 'Soarele, vântul și apa râurilor nu se termină. Cărbunii, petrolul și gazele naturale se termină într-o zi.',
+    help: 'Soarele, vântul și apa nu se termină. Cărbunii, petrolul și gazele se termină.',
     note: 'Pentru adult: cărbunii, petrolul și gazele s-au format în pământ în foarte mult timp; de aceea avem grijă cum le folosim.',
     tasks: [
       sti({ t: 'rows', heading: 'Această sursă de energie se termină? Încercuiește.', rows: src.map(([text, ends]) => ({ text: text.charAt(0).toLocaleUpperCase('ro') + text.slice(1), options: ['SE TERMINĂ', 'NU SE TERMINĂ'], answer: ends ? 0 : 1 })) }),

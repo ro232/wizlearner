@@ -397,7 +397,7 @@ export function necunSheet(n: number, r: Rand): M5Body {
   const items = kinds.map((k, i) => unknown(r, max, letters[i], k));
   return {
     instruction: 'Litera ține locul unui număr. Află numărul și fă verificarea.',
-    help: 'La adunare, un termen necunoscut se află prin scădere; la scădere, descăzutul se află prin adunare.',
+    help: 'Un termen al adunării îl afli prin scădere; descăzutul îl afli prin adunare.',
     note: `Pentru adult: copilul scrie operația inversă, rezultatul, apoi înlocuiește litera în exercițiu (verificarea). Numere până la ${max}.`,
     tasks: [
       { t: 'unknown', heading: 'Află numărul ascuns de literă.', items, example: true },
@@ -473,7 +473,7 @@ const PROBLEMS: ProbMaker[] = [
     const a = int(r, max <= 20 ? 3 : 10, max <= 20 ? 7 : 30), b = int(r, max <= 20 ? 4 : 15, max <= 20 ? 8 : 35), d = int(r, 1, max <= 20 ? 3 : 12);
     const g = b - d;
     if (g < 2 || a + b + g > max) return null;
-    return { text: `La o fermă sunt ${cnt(a, 'găini')} și ${cnt(b, 'rațe')}. Gâște sunt cu ${d} mai puține decât rațe.`, qs: [
+    return { text: `La o fermă sunt ${cnt(a, 'găini')} și ${cnt(b, 'rațe')}. Gâștele sunt cu ${d} mai puține decât rațele.`, qs: [
       { q: 'Câte gâște sunt la fermă?', a: b, op: MINUS, b: d, r: g, unit: 'gâște' },
       { q: 'Câte găini și rațe sunt la fermă?', a, op: '+', b, r: a + b, unit: 'găini și rațe' },
       { q: 'Câte păsări sunt la fermă în total?', a: a + b, op: '+', b: g, r: a + b + g, unit: 'păsări' },
@@ -554,7 +554,11 @@ function dateItem(r: Rand, toDigits: boolean): FillItem {
   return toDigits ? { text: `Scrie cu cifre data ${d} ${MONTHS[mo]}: {_}`, answers: [num] } : { text: `Scrie cu litere data ${num}: {_}`, answers: [`${d} ${MONTHS[mo]}`] };
 }
 
-const ACTIVITIES = ['La școală', 'Antrenament de înot', 'Plimbare în parc', 'La bunici', 'Atelier de pictură', 'Excursie la munte', 'Teme și citit', 'Joacă afară', 'La bibliotecă', 'Repetiție la cor'];
+/** The activities of a day and the hours they can fall in (the first and the last hour): school in the morning, the rest by day. */
+export const ACTIVITIES: [string, number, number][] = [
+  ['La școală', 8, 13], ['Antrenament de înot', 14, 19], ['Plimbare în parc', 10, 19], ['La bunici', 9, 20], ['Atelier de pictură', 14, 18],
+  ['Excursie la munte', 8, 18], ['Teme și citit', 14, 19], ['Joacă afară', 10, 19], ['La bibliotecă', 10, 18], ['Repetiție la cor', 14, 19],
+];
 
 function hourItem(r: Rand): FillItem {
   const h = int(r, 13, 21);
@@ -589,9 +593,10 @@ export function durataSheet(n: number, r: Rand): M5Body {
     };
   }
   const rows = unique(r, 4, (rr) => {
-    const from = int(rr, 8, 18);
-    const len = int(rr, 1, 4);
-    return from + len > 21 ? null : { what: pick(rr, ACTIVITIES), from, to: from + len };
+    const [what, first, last] = pick(rr, ACTIVITIES);
+    const len = int(rr, 1, Math.min(4, last - first));
+    const from = int(rr, first, last - len);
+    return { what, from, to: from + len };
   }, (s) => s.what);
   return {
     instruction: 'Orele zilei: cât durează, ce oră va fi.',

@@ -307,8 +307,8 @@ function sunScene(ops: DrawOp[], s: { sunLeft: boolean; marks: string[] }, x: nu
   // the numbers: by the Sun, on the lit half, on the dark half
   const at: Record<string, { x: number; y: number }> = {
     Soarele: { x: sx, y: y + 6.5 },
-    ziua: { x: ex - dir * 7, y: cy - R - 3.5 },
-    noaptea: { x: ex + dir * 7, y: cy - R - 3.5 },
+    ziua: { x: ex + dir * 7, y: cy - R - 3.5 },
+    noaptea: { x: ex - dir * 7, y: cy - R - 3.5 },
   };
   s.marks.forEach((m, i) => {
     const p = at[m];

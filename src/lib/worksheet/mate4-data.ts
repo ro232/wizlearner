@@ -448,7 +448,7 @@ function ordSheet(n: number, r: Rand): Omit<M4Sheet, 'item' | 'level'> {
   return {
     title: M4_TITLES.ord[n - 1],
     instruction: 'Scrie numerele în ordine, în căsuțe.',
-    help: 'Crescător: de la cel mai mic la cel mai mare (<). Descrescător: de la cel mai mare la cel mai mic (>).',
+    help: 'Crescător: de la mic la mare (<). Descrescător: de la mare la mic (>).',
     note: max === 100 ? 'Pentru adult: întâi comparăm zecile; dacă zecile sunt egale, comparăm unitățile (47 < 74, 63 < 68).' : 'Pentru adult: copilul poate tăia ușor fiecare număr pe care l-a scris, ca să nu-l uite sau să-l scrie de două ori.',
     tasks: [
       { t: 'order', heading: 'Ordonează crescător.', items: mk('asc'), example: true },
