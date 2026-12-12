@@ -263,9 +263,10 @@ test('/din-poza: two photos of one lesson → one call with both → one checkli
   await expect(mix.locator('[data-mix-preview] canvas')).toBeVisible();
   await expectNoSidewaysScroll(page);
 
-  // ✕ on the second photo: the first one alone, sent again
+  // ✕ on the second photo: the first one alone, sent again with „Fă fișa”
   await page.locator('[data-photo-remove]').nth(1).click();
   await expect(page.locator('[data-photo-thumb]')).toHaveCount(1);
+  await page.locator('[data-photo-go]').click();
   await expect(mix.locator('[data-mix-topic]')).toHaveCount(2);
   expect(parts).toEqual([1, 2, 1]);
 
