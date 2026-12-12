@@ -48,7 +48,14 @@ test('/cauta: class + subject show the chapters with their cards; the address ke
   const n = Number((await sums.locator('[data-more]').innerText()).match(/\((\d+)\)/)![1]);
   expect(n).toBeGreaterThan(8);
   await sums.locator('[data-more]').click();
+  // the list (the default): one row per exercise, a chip per sheet of a shared row; every sheet is there
+  await expect(sums.locator('[data-row]').first()).toBeVisible();
+  const sheets = (await sums.locator('[data-row]:not([data-group])').count()) + (await sums.locator('[data-member]').count());
+  expect(sheets).toBe(n);
+  // „Cu imagini”: the cards, every one of them
+  await page.locator('[data-view-toggle] [data-view-choice="imagini"]').click();
   await expect(sums.locator('[data-result]')).toHaveCount(n);
+  await page.locator('[data-view-toggle] [data-view-choice="lista"]').click();
   // „Capitol” narrows to one chapter, still in the address
   await page.getByRole('group', { name: 'Capitol' }).getByRole('button', { name: /^Măsurări/ }).click();
   await expect(page).toHaveURL(/capitol=masurari-lungime-masa-capacitate/);
@@ -71,13 +78,49 @@ test('/cauta: class + subject show the chapters with their cards; the address ke
   await expect(page.getByRole('group', { name: 'Clasă' }).getByRole('button', { name: 'Clasa I', exact: true })).toHaveAttribute('aria-pressed', 'true');
   const card = page.locator('[data-result="games:litru:1"]');
   await expect(card).toBeVisible();
+  // a row of the list: a compact „Descarcă”, still 40 px to tap on a phone
   const box = await card.locator('[data-action="descarca"]').boundingBox();
-  expect(box!.height).toBeGreaterThanOrEqual(44);
+  expect(box!.height).toBeGreaterThanOrEqual(isPhone(page) ? 40 : 32);
   await expect(card.locator('img[data-thumb]')).toHaveAttribute('alt', /^Prima pagină a fișei „.+”$/);
   await card.locator('[data-action="personalizeaza"]').click();
   await expect(page).toHaveURL(/\/generator/);
   await expectNoSidewaysScroll(page);
   expect([...before, ...errors].filter((e) => !/RSC payload/.test(e))).toEqual([]);
+});
+
+test('a chapter as a list: siblings share one row with a chip each, titles without the class, the choice of view kept', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/cauta?clasa=I&materie=matematica&capitol=numerele-numarare-comparare-siruri');
+  await page.locator('[data-search-ready]').waitFor();
+  await expect(page.locator('[data-count]')).toHaveText('22 de fișe găsite, în 12 rânduri');
+  const rows = page.locator('[data-row]');
+  await expect(rows).toHaveCount(12);
+  await expect(page.locator('#cauta-rezultate')).not.toContainText('(clasa I');
+  // „Ordonează numerele”: one row, „până la” 20 / 31 / 100; a chip turns its sheet on for „Descarcă” and „Personalizează”
+  const ord = rows.filter({ has: page.locator('[data-member="games:ord:1"]') });
+  await expect(ord.locator('a[data-card-link]:not([tabindex])')).toHaveText('Ordonează numerele');
+  await expect(ord.locator('[data-member]')).toHaveText(['20', '31', '100']);
+  await expect(ord).toHaveAttribute('data-result', 'games:ord:1');
+  await ord.locator('[data-member="games:ord:3"]').click();
+  await expect(ord).toHaveAttribute('data-result', 'games:ord:3');
+  await expect(ord.locator('[data-member="games:ord:3"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(ord.locator('[data-action="personalizeaza"]')).toHaveAttribute('href', /item=games%3Aord%3A3/);
+  for (const a of await ord.locator('[data-action]').all()) expect((await a.boundingBox())!.height).toBeGreaterThanOrEqual(isPhone(page) ? 40 : 32);
+  // „Cu imagini” is remembered on the device
+  await page.locator('[data-view-choice="imagini"]').click();
+  await expect(page.locator('[data-row]')).toHaveCount(0);
+  await expect(page.locator('[data-result]')).toHaveCount(22);
+  await page.reload();
+  await page.locator('[data-search-ready]').waitFor();
+  await expect(page.locator('[data-view-choice="imagini"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-result]')).toHaveCount(22);
+  // the chapter's own page: the same list
+  await page.locator('[data-view-choice="lista"]').click();
+  await page.goto('/capitole/clasa-1/numerele-numarare-comparare-siruri');
+  await expect(page.locator('[data-row]')).toHaveCount(12);
+  await expect(page.locator('[data-rows-count]')).toHaveText('22 de fișe, în 12 rânduri');
+  await expectNoSidewaysScroll(page);
+  expect(errors).toEqual([]);
 });
 
 test('/cauta on a phone: a subject opens on its chapters, a chapter shows its cards', async ({ page }) => {

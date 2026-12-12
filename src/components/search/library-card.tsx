@@ -3,6 +3,7 @@ import { Download, Lock, PencilLine } from 'lucide-react';
 import type { SchoolLevel } from '@/lib/curriculum/sheet';
 import { CLASSES, cardHref, downloadHref, entryHref, openLevel, thumbSrc, type CatalogEntry } from '@/lib/catalog/search';
 import { OPEN_ACCESS } from '@/lib/open-access';
+import { displayTitle } from '@/lib/catalog/sheet-rows';
 
 const NUMBERED: Partial<Record<SchoolLevel, string>> = { I: 'I', II: 'a II-a', III: 'a III-a', IV: 'a IV-a' };
 
@@ -33,6 +34,8 @@ export function LibraryCard({ entry, level, classes = false, hideOnPhone = false
   const badge = classes ? classLine(entry.levels) : CLASSES.find((c) => c.id === at)?.label ?? '';
   const own = cardHref(entry, level);
   const generator = !own.startsWith('/generator');
+  // the class is on the badge: the title goes without it („Tabla sutei”, not „Tabla sutei (clasa I)”)
+  const title = displayTitle(entry.title);
   return (
     <li data-result={entry.id} data-level={at} className={`${display ?? (hideOnPhone ? 'hidden sm:flex' : 'flex')} min-w-0 flex-col rounded-2xl border border-line bg-white`}>
       <Link href={own} prefetch={false} data-card-link={generator ? 'pagina' : 'generator'} className="group block rounded-t-2xl px-2.5 pt-2.5 sm:px-3 sm:pt-3">
@@ -40,7 +43,7 @@ export function LibraryCard({ entry, level, classes = false, hideOnPhone = false
           {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG built with the site: no optimiser needed */}
           <img
             src={thumbSrc(entry, at)}
-            alt={`Prima pagină a fișei „${entry.title}”`}
+            alt={`Prima pagină a fișei „${title}”`}
             width={210}
             height={297}
             loading="lazy"
@@ -49,7 +52,7 @@ export function LibraryCard({ entry, level, classes = false, hideOnPhone = false
             className="block h-auto w-full rounded-[3px] border border-line bg-white shadow-sm transition-transform group-hover:-translate-y-0.5"
           />
         </span>
-        <span className="mt-2.5 block text-[15px] sm:text-base font-bold leading-snug text-ink line-clamp-3 group-hover:underline decoration-brand/40 underline-offset-2">{entry.title}</span>
+        <span className="mt-2.5 block text-[15px] sm:text-base font-bold leading-snug text-ink line-clamp-3 group-hover:underline decoration-brand/40 underline-offset-2">{title}</span>
       </Link>
       <div className="mt-1.5 flex flex-wrap gap-1 px-2.5 sm:px-3 text-[11px] sm:text-xs font-bold">
         <span className="rounded-md border border-line bg-paper px-1.5 py-0.5 text-ink">{badge}</span>
@@ -69,7 +72,7 @@ export function LibraryCard({ entry, level, classes = false, hideOnPhone = false
           data-btn="primary"
           className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl px-1 min-[380px]:px-2 text-[13px] min-[380px]:text-sm"
         >
-          <Download className="hidden min-[380px]:block w-4 h-4 shrink-0" aria-hidden /> Descarcă<span className="sr-only"> „{entry.title}”</span>
+          <Download className="hidden min-[380px]:block w-4 h-4 shrink-0" aria-hidden /> Descarcă<span className="sr-only"> „{title}”</span>
         </Link>
         <Link
           href={entryHref(entry, level)}
@@ -77,7 +80,7 @@ export function LibraryCard({ entry, level, classes = false, hideOnPhone = false
           data-action="personalizeaza"
           className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-line-strong bg-white px-1 min-[380px]:px-2 text-[13px] min-[380px]:text-sm font-bold text-ink hover:bg-paper"
         >
-          <PencilLine className="hidden min-[380px]:block w-4 h-4 shrink-0" aria-hidden /> Personalizează<span className="sr-only"> „{entry.title}”</span>
+          <PencilLine className="hidden min-[380px]:block w-4 h-4 shrink-0" aria-hidden /> Personalizează<span className="sr-only"> „{title}”</span>
         </Link>
       </div>
     </li>
