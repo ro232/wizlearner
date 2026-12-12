@@ -23,6 +23,7 @@ import { cls1bItems, cls1bKindOf } from '@/lib/worksheet/cls1b-sets';
 import { cls2Items, cls2KindOf } from '@/lib/worksheet/cls2-sets';
 import { m4Items, m4SetLevel } from '@/lib/worksheet/mate4-sets';
 import { m5Items, m5KindOf, m5SetLevel } from '@/lib/worksheet/mate5-sets';
+import { rebusItems, rebusKindOf, rebusSetOf } from '@/lib/worksheet/rebus-sets';
 
 /** The class picked in the generator. "presc" = grădiniță. */
 export type SchoolLevel = 'presc' | 'CP' | 'I' | 'II' | 'III' | 'IV';
@@ -924,6 +925,23 @@ for (const item of m5Items()) {
   const level = m5SetLevel(item)!;
   const codes = (M5_CODES[item] ?? M5_CODES[m5KindOf(item)!]).map((c) => school(MEM, level, c));
   RULES[item] = { [level]: codes.length === 1 ? codes[0] : codes };
+}
+
+/**
+ * ── Lot 6: „Rebusuri” (rebus-sets.ts), each set printing its code in its own class only; conservative:
+ * - the picture crossword and the rows named after pictures (clasa I): the child names the picture and writes its sounds
+ *   letter by letter, as „Scrie cuvântul sub imagine”: I 1.3 „Identificarea unor sunete, silabe, cuvinte în enunțuri rostite
+ *   cu claritate” (not I 4.1: the letters are capitals of print, not handwriting);
+ * - the crossword and the rows with clues to read (clasa I): I 3.1 „Citirea unor cuvinte și propoziții scurte, scrise cu
+ *   litere de tipar sau de mână”;
+ * - clasa pregătitoare: CP 1.3 names only the first or the last sound and the syllables, CP 3.1 words read, not written:
+ *   no code; clasa a II-a: II 3.1 „Citirea unor mesaje scrise, întâlnite în mediul cunoscut” is about the messages around
+ *   the child, and the vocabulary is in the contents only („Cuvântul”), as „Careul de litere” of clasa a II-a: no code.
+ */
+for (const item of rebusItems()) {
+  const set = rebusSetOf(item)!;
+  const pictures = rebusKindOf(item) === 'rebimg' || set.theme === 'imagini';
+  RULES[item] = set.level === 'I' ? { I: school(CLR, 'I', pictures ? '1.3' : '3.1') } : {};
 }
 
 /**

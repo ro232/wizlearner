@@ -9,7 +9,7 @@ import type { CatalogEntry, SubjectId } from './search';
 export const CHAPTERS: Record<SubjectId, string[]> = {
   romana: [
     'Litere de tipar și de mână', 'Găsește litera', 'Exerciții grafice', 'Sunetul de început', 'Silabe', 'Vocale și consoane',
-    'Citire', 'Scriere', 'Careul de litere', 'Găsește greșeala', 'Ortografie și punctuație', 'Vocabular',
+    'Citire', 'Scriere', 'Careul de litere', 'Rebusuri', 'Găsește greșeala', 'Ortografie și punctuație', 'Vocabular',
     'Povestea, semne și mesaje', 'Ascultare și lectură', 'Fișe pe teme', 'Evaluări', 'Evaluarea Națională',
   ],
   matematica: [
@@ -119,6 +119,8 @@ const CHAPTER_OF: Record<string, string> = {
   prob2: 'Probleme', banim: 'Banii', durata: 'Timpul: ceasul și calendarul', figpct: 'Figuri și corpuri geometrice',
   sageti: 'Sortare, comparare, orientare în spațiu', liniio: 'Sortare, comparare, orientare în spațiu', intext: 'Sortare, comparare, orientare în spațiu', stdr: 'Sortare, comparare, orientare în spațiu',
   evor: 'Evaluări', evfig: 'Evaluări', evmed: 'Evaluări', terra: 'Ziua, noaptea și spațiul', energ: 'Energia',
+  // ── lot 6, „Rebusuri” (rebus-sets.ts)
+  rebimg: 'Rebusuri', rebdef: 'Rebusuri', rebvert: 'Rebusuri',
 };
 
 /** The key of an entry in CHAPTER_OF. */

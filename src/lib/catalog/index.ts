@@ -61,6 +61,7 @@ import { cls1bItems, cls1bKindOf, cls1bSetLevel, isCls1bItem } from '@/lib/works
 import { cls2Items, cls2KindOf, cls2SetLevel, isCls2Item } from '@/lib/worksheet/cls2-sets';
 import { isM4Item, m4Items, m4SetLevel } from '@/lib/worksheet/mate4-sets';
 import { M5_MEDIU, isM5Item, m5Items, m5KindOf, m5SetLevel } from '@/lib/worksheet/mate5-sets';
+import { isRebusItem, rebusItems, rebusSetLevel } from '@/lib/worksheet/rebus-sets';
 import { isLitItem, litItems, litKindOf, litSetLevel } from '@/lib/worksheet/lit-sets';
 import { itemConfig, itemParam, type ItemRef } from './item-link';
 import { entryConfig } from './entry-config';
@@ -84,6 +85,8 @@ export function gameItems(): string[] {
     ...cls2Items(),
     // ── lot 5, MEM clasa I–II (mate5-sets.ts)
     ...m5Items(),
+    // ── lot 6, „Rebusuri” (rebus-sets.ts)
+    ...rebusItems(),
   ];
 }
 
@@ -171,6 +174,8 @@ export function familyOf(ref: ItemRef): Family {
   // the fourth lot of mathematics sheets of clasa I–II with the other mathematics sheets (mate4-sets.ts)
   if (isM4Item(item)) return { family: 'Matematică și explorarea mediului', subject: 'matematica' };
   // the fifth lot (mate5-sets.ts): the Sun, energy and the evaluation of the environment with the environment sheets
+  // ── lot 6, „Rebusuri” (rebus-sets.ts): with the word work of „Citire și scriere”
+  if (isRebusItem(item)) return { family: 'Citire și scriere', subject: 'romana' };
   if (isM5Item(item)) return M5_MEDIU.includes(m5KindOf(item)!) ? { family: 'Explorarea mediului', subject: 'mediu' } : { family: 'Matematică și explorarea mediului', subject: 'matematica' };
   // „Completează textul” with the reading sheets; „Vocalele”, „Cu ce sunet începe?”, „Lipește silabele” with the sounds and syllables
   if (isLitItem(item)) return { family: litKindOf(item) === 'cloze' ? 'Citire și scriere' : 'Sunete și silabe', subject: 'romana' };
@@ -238,6 +243,7 @@ function ownLevel(item: string): SchoolLevel | null {
   // the fourth lot of mathematics sheets: the class of the set
   if (isM4Item(item)) return m4SetLevel(item);
   if (isM5Item(item)) return m5SetLevel(item);
+  if (isRebusItem(item)) return rebusSetLevel(item);
   // the literacy sheets (lit-sets.ts): the class of the set; the teacher's text follows the sheet's class
   if (isLitItem(item)) return litSetLevel(item);
   return readingSetLevel(item) ?? wordSetLevel(item) ?? clrSetLevel(item) ?? (isMemItem(item) ? memSetLevel(item) : null) ?? (isM34Item(item) ? m34SetLevel(item) : null) ?? (isR34Item(item) ? r34SetLevel(item) : null);
