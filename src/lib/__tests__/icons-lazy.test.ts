@@ -70,7 +70,7 @@ describe('the download groups', () => {
       expect(Object.keys(body.icons)).toEqual(mine);
       for (const k of mine) expect(body.icons[k], k).toEqual(ICONS[k]);
       const hash = createHash('sha1').update(JSON.stringify(Object.fromEntries(mine.map((k) => [k, ICONS[k]])))).digest('hex').slice(0, 10);
-      expect(file, 'run node scripts/build-icon-groups.mjs').toBe(`${n}-${hash}.json`);
+      expect(file, 'run npm run icons:groups').toBe(`${n}-${hash}.json`);
     }
     const res = await GET(new Request('http://x/poze-fise/nu.json'), { params: Promise.resolve({ fisier: 'nu.json' }) });
     expect(res.status).toBe(404);

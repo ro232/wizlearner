@@ -2,7 +2,7 @@ import groups from '@/lib/hints/icon-groups.json';
 import { ICON_BOX, iconGroup } from '@/lib/hints/icons-all';
 
 /**
- * The pictures of the sheets, in the download groups of icon-groups.json (scripts/build-icon-groups.mjs): the
+ * The pictures of the sheets, in the download groups of icon-groups.json (npm run icons:groups, icon-groups.build.test.ts): the
  * browser fetches only the groups of the pictures a sheet draws (hints/icons.ts `ensureIcons`), instead of carrying
  * all of them in its code. Static files built at build time, with the content's hash in the name, so cached for good.
  * Same format as icons.json: { size, icons: { "🍎": [{ f, d }, …] } }, the shapes untouched (the sheets are the same).

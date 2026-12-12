@@ -191,5 +191,5 @@ const outDir = join(root, 'src/lib/hints');
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'icons.json'), JSON.stringify({ size: 36, icons }) + '\n');
 console.log(`Wrote ${Object.keys(icons).length} icons to src/lib/hints/icons.json`);
-// the download groups the browser fetches the pictures in (src/lib/hints/icons.ts)
-await import('./build-icon-groups.mjs');
+// the download groups the browser fetches the pictures in (src/lib/hints/icons.ts) follow from the sheets
+console.log('Now run: npm run icons:groups (src/lib/hints/icon-groups.json, made from the pictures the sheets draw)');
