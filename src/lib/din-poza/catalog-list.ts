@@ -9,6 +9,7 @@ import type { SchoolLevel } from '@/lib/curriculum/sheet';
 import { CHAPTERS, chapterTitle } from '@/lib/catalog/chapter-list';
 import { SUBJECTS, type CatalogEntry } from '@/lib/catalog/search';
 import { sheetRows } from '@/lib/catalog/sheet-rows';
+import { isDesenItem } from '@/lib/worksheet/desen-sets';
 
 /** The classes, one character each: the legend says what they mean. */
 export const LEVEL_CODE: Record<SchoolLevel, string> = { presc: 'G', CP: 'P', I: '1', II: '2', III: '3', IV: '4' };
@@ -29,8 +30,17 @@ const clean = (s: string) => s.replace(/[\n|:]/g, ' ').replace(/\s{2,}/g, ' ').t
 /** The code of a sheet of a shared line. */
 export const memberCode = (code: string, label: string) => `${code}:${clean(label)}`;
 
+/**
+ * Whether the model is shown a sheet: not the colouring pages of „Colorează” (desen-sets.ts), which a photo of a worksheet
+ * never asks for (a drawing to colour is not an exercise to make again), and which would cost ~400 tokens on every call.
+ */
+export function inPhotoCatalog(entry: CatalogEntry): boolean {
+  return !(entry.item?.startsWith('games:') && isDesenItem(entry.item.slice(6)));
+}
+
 /** The catalogue (libraryEntries) as the model's list. */
-export function buildPhotoCatalog(entries: CatalogEntry[]): PhotoCatalog {
+export function buildPhotoCatalog(all: CatalogEntry[]): PhotoCatalog {
+  const entries = all.filter(inPhotoCatalog);
   const codes = new Map<string, string>();
   const byId = new Map(entries.map((e) => [e.id, e]));
   const lines: string[] = [];

@@ -33,6 +33,8 @@ import { isM5Item } from '@/lib/worksheet/mate5-sets';
 import { m5Instruction } from '@/lib/worksheet/mate5-pages';
 import { isRebusItem } from '@/lib/worksheet/rebus-sets';
 import { rebusInstruction } from '@/lib/worksheet/rebus-pages';
+import { isDesenItem } from '@/lib/worksheet/desen-sets';
+import { desenInstruction } from '@/lib/worksheet/desen-pages';
 import { isP6Item } from '@/lib/worksheet/p6-sets';
 import { p6Instruction } from '@/lib/worksheet/p6-pages';
 
@@ -82,6 +84,7 @@ function ownInstruction(config: WorksheetConfig) {
     if (config.category === 'games' && isM4Item(item)) return m4Instruction(item);
     if (config.category === 'games' && isM5Item(item)) return m5Instruction(item);
     if (config.category === 'games' && isRebusItem(item)) return rebusInstruction(item);
+    if (config.category === 'games' && isDesenItem(item)) return desenInstruction(item);
     if (config.category === 'games' && isP6Item(item)) return p6Instruction(item);
     return undefined;
   };

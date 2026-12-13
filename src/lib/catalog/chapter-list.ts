@@ -21,7 +21,7 @@ export const CHAPTERS: Record<SubjectId, string[]> = {
     'Plantele și corpul omenesc', 'Animalele', 'Ființe vii', 'Anotimpurile și vremea', 'Apa', 'Formele de relief', 'Materiale și reciclare', 'Ziua, noaptea și spațiul',
     'Forțe, mișcare și magneți', 'Electricitatea', 'Sunetele', 'Energia', 'Evaluări',
   ],
-  arte: ['Simetrie și desen după model', 'Decupaj, linii și puncte'],
+  arte: ['Simetrie și desen după model', 'Decupaj, linii și puncte', 'Planșe de colorat'],
   dezvoltare: ['Emoțiile și despre mine', 'Igienă și obiceiuri sănătoase', 'Meserii', 'Reguli în clasă'],
   engleza: ['Cuvinte în limba engleză'],
   jocuri: ['Unește punctele', 'Colorează după cod', 'Labirinturi', 'Diferențe și umbre', 'Urmărește linia', 'Sudoku'],
@@ -121,6 +121,8 @@ const CHAPTER_OF: Record<string, string> = {
   evor: 'Evaluări', evfig: 'Evaluări', evmed: 'Evaluări', terra: 'Ziua, noaptea și spațiul', energ: 'Energia',
   // ── lot 6, „Rebusuri” (rebus-sets.ts)
   rebimg: 'Rebusuri', rebdef: 'Rebusuri', rebvert: 'Rebusuri',
+  // „Colorează” (desen-sets.ts)
+  desen1: 'Planșe de colorat', desen2: 'Planșe de colorat', desen4: 'Planșe de colorat',
   // ── lot 6, the gaps of the programmes of CP–II (p6-sets.ts)
   p6fin: 'Sunetul de început', p6prop: 'Scriere', p6sin: 'Vocabular', p6semn: 'Povestea, semne și mesaje', p6par: 'Povestea, semne și mesaje',
   p6axa: 'Numerele: numărare, comparare, șiruri', p6rep: 'Înmulțirea și împărțirea', p6timp: 'Timpul: ceasul și calendarul',

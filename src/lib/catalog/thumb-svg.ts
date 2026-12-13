@@ -33,28 +33,54 @@ function nums(list: number[]): string {
   return out;
 }
 
-/** A path builder in whole units: absolute move, then relative lines and curves. */
+/** How far (x, y) is from the segment from 0 0 to (bx, by). */
+function offChord(x: number, y: number, bx: number, by: number): number {
+  const len = bx * bx + by * by;
+  const t = len ? Math.max(0, Math.min(1, (x * bx + y * by) / len)) : 0;
+  return Math.hypot(x - t * bx, y - t * by);
+}
+
+/**
+ * A path builder in whole units: absolute move, then relative lines and curves. A line or curve that rounds to nothing
+ * (the many small curves of a drawing of „Colorează”, a card wide) is left out, unless it is the first of its sub-path
+ * (with round caps, „l0 0” is a dot).
+ */
 class D {
   out = '';
   private x = 0;
   private y = 0;
+  private drawn = false;
   move(px: number, py: number) {
     const [x, y] = [int(px), int(py)];
     this.out += `M${nums([x, y])}`;
     this.x = x;
     this.y = y;
+    this.drawn = false;
   }
   line(px: number, py: number) {
     const [x, y] = [int(px), int(py)];
+    if (this.drawn && x === this.x && y === this.y) return;
     this.out += `l${nums([x - this.x, y - this.y])}`;
     this.x = x;
     this.y = y;
+    this.drawn = true;
   }
   curve(c1x: number, c1y: number, c2x: number, c2y: number, px: number, py: number) {
     const p = [c1x, c1y, c2x, c2y, px, py].map(int);
-    this.out += `c${nums([p[0] - this.x, p[1] - this.y, p[2] - this.x, p[3] - this.y, p[4] - this.x, p[5] - this.y])}`;
+    const d = [p[0] - this.x, p[1] - this.y, p[2] - this.x, p[3] - this.y, p[4] - this.x, p[5] - this.y];
+    if (this.drawn && d.every((v) => v === 0)) return;
+    // handles within half a unit of the chord: a line, as far as a card can show
+    if (offChord(d[0], d[1], d[4], d[5]) <= 0.5 && offChord(d[2], d[3], d[4], d[5]) <= 0.5) {
+      this.out += `l${nums([d[4], d[5]])}`;
+      this.x = p[4];
+      this.y = p[5];
+      this.drawn = true;
+      return;
+    }
+    this.out += `c${nums(d)}`;
     this.x = p[4];
     this.y = p[5];
+    this.drawn = true;
   }
   close() {
     this.out += 'z';

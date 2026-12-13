@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { libraryEntries } from '@/lib/catalog/library';
-import { buildPhotoCatalog, estimateTokens, imageTokens, memberCode } from '@/lib/din-poza/catalog-list';
+import { buildPhotoCatalog, estimateTokens, imageTokens, inPhotoCatalog, memberCode } from '@/lib/din-poza/catalog-list';
 import { extractJson, parseAnswer, resolveCode } from '@/lib/din-poza/answer';
 import { createPhotoLimiter, clientKey } from '@/lib/din-poza/rate-limit';
 import { fitSize } from '@/lib/din-poza/shrink';
@@ -9,8 +9,15 @@ import { SYSTEM_PROMPT, sniffImage } from '@/lib/din-poza/handler';
 const small = { codes: new Map([['1', 'math:add'], ['2', 'games:x:1'], ['2:până la 20', 'games:x:1'], ['2:până la 100', 'games:x:2'], ['3', 'letters:A'], ['3:Ș', 'letters:Ș']]) };
 
 describe('the catalogue as the model reads it', () => {
-  const entries = libraryEntries();
-  const catalog = buildPhotoCatalog(entries);
+  // every sheet of the library but the colouring pages of „Colorează” (catalog-list.ts inPhotoCatalog)
+  const entries = libraryEntries().filter(inPhotoCatalog);
+  const catalog = buildPhotoCatalog(libraryEntries());
+
+  it('leaves out the colouring pages only', () => {
+    const out = libraryEntries().filter((e) => !inPhotoCatalog(e));
+    expect(out.length).toBe(36);
+    for (const e of out) expect(e.item).toMatch(/^games:desen[124]:/);
+  });
 
   it('names every sheet of the library once, by a short code', () => {
     const ids = new Set(catalog.codes.values());

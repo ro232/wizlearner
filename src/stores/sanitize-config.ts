@@ -19,6 +19,7 @@ import { isCls2Item } from '@/lib/worksheet/cls2-sets';
 import { isM4Item } from '@/lib/worksheet/mate4-sets';
 import { isM5Item } from '@/lib/worksheet/mate5-sets';
 import { isRebusItem } from '@/lib/worksheet/rebus-sets';
+import { isDesenItem } from '@/lib/worksheet/desen-sets';
 import { isP6Item } from '@/lib/worksheet/p6-sets';
 import { MIX_TEST_MAX, isMixItem, sanitizeMixTopics } from '@/lib/worksheet/mix-sets';
 import { cleanTestText } from '@/lib/worksheet/test-text';
@@ -131,6 +132,8 @@ export function itemFitsCategory(item: unknown, category: ContentCategory): item
       if (isM5Item(item)) return true;
       // ── lot 6, „Rebusuri” (rebus-sets.ts, no imports)
       if (isRebusItem(item)) return true;
+      // „Colorează” (desen-sets.ts, no imports)
+      if (isDesenItem(item)) return true;
       // the sixth lot of CP–II (p6-sets.ts, no imports)
       if (isP6Item(item)) return true;
       // „Fișă recapitulativă” (mix-sets.ts, no imports): its topics are in mixTopics
@@ -258,6 +261,8 @@ export function sanitizeConfig(raw: unknown): WorksheetConfig {
   if (r.pictureStyle === 'outline') config.pictureStyle = 'outline';
   // „Chenar decorativ”: a known border only (unset: no border, as every sheet always had)
   if (isPageDecor(r.pageDecor)) config.pageDecor = r.pageDecor;
+  // „Colorează”: only „without the names” is written (unset: the names under the drawings)
+  if (r.coloringNames === false) config.coloringNames = false;
   if (r.mathClock === 'hour' || r.mathClock === 'half' || r.mathClock === 'quarter' || r.mathClock === 'five') config.mathClock = r.mathClock;
   if (r.curriculumLevel === 'presc' || r.curriculumLevel === 'CP' || r.curriculumLevel === 'I' || r.curriculumLevel === 'II' || r.curriculumLevel === 'III' || r.curriculumLevel === 'IV') config.curriculumLevel = r.curriculumLevel;
   if (wordPictures) config.wordPictures = wordPictures;

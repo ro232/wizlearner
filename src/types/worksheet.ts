@@ -166,6 +166,8 @@ export interface WorksheetConfig {
    * pupil's page (not the answers page). Unset („Fără”): every sheet exactly as it always was.
    */
   pageDecor?: 'iarna' | 'toamna' | 'primavara' | 'vara' | 'animale' | 'scoala';
+  /** „Colorează” (worksheet/desen-pages.ts): false leaves out the names under the drawings; unset, they are printed. */
+  coloringNames?: false;
   /** Clock sheets: ore fixe, also half hours (unset), also quarters, every 5 minutes. */
   mathClock?: 'hour' | 'half' | 'quarter' | 'five';
   /** Print the curriculum competence of the sheet for this class (grădiniță, CP, I, II); unset = no label. */
