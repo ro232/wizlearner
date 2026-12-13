@@ -63,6 +63,7 @@ import { cls2Items, cls2KindOf, cls2SetLevel, isCls2Item } from '@/lib/worksheet
 import { isM4Item, m4Items, m4SetLevel } from '@/lib/worksheet/mate4-sets';
 import { M5_MEDIU, isM5Item, m5Items, m5KindOf, m5SetLevel } from '@/lib/worksheet/mate5-sets';
 import { isRebusItem, rebusItems, rebusSetLevel } from '@/lib/worksheet/rebus-sets';
+import { desenItems, isDesenItem } from '@/lib/worksheet/desen-sets';
 import { P6_CLR, P6_MEDIU, isP6Item, p6Items, p6KindOf, p6SetLevel } from '@/lib/worksheet/p6-sets';
 import { isLitItem, litItems, litKindOf, litSetLevel } from '@/lib/worksheet/lit-sets';
 import { itemConfig, itemParam, type ItemRef } from './item-link';
@@ -93,6 +94,8 @@ export function gameItems(): string[] {
     ...rebusItems(),
     // ── lot 6, the gaps of the programmes of CP–II (p6-sets.ts)
     ...p6Items(),
+    // „Colorează” (desen-sets.ts)
+    ...desenItems(),
   ];
 }
 
@@ -182,6 +185,8 @@ export function familyOf(ref: ItemRef): Family {
   // the fifth lot (mate5-sets.ts): the Sun, energy and the evaluation of the environment with the environment sheets
   // ── lot 6, „Rebusuri” (rebus-sets.ts): with the word work of „Citire și scriere”
   if (isRebusItem(item)) return { family: 'Citire și scriere', subject: 'romana' };
+  // „Colorează” (desen-sets.ts): our own drawings to colour, with the visual arts
+  if (isDesenItem(item)) return { family: 'Planșe de colorat', subject: 'arte' };
   if (isM5Item(item)) return M5_MEDIU.includes(m5KindOf(item)!) ? { family: 'Explorarea mediului', subject: 'mediu' } : { family: 'Matematică și explorarea mediului', subject: 'matematica' };
   // the sixth lot (p6-sets.ts): Comunicare, the environment, the rest with mathematics
   if (isP6Item(item)) {
@@ -416,6 +421,8 @@ export function buildCatalog(): CatalogEntry[] {
     const item = e.item!.startsWith('games:') ? e.item!.slice(6) : '';
     if (isPrescOnly(item)) e.levels = ['presc'];
     else if (isPrescOpen(item)) e.levels = inSchoolOrder([...e.levels, 'presc']);
+    // „Colorează”: grădiniță and clasa pregătitoare (names in capitals), clasa I (small letters of print)
+    else if (isDesenItem(item)) e.levels = ['presc', 'CP', 'I'];
   }
   for (const e of entries) e.codes = codesByLevel(e.levels, (l) => entryConfig(e, l)!);
 

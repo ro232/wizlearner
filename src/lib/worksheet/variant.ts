@@ -14,6 +14,7 @@ import { hasCls2Variants } from './cls2-sets';
 import { hasM4Variants } from './mate4-sets';
 import { hasM5Variants } from './mate5-sets';
 import { hasRebusVariants } from './rebus-sets';
+import { hasDesenVariants } from './desen-sets';
 import { hasP6Variants } from './p6-sets';
 import { hasMixVariants } from './mix-sets';
 
@@ -96,6 +97,8 @@ export function hasVariants(item: string): boolean {
   if (hasM5Variants(item)) return true;
   // ── lot 6, „Rebusuri” (rebus-sets.ts)
   if (hasRebusVariants(item)) return true;
+  // „Colorează” (desen-sets.ts): other drawings of the theme
+  if (hasDesenVariants(item)) return true;
   if (hasP6Variants(item)) return true;
   // „Fișă recapitulativă” (mix-sets.ts)
   if (hasMixVariants(item)) return true;

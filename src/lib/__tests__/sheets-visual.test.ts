@@ -277,6 +277,14 @@ sheet('chenar-animale-test', { selectedItems: ['M'], curriculumLevel: 'CP', chil
 sheet('chenar-toamna-evaluare', { category: 'games', selectedItems: ['count:10', 'sound:A', 'first:1', 'syl:1', 'sort:1', 'odd:1'], curriculumLevel: 'CP', evaluation: true, pageDecor: 'toamna' });
 sheet('chenar-primavara-contur', { category: 'games', selectedItems: ['count:10', 'sort:1', 'odd:4', 'pos:1'], curriculumLevel: 'presc', mathAnswers: true, pictureStyle: 'outline', pageDecor: 'primavara' });
 sheet('chenar-vara-dictando-orizontal', { letterMode: 'paired', selectedItems: ['Aa'], orientation: 'landscape', backgroundPattern: 'dictando', pageDecor: 'vara' });
+// „Colorează” (desen-pages.ts): our own drawings, one, two and four on the page; names in capitals (grădiniță, CP), in small
+// letters (clasa I) or none; another variant; a border around one
+sheet('colorez-1-ferma-gradinita', { category: 'games', selectedItems: ['desen1:ferma'], curriculumLevel: 'presc' });
+sheet('colorez-2-fructe-legume-cp', { category: 'games', selectedItems: ['desen2:fructe_legume'], curriculumLevel: 'CP' });
+sheet('colorez-4-transport-gradinita', { category: 'games', selectedItems: ['desen4:transport'], curriculumLevel: 'presc' });
+sheet('colorez-4-casa-animale-clasa-1', { category: 'games', selectedItems: ['desen4:casa_animale'], curriculumLevel: 'I' });
+sheet('colorez-4-haine-cp-fara-nume-varianta-3', { category: 'games', selectedItems: ['desen4:haine'], curriculumLevel: 'CP', coloringNames: false, variantSeed: 3 });
+sheet('colorez-1-vreme-cp-chenar', { category: 'games', selectedItems: ['desen1:vreme', 'desen2:igiena'], curriculumLevel: 'CP', pageDecor: 'vara' });
 SAMPLES['grupa'] = () => buildGroupPages({ names: ['Ana', 'Ștefan'], themeId: THEMES[0].id, letters: ['M'], letterMode: 'uppercase', difficulty: 'beginner', withFindPages: true }).pages;
 SAMPLES['caiet-nume'] = () => buildNameBookPages('Ioana', 'print');
 // the name sheet of /nume and of the home page's demo: the name once in the header („Nume: Maria”), then traced

@@ -205,6 +205,12 @@ export const SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   pozitii: ['orientare'],
   spatiala: ['orientare'],
   forme: ['figuri'],
+  // „Colorează” (desen-sets.ts): the wild animals are those of the forest and of the warm and cold lands
+  salbatic: ['padure', 'calde'],
+  salbatice: ['padure', 'calde'],
+  // the birds and the „gâze” of „Colorează”: the bee, the ladybird, the butterfly … (and the snail and the worm)
+  insecte: ['gazele'],
+  insectele: ['gazele'],
 };
 
 /** The words of a search that count. */

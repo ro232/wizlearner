@@ -58,6 +58,9 @@ import { isM5Item } from './mate5-sets';
 // ── lot 6, „Rebusuri” (rebus-*.ts)
 import { buildRebusPage, rebusLabel } from './rebus-pages';
 import { isRebusItem } from './rebus-sets';
+// „Colorează” (desen-*.ts)
+import { buildDesenPage, desenLabel } from './desen-pages';
+import { isDesenItem } from './desen-sets';
 import { buildP6Page, p6Label } from './p6-pages';
 import { isP6Item } from './p6-sets';
 import { buildMixPages, mixLabel } from './mix-pages';
@@ -106,6 +109,8 @@ export function isActivityItem(item: string): boolean {
   if (isM5Item(item)) return true;
   // ── lot 6: „Rebusuri” (rebus-sets.ts)
   if (isRebusItem(item)) return true;
+  // „Colorează” (desen-sets.ts)
+  if (isDesenItem(item)) return true;
   // the sixth lot: the gaps of the programmes of CP–II (p6-sets.ts)
   if (isP6Item(item)) return true;
   // „Fișă recapitulativă” (mix-sets.ts)
@@ -129,6 +134,7 @@ export function activityLabel(item: string): string {
   if (isM4Item(item)) return m4Label(item);
   if (isM5Item(item)) return m5Label(item);
   if (isRebusItem(item)) return rebusLabel(item);
+  if (isDesenItem(item)) return desenLabel(item);
   if (isP6Item(item)) return p6Label(item);
   if (isMixItem(item)) return mixLabel();
   if (isPhonologyItem(item)) return phonologyLabel(item);
@@ -534,6 +540,12 @@ export function buildActivityPages(config: WorksheetConfig, tier: Tier, allowed:
     const rebus = buildRebusPage(config, item, tier);
     if (rebus) {
       pages.push(rebus);
+      continue;
+    }
+    // „Colorează”: our own drawings, one, two or four on the page (desen-pages.ts)
+    const desen = buildDesenPage(config, item, tier);
+    if (desen) {
+      pages.push(desen);
       continue;
     }
     // the sixth lot: the gaps of the programmes of CP–II (p6-pages.ts)

@@ -38,7 +38,8 @@ it.skipIf(!process.env.ICON_GROUPS_WRITE)('write icon-groups.json from the pictu
   resetIconsForTests();
   const uses: string[][] = [];
   const note = (build: () => unknown) => {
-    const { missing } = collectIcons(build);
+    // the drawings of „Colorează” (coloring/) are downloaded one per file, apart from these groups
+    const missing = collectIcons(build).missing.filter((k) => k in ICONS);
     if (missing.length) uses.push(missing);
   };
   for (const e of entries)

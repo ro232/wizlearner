@@ -40,6 +40,10 @@ import { m4Items, m4ShortLabel } from '@/lib/worksheet/mate4-pages';
 import { M5_GROUPS, m5Items, m5ShortLabel } from '@/lib/worksheet/mate5-pages';
 // ── lot 6, „Rebusuri” (rebus-pages.ts)
 import { REBUS_GROUPS, rebusItems, rebusShortLabel } from '@/lib/worksheet/rebus-pages';
+// „Colorează” (desen-pages.ts)
+import { DESEN_GROUPS, desenItems, desenShortLabel } from '@/lib/worksheet/desen-pages';
+import { desenLayoutOf } from '@/lib/worksheet/desen-sets';
+import { ColoringFields } from './coloring-fields';
 import { P6_GROUPS, p6Items, p6ShortLabel } from '@/lib/worksheet/p6-pages';
 import { DinPozaLink } from '@/components/din-poza/din-poza-link';
 import { ProblemNamesField } from './problem-names-field';
@@ -276,7 +280,9 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
           // ── lot 5, clasa a II-a (cls2-pages.ts)
           ...cls2Items(),
           // ── lot 6, „Rebusuri” (rebus-pages.ts)
-          ...rebusItems()];
+          ...rebusItems(),
+          // „Colorează” (desen-pages.ts)
+          ...desenItems()];
       default:
         return [];
     }
@@ -560,6 +566,8 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
               { sec: 'citire', title: 'Careul de litere: litera săptămânii', text: 'Cuvinte cu litera aleasă (întâi cele care încep cu ea); careul după clasa aleasă sus.', items: allItems.filter((i) => i.startsWith('careul:')), cols: 'grid-cols-6 sm:grid-cols-8', show: fise2ShortLabel, fold: true },
               // ── lot 6: „Rebusuri” (rebus-pages.ts): with pictures, with clues, the hidden word
               ...REBUS_GROUPS.map(({ sec, title, text, kind }) => ({ sec, title, text, items: allItems.filter((i) => i.startsWith(`${kind}:`)), cols: 'grid-cols-2 sm:grid-cols-3', show: rebusShortLabel, tall: true })),
+              // „Colorează” (desen-pages.ts): one group per layout, a button per theme
+              ...DESEN_GROUPS.map(({ sec, title, text, layout }) => ({ sec, title, text, items: allItems.filter((i) => desenLayoutOf(i) === layout), cols: 'grid-cols-2 sm:grid-cols-3', show: desenShortLabel })),
               { sec: 'distractive', title: 'Sudoku pentru copii', text: 'Patru sudoku pe pagină, fiecare cu o singură rezolvare: 3 × 3 cu imagini (grădiniță, CP), 4 × 4 cu imagini (CP), cu numere (clasa I), 6 × 6 (clasa a II-a); rezolvările, pe pagina de răspunsuri.', items: allItems.filter((i) => i.startsWith('sudoku:')), cols: 'grid-cols-2 sm:grid-cols-3', show: fise2ShortLabel },
               // „Test de antrenament EN II” (en2-pages.ts): the three tests of clasa a II-a, each with its barem
               { sec: 'en2', title: 'Evaluarea Națională, clasa a II-a', text: 'Teste de antrenament ca la Evaluarea Națională: scris, citit, matematică și explorarea mediului, cu barem și calificative. Altă variantă la fiecare apăsare (planul complet). Fiecare test are mai multe pagini.', items: allItems.filter((i) => i.startsWith('en2:')), cols: 'grid-cols-3', show: en2ShortLabel, many: true },
@@ -659,6 +667,8 @@ export function GeneratorControls({ onShowPaywall, pages, pictures }: GeneratorC
             <LiteracyFields />
             {/* „Fișă recapitulativă” (mix-pages.ts): its topics, in order, with the range and the letter */}
             <MixFields />
+            {/* „Colorează” (desen-pages.ts): the names under the drawings, or none */}
+            <ColoringFields />
             {/* „Doar literele învățate” (taught.ts): the reading and word sheets of clasa I that keep to it */}
             <TaughtChoice />
           </div>

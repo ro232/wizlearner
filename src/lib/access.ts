@@ -24,6 +24,7 @@ import { isCls2Item, isFreeCls2Item } from '@/lib/worksheet/cls2-sets';
 import { isFreeM4Item, isM4Item } from '@/lib/worksheet/mate4-sets';
 import { isFreeM5Item, isM5Item } from '@/lib/worksheet/mate5-sets';
 import { isFreeRebusItem, isRebusItem } from '@/lib/worksheet/rebus-sets';
+import { isDesenItem, isFreeDesenItem } from '@/lib/worksheet/desen-sets';
 import { isFreeP6Item, isP6Item } from '@/lib/worksheet/p6-sets';
 import { isFreeMixItem, isMixItem } from '@/lib/worksheet/mix-sets';
 import { isFreeLitItem, isLitItem } from '@/lib/worksheet/lit-sets';
@@ -88,6 +89,8 @@ export function isItemAllowed(item: string, category: ContentCategory, tier: Tie
       if (isM5Item(item)) return isFreeM5Item(item);
       // ── lot 6, „Rebusuri” (rebus-sets.ts): the first set of each class of each kind
       if (isRebusItem(item)) return isFreeRebusItem(item);
+      // „Colorează” (desen-sets.ts): every layout of the first theme
+      if (isDesenItem(item)) return isFreeDesenItem(item);
       // the sixth lot, the gaps of the programmes of CP–II (p6-sets.ts): the first set of each class of each kind
       if (isP6Item(item)) return isFreeP6Item(item);
       // „Fișă recapitulativă” (mix-sets.ts): free, as „Fișă din poză” that makes it
