@@ -1,6 +1,7 @@
 import type { DrawOp, Subpath } from '@/lib/glyphs/types';
 import { BRAND_NAME } from '@/lib/brand';
 import groups from './icon-groups.json';
+import drawingGroups from '@/lib/coloring/drawing-groups.json';
 import { currentPictureStyle } from './picture-style';
 import { measureShape, outlineOps, overrideFor, type ShapeInfo } from './outline';
 import { COLOUR_SWATCHES } from './outline-overrides';
@@ -23,8 +24,14 @@ export interface IconShape {
   d: string;
 }
 
-/** The download group of every picture there is (so `hasIcon` needs no shapes). */
-const GROUP_OF = groups.of as Record<string, number>;
+/**
+ * The download group of every picture there is (so `hasIcon` needs no shapes): the groups of the pictures, then one
+ * group per drawing of „Colorează”, numbered after them.
+ */
+const GROUP_OF: Record<string, number> = { ...(groups.of as Record<string, number>) };
+for (const [id, n] of Object.entries(drawingGroups.of as Record<string, number>)) GROUP_OF[id] = groups.files.length + n;
+/** The file of each group, in the same numbering. */
+const GROUP_FILES: string[] = [...groups.files, ...drawingGroups.files];
 const BOX = groups.size;
 /**
  * The pictures here, shared by every copy of this module (development reloads it, tests reset their modules): what
@@ -69,7 +76,7 @@ export function resetIconsForTests(load?: GroupLoader): void {
 function loadGroup(group: number): Promise<void> {
   let p = pending.get(group);
   if (!p) {
-    p = loader(group, groups.files[group]).then(registerIcons, (e) => {
+    p = loader(group, GROUP_FILES[group]).then(registerIcons, (e) => {
       pending.delete(group);
       throw e;
     });
@@ -156,26 +163,56 @@ export const ICON_CREDIT_OUTLINE = `Imagini: Twemoji © Twitter / X Corp. și co
 
 const cache = new Map<string, { fill: string; subpaths: Subpath[] }[]>();
 
-/** "M1 2L3 4C…Z" (absolute M/L/C/Z only) → subpaths. */
-function parsePath(d: string): Subpath[] {
-  const tokens = d.match(/[MLCZ]|-?\d*\.?\d+(?:e-?\d+)?/g) ?? [];
+/**
+ * "M1 2L3 4C…Z" → subpaths: absolute M / L / C / Z (the pictures), or relative m / l / c / z with the letter left out
+ * when it repeats (the drawings of „Colorează”, SVG path syntax: a pair after „m” is a line).
+ */
+export function parsePath(d: string): Subpath[] {
+  const tokens = d.match(/[MLCZmlcz]|-?\d*\.?\d+(?:e-?\d+)?/g) ?? [];
   const out: Subpath[] = [];
   let cur: Subpath | null = null;
+  // the pen, and where the sub-path started (a relative move after „z” is from there)
+  let x = 0;
+  let y = 0;
+  let sx = 0;
+  let sy = 0;
+  let cmd = '';
   let i = 0;
   const num = () => parseFloat(tokens[i++]);
   while (i < tokens.length) {
-    const cmd = tokens[i++];
-    if (cmd === 'M') {
-      cur = { start: { x: num(), y: num() }, segs: [] };
+    if (/[A-Za-z]/.test(tokens[i])) cmd = tokens[i++];
+    else if (cmd === 'M') cmd = 'L';
+    else if (cmd === 'm') cmd = 'l';
+    else if (cmd === '' || cmd === 'Z' || cmd === 'z') {
+      i++;
+      continue;
+    }
+    const rel = cmd === 'm' || cmd === 'l' || cmd === 'c';
+    const ox = rel ? x : 0;
+    const oy = rel ? y : 0;
+    if (cmd === 'M' || cmd === 'm') {
+      x = ox + num();
+      y = oy + num();
+      sx = x;
+      sy = y;
+      cur = { start: { x, y }, segs: [] };
       out.push(cur);
-    } else if (cmd === 'L' && cur) {
-      cur.segs.push({ kind: 'L', p: { x: num(), y: num() } });
-    } else if (cmd === 'C' && cur) {
-      const c1 = { x: num(), y: num() };
-      const c2 = { x: num(), y: num() };
-      cur.segs.push({ kind: 'C', c1, c2, p: { x: num(), y: num() } });
-    } else if (cmd === 'Z') {
+    } else if ((cmd === 'L' || cmd === 'l') && cur) {
+      x = ox + num();
+      y = oy + num();
+      cur.segs.push({ kind: 'L', p: { x, y } });
+    } else if ((cmd === 'C' || cmd === 'c') && cur) {
+      const c1 = { x: ox + num(), y: oy + num() };
+      const c2 = { x: ox + num(), y: oy + num() };
+      x = ox + num();
+      y = oy + num();
+      cur.segs.push({ kind: 'C', c1, c2, p: { x, y } });
+    } else if (cmd === 'Z' || cmd === 'z') {
       cur = null;
+      x = sx;
+      y = sy;
+    } else {
+      i++;
     }
   }
   return out;
@@ -194,6 +231,14 @@ function shapesFor(emoji: string): { fill: string; subpaths: Subpath[] }[] | nul
   const shapes = raw.map((s) => ({ fill: s.f, subpaths: parsePath(s.d) }));
   cache.set(emoji, shapes);
   return shapes;
+}
+
+/**
+ * The parsed shapes of a picture or drawing, for a drawing of its own (coloring/drawing.ts): null when there is none,
+ * 'missing' when there is but it is not here yet (noted in collect mode, as iconOps does).
+ */
+export function pictureShapes(id: string): { fill: string; subpaths: Subpath[] }[] | null | 'missing' {
+  return shapesFor(id);
 }
 
 export function hasIcon(emoji: string): boolean {
