@@ -75,7 +75,7 @@ describe('every catalogue sheet of this area, in every class: ten different shee
           if (!key) continue;
           const printed = pages.slice(1).flatMap(texts).join('\n');
           expect(printed, `${item} v${v}`).toContain(key.title);
-          expect(withVariant(v, () => subjectKeySection(item)) ?? key).toEqual(key);
+          expect(withVariant(v, () => subjectKeySection(item, level === 'presc')) ?? key).toEqual(key);
         }
       }
       expect(seen.size, `${e.id} ${level}`).toBe(10);
@@ -89,8 +89,8 @@ describe('the items', () => {
       expect(hasSubjectVariants(i), i).toBe(true);
       expect(hasVariants(i), i).toBe(true);
     }
-    for (const no of ['sym:4', 'me:2', 'en:0', 'plan:1']) expect(hasSubjectVariants(no), no).toBe(false);
-    for (let n = 1; n <= 3; n++) {
+    for (const no of ['sym:5', 'model:5', 'en:4', 'me:2', 'en:0', 'plan:1']) expect(hasSubjectVariants(no), no).toBe(false);
+    for (let n = 1; n <= 4; n++) {
       expect(symmetrySet(n, 1)).toBe(SYMMETRY_SETS[n - 1]);
       expect(modelSet(n, 1)).toBe(MODEL_SETS[n - 1]);
     }
@@ -140,7 +140,7 @@ describe('Arte vizuale', () => {
         expect(cells / baseCells, set.name).toBeLessThan(1.5);
       }
     });
-    for (let n = 1; n <= 3; n++) for (const v of VARIANTS) {
+    for (let n = 1; n <= 4; n++) for (const v of VARIANTS) {
       const set = symmetrySet(n, v);
       const g = symmetryLayout(n, FRAME, v);
       const p = buildWorksheetPages(withSeed(games([`sym:${n}`]), v), 'full')[0];
@@ -169,11 +169,12 @@ describe('Arte vizuale', () => {
           for (const [c, r] of pl) expect(Number.isInteger(c) && Number.isInteger(r) && c >= 0 && c < set.dots && r >= 0 && r < set.dots, `${set.name} ${c},${r}`).toBe(true);
           for (let i = 1; i < pl.length; i++) expect(pl[i], set.name).not.toEqual(pl[i - 1]);
         }
-        expect(strokes(set), set.name).toBeGreaterThanOrEqual(5);
+        // grădiniță (model:4, lot 7): a square, a triangle — 3 long strokes at least
+        expect(strokes(set), set.name).toBeGreaterThanOrEqual(k === 3 ? 3 : 5);
         expect(strokes(set), set.name).toBeLessThanOrEqual(strokes(base) + 3);
       }
     });
-    for (let n = 1; n <= 3; n++) for (const v of VARIANTS) {
+    for (let n = 1; n <= 4; n++) for (const v of VARIANTS) {
       const { model, copy } = modelLayout(n, FRAME, v);
       expect(model.y0 + (model.dots - 1) * model.step).toBeLessThan(copy.y0 - 8);
       expect(copy.y0 + (copy.dots - 1) * copy.step).toBeLessThanOrEqual(297 - 12 - 20 - 4);

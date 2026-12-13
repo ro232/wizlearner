@@ -194,8 +194,9 @@ describe('grouping by chapter', () => {
         expect(s.chapters.map((c) => [c.title, c.count]), `${s.id} ${level}`).toEqual(theirs.chapters.map((c) => [c.title, c.sheets.length]));
       }
     }
-    // a subject without sheets in a class is left out (no arts sheets in the kindergarten)
-    expect(chaptersBySubject(find({ level: 'presc' })).map((s) => s.id)).not.toContain('arte');
+    // a subject without sheets in a class is left out (no English sheets in the kindergarten; arts since lot 7)
+    expect(chaptersBySubject(find({ level: 'presc' })).map((s) => s.id)).not.toContain('engleza');
+    expect(chaptersBySubject(find({ level: 'presc' })).map((s) => s.id)).toContain('arte');
     expect(chaptersBySubject([])).toEqual([]);
   });
 

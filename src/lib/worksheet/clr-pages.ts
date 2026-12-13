@@ -14,6 +14,7 @@ import {
 } from './clr';
 import { bookCardOf, bookLogOf, listenOf, messageOf, noteOf, signContextOf, signMatchOf, storyOf, writtenOf, type BookRating } from './clr-variants';
 import { currentVariant, vkey } from './variant';
+import { forPresc } from './presc-open';
 
 /**
  * The „Comunicare” sheets that fill the gaps of the programme: full pages in the „Jocuri” category
@@ -199,7 +200,10 @@ export function panelOps(p: Panel, x: number, y: number, w: number): DrawOp[] {
 function storyPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
   const story = storyOf(n);
-  const top = frame(ops, config, CLR_KIND_TITLES.story, 'Scrie în fiecare căsuță ce se întâmplă întâi, apoi, la sfârșit: 1, 2, 3, 4.', 'Privește imaginile și spune povestea. Căsuța cu 1 este exemplul.');
+  // grădiniță (lot 7, presc-open.ts): no titles to read; the drawing of the end gets their room
+  const presc = forPresc(config);
+  const help = presc ? 'Un adult citește cerința. Copilul privește imaginile și spune povestea. Căsuța cu 1 este exemplul.' : 'Privește imaginile și spune povestea. Căsuța cu 1 este exemplul.';
+  const top = frame(ops, config, CLR_KIND_TITLES.story, 'Scrie în fiecare căsuță ce se întâmplă întâi, apoi, la sfârșit: 1, 2, 3, 4.', help);
   const lay = storyLayout(n, top);
   lay.panels.forEach((pl, i) => {
     ops.push(...panelOps(story.panels[lay.order[i]], pl.x, pl.y, pl.w));
@@ -209,19 +213,19 @@ function storyPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
       exampleTag(ops, pl.box.x + pl.box.s / 2, pl.box.y + pl.box.s + 3.6, 'center');
     }
   });
-  ops.push({ t: 'text', x: M, y: lay.titleTop + 2, text: 'Încercuiește titlul potrivit pentru poveste.', size: 4.4, fill: INK, weight: 'bold' });
-  lay.titleBoxes.forEach((b, i) => {
+  if (!presc) ops.push({ t: 'text', x: M, y: lay.titleTop + 2, text: 'Încercuiește titlul potrivit pentru poveste.', size: 4.4, fill: INK, weight: 'bold' });
+  if (!presc) lay.titleBoxes.forEach((b, i) => {
     const t = story.titles[lay.titles[i]];
     ops.push({ t: 'rect', x: b.x, y: b.y, w: b.w, h: b.h, rx: b.h / 2, fill: SOFT, stroke: CELL_STROKE, strokeWidth: 0.5 });
     ops.push({ t: 'text', x: b.x + b.w / 2, y: b.y + b.h / 2 + 1.6, text: t, size: fitSize(t, 4.6, b.w - 6), fill: INK, weight: 'bold', align: 'center' });
   });
   // the room left: the end of the story, drawn by the child
-  const drawTop = lay.titleBoxes[0].y + lay.titleBoxes[0].h + 8;
+  const drawTop = presc ? lay.titleTop : lay.titleBoxes[0].y + lay.titleBoxes[0].h + 8;
   if (BOTTOM - drawTop > 30) {
     ops.push({ t: 'text', x: M, y: drawTop + 3, text: 'Ce s-a întâmplat apoi? Desenează.', size: 4.4, fill: INK, weight: 'bold' });
     ops.push({ t: 'rect', x: M, y: drawTop + 7, w: W - 2 * M, h: BOTTOM - drawTop - 7, rx: 4, fill: PAPER, stroke: INK, strokeWidth: 0.45 });
   }
-  adultNote(ops, 'Un adult citește titlurile. Copilul spune ce vede în fiecare imagine, apoi povestea, în ordine.');
+  adultNote(ops, presc ? 'Copilul spune ce vede în fiecare imagine, apoi povestea, în ordine, și îi dă un nume.' : 'Un adult citește titlurile. Copilul spune ce vede în fiecare imagine, apoi povestea, în ordine.');
   footer(ops, tier);
   return { width: W, height: H, ops };
 }
@@ -860,7 +864,7 @@ function listenTeacherPage(config: WorksheetConfig, n: number, tier: Tier): Page
   const set = listenOf(n);
   const level = LISTEN_LEVELS[n - 1];
   const top = frame(
-    ops, config, `Pentru cadrul didactic: ${clrLabel(`listen:${n}`)}`, 'Citiți textul cu voce tare, rar și clar, de două ori.',
+    ops, config, `Pentru cadrul didactic: ${forPresc(config) ? `${CLR_KIND_TITLES.listen} (grădiniță, ${n})` : clrLabel(`listen:${n}`)}`, 'Citiți textul cu voce tare, rar și clar, de două ori.',
     level === 'CP' ? 'Copiii au doar pagina cu imagini. După text, citiți întrebările pe rând și lăsați timp pentru fiecare.' : 'Elevii au doar pagina cu întrebări. Răspunsurile corecte sunt trecute mai jos.',
     true,
   );

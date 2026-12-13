@@ -28,6 +28,7 @@ import { buildWorksheetPages } from '@/lib/worksheet/layout';
 import { gameKeySection } from '@/lib/worksheet/game-keys';
 import { isPhonologyItem, phonologyItems } from '@/lib/worksheet/phonology-pages';
 import { isSortingItem, sortingItems } from '@/lib/worksheet/sorting-pages';
+import { isPrescOnly, isPrescOpen } from '@/lib/worksheet/presc-open';
 import { readingItems } from '@/lib/worksheet/reading-pages';
 import { isReadingItem, readingSetLevel } from '@/lib/worksheet/reading';
 import { wordItems } from '@/lib/worksheet/words-pages';
@@ -409,6 +410,12 @@ export function buildCatalog(): CatalogEntry[] {
     if (e.levels.length) continue;
     const siblings = entries.filter((o) => o !== e && kindOf(o) === kindOf(e)).flatMap((o) => Array.from(extra.get(o.id)!.levels));
     e.levels = siblings.length ? inSchoolOrder(siblings) : ['presc', 'CP'];
+  }
+  // lot 7: the sheets of clasa pregătitoare opened to grădiniță, and the simpler sets written for grădiniță alone
+  for (const e of entries) {
+    const item = e.item!.startsWith('games:') ? e.item!.slice(6) : '';
+    if (isPrescOnly(item)) e.levels = ['presc'];
+    else if (isPrescOpen(item)) e.levels = inSchoolOrder([...e.levels, 'presc']);
   }
   for (const e of entries) e.codes = codesByLevel(e.levels, (l) => entryConfig(e, l)!);
 

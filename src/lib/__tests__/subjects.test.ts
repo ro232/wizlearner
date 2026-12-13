@@ -32,7 +32,8 @@ const LEVELS: SchoolLevel[] = ['presc', 'CP', 'I', 'II'];
 describe('the items', () => {
   it('are activities with a label, and the store keeps exactly these', () => {
     expect(ITEMS).toHaveLength(Object.values(SUBJECT_SETS).reduce((a, b) => a + b, 0));
-    expect(ITEMS).toHaveLength(21);
+    // sym:4 and model:4: the simpler sets of grădiniță (lot 7)
+    expect(ITEMS).toHaveLength(23);
     for (const i of ITEMS) {
       expect(isSubjectItem(i), i).toBe(true);
       expect(isActivityItem(i), i).toBe(true);
@@ -40,11 +41,11 @@ describe('the items', () => {
       expect(itemFitsCategory(i, 'games'), i).toBe(true);
     }
     expect(['sym:3', 'cut:2', 'feel:2', 'jobuse:1', 'en:3'].map(subjectLabel)).toEqual(['Simetrie: fluture', 'Decupează și lipește: robotul', 'Cum se simte?', 'La ce folosesc meseriile?', 'Numerele în engleză']);
-    for (const no of ['sym:4', 'cut:3', 'me:2', 'hyg:2', 'job:2', 'en:0', 'en:', 'feel', 'symm:1', 'lines:3']) {
+    for (const no of ['sym:5', 'model:5', 'en:4', 'cut:3', 'me:2', 'hyg:2', 'job:2', 'en:0', 'en:', 'feel', 'symm:1', 'lines:3']) {
       expect(isSubjectItem(no), no).toBe(false);
       expect(itemFitsCategory(no, 'games'), no).toBe(isActivityItem(no));
     }
-    expect(sanitizeConfig(games(['sym:1', 'sym:4', 'jobuse:1', 'job:2'])).selectedItems).toEqual(['sym:1', 'jobuse:1']);
+    expect(sanitizeConfig(games(['sym:1', 'sym:5', 'jobuse:1', 'job:2'])).selectedItems).toEqual(['sym:1', 'jobuse:1']);
     // no prefix of another kind of sheet: each item belongs to one builder
     for (const k of SUBJECT_KINDS) expect(['find', 'count', 'dots', 'sound', 'first', 'syl', 'split', 'sort', 'odd', 'group', 'pos', 'read', 'color', 'colsum', 'maze', 'diff', 'trace', 'shadow', 'plant', 'body', 'senses', 'home', 'habitat', 'move', 'baby', 'season', 'weather', 'wear', 'water', 'melt']).not.toContain(k);
   });
@@ -239,19 +240,22 @@ describe('the competences', () => {
 
   it('each sheet prints the codes of its class only, from its programme', () => {
     const expected: Record<string, Partial<Record<SchoolLevel, string[]>>> = {
-      'cut:1': { CP: ['avap-p-ii 2.3'], I: ['avap-p-ii 2.3'] },
+      // grădiniță since lot 7 (presc-open.ts): behaviours of domains A and B
+      'cut:1': { presc: ['et-presc 1.3'], CP: ['avap-p-ii 2.3'], I: ['avap-p-ii 2.3'] },
       'lines:2': { CP: ['avap-p-ii 1.2'], I: ['avap-p-ii 1.2'] },
-      'feel:1': { CP: ['dp-p-ii 2.1'], I: ['dp-p-ii 2.1'] },
-      'feel:2': { CP: ['dp-p-ii 2.1'], I: ['dp-p-ii 2.1'] },
-      'me:1': { CP: ['dp-p-ii 1.1'], I: ['dp-p-ii 1.1'] },
-      'hyg:1': { CP: ['dp-p-ii 1.2'] },
+      'feel:1': { presc: ['et-presc 4.1'], CP: ['dp-p-ii 2.1'], I: ['dp-p-ii 2.1'] },
+      'feel:2': { presc: ['et-presc 4.1'], CP: ['dp-p-ii 2.1'], I: ['dp-p-ii 2.1'] },
+      'me:1': { presc: ['et-presc 3.2'], CP: ['dp-p-ii 1.1'], I: ['dp-p-ii 1.1'] },
+      'hyg:1': { presc: ['et-presc 3.2'], CP: ['dp-p-ii 1.2'] },
       'habit:1': { I: ['dp-p-ii 1.2'] },
       'job:1': { I: ['dp-p-ii 3.3'] },
       'jobuse:1': { II: ['dp-p-ii 3.3'] },
-      'rules:1': { CP: ['dp-p-ii 2.2'] },
+      'rules:1': { presc: ['et-presc 2.2'], CP: ['dp-p-ii 2.2'] },
       'en:2': { CP: ['lm-p-ii 3.1'], I: ['lm-p-ii 3.1'], II: ['lm-p-ii 3.1'] },
       'sym:1': {},
       'model:3': {},
+      'sym:4': {},
+      'model:4': {},
     };
     for (const [item, by] of Object.entries(expected)) for (const level of LEVELS) expect(codes(item, level), `${item} ${level}`).toEqual(by[level] ?? []);
     for (const item of ITEMS) for (const level of LEVELS) for (const r of sheetCompetences(games([item]), level)) expect(findCompetence(r), `${item} ${level}`).toBeTruthy();

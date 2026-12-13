@@ -14,6 +14,7 @@ import {
   ME_PROMPTS, MODEL_POOLS, RULE_POOL, SITUATION_POOL, SYMMETRY_POOLS,
 } from './subjects-pools';
 import { currentVariant, vkey } from './variant';
+import { forPresc, prescRuleText } from './presc-open';
 
 /**
  * Sheets for Arte vizuale și abilități practice, Dezvoltare personală and Comunicare în limba modernă
@@ -175,7 +176,10 @@ function symmetryOps(set: SymmetrySet, g: GridLayout, whole: boolean, axis = tru
 
 function symmetryPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const top = frame(ops, config, subjectTitle(`sym:${n}`), 'Colorează în dreapta la fel ca în stânga, ca în oglindă.', 'Linia roșie punctată este axa de simetrie. Numără căsuțele de la axă, rând cu rând.');
+  // sym:4, the set of grădiniță: the same task said more simply (lot 7)
+  const top = n === 4
+    ? frame(ops, config, subjectTitle(`sym:${n}`), 'Colorează în dreapta la fel ca în stânga.', 'Linia roșie este ca o oglindă. Un adult citește cerința.')
+    : frame(ops, config, subjectTitle(`sym:${n}`), 'Colorează în dreapta la fel ca în stânga, ca în oglindă.', 'Linia roșie punctată este axa de simetrie. Numără căsuțele de la axă, rând cu rând.');
   const g = symmetryLayout(n, top);
   ops.push(...symmetryOps(symmetrySet(n), g, false));
   adultNote(ops, `Desenul complet: ${symmetrySet(n).name}. Fiecare căsuță colorată din stânga are pereche, la aceeași distanță de axă, în dreapta.`);
@@ -208,7 +212,7 @@ function dotOps(g: DotGrid, start: [number, number]): DrawOp[] {
 function modelPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
   const set = modelSet(n);
-  const top = frame(ops, config, subjectTitle(`model:${n}`), 'Unește punctele de jos la fel ca în modelul de sus.', 'Punctul verde arată de unde începi.');
+  const top = frame(ops, config, subjectTitle(`model:${n}`), 'Unește punctele de jos la fel ca în modelul de sus.', n === 4 ? 'Punctul verde arată de unde începi. Un adult citește cerința.' : 'Punctul verde arată de unde începi.');
   const { model, copy } = modelLayout(n, top);
   const start = set.lines[0][0];
   ops.push({ t: 'text', x: model.x0, y: model.y0 - 4, text: 'Modelul', size: 3.8, fill: '#334155', weight: 'bold' });
@@ -514,7 +518,22 @@ function mixed<T extends { answer: number }>(rows: T[], item: string): T[] {
  * draws as many rows of each answer from the pool: two faces or situations of every emotion, four good habits and four
  * not, five good rules and three not.
  */
-export function choiceSheet(item: string, variant = currentVariant()): ChoiceSheet {
+export function choiceSheet(item: string, variant = currentVariant(), presc = false): ChoiceSheet {
+  const sheet = choiceSheetOf(item, variant);
+  if (!presc) return sheet;
+  // grădiniță (lot 7, presc-open.ts): the adult reads, the child listens; the class rules are the rules of the group
+  const { kind } = parse(item);
+  if (kind === 'feel' && sheet.rows[0].sentence) return { ...sheet, instruction: 'Ascultă și încercuiește fața potrivită.', help: 'Un adult citește propozițiile. Primul rând este exemplul.' };
+  if (kind === 'rules') {
+    return {
+      ...sheet, title: 'Reguli în grupă', instruction: 'La grădiniță: e bine sau nu e bine să faci așa? Încercuiește.', help: 'Un adult citește propozițiile. Primul rând este exemplul.',
+      rows: sheet.rows.map((r) => ({ ...r, sentence: r.sentence && prescRuleText(r.sentence) })),
+    };
+  }
+  return sheet;
+}
+
+function choiceSheetOf(item: string, variant: number): ChoiceSheet {
   const { kind, n } = parse(item);
   const yesNo = YES_NO.map(([label, face]) => ({ label, face }));
   const first = variant === 1;
@@ -573,7 +592,7 @@ export function choiceLayout(item: string, top: number, variant = currentVariant
 
 function choicePage(config: WorksheetConfig, item: string, tier: Tier): PageOps {
   const ops: DrawOp[] = [];
-  const sheet = choiceSheet(item);
+  const sheet = choiceSheet(item, currentVariant(), forPresc(config));
   const top = frame(ops, config, sheet.title, sheet.instruction, sheet.help);
   const lay = choiceLayout(item, top + 1);
   const withFace = !!sheet.choices[0].face;
@@ -699,7 +718,8 @@ function mePage(config: WorksheetConfig, tier: Tier): PageOps {
   const child = config.childName?.trim();
   if (child) ops.push({ t: 'text', x: name.x + 4, y: lineY - 1.2, text: child, size: fitSize(child, 5, name.w - 8), fill: INK });
   // the age: circle one number
-  [5, 6, 7, 8, 9].forEach((a, i) => {
+  // grădiniță: 3–7 years (lot 7)
+  (forPresc(config) ? [3, 4, 5, 6, 7] : [5, 6, 7, 8, 9]).forEach((a, i) => {
     const cx = age.x + 12 + i * ((age.w - 24) / 4);
     ops.push({ t: 'circle', cx, cy: age.y + 13, r: 4, fill: SOFT, stroke: CELL_STROKE, strokeWidth: 0.5 });
     ops.push({ t: 'text', x: cx, y: age.y + 14.6, text: String(a), size: 4.4, fill: INK, weight: 'bold', align: 'center' });
@@ -893,13 +913,13 @@ function joinPage(config: WorksheetConfig, item: string, tier: Tier): PageOps {
 // ───────────────────────── answers and entry point ─────────────────────────
 
 /** The answers of an item, or null when the sheet has nothing to check (model, cut, lines, me). */
-export function subjectKeySection(item: string): KeySection | null {
+export function subjectKeySection(item: string, presc = false): KeySection | null {
   if (!isSubjectItem(item)) return null;
   const { kind, n } = parse(item);
-  const title = subjectLabel(item);
+  const title = presc && kind === 'rules' ? 'Reguli în grupă' : subjectLabel(item);
   if (kind === 'sym') return { title, entries: [`Desenul complet (${symmetrySet(n).name}) este mai jos.`], perLine: 1 };
   if (kind === 'feel' || kind === 'habit' || kind === 'rules') {
-    const sheet = choiceSheet(item);
+    const sheet = choiceSheet(item, currentVariant(), presc);
     return {
       title,
       entries: sheet.rows.map((r) => (r.sentence ? `${r.sentence.replace(/\.$/, '')} – ${lower(sheet.choices[r.answer].label)}` : lower(sheet.choices[r.answer].label))),

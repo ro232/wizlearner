@@ -479,7 +479,8 @@ describe('the competences', () => {
       'cycle:1': { presc: ['E.3.2'], CP: ['3.1'], I: [], II: [] }, 'cycle:3': { presc: ['E.3.2'], CP: ['3.1'], I: [], II: [] },
       'cover:2': { presc: ['E.3.2'], CP: ['5.1'], I: [], II: [] }, 'tame:3': { presc: ['E.3.2'], CP: ['5.1'], I: [], II: [] }, 'eat:1': { presc: ['E.3.2'], CP: ['4.1'], I: [], II: [] },
       'alive:1': { presc: ['E.3.4'], CP: ['5.1'], I: [], II: [] }, 'alive:2': { presc: ['E.3.4'], CP: ['5.1'], I: [], II: [] }, 'alive:3': { presc: ['E.3.2'], CP: ['4.1'], I: [], II: [] },
-      'food:1': { presc: [], CP: ['5.1'], I: [], II: [] }, 'food:3': { presc: [], CP: ['5.1'], I: [], II: [] },
+      // grădiniță since lot 7: A 3.1 (presc-open.test.ts)
+      'food:1': { presc: ['A.3.1'], CP: ['5.1'], I: [], II: [] }, 'food:3': { presc: ['A.3.1'], CP: ['5.1'], I: [], II: [] },
       'mat:1': { presc: ['E.2.4'], CP: ['5.1'], I: [], II: [] }, 'recycle:1': { presc: ['E.2.4'], CP: ['5.1'], I: [], II: [] }, 'recycle:2': { presc: ['E.2.4'], CP: ['5.1'], I: [], II: [] },
       'day:1': { presc: ['E.1.1'], CP: ['3.1'], I: [], II: [] }, 'day:2': { presc: ['E.1.1'], CP: ['3.1'], I: [], II: [] },
       'space:1': { presc: ['E.3.3'], CP: ['4.1'], I: [], II: [] }, 'space:2': { presc: ['E.3.2'], CP: ['4.1'], I: [], II: [] }, 'space:3': { presc: [], CP: [], I: ['4.1'], II: [] },

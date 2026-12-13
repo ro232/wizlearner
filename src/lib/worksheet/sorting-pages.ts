@@ -7,6 +7,7 @@ import { textWidthMm, wrapText } from '@/lib/book/text';
 import { INK, ACCENT, PAPER, MUTED } from './rows';
 import { CATEGORY_FAMILY, CATEGORY_NAMES, GROUP_SYMBOLS, obj, objectsOf, type SortCategory, type SortObject } from './sorting';
 import { currentVariant, vkey } from './variant';
+import { prescPosPage } from './presc-pos';
 
 /**
  * Sorting, grouping and spatial orientation: full-page picture activities, one page per item,
@@ -39,7 +40,8 @@ export const SORTING_KIND_TITLES: Record<SortingKind, string> = {
   pos: 'Orientare în spațiu',
 };
 
-const SORTING_ITEM = /^(sort|odd|group|pos):[1-6]$/;
+// pos:7: the simpler scene of grădiniță (presc-pos.ts, lot 7)
+const SORTING_ITEM = /^((sort|odd|group|pos):[1-6]|pos:7)$/;
 
 export function isSortingItem(item: string): boolean {
   return SORTING_ITEM.test(item);
@@ -47,7 +49,7 @@ export function isSortingItem(item: string): boolean {
 
 /** Every item, in picker order. */
 export function sortingItems(): string[] {
-  return SORTING_KINDS.flatMap((k) => SET_NUMBERS.map((n) => `${k}:${n}`));
+  return [...SORTING_KINDS.flatMap((k) => SET_NUMBERS.map((n) => `${k}:${n}`)), 'pos:7'];
 }
 
 /** The short name of a set, for its button in the picker. */
@@ -512,7 +514,7 @@ function groupPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
 
 // ───────────────────────── „Orientare în spațiu” ─────────────────────────
 
-const POS_SHORT = ['scenă (1)', 'scenă (2)', 'grilă (1)', 'grilă (2)', 'desenează (1)', 'desenează (2)'];
+const POS_SHORT = ['scenă (1)', 'scenă (2)', 'grilă (1)', 'grilă (2)', 'desenează (1)', 'desenează (2)', 'colorează (grădiniță)'];
 
 export interface PlacedObject { object: SortObject; cx: number; cy: number; size: number }
 export interface Question {
@@ -592,7 +594,7 @@ const WOOD_DARK = '#7C4A24';
 const CARD = '#E8C690';
 const CARD_DARK = '#A8773E';
 
-function tableOps(x0: number, x1: number, top: number, floor: number): DrawOp[] {
+export function tableOps(x0: number, x1: number, top: number, floor: number): DrawOp[] {
   return [
     { t: 'rect', x: x0 + 4, y: top + 3.5, w: 4, h: floor - top - 3.5, fill: WOOD, stroke: WOOD_DARK, strokeWidth: 0.4 },
     { t: 'rect', x: x1 - 8, y: top + 3.5, w: 4, h: floor - top - 3.5, fill: WOOD, stroke: WOOD_DARK, strokeWidth: 0.4 },
@@ -601,10 +603,10 @@ function tableOps(x0: number, x1: number, top: number, floor: number): DrawOp[] 
 }
 
 /** An open cardboard box: the back of the opening, then (after the contents) the front and the flaps. */
-function boxBack(x0: number, x1: number, top: number): DrawOp[] {
+export function boxBack(x0: number, x1: number, top: number): DrawOp[] {
   return [{ t: 'polygon', points: [{ x: x0, y: top }, { x: x0 + 4, y: top - 4 }, { x: x1 - 4, y: top - 4 }, { x: x1, y: top }], fill: CARD_DARK, stroke: WOOD_DARK, strokeWidth: 0.4 }];
 }
-function boxFront(x0: number, x1: number, top: number, bottom: number, fill = CARD): DrawOp[] {
+export function boxFront(x0: number, x1: number, top: number, bottom: number, fill = CARD): DrawOp[] {
   return [
     { t: 'polygon', points: [{ x: x0, y: top }, { x: x0 - 6, y: top - 7 }, { x: x0 + 3, y: top - 8 }, { x: x0 + 4, y: top - 4 }], fill, stroke: WOOD_DARK, strokeWidth: 0.4 },
     { t: 'polygon', points: [{ x: x1, y: top }, { x: x1 + 6, y: top - 7 }, { x: x1 - 3, y: top - 8 }, { x: x1 - 4, y: top - 4 }], fill, stroke: WOOD_DARK, strokeWidth: 0.4 },
@@ -873,6 +875,7 @@ function drawPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
 }
 
 function posPage(config: WorksheetConfig, n: number, tier: Tier): PageOps {
+  if (n === 7) return prescPosPage(config, tier);
   if (n <= 2) return scenePage(config, n, tier);
   if (n <= 4) return gridPage(config, n, tier);
   return drawPage(config, n, tier);

@@ -28,9 +28,10 @@
 export type SubjectKind = 'sym' | 'model' | 'cut' | 'lines' | 'feel' | 'me' | 'hyg' | 'habit' | 'job' | 'jobuse' | 'rules' | 'en';
 export const SUBJECT_KINDS: SubjectKind[] = ['sym', 'model', 'cut', 'lines', 'feel', 'me', 'hyg', 'habit', 'job', 'jobuse', 'rules', 'en'];
 /** How many sets each kind has. */
-export const SUBJECT_SETS: Record<SubjectKind, number> = { sym: 3, model: 3, cut: 2, lines: 2, feel: 2, me: 1, hyg: 1, habit: 1, job: 1, jobuse: 1, rules: 1, en: 3 };
+export const SUBJECT_SETS: Record<SubjectKind, number> = { sym: 4, model: 4, cut: 2, lines: 2, feel: 2, me: 1, hyg: 1, habit: 1, job: 1, jobuse: 1, rules: 1, en: 3 };
 
-const SUBJECT_ITEM = /^((sym|model|en):[1-3]|(cut|lines|feel):[12]|(me|hyg|habit|job|jobuse|rules):1)$/;
+// sym:4 and model:4: the simpler sets of grădiniță (lot 7)
+const SUBJECT_ITEM = /^((sym|model):[1-4]|en:[1-3]|(cut|lines|feel):[12]|(me|hyg|habit|job|jobuse|rules):1)$/;
 
 export function isSubjectItem(item: string): boolean {
   return SUBJECT_ITEM.test(item);
@@ -71,6 +72,8 @@ export const SYMMETRY_SETS: SymmetrySet[] = [
     name: 'fluture',
     half: ['..k...', '...k..', 'pppppk', 'pypppk', 'pppppk', '.ppppk', '.ooook', 'oyoook', 'oooo.k', '.oo...'],
   },
+  // grădiniță (lot 7): 6 × 5 big squares, one or two colours
+  { name: 'ciupercă', half: ['.rr', 'rrr', 'rrr', '..s', '..s'] },
 ];
 
 /** The whole picture of a set: each row followed by its mirror image. */
@@ -95,6 +98,8 @@ export const MODEL_SETS: ModelSet[] = [
   { name: 'barcă', dots: 7, lines: [[[0, 4], [6, 4], [5, 6], [1, 6], [0, 4]], [[3, 4], [3, 0], [5, 3], [3, 3]]] },
   // a fish with its tail and its fin
   { name: 'pește', dots: 8, lines: [[[1, 3], [3, 1], [5, 1], [6, 3], [5, 5], [3, 5], [1, 3]], [[6, 3], [7, 1], [7, 5], [6, 3]], [[3, 1], [4, 0], [5, 1]]] },
+  // grădiniță (lot 7): 5 × 5 dots far apart, a few long lines
+  { name: 'căsuță', dots: 5, lines: [[[0, 2], [2, 0], [4, 2], [0, 2]], [[1, 2], [1, 4], [3, 4], [3, 2]]] },
 ];
 
 // ───────────────────────── Arte vizuale: „Decupează și lipește” ─────────────────────────

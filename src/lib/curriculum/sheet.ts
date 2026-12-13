@@ -55,7 +55,8 @@ const MATE = 'mate-iii-iv' as const;
 function school(programme: ProgrammeId, level: Exclude<SchoolLevel, 'presc'>, code: string): CompetenceRef {
   return { programme, level, code };
 }
-function presc(domain: 'D' | 'E', code: string): CompetenceRef {
+/** A behaviour of the preschool curriculum: domains D and E, and since lot 7 A, B, C (the sheets opened to grădiniță). */
+function presc(domain: 'A' | 'B' | 'C' | 'D' | 'E', code: string): CompetenceRef {
   return { programme: 'et-presc', level: '3-6', domain, code };
 }
 
@@ -159,9 +160,12 @@ const RULES: Record<string, Rule> = {
   group: { presc: [presc('E', '2.1'), presc('E', '2.4')], CP: [school(MEM, 'CP', '1.1'), school(MEM, 'CP', '5.1')] },
   // MEM 2.1 CP „Orientarea și mișcarea în spațiu în raport cu repere/direcții precizate, folosind sintagme de
   // tipul: în, pe, deasupra, dedesubt, lângă, în fața, în spatele, sus, jos, stânga, dreapta…”, I „…în raport
-  // cu repere/direcții date…”. Not II 2.1 (coordinates in a reference system), nor a preschool behaviour
-  // (A 2.2 „Se orientează în spațiu pe baza simțurilor” is about the senses, not a worksheet).
-  pos: { CP: school(MEM, 'CP', '2.1'), I: school(MEM, 'I', '2.1') },
+  // cu repere/direcții date…”. Not II 2.1 (coordinates in a reference system). Grădiniță (lot 7, presc-open.ts): E 3.1
+  // „Evidențiează caracteristicile unor obiecte localizate în spațiul înconjurător” (where each object is: on, under, in,
+  // above, left of the table). Not A 2.2 „Se orientează în spațiu pe baza simțurilor” (the senses, not a worksheet).
+  // pos:7, the simpler scene of grădiniță: only there.
+  pos: { presc: presc('E', '3.1'), CP: school(MEM, 'CP', '2.1'), I: school(MEM, 'I', '2.1') },
+  'pos:7': { presc: presc('E', '3.1') },
   // „Citire și scriere” (reading-pages.ts): the key is "read:<kind>:<class of the set>" (see ruleKeys), so a
   // set prints a code only in the class it is written for (a clasa I text gets nothing in clasa a II-a).
   // CP 3.1 „Recunoașterea unor cuvinte uzuale, din universul apropiat, scrise cu litere mari și mici de tipar”
@@ -407,8 +411,9 @@ const RULES: Record<string, Rule> = {
   'alive:2': { presc: presc('E', '3.4'), CP: school(MEM, 'CP', '5.1') },
   'alive:3': { presc: presc('E', '3.2'), CP: school(MEM, 'CP', '4.1') },
   // healthy food, teeth, the food groups (CP contents: „Hrana ca sursă de energie…; igiena alimentației”): sorting by
-  // the criterion given, CP 5.1. No preschool behaviour of domains D and E is about food.
-  food: { CP: school(MEM, 'CP', '5.1') },
+  // the criterion given, CP 5.1. Grădiniță (lot 7): A 3.1 „Exersează, cu sprijin, respectarea unor principii de bază
+  // specifice unei alimentații sănătoase” (healthy or not, every day or seldom, with the adult reading).
+  food: { presc: presc('A', '3.1'), CP: school(MEM, 'CP', '5.1') },
   // wood, metal, plastic, glass; the recycling containers: CP 5.1 „Sortarea/clasificarea unor obiecte/ materiale etc.,
   // pe baza unui criteriu dat”; E 2.4 „Efectuează operații de seriere, grupare, clasificare, măsurare a obiectelor”.
   // „Avem grijă de natură” (recycle:3) gets no code: 3.2 „Manifestarea grijii pentru comportarea corectă…” is an
@@ -444,26 +449,34 @@ const RULES: Record<string, Rule> = {
   // răsucire, lipire”); I 2.3 „Realizarea de obiecte/construcții/folosind materiale ușor de prelucrat și tehnici
   // accesibile” (Colaj: „…tăiere, decupare după contur…”). Not II: its Colaj techniques are „îndoirea, împletirea,
   // origami, tangram”, no cutting out.
-  cut: { CP: school(AVAP, 'CP', '2.3'), I: school(AVAP, 'I', '2.3') },
+  // Grădiniță (lot 7): A 1.3 „Utilizează mâinile și degetele pentru realizarea de activități variate” (cutting and gluing).
+  cut: { presc: presc('A', '1.3'), CP: school(AVAP, 'CP', '2.3'), I: school(AVAP, 'I', '2.3') },
   // „Linii și puncte”: each stripe with the kind of line or point shown next to it. CP 1.2 „Identificarea liniei,
   // a punctului, a culorii și a formei în ipostaze familiare, în spațiul înconjurător”, I 1.2 „Identificarea
   // liniei, a punctului, a culorii și a formei în contexte cunoscute” (contents, Desen: „linia, punctul, forma”).
   // Not II 1.2 („…în opere de artă”).
   lines: { CP: school(AVAP, 'CP', '1.2'), I: school(AVAP, 'I', '1.2') },
   // „Simetrie” and „Desenează după model”: no AVAP competence or content names symmetry or copying a drawing
-  // (the axis of symmetry is a MEM II content of plane figures, not of drawings), so no code.
+  // (the axis of symmetry is a MEM II content of plane figures, not of drawings), so no code; in grădiniță neither (C 3.2
+  // „Demonstrează creativitate prin activități artistico-plastice…” is creativity, not copying a model).
   sym: {},
   model: {},
   // ── Dezvoltare personală. The faces and „Cum se simte?”: CP 2.1 „Recunoașterea emoțiilor de bază în situații
   // simple, familiare” (contents „Emoții de bază denumite prin cuvinte (bucurie, tristețe, frică, furie)…”);
   // I 2.1 „Asocierea emoțiilor de bază cu elemente simple de limbaj nonverbal și paraverbal” (contents „…elemente
   // simple de limbaj nonverbal (expresii faciale, postură)…”). Not II 2.1 („Exprimarea emoțiilor…”).
-  feel: { CP: school(DP, 'CP', '2.1'), I: school(DP, 'I', '2.1') },
+  // Grădiniță (lot 7): B 4.1 „Recunoaște și exprimă emoții de bază, produse de piese muzicale, texte literare, obiecte de
+  // artă etc.” (the emotion of a face, of a situation told by the adult).
+  feel: { presc: presc('B', '4.1'), CP: school(DP, 'CP', '2.1'), I: school(DP, 'I', '2.1') },
   // „Despre mine”: CP 1.1 „Identificarea unor trăsături personale elementare” (contents „Cine sunt eu? Trăsături
   // fizice”), I 1.1 „Prezentarea unor trăsături personale elementare, în contexte variate”.
-  me: { CP: school(DP, 'CP', '1.1'), I: school(DP, 'I', '1.1') },
+  // Grădiniță (lot 7): B 3.2 „Își promovează imaginea de sine, prin manifestarea sa ca persoană unică, cu caracteristici
+  // specifice”.
+  me: { presc: presc('B', '3.2'), CP: school(DP, 'CP', '1.1'), I: school(DP, 'I', '1.1') },
   // the objects of hygiene: CP 1.2 „Identificarea unor obiecte și activități simple de igienă personală”
-  hyg: { CP: school(DP, 'CP', '1.2') },
+  // grădiniță (lot 7): A 3.2 „Manifestă deprinderi de păstrare a igienei personale” (the dimension „Sănătate (nutriție,
+  // îngrijire, igienă personală)…”; the objects of hygiene and what each is for)
+  hyg: { presc: presc('A', '3.2'), CP: school(DP, 'CP', '1.2') },
   // good and not good habits: I 1.2 „Identificarea unor reguli de igienă personală”. Not II 1.3 („Respectarea…”:
   // a sheet cannot show that a rule is kept).
   habit: { I: school(DP, 'I', '1.2') },
@@ -474,7 +487,9 @@ const RULES: Record<string, Rule> = {
   // folosesc meseriile? Utilitatea socială a meseriilor: produse realizate, beneficii pentru sine și pentru comunitate”)
   jobuse: { II: school(DP, 'II', '3.3') },
   // the class rules: CP 2.2 „Identificarea regulilor de comunicare în activitatea școlară”
-  rules: { CP: school(DP, 'CP', '2.2') },
+  // grădiniță (lot 7, the rules of the group): B 2.2 „Își însușește și respectă reguli; înțelege efectele acestora în
+  // planul relațiilor sociale, în contexte familiare”
+  rules: { presc: presc('B', '2.2'), CP: school(DP, 'CP', '2.2') },
   // ── Comunicare în limba modernă 1 (engleză): a picture and its written English word. 3.1 „Manifestarea
   // curiozității pentru decodarea unor mesaje scrise simple și scurte din universul imediat” (the same text in CP,
   // I and II; learning activities CP „reperarea etichetelor și asocierea lor cu imaginea”, I „asocierea
@@ -484,7 +499,8 @@ const RULES: Record<string, Rule> = {
   // rule of one set (see ruleKeys), for the kinds whose sets are written for different classes.
   // „Povestea în imagini”: CLR CP 3.2 „Identificarea semnificației unei/ unor imagini care prezintă întâmplări,
   // fenomene, evenimente familiare” (contents: „Povestirea după imagini”, „Ordonarea propozițiilor pe baza unui
-  // suport intuitiv”). Not I 3.2 or II 3.2: those are the message of a written text.
+  // suport intuitiv”). Not I 3.2 or II 3.2: those are the message of a written text. Grădiniță (lot 7, without the
+  // titles): no behaviour describes ordering pictures plainly (D 1.2 is an oral message): no code.
   story: { CP: school(CLR, 'CP', '3.2') },
   // „Semne și simboluri”: CP 3.3 „Identificarea semnificației unor simboluri care transmit mesaje de necesitate
   // imediată, din universul familiar” (contents: „Simboluri uzuale din universul apropiat: metrou, intrare, ieșire,
@@ -620,6 +636,12 @@ SIGN_SET_LEVELS.forEach((level, i) => {
 // „Identificarea unor informații variate dintr-un text audiat”.
 LISTEN_LEVELS.forEach((level, i) => {
   RULES[`listen:${i + 1}`] = { [level]: [school(CLR, level, '1.1'), school(CLR, level, '1.2')] };
+});
+// grădiniță (lot 7, presc-open.ts): the sets of clasa pregătitoare (pictures to circle), D 1.1 „Exersează, cu sprijin,
+// ascultarea activă a unui mesaj, în vederea înțelegerii și receptării lui” and D 1.2 „Demonstrează înțelegerea unui mesaj
+// oral, ca urmare a valorificării ideilor, emoțiilor, semnificațiilor etc.”
+LISTEN_LEVELS.forEach((level, i) => {
+  if (level === 'CP') RULES[`listen:${i + 1}`].presc = [presc('D', '1.1'), presc('D', '1.2')];
 });
 // „Fișa cărții” and „Jurnalul de lectură”: CP 3.4 „Exprimarea în cuvinte proprii a mesajelor redate pe suport vizual sau
 // auditiv, manifestând interes pentru lucrul cu cartea” (the child draws the cover and a character, then tells the
@@ -773,6 +795,9 @@ for (const item of stiItems()) {
   const codes = STI_CODES[item].map((c) => school(MEM, level, c));
   RULES[item] = { [level]: codes.length === 1 ? codes[0] : codes };
 }
+// the hands washed, the body clean (sanat:1) in grădiniță (lot 7): A 3.2 „Manifestă deprinderi de păstrare a igienei
+// personale”, as „Obiectele de igienă”
+RULES['sanat:1'].presc = presc('A', '3.2');
 
 /**
  * ── Lot 4: the clasa I sheets (cls1-sets.ts, cls1-pages.ts), each printing its codes in clasa I only, as the clasa I sheets of
@@ -997,6 +1022,9 @@ for (const item of p6Items()) {
   const codes = (P6_CODES[item] ?? P6_CODES[kind]).map((c) => school(P6_CLR.includes(kind) ? CLR : MEM, level, c));
   RULES[item] = { [level]: codes.length === 1 ? codes[0] : codes.length ? codes : null };
 }
+// grădiniță (lot 7, presc-open.ts): the last sound and its letter, the words of a sentence heard: D 3.2 „Discriminează/
+// diferențiează fonetic cuvinte, silabe, sunete și asociază sunete cu litere”. Not p6fin:2 (the letters written).
+for (const item of ['p6fin:1', 'p6prop:1', 'p6prop:2']) RULES[item].presc = presc('D', '3.2');
 
 /**
  * ── Clasa a III-a și a IV-a: the Matematică sheets (m34.ts) and the Limba și literatura română sheets (r34.ts). Each set is

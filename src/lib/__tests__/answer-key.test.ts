@@ -8,6 +8,7 @@ import { countSet, findGrid } from '@/lib/worksheet/activities';
 import { PHONO_WORDS } from '@/lib/worksheet/phonology';
 import { firstSet, phonologyItems, soundSet, splitSet, sylSet } from '@/lib/worksheet/phonology-pages';
 import { SORT_SETS, gridLayout, groupSet, oddRows, sceneLayout, sortPictures, sortingItems } from '@/lib/worksheet/sorting-pages';
+import { prescPosKey } from '@/lib/worksheet/presc-pos';
 import { CATEGORY_NAMES, SORT_OBJECTS } from '@/lib/worksheet/sorting';
 import { gameKeySection } from '@/lib/worksheet/game-keys';
 import { sheetCompetenceLabel } from '@/lib/curriculum/sheet';
@@ -192,6 +193,9 @@ describe('answers page: games', () => {
         const set = groupSet(n, 0);
         expect(entries).toEqual([set.kinds.map((k) => `${k.object.word}: ${k.count}`).join(', ')]);
         for (const k of set.kinds) expect(drawn.filter((d) => d.emoji === k.object.picture).length - 1, `${item} ${k.object.word}`).toBe(k.count);
+      } else if (kind === 'pos' && n === 7) {
+        // the scene of grădiniță (presc-pos.ts): one picture to colour per task (its places: presc-open.test.ts)
+        expect(entries).toEqual(prescPosKey().map((e, i) => `${i + 1}. ${e}`));
       } else if (kind === 'pos') {
         const questions = n <= 2 ? sceneLayout(n, 0).questions : gridLayout(n, 0).questions;
         // the options of each question row are the three pictures right of the question

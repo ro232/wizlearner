@@ -28,6 +28,7 @@ import { namedAlone } from '@/lib/hints/picture-words';
 import { hasIcon } from '@/lib/hints/icons';
 import { opsOutside } from './bounds';
 import { textOverlaps } from './drawn';
+import { isPrescOpen } from '@/lib/worksheet/presc-open';
 
 /**
  * The sixth lot (p6-sets.ts, p6-data.ts, p6-env.ts, p6-clr.ts, p6-pages.ts): the gaps of the programmes of CP–II. The
@@ -82,7 +83,8 @@ describe('the items', () => {
       const programme = CLR_KINDS.test(item) ? 'clr-p-ii' : 'mem-p-ii';
       const codes = want[item] ?? want[item.split(':')[0]];
       expect(sheetCompetences(games([item]), own).map((r) => `${r.programme} ${r.level} ${r.code}`), item).toEqual(codes.map((c) => `${programme} ${own} ${c}`));
-      for (const l of (['presc', 'CP', 'I', 'II', 'III', 'IV'] as const).filter((x) => x !== own)) expect(sheetCompetences(games([item]), l), `${item} ${l}`).toEqual([]);
+      // grădiniță since lot 7 (presc-open.test.ts): p6fin:1, p6prop D 3.2
+      for (const l of (['presc', 'CP', 'I', 'II', 'III', 'IV'] as const).filter((x) => x !== own && !(x === 'presc' && isPrescOpen(item)))) expect(sheetCompetences(games([item]), l), `${item} ${l}`).toEqual([]);
     }
   });
 
@@ -91,7 +93,7 @@ describe('the items', () => {
     expect(entries).toHaveLength(ITEMS.length);
     for (const e of entries) {
       const item = e.item!.replace(/^games:/, '');
-      expect(e.levels, item).toEqual([levelOf(item)]);
+      expect(e.levels, item).toEqual(isPrescOpen(item) ? ['presc', levelOf(item)] : [levelOf(item)]);
       expect(e.answers, item).toBe(true);
       expect(e.free, item).toBe(isItemAllowed(item, 'games', 'free'));
       expect(chapterOf(e), item).toBeTruthy();
