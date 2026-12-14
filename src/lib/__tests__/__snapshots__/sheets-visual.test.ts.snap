@@ -426,7 +426,7 @@ exports[`how every kind of sheet looks > colorez-1-ferma-gradinita 1`] = `
 exports[`how every kind of sheet looks > colorez-1-vreme-cp-chenar 1`] = `
 [
   "f393c5236381eb3a",
-  "a6f6668ff150b42a",
+  "9ddf2a952e0feb59",
 ]
 `;
 
@@ -442,9 +442,21 @@ exports[`how every kind of sheet looks > colorez-4-casa-animale-clasa-1 1`] = `
 ]
 `;
 
+exports[`how every kind of sheet looks > colorez-4-circulatie-cp 1`] = `
+[
+  "430e91a938a52afe",
+]
+`;
+
 exports[`how every kind of sheet looks > colorez-4-haine-cp-fara-nume-varianta-3 1`] = `
 [
   "e9c979456710ea09",
+]
+`;
+
+exports[`how every kind of sheet looks > colorez-4-meserii-gradinita 1`] = `
+[
+  "afb048aa1158f29c",
 ]
 `;
 

@@ -89,11 +89,11 @@ describe('the drawings, converted', () => {
   const keys = Object.keys(DRAWINGS);
 
   it('are every drawing of the themes, our own SVG files, nothing else', () => {
-    const named = Object.values(THEMES).flatMap((t) => Object.keys(t.desene));
+    const named = [...new Set(Object.values(THEMES).flatMap((t) => Object.keys(t.desene)))];
     expect(keys.sort()).toEqual(named.map((k) => `desen:${k}`).sort());
     const files = readdirSync('assets/desene').filter((f) => f.endsWith('.svg')).map((f) => `desen:${f.slice(0, -4)}`);
     expect(files.sort()).toEqual(keys);
-    expect(keys.length).toBe(97);
+    expect(keys.length).toBe(128);
   });
 
   it('fit the common box, proportions kept: the longer side is the box, the drawing starts at 0 0', () => {
@@ -230,7 +230,7 @@ describe('the drawings, downloaded like the pictures', () => {
 
 describe('the sheets of „Colorează”', () => {
   it('one item per theme and layout, the themes of teme.json, with their names', () => {
-    expect(desenItems().length).toBe(36);
+    expect(desenItems().length).toBe(48);
     expect(DESEN_THEMES.map((t) => t.id)).toEqual(Object.keys(THEMES));
     for (const t of DESEN_THEMES) {
       expect(t.name).toBe(THEMES[t.id].titlu);
@@ -330,7 +330,7 @@ describe('„Colorează” in the library', () => {
   const mine = catalog.filter((e) => e.item?.startsWith('games:desen'));
 
   it('one entry per theme and layout, for grădiniță, CP and clasa I, in „Planșe de colorat” of Arte vizuale, no answers', () => {
-    expect(mine.length).toBe(36);
+    expect(mine.length).toBe(48);
     for (const e of mine) {
       expect(e.levels).toEqual(['presc', 'CP', 'I']);
       expect(e.subject).toBe('arte');
@@ -341,13 +341,13 @@ describe('„Colorează” in the library', () => {
     }
     // the library's list: one row per theme, its three layouts as chips
     const rows = sheetRows(mine);
-    expect(rows.length).toBe(12);
+    expect(rows.length).toBe(16);
     expect(rows.find((r) => r.title === 'Colorează animalele de la fermă')!.members.map((m) => m.label)).toEqual(['1 desen', '2 desene', '4 desene']);
   });
 
   it('each has its own page (/fisa/…), in the sitemap like the others', () => {
     const entries = libraryEntries().filter((e) => e.item?.startsWith('games:desen'));
-    expect(entries.length).toBe(36);
+    expect(entries.length).toBe(48);
     for (const e of entries) expect(e.page, e.id).toMatch(/^coloreaza-.*-plansa-de-colorat-[124]-desen/);
   });
 
@@ -367,7 +367,7 @@ describe('„Colorează” in the library', () => {
   });
 
   it('„colorează” finds them among the sheets with the word; „animale sălbatice” finds the forest', () => {
-    expect(search(prepared, { q: 'colorează' }).filter((e) => e.item?.startsWith('games:desen')).length).toBe(36);
+    expect(search(prepared, { q: 'colorează' }).filter((e) => e.item?.startsWith('games:desen')).length).toBe(48);
     expect(search(prepared, { q: 'animale sălbatice' }).some((e) => e.item?.startsWith('games:desen1:padure'))).toBe(true);
   });
 });
