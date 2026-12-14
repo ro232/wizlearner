@@ -14,7 +14,9 @@ import { TestFormatFields, type StoryMode } from './test-format';
 import { testTextParam, type TestText } from '@/lib/worksheet/test-text';
 import { SheetRowItem } from '@/components/search/sheet-list';
 import { displayTitle, type SheetRow } from '@/lib/catalog/sheet-rows';
-import { DIN_POZA_API, MAX_PHOTOS, PHOTO_NOTICE } from '@/lib/din-poza/flag';
+import { DIN_POZA_API, MAX_PHOTOS, NAME_NOTICE, PHOTO_NOTICE } from '@/lib/din-poza/flag';
+import { saveRepro } from '@/lib/din-poza/handoff';
+import type { ReproTest } from '@/lib/worksheet/repro-test';
 import { shrinkPhoto } from '@/lib/din-poza/shrink';
 import type { PhotoError, PhotoResult } from '@/lib/din-poza/handler';
 
@@ -46,14 +48,18 @@ const CLASSES = [
 type ClassId = (typeof CLASSES)[number]['id'];
 
 /** The generator's address of the combined sheet (the normal path: Descarcă, Word, Variante pentru clasă, the editor). */
-export function mixHref(level: ClassId, rows: MixRow[], download: boolean, test?: { story: StoryMode; text?: TestText | null }): string {
+export function mixHref(level: ClassId, rows: MixRow[], download: boolean, test?: { story: StoryMode; text?: TestText | null; repro?: boolean }, variant?: number): string {
   const params = new URLSearchParams({ item: `games:${MIX_ITEM}`, clasa: level, mix: mixParam(chosenTopics(rows, mixMaxOf(test ? 'test' : undefined))) });
   // „Test asemănător”: &format=test, &poveste=0 without a story, &text=… the story written for the photo
   if (test) {
     params.set('format', 'test');
     if (test.story === 'none') params.set('poveste', '0');
     if (test.story === 'photo' && test.text) params.set('text', testTextParam(test.text));
+    // „Test reprodus”: too long for the address; left in this browser for the generator (handoff.ts)
+    if (test.repro) params.set('repro', '1');
   }
+  // the photo's own seed: another test from our topics for every photo
+  if (variant && variant > 1) params.set('v', String(variant));
   if (download) params.set('descarca', '1');
   return `/generator?${params}`;
 }
@@ -69,23 +75,52 @@ function MixFromPhoto({ result }: { result: PhotoResult }) {
   const [format, setFormat] = useState<'test' | 'fisa'>(result.format === 'test' ? 'test' : 'fisa');
   const [photoText, setPhotoText] = useState<TestText | null>(result.testText ?? null);
   const [story, setStory] = useState<StoryMode>(result.testText ? 'photo' : result.format === 'test' && !result.story ? 'none' : 'pool');
+  // „Test reprodus”: the photographed test written new and checked; the teacher can take the one from our topics instead
+  const repro: ReproTest | null = result.repro ?? null;
+  const [useRepro, setUseRepro] = useState(!!repro);
+  const reproOn = format === 'test' && useRepro && !!repro;
+  const variant = result.variant;
   const max = mixMaxOf(format);
   // the decorative border chosen here or in the generator (kept in the store, so the generator's download has it too)
   const pageDecor = useWorksheetStore((s) => s.config.pageDecor);
   const topics = chosenTopics(rows, max);
-  const test = format === 'test' ? { story, text: photoText } : undefined;
+  const test = format === 'test' ? { story, text: photoText, repro: reproOn } : undefined;
   const config = useMemo<WorksheetConfig>(() => ({
     ...DEFAULT_CONFIG, category: 'games', selectedItems: [MIX_ITEM], curriculumLevel: level, mixTopics: chosenTopics(rows, max), ...(pageDecor ? { pageDecor } : {}),
-    ...(format === 'test' ? { mixFormat: 'test' as const, ...(story === 'none' ? { mixStory: false as const } : {}), ...(story === 'photo' && photoText ? { testText: photoText } : {}) } : {}),
-  }), [level, rows, format, story, photoText, max, pageDecor]);
-  if (!rows.length) return null;
+    ...(variant > 1 ? { variantSeed: variant } : {}),
+    ...(format === 'test' ? { mixFormat: 'test' as const, ...(story === 'none' ? { mixStory: false as const } : {}), ...(story === 'photo' && photoText ? { testText: photoText } : {}), ...(reproOn ? { reproTest: repro! } : {}) } : {}),
+  }), [level, rows, format, story, photoText, max, pageDecor, variant, reproOn, repro]);
+  if (!rows.length && !reproOn) return null;
+  const ready = topics.length > 0 || reproOn;
+  // the reproduced test goes to the generator through this browser (too long for an address)
+  const handOff = () => {
+    if (reproOn) saveRepro(repro!);
+  };
   return (
     <section className="mt-6 rounded-2xl border border-line bg-paper/60 p-4 sm:p-5" aria-labelledby="mix-title" data-mix-from-photo>
-      <h2 id="mix-title" className="text-lg font-bold text-ink">{format === 'test' ? 'Test asemănător: aceleași teme, în formatul din poză' : 'Fișă recapitulativă: tot ce exersează pagina'}</h2>
-      <p className="mt-1 text-[15px] text-slate-700">{format === 'test' ? 'Întrebări cu răspunsuri A, B, C de încercuit, punctaj și barem, cu numerele și cuvintele noastre.' : 'Câte un exercițiu scurt din fiecare temă, cu numerele și cuvintele noastre. Debifează, mută sau adaugă teme.'}</p>
+      <h2 id="mix-title" className="text-lg font-bold text-ink">{reproOn ? 'Test nou, ca cel din poză' : format === 'test' ? 'Test asemănător: aceleași teme, în formatul din poză' : 'Fișă recapitulativă: tot ce exersează pagina'}</h2>
+      <p className="mt-1 text-[15px] text-slate-700">
+        {reproOn
+          ? `Același nivel și aceleași tipuri de cerințe, cu alte numere și situații: ${repro!.items.length} itemi, ${repro!.optionsCount} variante de răspuns. Calculele le-am verificat; răspunsurile le găsești pe pagina de răspunsuri.`
+          : format === 'test' ? 'Întrebări cu răspunsuri A, B, C de încercuit, punctaj și barem, cu numerele și cuvintele noastre.' : 'Câte un exercițiu scurt din fiecare temă, cu numerele și cuvintele noastre. Debifează, mută sau adaugă teme.'}
+      </p>
+      {format === 'test' && result.reproFallback && (
+        <p className="mt-2 text-sm text-slate-600" data-repro-fallback>Nu am reușit să refacem testul din poză, așa că l-am făcut din temele noastre.</p>
+      )}
       <div className="mt-4 grid min-w-0 gap-5 md:grid-cols-[minmax(0,1fr)_260px]">
         <div className="min-w-0 space-y-3">
-          <TestFormatFields format={format} onFormat={setFormat} story={story} onStory={setStory} photoText={photoText} onPhotoText={setPhotoText} />
+          <TestFormatFields format={format} onFormat={setFormat} story={story} onStory={setStory} photoText={photoText} onPhotoText={setPhotoText} hideStory={reproOn} />
+          {format === 'test' && repro && (
+            <fieldset className="flex flex-col gap-2 sm:flex-row" data-repro-choice>
+              <legend className="mb-1.5 text-[15px] font-bold text-ink">Întrebările</legend>
+              {([[true, 'Test nou, ca în poză'], [false, 'Din temele noastre']] as const).map(([on, label]) => (
+                <label key={label} className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border px-3 text-[15px] font-semibold ${useRepro === on ? 'border-brand bg-brand/5 text-ink' : 'border-line-strong bg-white text-slate-700'}`}>
+                  <input type="radio" name="repro-choice" className="h-5 w-5 accent-blue-600" checked={useRepro === on} onChange={() => setUseRepro(on)} data-repro-option={on ? 'repro' : 'teme'} />
+                  {label}
+                </label>
+              ))}
+            </fieldset>
+          )}
           <label className="flex items-center gap-2 text-[15px] font-semibold text-ink">
             Clasa
             <select className="min-h-11 rounded-lg border border-line-strong bg-white px-2 text-base text-ink" value={level} onChange={(e) => setLevel(e.target.value as ClassId)} data-mix-class>
@@ -94,29 +129,31 @@ function MixFromPhoto({ result }: { result: PhotoResult }) {
               ))}
             </select>
           </label>
-          <MixTopicsEditor rows={rows} onRows={setRows} level={level} max={max} />
+          {!reproOn && rows.length > 0 && <MixTopicsEditor rows={rows} onRows={setRows} level={level} max={max} />}
           <PageDecorChoice />
         </div>
         <div className="mx-auto w-full max-w-[260px]" data-mix-preview>
-          {topics.length ? <WorksheetPreview config={config} width={260} /> : <p className="rounded-xl bg-white px-3 py-6 text-center text-sm text-slate-600">Bifează cel puțin o temă.</p>}
+          {ready ? <WorksheetPreview config={config} width={260} /> : <p className="rounded-xl bg-white px-3 py-6 text-center text-sm text-slate-600">Bifează cel puțin o temă.</p>}
         </div>
       </div>
       <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
         <Link
-          href={topics.length ? mixHref(level, rows, true, test) : '#'}
+          href={ready ? mixHref(level, rows, true, test, variant) : '#'}
           prefetch={false}
-          aria-disabled={!topics.length || undefined}
+          onClick={handOff}
+          aria-disabled={!ready || undefined}
           data-btn="primary"
-          className={`inline-flex min-h-12 items-center justify-center gap-2 px-5 text-base font-bold ${topics.length ? '' : 'pointer-events-none opacity-60'}`}
+          className={`inline-flex min-h-12 items-center justify-center gap-2 px-5 text-base font-bold ${ready ? '' : 'pointer-events-none opacity-60'}`}
           data-mix-download
         >
           <Download className="h-5 w-5 shrink-0" aria-hidden /> {format === 'test' ? 'Descarcă testul' : 'Descarcă fișa'}
         </Link>
         <Link
-          href={topics.length ? mixHref(level, rows, false, test) : '#'}
+          href={ready ? mixHref(level, rows, false, test, variant) : '#'}
           prefetch={false}
-          aria-disabled={!topics.length || undefined}
-          className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line-strong bg-white px-5 text-base font-bold text-ink hover:bg-paper ${topics.length ? '' : 'pointer-events-none opacity-60'}`}
+          onClick={handOff}
+          aria-disabled={!ready || undefined}
+          className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line-strong bg-white px-5 text-base font-bold text-ink hover:bg-paper ${ready ? '' : 'pointer-events-none opacity-60'}`}
           data-mix-customize
         >
           <SlidersHorizontal className="h-5 w-5 shrink-0" aria-hidden /> Personalizează
@@ -229,10 +266,13 @@ export function DinPozaApp() {
       </p>
 
       {photos.length === 0 && (
-        <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
-          {picker(true, 'Fă o poză', Camera, true)}
-          {picker(false, 'Alege din galerie', ImagePlus, false, undefined, true)}
-        </div>
+        <>
+          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+            {picker(true, 'Fă o poză', Camera, true)}
+            {picker(false, 'Alege din galerie', ImagePlus, false, undefined, true)}
+          </div>
+          <p className="mt-2 text-sm font-semibold text-slate-700" data-name-notice>{NAME_NOTICE}</p>
+        </>
       )}
 
       {photos.length > 0 && (
@@ -267,6 +307,7 @@ export function DinPozaApp() {
               {photos.length < MAX_PHOTOS && picker(false, 'Adaugă din galerie', ImagePlus, false, 'adauga', true)}
             </div>
           )}
+          {state.kind !== 'busy' && state.kind !== 'done' && photos.length < MAX_PHOTOS && <p className="mt-2 text-sm font-semibold text-slate-700" data-name-notice>{NAME_NOTICE}</p>}
           {state.kind === 'ready' && photos.length < MAX_PHOTOS && (
             <p className="mt-2 text-sm text-slate-600" data-photo-hint>Lecția are mai multe pagini? Fă poze la toate (cel mult {MAX_PHOTOS}), apoi apasă „Fă fișa”.</p>
           )}

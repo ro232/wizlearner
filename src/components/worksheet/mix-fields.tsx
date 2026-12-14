@@ -7,6 +7,7 @@ import { chosenTopics, mixMaxOf, rowsOf, type MixRow } from '@/lib/worksheet/mix
 import { MixTopicsEditor } from '@/components/din-poza/mix-topics-editor';
 import { TestFormatFields, type StoryMode } from '@/components/din-poza/test-format';
 import { cleanTestText } from '@/lib/worksheet/test-text';
+import { cleanReproTest } from '@/lib/worksheet/repro-test';
 
 /**
  * „Fișă recapitulativă” in the generator (under the picker of „Jocuri”, only when the sheet is chosen): the same checklist
@@ -34,6 +35,8 @@ export function MixFields() {
   // „Test asemănător”: the format and the story (test-pages.ts); the story written for the photo stays in the config
   const photoText = cleanTestText(config.testText);
   const format = config.mixFormat === 'test' ? 'test' : 'fisa';
+  // „Test reprodus” (repro-test.ts): drawn instead of the topics while the sheet is a test
+  const repro = format === 'test' ? cleanReproTest(config.reproTest, config.curriculumLevel) : null;
   const story: StoryMode = config.mixStory === false ? 'none' : photoText ? 'photo' : 'pool';
   const patch = (p: Partial<typeof config>, drop: (keyof typeof config)[] = []) =>
     useWorksheetStore.setState((s) => {
@@ -45,6 +48,7 @@ export function MixFields() {
     <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-3" data-mix-fields>
       <TestFormatFields
         compact
+        hideStory={!!repro}
         format={format}
         onFormat={(f) => (f === 'test' ? patch({ mixFormat: 'test' }) : patch({}, ['mixFormat']))}
         story={story}
@@ -52,8 +56,19 @@ export function MixFields() {
         photoText={photoText}
         onPhotoText={(t) => patch({ testText: t })}
       />
-      <p className="mb-2 text-sm font-bold text-slate-800">{format === 'test' ? 'Testul: temele' : 'Fișă recapitulativă: temele fișei'}</p>
-      <MixTopicsEditor rows={rows} onRows={change} level={config.curriculumLevel} compact max={mixMaxOf(config.mixFormat)} />
+      {repro ? (
+        <div className="space-y-2 text-sm text-slate-700" data-repro-fields>
+          <p><span className="font-bold text-slate-800">Test nou, ca cel din poză:</span> {repro.items.length} itemi, {repro.optionsCount} variante. Textul se poate schimba cu „Editează pe fișă”; „Variante pentru clasă” amestecă itemii și variantele.</p>
+          <button type="button" className="min-h-11 rounded-lg border border-line-strong bg-white px-3 font-semibold text-ink hover:bg-paper" onClick={() => patch({}, ['reproTest'])} data-repro-drop>
+            Fă testul din temele noastre
+          </button>
+        </div>
+      ) : (
+        <>
+          <p className="mb-2 text-sm font-bold text-slate-800">{format === 'test' ? 'Testul: temele' : 'Fișă recapitulativă: temele fișei'}</p>
+          <MixTopicsEditor rows={rows} onRows={change} level={config.curriculumLevel} compact max={mixMaxOf(config.mixFormat)} />
+        </>
+      )}
     </div>
   );
 }

@@ -13,6 +13,8 @@ import { THEMES } from '@/lib/themes';
 import { SHEET_PRESETS, presetConfig } from '@/lib/curriculum/presets';
 import type { PageOps } from '@/lib/glyphs/types';
 import { PRINTABLE_SAMPLES } from './printables-samples';
+import { cleanReproTest } from '@/lib/worksheet/repro-test';
+import { COMPER_ANSWER } from './din-poza-repro-fixture';
 
 /**
  * Reference fingerprints of every kind of sheet. A change that alters how any sheet looks
@@ -250,6 +252,12 @@ grila('poveste-din-poza', {
   curriculumLevel: 'I', mixTopics: [{ t: 'sir', range: 31 }, { t: 'probleme', range: 31 }, { t: 'compara', range: 31 }, { t: 'vecini', range: 31 }],
   testText: { title: 'Ariciul și merele', text: 'Ariciul Tic se plimbă prin livadă într-o dimineață de toamnă. Sub un măr găsește 12 mere roșii. Lângă gard mai găsește 7 mere galbene. Le duce pe toate acasă, în culcușul lui de frunze.', question: 'Câte mere a găsit Tic în total?', a: 12, b: 7, op: '+' },
 });
+// „Test reprodus” (repro-test.ts): the model's test after the ComPer test of clasa I (mocked: din-poza-repro-fixture.ts),
+// checked by our code — „Matematică”, numbers up to ~31 as on the photo, Standard 5p, Excelență 10p, four answers,
+// 100 points, an equality with drawings
+const COMPER_TEST = cleanReproTest({ ...COMPER_ANSWER, seed: 20261214 });
+grila('reprodus-comper-clasa-1', { curriculumLevel: 'I', mixTopics: [{ t: 'vecini', range: 100 }], reproTest: COMPER_TEST! });
+grila('reprodus-comper-varianta-2', { curriculumLevel: 'I', mixTopics: [{ t: 'vecini', range: 100 }], reproTest: COMPER_TEST!, variantSeed: 2 });
 // „Imaginile: Contur de colorat” (hints/picture-style.ts): every picture as an outline to colour in, the credit at the foot of
 // the pages; the road signs, the colours in English and the coloured beads stay in colour; the help of the sudoku, of
 // „Șiruri cu imagini” and the daisy of the differences say what fits an uncoloured picture

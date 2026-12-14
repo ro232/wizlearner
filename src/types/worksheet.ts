@@ -1,3 +1,5 @@
+import type { ReproTest } from '@/lib/worksheet/repro-test';
+
 export type Tier = 'free' | 'starter' | 'full';
 
 export type FontStyle = 'dashed' | 'dotted' | 'outline' | 'cursive';
@@ -221,6 +223,11 @@ export interface WorksheetConfig {
   mixStory?: false;
   /** The story written for the photographed test (worksheet/test-text.ts, checked by cleanTestText); unset: one of ours. */
   testText?: { title: string; text: string; question: string; a: number; b: number; op: '+' | '−' };
+  /**
+   * „Test reprodus” (worksheet/repro-test.ts): the photographed test written new by a model and checked in code; drawn
+   * instead of the test from `mixTopics` (only with "mix:1" and mixFormat 'test'). Cleaned again on every opening.
+   */
+  reproTest?: ReproTest;
 
   // Header
   childName: string;

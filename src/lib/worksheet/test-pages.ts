@@ -5,11 +5,13 @@ import type { KeySection } from './answer-key';
 import { BOTTOM, H, M, SOFT, CELL_STROKE, W, adultNote, fitSize, footer, rng, seedOf, shuffle, textRoom } from './page-kit';
 import { ACCENT, INK, MUTED, PAPER } from './rows';
 import { picOps } from './stiinte-draw';
+import { textW } from './reading-pages';
 import { currentVariant, vkey } from './variant';
 import { MINUS, cnt, int, pick, range, unique, type Rand } from './mate5-data';
 import { LOOK_ALIKE, OTHER_LETTERS, PROBLEMS, SOUND_WORDS, STEPS, SYL_WORDS, fixDe, lowOf } from './mix-pages';
 import { FINAL_WORDS, P6_SENTENCES, lastOf, wordCount } from './p6-clr';
-import { MIX_TEST_MAX, MIX_TYPES, isMathMix, isMixItem, levelRange, sanitizeMixTopics, type MixTopic } from './mix-sets';
+import { MIX_TEST_MAX, MIX_TYPES, isMathMix, isMixItem, isMixType, levelRange, relatedMixTypes, sanitizeMixTopics, type MixSubject, type MixTopic } from './mix-sets';
+import { arrangeRepro, balancedLetters, cleanReproTest, placeAnswer, reproTotal, type ReproTest } from './repro-test';
 import { ENV_QUESTIONS, POOL_STORIES, type PoolStory } from './test-data';
 import { cleanTestText, noBorrow, noCarry, plainOps, storyFits, storyNumbers, storyResult, type TestText } from './test-text';
 
@@ -44,6 +46,12 @@ export interface TestItem {
   weight: 1 | 2 | 3;
   /** Its points, in halves of a point (filled in by the plan). */
   halves: number;
+  /** Its points as printed („5p”); absent: from `halves`. */
+  label?: string;
+  /** The title of its section, printed above it (the first item of a section of a reproduced test). */
+  head?: string;
+  /** The answer was not solved by our code (a reproduced test's Comunicare or environment item): the key says so. */
+  unchecked?: boolean;
 }
 
 export interface TestStory {
@@ -60,12 +68,21 @@ export interface TestPlan {
   items: TestItem[];
   /** How many items on each page. */
   pages: number[];
+  /** The letters of the answers: A B C (D), or a b c (d). */
+  letters: string[];
+  /** The points of the whole test and the ones „din oficiu”. */
+  total: number;
+  oficiu: number;
+  /** A reproduced test (repro-test.ts), not one from our topics. */
+  repro?: boolean;
 }
 
 // ───────────────────────── choosing the answers ─────────────────────────
 
 type Raw = Omit<TestItem, 'halves'>;
 const LETTERS = ['A', 'B', 'C'];
+const UPPER = ['A', 'B', 'C', 'D'];
+const LOWER = ['a', 'b', 'c', 'd'];
 
 /** Three answers, shuffled: the right one and the first two different wrong ones; null when there are not two. */
 function choose(r: Rand, topic: string, q: string, right: string, wrongs: (string | null | undefined)[], weight: 1 | 2 | 3, pic?: string): Raw | null {
@@ -167,8 +184,15 @@ const interval: Maker = (m, r) => {
   return choose(r, 'interval', `Câte numere sunt mai mari decât ${a} și mai mici decât ${b}?`, String(k), shuffle(nw([k + 1, k + 2, k - 1], 99), r), 2);
 };
 
-/** One more, one less, ten more, ten less: the usual mistakes of a sum or a difference. */
-const near = (res: number, R: number, r: Rand) => nw(shuffle([res + 1, res - 1, ...(res >= 10 || R >= 20 ? [res + 10, res - 10] : [res + 2, res - 2])], r), R);
+/**
+ * The usual mistakes of a sum or a difference: one more or one less first, then two, or ten for a result of two digits;
+ * only answers that could be right at first sight (between `lo` and `hi`: a sum never smaller than its terms, a missing
+ * term never larger than the sum).
+ */
+const near = (res: number, lo: number, hi: number, r: Rand) => {
+  const ok = (x: number) => (Number.isInteger(x) && x >= lo && x <= hi && x !== res ? String(x) : null);
+  return [...shuffle([res + 1, res - 1], r), ...shuffle([res + 2, res - 2, ...(res >= 20 ? [res + 10, res - 10] : [])], r)].map(ok);
+};
 
 const adunari: Maker = (m, r, level) => {
   const R = m.range!;
@@ -179,8 +203,8 @@ const adunari: Maker = (m, r, level) => {
     const a = int(r, lo, s - lo);
     const b = s - a;
     if (plain && !noCarry(a, b)) continue;
-    if (r() < 0.3) return choose(r, 'adunari', `Ce număr lipsește?   ${a} + ? = ${s}`, String(b), near(b, R, r), 1);
-    return choose(r, 'adunari', `Cât face?   ${a} + ${b} = ?`, String(s), near(s, R, r), 1);
+    if (r() < 0.3) return choose(r, 'adunari', `Ce număr lipsește?   ${a} + ? = ${s}`, String(b), near(b, 0, s, r), 1);
+    return choose(r, 'adunari', `Cât face?   ${a} + ${b} = ?`, String(s), near(s, Math.max(a, b), R, r), 1);
   }
   return null;
 };
@@ -193,7 +217,7 @@ const scaderi: Maker = (m, r, level) => {
     const a = int(r, Math.max(2 * lo, Math.ceil(R / 3)), R);
     const b = int(r, lo, a - lo);
     if (plain && !noBorrow(a, b)) continue;
-    return choose(r, 'scaderi', `Cât face?   ${a} ${MINUS} ${b} = ?`, String(a - b), [...near(a - b, R, r), String(a + b <= R ? a + b : -1)].filter((x) => x !== '-1'), 1);
+    return choose(r, 'scaderi', `Cât face?   ${a} ${MINUS} ${b} = ?`, String(a - b), [...near(a - b, 0, a, r), String(a + b <= R ? a + b : -1)].filter((x) => x !== '-1'), 1);
   }
   return null;
 };
@@ -203,7 +227,7 @@ const descompunere: Maker = (m, r) => {
   const n = R === 10 ? int(r, 3, 10) : int(r, 11, 20);
   const a = int(r, 1, n - 1);
   const ans = n - a;
-  return choose(r, 'descompunere', `Ce număr lipsește?   ${n} = ${a} + ?`, String(ans), nw(shuffle([ans + 1, ans - 1, n], r), R), 1);
+  return choose(r, 'descompunere', `Ce număr lipsește?   ${n} = ${a} + ?`, String(ans), nw(shuffle([ans + 1, ans - 1, ans + 2, ans - 2], r), n - 1), 1);
 };
 
 const zeciunitati: Maker = (m, r) => {
@@ -423,52 +447,6 @@ export function spreadPoints(weights: number[]): number[] {
 /** „0,5p”, „1p”, „1,5p”. */
 export const points = (halves: number) => `${Math.floor(halves / 2)}${halves % 2 ? ',5' : ''}p`;
 
-// ───────────────────────── the plan ─────────────────────────
-
-const LEVEL_LONG: Record<string, string> = { presc: 'grădiniță', CP: 'clasa pregătitoare', I: 'clasa I', II: 'clasa a II-a', III: 'clasa a III-a', IV: 'clasa a IV-a' };
-
-export function testTitle(topics: MixTopic[], level?: string): string {
-  const subjects = new Set(topics.map((m) => MIX_TYPES[m.t].subject));
-  const subject = subjects.size && !subjects.has('clr') ? 'Matematică și explorarea mediului' : subjects.size === 1 && subjects.has('clr') ? 'Comunicare în limba română' : '';
-  const parts = [subject, level && LEVEL_LONG[level]].filter(Boolean);
-  return parts.length ? `Test — ${parts.join(', ')}` : 'Test';
-}
-
-export const isTestConfig = (config: Pick<WorksheetConfig, 'mixFormat'>) => config.mixFormat === 'test';
-
-type PlanConfig = Pick<WorksheetConfig, 'mixTopics' | 'curriculumLevel' | 'mixFormat' | 'mixStory' | 'testText'>;
-
-/** The items of the test before the points: the story's, then the topics' in their order, `n` in all (or fewer). */
-function itemsOf(config: PlanConfig, n: number, variant: number): { story?: TestStory; items: Raw[]; title: string } {
-  const level = config.curriculumLevel;
-  // one range for every mathematics topic (the sheet never mixes ranges)
-  const raw = sanitizeMixTopics(config.mixTopics, level, MIX_TEST_MAX);
-  const R = testRange(raw);
-  const topics = raw.map((m) => (isMathMix(m.t) && R ? { ...m, range: MIX_TYPES[m.t].ranges!.find((x) => x >= R) ?? m.range } : m));
-  const { story, items: storyItems } = storyPart(config, R, variant);
-  const per: Raw[][] = topics.map(() => []);
-  const seen = new Set(storyItems.map((i) => i.q));
-  let total = storyItems.length;
-  // every topic gets its question first (the story's questions do not push one out), then more up to n
-  for (let k = 0; (k === 0 || total < n) && k < 5; k++) {
-    topics.forEach((m, ti) => {
-      if (k > 0 && total >= n) return;
-      for (let t = 0; t < 6; t++) {
-        const it = topicItem(m, k + 10 * t, variant, level);
-        if (!it) break;
-        // no question twice, no picture (word) twice, no problem told twice with other numbers
-        const keys = [it.q, it.pic ? `pic:${it.pic}` : '', it.topic === 'probleme' ? it.q.replace(/\d+/g, '#') : ''].filter(Boolean);
-        if (keys.some((x) => seen.has(x))) continue;
-        keys.forEach((x) => seen.add(x));
-        per[ti].push(it);
-        total++;
-        return;
-      }
-    });
-  }
-  return { story, items: [...storyItems, ...per.flat()], title: testTitle(topics, level) };
-}
-
 // ───────────────────────── drawing ─────────────────────────
 
 const X0 = M;
@@ -485,14 +463,39 @@ const TOP2 = M + 24;
 const GAP = 4;
 const NUM_W = 7;
 const PTS_W = 15;
+/** The title of a section („Standard”, „Excelență”) above its first item. */
+const HEAD = 10;
+
+/** The drawings of an equality (■ ▲ ●): the font has none, so they are drawn as shapes, as wide as a capital letter. */
+const SYMBOL = /[■▲●]/;
+const measured = (text: string) => text.replace(/[■▲●]/g, 'M');
+const room = (text: string, size: number) => textRoom(measured(text), size);
+
+/** A line of text with the drawings in it: the words as text, each ■ ▲ ● as a shape on the baseline. */
+function richText(ops: DrawOp[], text: string, x: number, y: number, size: number): void {
+  if (!SYMBOL.test(text)) {
+    ops.push({ t: 'text', x, y, text, size, fill: INK, weight: 'bold' });
+    return;
+  }
+  const s = size * 0.72;
+  for (const part of text.split(/([■▲●])/)) {
+    if (!part) continue;
+    if (part === '■') ops.push({ t: 'rect', x: x + size * 0.08, y: y - s, w: s, h: s, fill: INK });
+    else if (part === '▲') ops.push({ t: 'polygon', points: [{ x: x + size * 0.05, y }, { x: x + size * 0.05 + s, y }, { x: x + size * 0.05 + s / 2, y: y - s }], fill: INK });
+    else if (part === '●') ops.push({ t: 'circle', cx: x + size * 0.08 + s / 2, cy: y - s / 2, r: s / 2, fill: INK });
+    else ops.push({ t: 'text', x, y, text: part, size, fill: INK, weight: 'bold' });
+    // the measured width of Nunito Bold (textRoom's estimate is wider: gaps around the drawings)
+    x += SYMBOL.test(part) ? size * 0.88 : textW(part, size);
+  }
+}
 
 /** Words in lines no wider than `room` at `size` (never smaller: as many lines as needed). */
-function lines(text: string, size: number, room: number): string[] {
+function lines(text: string, size: number, width: number): string[] {
   const out: string[] = [];
   let cur = '';
   for (const word of text.split(' ')) {
     const next = cur ? `${cur} ${word}` : word;
-    if (!cur || textRoom(next, size) <= room) cur = next;
+    if (!cur || room(next, size) <= width) cur = next;
     else {
       out.push(cur);
       cur = word;
@@ -502,21 +505,30 @@ function lines(text: string, size: number, room: number): string[] {
   return out;
 }
 
-const optText = (it: Pick<TestItem, 'options'>, k: number) => it.options[k];
-/** The answers in a row of three, or one under another when one is too long for a third of the row. */
-function optionShape(it: Pick<TestItem, 'options' | 'pic'>): { row: boolean; pillW: number } {
-  const room = WIDTH - NUM_W - (it.pic ? PIC + 4 : 0);
-  const third = (room - 2 * 5) / 3;
-  const need = Math.max(...it.options.map((o) => textRoom(o, OPT))) + 15;
-  if (need <= third) return { row: true, pillW: Math.min(third, Math.max(34, need + 6)) };
-  return { row: false, pillW: Math.min(room, need + 6) };
+interface OptionShape {
+  /** Answers on a row (all of them, or two by two). */
+  cols: number;
+  pillW: number;
 }
+/** The answers in one row, or two by two (four answers), or one under another when they are too long. */
+function optionShape(it: Pick<TestItem, 'options' | 'pic'>): OptionShape {
+  const n = it.options.length;
+  const width = WIDTH - NUM_W - (it.pic ? PIC + 4 : 0);
+  const need = Math.max(...it.options.map((o) => room(o, OPT))) + 15;
+  const cell = (cols: number) => (width - (cols - 1) * 5) / cols;
+  if (need <= cell(n)) return { cols: n, pillW: Math.min(cell(n), Math.max(34, need + 6)) };
+  if (n === 4 && need <= cell(2)) return { cols: 2, pillW: Math.min(cell(2), Math.max(34, need + 6)) };
+  return { cols: 1, pillW: Math.min(width, need + 6) };
+}
+const shapeHeight = (shape: OptionShape, n: number) => {
+  const rows = Math.ceil(n / shape.cols);
+  return rows * PILL + (rows - 1) * 2.5;
+};
 
 function itemHeight(it: TestItem): number {
   const qLines = lines(it.q, Q, WIDTH - NUM_W - PTS_W).length;
-  const { row } = optionShape(it);
-  const opts = row ? PILL : 3 * PILL + 2 * 2.5;
-  return qLines * LINE + 2 + Math.max(opts, it.pic ? PIC : 0);
+  const opts = shapeHeight(optionShape(it), it.options.length);
+  return (it.head ? HEAD : 0) + qLines * LINE + 2 + Math.max(opts, it.pic ? PIC : 0);
 }
 
 function storyHeight(story: TestStory): number {
@@ -536,19 +548,164 @@ function split(items: TestItem[], story?: TestStory): number[] | null {
   return [k, items.length - k];
 }
 
+/** A reproduced test keeps every item: as many pages as it takes, each filled in order. */
+function splitMany(items: TestItem[], story?: TestStory): number[] {
+  const hs = items.map(itemHeight);
+  const pages: number[] = [];
+  let room = BOTTOM - TOP1 - (story ? storyHeight(story) + GAP + 2 : 0);
+  let k = 0;
+  while (k < hs.length) {
+    let n = 0;
+    while (k + n < hs.length && stack(hs.slice(k, k + n + 1)) <= room) n++;
+    // an item taller than a page still gets one
+    n = Math.max(1, n);
+    pages.push(n);
+    k += n;
+    room = BOTTOM - TOP2;
+  }
+  return pages;
+}
+
+// ───────────────────────── the plan ─────────────────────────
+
+const LEVEL_LONG: Record<string, string> = { presc: 'grădiniță', CP: 'clasa pregătitoare', I: 'clasa I', II: 'clasa a II-a', III: 'clasa a III-a', IV: 'clasa a IV-a' };
+
+/** The subject of the test from the subjects of its questions: only what is really on it. */
+export function subjectTitle(subjects: Set<MixSubject>): string {
+  const has = (x: MixSubject) => subjects.has(x);
+  if (!subjects.size) return '';
+  if (has('clr')) return subjects.size === 1 ? 'Comunicare în limba română' : '';
+  if (has('mate') && has('mem')) return 'Matematică și explorarea mediului';
+  return has('mate') ? 'Matematică' : 'Explorarea mediului';
+}
+
+/** „Test — Matematică, clasa I”: the subject of the topics given (the items' topics when the plan is known). */
+export function testTitle(topics: Pick<MixTopic, 't'>[], level?: string, subject?: string): string {
+  const name = subject ?? subjectTitle(new Set(topics.filter((m) => isMixType(m.t)).map((m) => MIX_TYPES[m.t].subject)));
+  const parts = [name, level && LEVEL_LONG[level]].filter(Boolean);
+  return parts.length ? `Test — ${parts.join(', ')}` : 'Test';
+}
+
+export const isTestConfig = (config: Pick<WorksheetConfig, 'mixFormat'>) => config.mixFormat === 'test';
+
+type PlanConfig = Pick<WorksheetConfig, 'mixTopics' | 'curriculumLevel' | 'mixFormat' | 'mixStory' | 'testText'> & Partial<Pick<WorksheetConfig, 'reproTest'>>;
+
+/** The types that can fill a test beside the chosen ones: the same subjects, with the test's range, made by our code. */
+function fillers(topics: MixTopic[], R: number | undefined): MixTopic[] {
+  return relatedMixTypes(topics)
+    .filter((t) => t !== 'litera' && !topics.some((m) => m.t === t))
+    .map((t): MixTopic | null => {
+      const ranges = MIX_TYPES[t].ranges;
+      if (!ranges) return { t };
+      return R && ranges.includes(R) ? { t, range: R } : null;
+    })
+    .filter((m): m is MixTopic => !!m);
+}
+
+/**
+ * The items of the test before the points: the story's, then one for each topic in their order, then — while the test
+ * is short — one of each related type of the same subjects (a test does not ask the same thing twice while it has
+ * something else to ask), and only then more of the topics; `n` in all (or fewer).
+ */
+function itemsOf(config: PlanConfig, n: number, variant: number): { story?: TestStory; items: Raw[]; title: string } {
+  const level = config.curriculumLevel;
+  // one range for every mathematics topic (the sheet never mixes ranges)
+  const raw = sanitizeMixTopics(config.mixTopics, level, MIX_TEST_MAX);
+  const R = testRange(raw);
+  const topics = raw.map((m) => (isMathMix(m.t) && R ? { ...m, range: MIX_TYPES[m.t].ranges!.find((x) => x >= R) ?? m.range } : m));
+  const { story, items: storyItems } = storyPart(config, R, variant);
+  const seen = new Set(storyItems.map((i) => i.q));
+  let total = storyItems.length;
+  /** The k-th item of a topic not asked yet, or null. */
+  const take = (m: MixTopic, k: number): Raw | null => {
+    for (let t = 0; t < 6; t++) {
+      const it = topicItem(m, k + 10 * t, variant, level);
+      if (!it) return null;
+      // no question twice, no picture (word) twice, no problem told twice with other numbers
+      const keys = [it.q, it.pic ? `pic:${it.pic}` : '', it.topic === 'probleme' ? it.q.replace(/\d+/g, '#') : ''].filter(Boolean);
+      if (keys.some((x) => seen.has(x))) continue;
+      keys.forEach((x) => seen.add(x));
+      total++;
+      return it;
+    }
+    return null;
+  };
+  const per: Raw[][] = topics.map(() => []);
+  // every topic gets its question first (the story's questions do not push one out)
+  topics.forEach((m, ti) => {
+    const it = take(m, 0);
+    if (it) per[ti].push(it);
+  });
+  // then other types of the same subjects, in a seeded order, one each
+  const extra: Raw[] = [];
+  const pool = shuffle(fillers(topics, R), rng(seedOf(vkey('test:fill', variant))));
+  for (const m of pool) {
+    if (total >= n) break;
+    const it = take(m, 0);
+    if (it) extra.push(it);
+  }
+  // only then more of the topics
+  for (let k = 1; total < n && k < 5; k++) {
+    topics.forEach((m, ti) => {
+      if (total >= n) return;
+      const it = take(m, k);
+      if (it) per[ti].push(it);
+    });
+  }
+  const items = [...storyItems, ...per.flat(), ...extra];
+  // the title from what is on the test: a story's problem is mathematics
+  const subjects = new Set<MixSubject>(items.filter((i) => isMixType(i.topic)).map((i) => MIX_TYPES[i.topic as MixTopic['t']].subject));
+  if (R && storyItems.length > 1) subjects.add('mate');
+  return { story, items, title: testTitle([], level, subjectTitle(subjects)) };
+}
+
+/** The right answers spread over the letters: as even as can be, never three alike in a row (seeded by the variant). */
+function balance(items: Raw[], variant: number): Raw[] {
+  const r = rng(seedOf(vkey('test:letters', variant)));
+  const at = balancedLetters(items.map((it) => it.options.length), Math.floor(r() * 2 ** 31));
+  return items.map((it, i) => {
+    const placed = placeAnswer({ options: it.options, correct: it.answer }, at[i], r);
+    return { ...it, options: placed.options, answer: placed.correct };
+  });
+}
+
+/** The plan of a reproduced test: its sections, its points and letters as on the photo, the answers in our order. */
+export function reproPlan(test: ReproTest, variant: number): TestPlan {
+  const items = arrangeRepro(test, variant);
+  const full: TestItem[] = items.map((it, i) => {
+    const sec = test.sections[it.section];
+    const first = i === 0 || items[i - 1].section !== it.section;
+    const head = first && sec.title ? `${sec.title}` : undefined;
+    return {
+      topic: it.type || 'repro', q: it.question, options: it.options, answer: it.correct, weight: 1, halves: 2 * it.points, label: `${it.points}p`,
+      ...(head ? { head } : {}), ...(it.check !== 'code' ? { unchecked: true } : {}),
+    };
+  });
+  const story = test.story ? { title: test.story.title, text: test.story.text, source: 'ai' as const } : undefined;
+  const pages = splitMany(full, story);
+  return {
+    title: testTitle([], test.level, test.subject), ...(story ? { story } : {}), items: full, pages,
+    letters: test.letterStyle === 'lower' ? LOWER : UPPER, total: reproTotal(test), oficiu: test.oficiu, repro: true,
+  };
+}
+
 /** The test of a configuration in a variant: its story, its items with their points and its pages. */
 export function testPlan(config: PlanConfig, variant = currentVariant()): TestPlan {
+  // „Test reprodus”: the photographed test written new and checked (repro-test.ts), checked again here
+  const repro = config.reproTest ? cleanReproTest(config.reproTest, config.curriculumLevel) : null;
+  if (repro) return reproPlan(repro, variant);
   // as many items as fit on one page (at least six, eight if they fit); else eight on two pages
   let best: TestPlan | null = null;
   // one item per topic at least: a test of nine or ten topics keeps them all, on two pages
   const topics = Math.min(MIX_TEST_MAX, config.mixTopics?.length ?? 0);
   const floor = Math.max(TEST_MIN, topics);
   const planOf = (n: number): { plan: TestPlan; fits: boolean; asked: boolean } => {
-    const { story, items, title } = itemsOf(config, n, variant);
+    const { story, items: raw, title } = itemsOf(config, n, variant);
+    const items = balance(raw, variant);
     const halves = spreadPoints(items.map((i) => i.weight));
     const full = items.map((it, i) => ({ ...it, halves: halves[i] }));
     const pages = split(full, story);
-    return { plan: { title, story, items: full, pages: pages ?? [full.length] }, fits: !!pages, asked: items.length >= n };
+    return { plan: { title, story, items: full, pages: pages ?? [full.length], letters: LETTERS, total: 10, oficiu: 1 }, fits: !!pages, asked: items.length >= n };
   };
   for (let n = Math.max(TEST_TARGET, topics); n >= floor; n--) {
     const { plan, fits, asked } = planOf(n);
@@ -573,7 +730,7 @@ export function testPlan(config: PlanConfig, variant = currentVariant()): TestPl
 /** The most questions on a test: 18 half points share the 9 points (1 is „oficiu”). */
 export const TEST_FILL_MAX = 14;
 
-function header(ops: DrawOp[], config: WorksheetConfig, title: string, first: boolean): void {
+function header(ops: DrawOp[], config: WorksheetConfig, plan: TestPlan, title: string, first: boolean): void {
   const room = WIDTH - 30;
   const size = Math.max(4, Math.min(6.5, (6.5 * room) / Math.max(1, textRoom(title, 6.5) * 1.04)));
   ops.push({ t: 'text', x: X0, y: M + 6.5, text: title, size, fill: INK, weight: 'bold' });
@@ -586,13 +743,15 @@ function header(ops: DrawOp[], config: WorksheetConfig, title: string, first: bo
   const name = config.childName?.trim() || '____________________';
   ops.push({ t: 'text', x: X0, y: M + 14.5, text: `Nume: ${name}      Clasa: ________      Data: ____________`, size: 3.8, fill: '#334155' });
   ops.push({ t: 'line', x1: M, y1: M + 18.5, x2: W - M, y2: M + 18.5, stroke: ACCENT, strokeWidth: 0.6 });
-  // PUNCTAJ: the box the teacher fills in
+  // PUNCTAJ: the box the teacher fills in (the points „din oficiu” only when the test has them)
   const bw = 44, bh = 17, bx = W - M - bw, by = M + 21;
   ops.push({ t: 'rect', x: bx, y: by, w: bw, h: bh, rx: 2, fill: PAPER, stroke: INK, strokeWidth: 0.5 });
   ops.push({ t: 'text', x: bx + bw / 2, y: by + 5, text: 'PUNCTAJ', size: 3.6, fill: INK, weight: 'bold', align: 'center' });
-  ops.push({ t: 'text', x: bx + bw / 2, y: by + 11, text: '______ / 10p', size: 4, fill: INK, weight: 'bold', align: 'center' });
-  ops.push({ t: 'text', x: bx + bw / 2, y: by + 15.2, text: '(1p oficiu)', size: 3, fill: MUTED, align: 'center' });
-  const ins = lines('Citește cu atenție fiecare cerință. Încercuiește litera răspunsului corect: A, B sau C.', 4.4, WIDTH - bw - 6);
+  ops.push({ t: 'text', x: bx + bw / 2, y: by + (plan.oficiu ? 11 : 12), text: `______ / ${plan.total}p`, size: 4, fill: INK, weight: 'bold', align: 'center' });
+  if (plan.oficiu) ops.push({ t: 'text', x: bx + bw / 2, y: by + 15.2, text: `(${plan.oficiu}p oficiu)`, size: 3, fill: MUTED, align: 'center' });
+  const n = Math.max(...plan.items.map((it) => it.options.length));
+  const letters = plan.letters.slice(0, n);
+  const ins = lines(`Citește cu atenție fiecare cerință. Încercuiește litera răspunsului corect: ${letters.slice(0, -1).join(', ')} sau ${letters[letters.length - 1]}.`, 4.4, WIDTH - bw - 6);
   ins.forEach((l, i) => ops.push({ t: 'text', x: X0, y: M + 26.5 + i * 6, text: l, size: 4.4, fill: INK, weight: 'bold' }));
 }
 
@@ -608,27 +767,32 @@ function pill(ops: DrawOp[], letter: string, text: string, x: number, y: number,
   ops.push({ t: 'rect', x, y, w, h: PILL, rx: PILL / 2, fill: PAPER, stroke: '#94A3B8', strokeWidth: 0.45 });
   ops.push({ t: 'circle', cx: x + 5.2, cy: y + PILL / 2, r: 3.7, fill: '#FFF7ED', stroke: ACCENT, strokeWidth: 0.45 });
   ops.push({ t: 'text', x: x + 5.2, y: y + PILL / 2 + 1.5, text: letter, size: 4.2, fill: INK, weight: 'bold', align: 'center' });
-  ops.push({ t: 'text', x: x + 11, y: y + PILL / 2 + 1.55, text: `${text}`, size: OPT, fill: INK, weight: 'bold' });
+  richText(ops, text, x + 11, y + PILL / 2 + 1.55, OPT);
 }
 
-function drawItem(ops: DrawOp[], it: TestItem, n: number, y: number): void {
+function drawItem(ops: DrawOp[], it: TestItem, n: number, y: number, letters: string[]): void {
+  if (it.head) {
+    ops.push({ t: 'text', x: X0, y: y + 5, text: it.head, size: 4.6, fill: ACCENT, weight: 'bold' });
+    ops.push({ t: 'line', x1: X0, y1: y + 7, x2: W - M, y2: y + 7, stroke: ACCENT, strokeWidth: 0.4 });
+    y += HEAD;
+  }
   const qs = lines(it.q, Q, WIDTH - NUM_W - PTS_W);
   ops.push({ t: 'text', x: X0, y: y + 4.4, text: `${n}.`, size: Q, fill: INK, weight: 'bold' });
-  qs.forEach((l, i) => ops.push({ t: 'text', x: X0 + NUM_W, y: y + 4.4 + i * LINE, text: l, size: Q, fill: INK, weight: 'bold' }));
-  ops.push({ t: 'text', x: W - M, y: y + 4.4, text: `(${points(it.halves)})`, size: 3.6, fill: MUTED, weight: 'bold', align: 'right' });
+  qs.forEach((l, i) => richText(ops, l, X0 + NUM_W, y + 4.4 + i * LINE, Q));
+  ops.push({ t: 'text', x: W - M, y: y + 4.4, text: `(${it.label ?? points(it.halves)})`, size: 3.6, fill: MUTED, weight: 'bold', align: 'right' });
   const top = y + qs.length * LINE + 2;
   let x = X0 + NUM_W;
-  const { row, pillW } = optionShape(it);
-  const optsH = row ? PILL : 3 * PILL + 5;
+  const shape = optionShape(it);
+  const optsH = shapeHeight(shape, it.options.length);
   if (it.pic) {
     const s = Math.min(PIC, Math.max(optsH, 12));
     ops.push(...picOps(it.pic, x + PIC / 2, top + Math.max(optsH, PIC) / 2, s));
     x += PIC + 4;
   }
   const oy = top + (it.pic ? Math.max(0, (PIC - optsH) / 2) : 0);
-  it.options.forEach((_, k) => {
-    if (row) pill(ops, LETTERS[k], optText(it, k), x + k * (pillW + 5), oy, pillW);
-    else pill(ops, LETTERS[k], optText(it, k), x, oy + k * (PILL + 2.5), pillW);
+  it.options.forEach((o, k) => {
+    const col = k % shape.cols, row = Math.floor(k / shape.cols);
+    pill(ops, letters[k], o, x + col * (shape.pillW + 5), oy + row * (PILL + 2.5), shape.pillW);
   });
 }
 
@@ -642,7 +806,7 @@ export function buildTestPages(config: WorksheetConfig, item: string, tier: Tier
   let at = 0;
   return plan.pages.map((count, p) => {
     const ops: DrawOp[] = [];
-    header(ops, config, p ? `${plan.title}, continuare` : plan.title, p === 0);
+    header(ops, config, plan, p ? `${plan.title}, continuare` : plan.title, p === 0);
     let y = p === 0 ? TOP1 : TOP2;
     if (p === 0 && plan.story) y += drawStory(ops, plan.story, y) + GAP + 2;
     const items = plan.items.slice(at, at + count);
@@ -650,8 +814,8 @@ export function buildTestPages(config: WorksheetConfig, item: string, tier: Tier
     const spare = Math.max(0, BOTTOM - y - stack(hs));
     const gap = GAP + Math.min(9, spare / Math.max(1, items.length));
     items.forEach((it, i) => {
-      if (i || p === 0) ops.push({ t: 'line', x1: M, y1: y - gap / 2 + 0.5, x2: W - M, y2: y - gap / 2 + 0.5, stroke: CELL_STROKE, strokeWidth: 0.3 });
-      drawItem(ops, it, at + i + 1, y);
+      if ((i || p === 0) && !it.head) ops.push({ t: 'line', x1: M, y1: y - gap / 2 + 0.5, x2: W - M, y2: y - gap / 2 + 0.5, stroke: CELL_STROKE, strokeWidth: 0.3 });
+      drawItem(ops, it, at + i + 1, y, plan.letters);
       y += hs[i] + gap;
     });
     at += count;
@@ -662,12 +826,23 @@ export function buildTestPages(config: WorksheetConfig, item: string, tier: Tier
   });
 }
 
-/** The answers page: item → letter (and the answer), its points; then „1p oficiu” and the total. */
+/** What the answers page says of the answers our code did not solve (a reproduced test's items without a calculation). */
+export const CHECK_NOTE = 'Verificați răspunsurile înainte de notare.';
+
+/**
+ * The answers page: item → letter (and the answer), its points; then the points „din oficiu” (when the test has them)
+ * and the total. The items our code could not solve are marked with * and the note asks the teacher to check them.
+ */
 export function testKeySection(config: WorksheetConfig, item: string): KeySection | null {
   if (!isMixItem(item) || !isTestConfig(config)) return null;
   const plan = testPlan(config);
   if (!plan.items.length) return null;
-  const entries = plan.items.map((it, i) => `${i + 1}. ${LETTERS[it.answer]} (${it.options[it.answer]}) — ${points(it.halves)}`);
-  entries.push('Barem: 1p oficiu', `Total: ${points(HALVES + 2)}`);
-  return { title: `${plan.title}: răspunsuri și barem`, entries, perLine: 2 };
+  const entries = plan.items.map((it, i) => `${i + 1}. ${plan.letters[it.answer]} (${it.options[it.answer]}) — ${it.label ?? points(it.halves)}${it.unchecked ? ' *' : ''}`);
+  if (plan.repro) {
+    if (plan.oficiu) entries.push(`Barem: ${plan.oficiu}p oficiu`);
+    entries.push(`Total: ${plan.total}p`);
+  } else entries.push('Barem: 1p oficiu', `Total: ${points(HALVES + 2)}`);
+  const unchecked = plan.items.some((it) => it.unchecked);
+  if (unchecked) entries.push(`* ${CHECK_NOTE}`);
+  return { title: `${plan.title}: răspunsuri și barem`, entries, perLine: unchecked ? 1 : 2 };
 }

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectNoSidewaysScroll, expectPdfDownload, watchErrors } from './helpers';
+import { COMPER_ANSWER, COMPER_ITEMS } from '../src/lib/__tests__/din-poza-repro-fixture';
 
 // „Fișă din poză” (/din-poza), a prototype behind NEXT_PUBLIC_DIN_POZA=1 (set for the build of the tests: ci.yml).
 // The API is never called for real here: Playwright answers POST /api/din-poza with a made-up result, so no key is
@@ -50,6 +51,7 @@ test('/din-poza: the notice, a photo, „Am văzut”, three sheets with Descarc
   await page.goto('/din-poza');
   await expect(page.locator('h1')).toContainText('Fișă din poză');
   await expect(page.locator('[data-photo-notice]')).toContainText('Nu păstrăm poza: o folosim doar ca să alegem fișa și o ștergem imediat. Nu fotografia fețele copiilor.');
+  await expect(page.locator('[data-name-notice]')).toHaveText('Acoperiți numele copilului înainte de fotografiere. Pozele nu sunt păstrate.');
   await expect(page.locator('input[data-photo-input="camera"]')).toHaveAttribute('capture', 'environment');
   await expect(page.locator('input[data-photo-input="galerie"]')).not.toHaveAttribute('capture', /.*/);
 
@@ -272,4 +274,56 @@ test('/din-poza: two photos of one lesson → one call with both → one checkli
 
   await expectPdfDownload(page, () => mix.locator('[data-mix-download]').click());
   expect(errors).toEqual([]);
+});
+
+// „Test reprodus”: the photographed contest test written new by the model and checked by our code (the API is mocked
+// with the result the route gives for the ComPer test of clasa I); the page shows it, the generator downloads it
+const REPRO = {
+  v: 1, seed: 4242, subject: COMPER_ANSWER.subject, level: 'I', sections: COMPER_ANSWER.sections, optionsCount: 4, letterStyle: 'upper', oficiu: 0,
+  items: COMPER_ITEMS.map((it) => ({ ...it, check: 'math' in it ? 'code' : 'model' })),
+};
+
+test('/din-poza: a photographed test reproduced → „Test nou, ca în poză”, then the PDF through the generator', async ({ page }) => {
+  const errors = watchErrors(page);
+  await mockApi(page, { ...TEST_RESULT, testText: undefined, story: false, repro: REPRO, variant: 777 });
+  await page.goto('/din-poza');
+  await page.locator('input[data-photo-input="galerie"]').setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer: PNG });
+  await page.locator('[data-photo-go]').click();
+
+  const mix = page.locator('[data-mix-from-photo]');
+  await expect(mix.locator('h2')).toContainText('Test nou, ca cel din poză');
+  await expect(mix).toContainText('15 itemi, 4 variante');
+  await expect(mix.locator('[data-repro-option="repro"]')).toBeChecked();
+  await expect(mix.locator('[data-mix-topic]')).toHaveCount(0);
+  await expect(mix.locator('[data-test-story]')).toHaveCount(0);
+  await expect(mix.locator('[data-mix-preview] canvas')).toBeVisible();
+  const href = (await mix.locator('[data-mix-download]').getAttribute('href'))!;
+  expect(href).toContain('repro=1');
+  expect(href).toContain('v=777');
+  await expectNoSidewaysScroll(page);
+
+  // the test from our topics instead, and back
+  await mix.locator('[data-repro-option="teme"]').check();
+  await expect(mix.locator('h2')).toContainText('Test asemănător');
+  await expect(mix.locator('[data-mix-topic]')).toHaveCount(4);
+  expect(await mix.locator('[data-mix-download]').getAttribute('href')).not.toContain('repro=1');
+  await mix.locator('[data-repro-option="repro"]').check();
+
+  await expectPdfDownload(page, () => mix.locator('[data-mix-download]').click());
+  await expect(page).toHaveURL(/\/generator$/);
+  const open = page.getByRole('button', { name: /Schimbă setările/ });
+  if (await open.isVisible()) await open.click();
+  await expect(page.locator('[data-repro-fields]')).toContainText('15 itemi');
+  expect(errors).toEqual([]);
+});
+
+test('/din-poza: a test the model could not reproduce → the test from our topics, said discreetly', async ({ page }) => {
+  await mockApi(page, { ...TEST_RESULT, reproFallback: true, variant: 5 });
+  await page.goto('/din-poza');
+  await page.locator('input[data-photo-input="galerie"]').setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer: PNG });
+  await page.locator('[data-photo-go]').click();
+  const mix = page.locator('[data-mix-from-photo]');
+  await expect(mix.locator('[data-repro-fallback]')).toContainText('din temele noastre');
+  await expect(mix.locator('h2')).toContainText('Test asemănător');
+  await expect(mix.locator('[data-repro-choice]')).toHaveCount(0);
 });

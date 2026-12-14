@@ -105,15 +105,15 @@ test('edit the sheet on the page: change a number, add a text, delete a text, do
     expect(first).not.toContain('Nume:');
     const answers = (await pdfText(pdf, 2))!;
     expect(answers).toContain('Răspunsuri');
-    expect(answers).toContain('Nume:');
+    expect(answers).not.toContain('Nume:');
   }
 
   const word = await expectDocxDownload(page, () => editor.getByTestId('editor-word').click());
   const docx = await docxText(word);
   expect(docx.split('\n')).toContain('42');
   expect(docx).toContain('Bravo, Ștefan!');
-  // „Nume:” only on the answers page now
-  expect(docx.match(/Nume:/g)).toHaveLength(1);
+  // „Nume:” neither on the edited page nor on the answers page
+  expect(docx).not.toContain('Nume:');
 
   // „Gata”: back to the generator, the edits kept and said
   await editor.getByTestId('editor-done').click();

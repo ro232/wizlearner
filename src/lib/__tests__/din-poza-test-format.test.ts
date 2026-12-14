@@ -88,7 +88,8 @@ describe('the second call writes a story with our numbers', () => {
     const body = (await res.json()) as PhotoResult;
     expect(body.format).toBe('test');
     expect(body.story).toBe(true);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    // the classification, the story and the test written again („Test reprodus”, repro.ts: its own tests)
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     const sent = JSON.parse(String((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body));
     expect(sent.max_tokens).toBeLessThanOrEqual(600);
     expect(sent.thinking).toEqual({ type: 'disabled' });
@@ -144,7 +145,8 @@ describe('the second call writes a story with our numbers', () => {
     for (const first of [{ ...FIRST, format: 'fisa' }, { ...FIRST, poveste: false }, { ...FIRST, topics: [{ t: 'silabe' }] }]) {
       const { d, fetchMock } = deps(first);
       const body = (await (await handleDinPoza(photoRequest(), d)).json()) as PhotoResult;
-      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const systems = fetchMock.mock.calls.map((c) => JSON.stringify(JSON.parse(String((c as unknown as [string, RequestInit])[1].body)).system));
+      expect(systems.filter((x) => x.includes('Scrii povești scurte'))).toHaveLength(0);
       expect(body.testText).toBeUndefined();
     }
   });
