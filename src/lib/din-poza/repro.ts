@@ -13,6 +13,7 @@
  * The log has the model, the tokens, the time and the counts (items written, kept, dropped by reason); never a text.
  */
 import { extractJson } from './answer';
+import { thinkingOff } from './thinking';
 import { REPRO_MIN, REPRO_MAX_ITEMS, REPRO_SUBJECTS, cleanFrame, cleanItem, foldText, hasBrand, newSeed, numberLimit, settleSubject, verifyMath, type ReproItem, type ReproTest } from '@/lib/worksheet/repro-test';
 import type { PhotoImage } from './handler';
 
@@ -55,12 +56,14 @@ Reguli:
 Răspunzi DOAR cu un obiect JSON compact, fără alt text; primul caracter este „{”, ultimul „}”:
 {"subject": ${REPRO_SUBJECTS.map((s) => `"${s}"`).join(' | ')}, "level": "CP" | "I" | "II" | "III" | "IV", "sections": [{"title": "Standard" | "Excelență" | null, "points": 5}], "optionsCount": 3 | 4, "letterStyle": "upper" | "lower", "total": 100, "oficiu": 0, "maxNumber": 31, "story": {"title": "…", "text": "…"} | null, "items": [{"section": 0, "type": "tip scurt", "question": "…", "options": ["…", "…", "…", "…"], "correct": 0, "points": 5, "math": {…}}], "source": ["…"]}`;
 
+export { thinkingOff };
+
 export function reproRequestBody(model: string, images: PhotoImage[], level?: string) {
   return {
     model,
     max_tokens: REPRO_MAX_TOKENS,
     // writing a test, not a puzzle: no extended thinking, the budget goes to the JSON
-    thinking: { type: 'disabled' },
+    thinking: thinkingOff(model),
     system: [{ type: 'text', text: REPRO_PROMPT, cache_control: { type: 'ephemeral' } }],
     messages: [
       {
@@ -166,7 +169,7 @@ export function checkRequestBody(model: string, items: Pick<ReproItem, 'question
   return {
     model,
     max_tokens: CHECK_MAX_TOKENS,
-    thinking: { type: 'disabled' },
+    thinking: thinkingOff(model),
     system: [{ type: 'text', text: CHECK_PROMPT }],
     messages: [{ role: 'user', content: [{ type: 'text', text: `${story ? `Textul testului — ${story.title}: ${story.text}\n\n` : ''}Itemii:\n${lines.join('\n')}` }] }],
   };
