@@ -6,6 +6,7 @@
  * Written with its dependencies passed in, so the tests run it without the network (route.ts wires the real ones).
  */
 import type { CatalogEntry } from '@/lib/catalog/search';
+import { thinkingOff } from './thinking';
 import { isSameOrigin } from '@/lib/account/delete-account';
 import { ACCEPTED_TYPES, DEFAULT_MODEL, MAX_BYTES, MAX_PHOTOS, MAX_TOTAL_BYTES, TIMEOUT_MS, type AcceptedType } from './flag';
 import type { PhotoCatalog } from './catalog-list';
@@ -149,7 +150,7 @@ export function requestBody(model: string, catalogText: string, images: PhotoIma
     model,
     max_tokens: MAX_TOKENS,
     // a short classification: no extended thinking, so the whole budget goes to the JSON
-    thinking: { type: 'disabled' },
+    thinking: thinkingOff(model),
     system: [
       { type: 'text', text: SYSTEM_PROMPT },
       { type: 'text', text: `LISTA (cod, titlu, clase, variante):\n${catalogText}`, cache_control: { type: 'ephemeral' } },

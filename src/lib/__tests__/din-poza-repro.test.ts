@@ -439,7 +439,7 @@ describe('„Test reprodus” through the route, the model mocked after the ComP
     // the calls: classification (cheap model), the test (better model, the photo once, cached instructions), the check (text)
     const repro = calls.find((c) => JSON.stringify(c.system).includes('Scrie un test NOU'))!;
     expect(repro.model).toBe('claude-sonnet-5-5');
-    expect(repro.thinking).toEqual({ type: 'disabled' });
+    expect(repro.thinking).toEqual({ type: 'between_tools' }); // Sonnet refuses {type: 'disabled'} (http 400)
     expect((repro.system as { cache_control?: unknown }[])[0].cache_control).toEqual({ type: 'ephemeral' });
     expect(JSON.stringify(repro.messages).match(/"type":"image"/g)).toHaveLength(1);
     // every item has a calculation: no check call
@@ -589,5 +589,14 @@ describe('„Test reprodus” through the route, the model mocked after the ComP
     expect(all).toContain('(10p oficiu)');
     expect(all).toContain('a, b, c sau d');
     expect(testKeySection(config, MIX_ITEM)!.entries).toContain('Barem: 10p oficiu');
+  });
+});
+
+describe('thinking off, as each model takes it', () => {
+  it('Haiku: disabled; Sonnet and Opus: between_tools (they refuse disabled)', async () => {
+    const { thinkingOff } = await import('@/lib/din-poza/repro');
+    expect(thinkingOff('claude-haiku-5-5')).toEqual({ type: 'disabled' });
+    expect(thinkingOff('claude-sonnet-5-5')).toEqual({ type: 'between_tools' });
+    expect(thinkingOff('claude-opus-5-5')).toEqual({ type: 'between_tools' });
   });
 });

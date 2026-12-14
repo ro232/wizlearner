@@ -9,6 +9,7 @@
  * The log has the tokens, the time, the length and whether the story was taken; never its text or the theme.
  */
 import type { TextTheme } from './answer';
+import { thinkingOff } from './thinking';
 import { extractJson } from './answer';
 import { cleanTestText, storyNumbers, type TestOp, type TestText } from '@/lib/worksheet/test-text';
 
@@ -68,7 +69,7 @@ export function storyRequestBody(model: string, theme: TextTheme, nums: { a: num
   return {
     model,
     max_tokens: STORY_MAX_TOKENS,
-    thinking: { type: 'disabled' },
+    thinking: thinkingOff(model),
     system: [{ type: 'text', text: STORY_PROMPT }],
     messages: [{ role: 'user', content: [{ type: 'text', text: storyMessage(theme, nums, level) }] }],
   };
