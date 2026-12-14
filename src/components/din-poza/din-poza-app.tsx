@@ -16,7 +16,7 @@ import { SheetRowItem } from '@/components/search/sheet-list';
 import { displayTitle, type SheetRow } from '@/lib/catalog/sheet-rows';
 import { DIN_POZA_API, MAX_PHOTOS, NAME_NOTICE, PHOTO_NOTICE } from '@/lib/din-poza/flag';
 import { saveRepro } from '@/lib/din-poza/handoff';
-import type { ReproTest } from '@/lib/worksheet/repro-test';
+import { reproMissing, type ReproTest } from '@/lib/worksheet/repro-test';
 import { shrinkPhoto } from '@/lib/din-poza/shrink';
 import type { PhotoError, PhotoResult } from '@/lib/din-poza/handler';
 
@@ -101,7 +101,7 @@ function MixFromPhoto({ result }: { result: PhotoResult }) {
       <h2 id="mix-title" className="text-lg font-bold text-ink">{reproOn ? 'Test nou, ca cel din poză' : format === 'test' ? 'Test asemănător: aceleași teme, în formatul din poză' : 'Fișă recapitulativă: tot ce exersează pagina'}</h2>
       <p className="mt-1 text-[15px] text-slate-700">
         {reproOn
-          ? `Același nivel și aceleași tipuri de cerințe, cu alte numere și situații: ${repro!.items.length} itemi, ${repro!.optionsCount} variante de răspuns. Calculele le-am verificat; răspunsurile le găsești pe pagina de răspunsuri.`
+          ? `Același nivel și aceleași tipuri de cerințe, cu alte numere și situații: ${repro!.items.length} itemi${reproMissing(repro!) ? ` din ${repro!.sourceCount} ai probei (ceilalți nu au ieșit corecți nici refăcuți)` : ''}, ${repro!.optionsCount} variante de răspuns. Calculele le-am verificat; răspunsurile le găsești pe pagina de răspunsuri.`
           : format === 'test' ? 'Întrebări cu răspunsuri A, B, C de încercuit, punctaj și barem, cu numerele și cuvintele noastre.' : 'Câte un exercițiu scurt din fiecare temă, cu numerele și cuvintele noastre. Debifează, mută sau adaugă teme.'}
       </p>
       {format === 'test' && result.reproFallback && (

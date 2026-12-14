@@ -2270,6 +2270,14 @@ exports[`how every kind of sheet looks > test-grila-reprodus-comper-clasa-1 1`] 
 ]
 `;
 
+exports[`how every kind of sheet looks > test-grila-reprodus-comper-live-reparat 1`] = `
+[
+  "f1f9e76fe687541a",
+  "788ae8286579fddb",
+  "4b26c47a2e0039d3",
+]
+`;
+
 exports[`how every kind of sheet looks > test-grila-reprodus-comper-varianta-2 1`] = `
 [
   "bd9e896c947c53e4",

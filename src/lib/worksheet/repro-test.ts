@@ -66,6 +66,8 @@ export interface ReproItem {
   math?: ReproMath;
   /** How the answer was checked: 'code' (solved here), 'model' (a second call agreed), 'none' (not checked). */
   check: 'code' | 'model' | 'none';
+  /** The requirement of the photo it stands for (its index in the model's `source`). */
+  sourceIndex?: number;
 }
 
 export interface ReproTest {
@@ -81,9 +83,16 @@ export interface ReproTest {
   oficiu: number;
   /** The largest number on the photo: the test keeps to its range (numberLimit). */
   maxNumber?: number;
+  /** How many requirements the photo has (one item each); absent: not known. */
+  sourceCount?: number;
+  /** How many items were written again after their first version was refused (repro.ts repair). */
+  repaired?: number;
   story?: { title: string; text: string };
   items: ReproItem[];
 }
+
+/** The requirements of the photo left without an item (none could be made right): 0 when not known. */
+export const reproMissing = (t: Pick<ReproTest, 'sourceCount' | 'items'>) => Math.max(0, (t.sourceCount ?? 0) - t.items.length);
 
 // ───────────────────────── plain text ─────────────────────────
 
@@ -203,7 +212,9 @@ export function verifyMath(item: Pick<ReproItem, 'question' | 'options' | 'corre
   try {
     // the question's numbers are the calculation's (not a calculation of something else)
     const used = new Set(mathNumbers(m));
-    if (!('kind' in m && m.kind === 'parity') && numbersIn(item.question).some((n) => !used.has(n))) return no('numerele întrebării nu sunt în calcul');
+    // a number of the question is in the calculation, or its two neighbours are („suma vecinilor lui 14” → 13 + 15)
+    const inCalc = (n: number) => used.has(n) || (used.has(n - 1) && used.has(n + 1));
+    if (!('kind' in m && m.kind === 'parity') && numbersIn(item.question).some((n) => !inCalc(n))) return no('numerele întrebării nu sunt în calcul');
     const all = [...numbersIn(item.question), ...item.options.flatMap(numbersIn)];
     if (all.some((n) => n > limit)) return no('număr peste domeniul clasei');
     // „Câte numere sunt între 21 și 30?”: are 21 and 30 counted? Two answers can be right: the ends must be said
@@ -247,6 +258,14 @@ export function verifyMath(item: Pick<ReproItem, 'question' | 'options' | 'corre
         return numeric(n);
       }
       case 'neighbors': {
+        // „neighbors” is for „Vecinii lui N sunt: a și b”; a sum or a difference of them asked with one number per answer
+        // is computed as such (the model should write it as an expression), never refused for want of pairs
+        if (item.options.every((o) => numbersIn(o).length === 1)) {
+          const fq = foldText(item.question);
+          const sum = /\bsuma\b/.test(fq), diff = /\bdiferent/.test(fq);
+          if (sum === diff || /\begal/.test(fq)) return no('vecini: variantele nu sunt perechi');
+          return numeric(sum ? 2 * m.n : 2);
+        }
         const want = `${m.n - 1},${m.n + 1}`;
         const pairs = item.options.map((o) => numbersIn(o).sort((a, b) => a - b).join(','));
         const right = pairs.map((p, i) => (p === want ? i : -1)).filter((i) => i >= 0);
@@ -300,7 +319,8 @@ export function cleanItem(raw: unknown, test: Pick<ReproTest, 'sections' | 'opti
   const type = typeof r.type === 'string' ? r.type.replace(/[^A-Za-zĂÂÎȘȚăâîșț0-9 -]/g, '').slice(0, 40).trim() : '';
   const check = r.check === 'model' ? 'model' : 'none';
   if (hasBrand([question, ...(options as string[])].join(' '))) return { reason: 'personaj de marcă' };
-  return { item: { section, type, question, options: options as string[], correct, points, ...(math ? { math } : {}), check: math ? 'code' : check } };
+  const sourceIndex = int(r.sourceIndex, 0, 59);
+  return { item: { section, type, question, options: options as string[], correct, points, ...(math ? { math } : {}), check: math ? 'code' : check, ...(sourceIndex !== null ? { sourceIndex } : {}) } };
 }
 
 /** The test's frame (everything but the items), or null. */
@@ -385,7 +405,9 @@ export function cleanReproTest(raw: unknown, fallbackLevel?: string): ReproTest 
   const settled = settleSubject(frame, kept);
   if (settled.items.length < REPRO_MIN) return null;
   const seed = int(r.seed, 1, 2 ** 31 - 1) ?? 1;
-  return { v: 1, seed, ...settled.frame, items: settled.items };
+  const sourceCount = int(r.sourceCount, settled.items.length, 60);
+  const repaired = int(r.repaired, 1, 60);
+  return { v: 1, seed, ...settled.frame, ...(sourceCount !== null ? { sourceCount } : {}), ...(repaired !== null ? { repaired } : {}), items: settled.items };
 }
 
 /** The total of the test: the items' points and the points „din oficiu”. */

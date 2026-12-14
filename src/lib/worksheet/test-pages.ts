@@ -11,7 +11,7 @@ import { MINUS, cnt, int, pick, range, unique, type Rand } from './mate5-data';
 import { LOOK_ALIKE, OTHER_LETTERS, PROBLEMS, SOUND_WORDS, STEPS, SYL_WORDS, fixDe, lowOf } from './mix-pages';
 import { FINAL_WORDS, P6_SENTENCES, lastOf, wordCount } from './p6-clr';
 import { MIX_TEST_MAX, MIX_TYPES, isMathMix, isMixItem, isMixType, levelRange, relatedMixTypes, sanitizeMixTopics, type MixSubject, type MixTopic } from './mix-sets';
-import { arrangeRepro, balancedLetters, cleanReproTest, placeAnswer, reproTotal, type ReproTest } from './repro-test';
+import { arrangeRepro, balancedLetters, cleanReproTest, placeAnswer, reproMissing, reproTotal, type ReproTest } from './repro-test';
 import { ENV_QUESTIONS, POOL_STORIES, type PoolStory } from './test-data';
 import { cleanTestText, noBorrow, noCarry, plainOps, storyFits, storyNumbers, storyResult, type TestText } from './test-text';
 
@@ -75,6 +75,10 @@ export interface TestPlan {
   oficiu: number;
   /** A reproduced test (repro-test.ts), not one from our topics. */
   repro?: boolean;
+  /** Under the PUNCTAJ: how many items of the photo's test this one has, when some could not be made („9 din 10”). */
+  boxNote?: string;
+  /** On the answers page: the photo's items, the ones written again, the ones missing (the total is the real one). */
+  keyNote?: string;
 }
 
 // ───────────────────────── choosing the answers ─────────────────────────
@@ -669,6 +673,19 @@ function balance(items: Raw[], variant: number): Raw[] {
   });
 }
 
+/**
+ * What the sheet says when the photo's test could not be made whole: the total stays the real sum of the points, and
+ * the PUNCTAJ says of how many items („9 din 10 itemi ai probei”); the answers page says how many were written again.
+ */
+export function reproNotes(test: ReproTest): Pick<TestPlan, 'boxNote' | 'keyNote'> {
+  const N = test.sourceCount;
+  if (!N) return {};
+  const K = test.items.length, R = test.repaired ?? 0, missing = reproMissing(test);
+  if (!missing && !R) return {};
+  const keyNote = `Proba din poză are ${N} itemi; aici sunt ${K}${R ? `, dintre care ${R} refăcuți la verificare` : ''}${missing ? `; ${missing === 1 ? 'unul nu a putut fi refăcut' : `${missing} nu au putut fi refăcuți`}, deci totalul este ${reproTotal(test)}p` : ''}.`;
+  return { ...(missing ? { boxNote: `(${K} din ${N} itemi ai probei)` } : {}), keyNote };
+}
+
 /** The plan of a reproduced test: its sections, its points and letters as on the photo, the answers in our order. */
 export function reproPlan(test: ReproTest, variant: number): TestPlan {
   const items = arrangeRepro(test, variant);
@@ -685,7 +702,7 @@ export function reproPlan(test: ReproTest, variant: number): TestPlan {
   const pages = splitMany(full, story);
   return {
     title: testTitle([], test.level, test.subject), ...(story ? { story } : {}), items: full, pages,
-    letters: test.letterStyle === 'lower' ? LOWER : UPPER, total: reproTotal(test), oficiu: test.oficiu, repro: true,
+    letters: test.letterStyle === 'lower' ? LOWER : UPPER, total: reproTotal(test), oficiu: test.oficiu, repro: true, ...reproNotes(test),
   };
 }
 
@@ -744,11 +761,12 @@ function header(ops: DrawOp[], config: WorksheetConfig, plan: TestPlan, title: s
   ops.push({ t: 'text', x: X0, y: M + 14.5, text: `Nume: ${name}      Clasa: ________      Data: ____________`, size: 3.8, fill: '#334155' });
   ops.push({ t: 'line', x1: M, y1: M + 18.5, x2: W - M, y2: M + 18.5, stroke: ACCENT, strokeWidth: 0.6 });
   // PUNCTAJ: the box the teacher fills in (the points „din oficiu” only when the test has them)
-  const bw = 44, bh = 17, bx = W - M - bw, by = M + 21;
+  const notes = [plan.oficiu ? `(${plan.oficiu}p oficiu)` : '', plan.boxNote ?? ''].filter(Boolean);
+  const bw = 44, bh = 13 + 4 * Math.max(1, notes.length), bx = W - M - bw, by = M + 21;
   ops.push({ t: 'rect', x: bx, y: by, w: bw, h: bh, rx: 2, fill: PAPER, stroke: INK, strokeWidth: 0.5 });
   ops.push({ t: 'text', x: bx + bw / 2, y: by + 5, text: 'PUNCTAJ', size: 3.6, fill: INK, weight: 'bold', align: 'center' });
-  ops.push({ t: 'text', x: bx + bw / 2, y: by + (plan.oficiu ? 11 : 12), text: `______ / ${plan.total}p`, size: 4, fill: INK, weight: 'bold', align: 'center' });
-  if (plan.oficiu) ops.push({ t: 'text', x: bx + bw / 2, y: by + 15.2, text: `(${plan.oficiu}p oficiu)`, size: 3, fill: MUTED, align: 'center' });
+  ops.push({ t: 'text', x: bx + bw / 2, y: by + (notes.length ? 11 : 12), text: `______ / ${plan.total}p`, size: 4, fill: INK, weight: 'bold', align: 'center' });
+  notes.forEach((t, i) => ops.push({ t: 'text', x: bx + bw / 2, y: by + 15.2 + 4 * i, text: t, size: fitSize(t, 3, bw - 3), fill: MUTED, align: 'center' }));
   const n = Math.max(...plan.items.map((it) => it.options.length));
   const letters = plan.letters.slice(0, n);
   const ins = lines(`Citește cu atenție fiecare cerință. Încercuiește litera răspunsului corect: ${letters.slice(0, -1).join(', ')} sau ${letters[letters.length - 1]}.`, 4.4, WIDTH - bw - 6);
@@ -843,6 +861,7 @@ export function testKeySection(config: WorksheetConfig, item: string): KeySectio
     entries.push(`Total: ${plan.total}p`);
   } else entries.push('Barem: 1p oficiu', `Total: ${points(HALVES + 2)}`);
   const unchecked = plan.items.some((it) => it.unchecked);
+  if (plan.keyNote) entries.push(plan.keyNote);
   if (unchecked) entries.push(`* ${CHECK_NOTE}`);
-  return { title: `${plan.title}: răspunsuri și barem`, entries, perLine: unchecked ? 1 : 2 };
+  return { title: `${plan.title}: răspunsuri și barem`, entries, perLine: unchecked || plan.keyNote ? 1 : 2 };
 }
