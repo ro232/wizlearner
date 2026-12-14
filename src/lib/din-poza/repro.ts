@@ -209,7 +209,15 @@ async function post(call: ReproCall, body: unknown, timeoutMs: number): Promise<
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
     });
-    if (!res.ok) return { ok: false, error: `http ${res.status}` };
+    if (!res.ok) {
+      // the API's own error (type and message; never the request): why a call is refused, for the log
+      let detail = '';
+      try {
+        const e = (await res.json()) as { error?: { type?: string; message?: string } };
+        detail = [e.error?.type, e.error?.message].filter(Boolean).join(': ').slice(0, 200);
+      } catch {}
+      return { ok: false, error: detail ? `http ${res.status} ${detail}` : `http ${res.status}` };
+    }
     const data = (await res.json()) as ApiReply;
     return { ok: true, text: (data.content ?? []).filter((c) => c.type === 'text').map((c) => c.text ?? '').join(''), usage: data.usage, stop: data.stop_reason };
   } catch (err) {
