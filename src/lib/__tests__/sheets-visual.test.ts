@@ -285,6 +285,8 @@ sheet('colorez-4-transport-gradinita', { category: 'games', selectedItems: ['des
 sheet('colorez-4-casa-animale-clasa-1', { category: 'games', selectedItems: ['desen4:casa_animale'], curriculumLevel: 'I' });
 sheet('colorez-4-haine-cp-fara-nume-varianta-3', { category: 'games', selectedItems: ['desen4:haine'], curriculumLevel: 'CP', coloringNames: false, variantSeed: 3 });
 sheet('colorez-1-vreme-cp-chenar', { category: 'games', selectedItems: ['desen1:vreme', 'desen2:igiena'], curriculumLevel: 'CP', pageDecor: 'vara' });
+sheet('colorez-4-meserii-gradinita', { category: 'games', selectedItems: ['desen4:meserii'], curriculumLevel: 'presc' });
+sheet('colorez-4-circulatie-cp', { category: 'games', selectedItems: ['desen4:circulatie'], curriculumLevel: 'CP' });
 SAMPLES['grupa'] = () => buildGroupPages({ names: ['Ana', 'Ștefan'], themeId: THEMES[0].id, letters: ['M'], letterMode: 'uppercase', difficulty: 'beginner', withFindPages: true }).pages;
 SAMPLES['caiet-nume'] = () => buildNameBookPages('Ioana', 'print');
 // the name sheet of /nume and of the home page's demo: the name once in the header („Nume: Maria”), then traced

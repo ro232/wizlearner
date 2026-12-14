@@ -15,7 +15,7 @@ describe('the catalogue as the model reads it', () => {
 
   it('leaves out the colouring pages only', () => {
     const out = libraryEntries().filter((e) => !inPhotoCatalog(e));
-    expect(out.length).toBe(36);
+    expect(out.length).toBe(48);
     for (const e of out) expect(e.item).toMatch(/^games:desen[124]:/);
   });
 

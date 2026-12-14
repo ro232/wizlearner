@@ -38,7 +38,7 @@ export const DESEN_THEMES: readonly DesenTheme[] = [
   {
     id: 'padure', name: 'Animale din pădure', title: 'animalele din pădure',
     ask: 'Spune cum se numește fiecare animal și ce mănâncă.', askOne: 'Spune cum se numește animalul și ce mănâncă.',
-    drawings: { urs: 'ursul', vulpe: 'vulpea', arici: 'ariciul', veverita: 'veverița', cerb: 'cerbul', iepure_camp: 'iepurele de câmp', bufnita: 'bufnița' },
+    drawings: { urs: 'ursul', vulpe: 'vulpea', arici: 'ariciul', veverita: 'veverița', cerb: 'cerbul', iepure_camp: 'iepurele de câmp', bufnita: 'bufnița', lup: 'lupul' },
   },
   {
     id: 'exotice', name: 'Animale din țările calde și reci', title: 'animalele din țările calde și reci',
@@ -68,12 +68,12 @@ export const DESEN_THEMES: readonly DesenTheme[] = [
   {
     id: 'casa', name: 'Casa mea', title: 'casa și lucrurile din ea',
     ask: 'Spune cum se numește fiecare lucru și în ce cameră îl găsim.', askOne: 'Spune cum se numește și unde îl găsim în casă.',
-    drawings: { casa: 'casa', pat: 'patul', masa: 'masa', dulap: 'dulapul', veioza: 'veioza', farfurie: 'farfuria', cana: 'cana', oala: 'oala' },
+    drawings: { casa: 'casa', pat: 'patul', masa: 'masa', dulap: 'dulapul', veioza: 'veioza', farfurie: 'farfuria', cana: 'cana', oala: 'oala', pahar: 'paharul' },
   },
   {
     id: 'igiena', name: 'Curat și sănătos', title: 'lucrurile care ne țin curați',
     ask: 'Spune la ce folosește fiecare lucru și când îl folosim.', askOne: 'Spune la ce folosește și când îl folosim.',
-    drawings: { periuta: 'periuța și pasta de dinți', sapun: 'săpunul', prosop: 'prosopul', pieptene: 'pieptenele' },
+    drawings: { periuta: 'periuța și pasta de dinți', sapun: 'săpunul', prosop: 'prosopul', pieptene: 'pieptenele', spalat_maini: 'spălatul pe mâini', cada: 'cada', sampon: 'șamponul', perie: 'peria de păr', servetele: 'șervețelele' },
   },
   {
     id: 'haine', name: 'Hainele', title: 'hainele',
@@ -84,6 +84,26 @@ export const DESEN_THEMES: readonly DesenTheme[] = [
     id: 'vreme', name: 'Vremea', title: 'vremea',
     ask: 'Spune ce arată fiecare imagine. Cum este vremea azi?', askOne: 'Spune ce arată imaginea. Cum este vremea azi?',
     drawings: { soare: 'soarele', nor_ploaie: 'norul cu ploaie', umbrela: 'umbrela', curcubeu: 'curcubeul', fulger: 'fulgerul' },
+  },
+  {
+    id: 'meserii', name: 'Meserii', title: 'oamenii și meseriile lor',
+    ask: 'Spune ce meserie are fiecare om și cu ce ne ajută.', askOne: 'Spune ce meserie are omul și cu ce ne ajută.',
+    drawings: { pompier: 'pompierul', medic: 'medicul', politist: 'polițistul', invatatoare: 'învățătoarea', constructor: 'constructorul', fermier: 'fermierul', brutar: 'brutarul', postas: 'poștașul', pilot: 'pilotul', coafeza: 'coafeza' },
+  },
+  {
+    id: 'circulatie', name: 'Pe stradă', title: 'ce vedem pe stradă',
+    ask: 'Spune ce arată fiecare imagine și cum traversăm strada în siguranță.', askOne: 'Spune ce arată imaginea și cum ne ajută pe stradă.',
+    drawings: { semafor: 'semaforul', semafor_pietoni: 'semaforul pentru pietoni', trecere: 'trecerea de pietoni', semn_rotund: 'indicatorul rotund', semn_triunghi: 'indicatorul triunghiular', autobuz: 'autobuzul', bicicleta: 'bicicleta' },
+  },
+  {
+    id: 'plante', name: 'Flori și plante', title: 'florile și plantele',
+    ask: 'Spune cum se numește fiecare floare. De ce are nevoie o plantă ca să crească?', askOne: 'Spune ce arată imaginea. De ce are nevoie o plantă ca să crească?',
+    drawings: { lalea: 'laleaua', floarea_soarelui: 'floarea-soarelui', trandafir: 'trandafirul', samanta: 'sămânța care încolțește', ghiveci: 'floarea din ghiveci' },
+  },
+  {
+    id: 'muzica_joaca', name: 'Muzică și joacă', title: 'instrumentele și jucăriile',
+    ask: 'Care sunt instrumente muzicale și care sunt jucării? Cum sună fiecare instrument?', askOne: 'Este instrument muzical sau jucărie?',
+    drawings: { toba: 'toba', chitara: 'chitara', xilofon: 'xilofonul', zmeu: 'zmeul', minge: 'mingea', ursulet: 'ursulețul', cuburi: 'cuburile' },
   },
 ];
 

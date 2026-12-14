@@ -1,14 +1,215 @@
 {
-  "ferma": { "titlu": "Animale de la fermă", "desene": { "vaca": "vaca", "vitel": "vițelul", "oaie": "oaia", "capra": "capra", "cal": "calul", "magar": "măgarul", "gaina": "găina", "cocos": "cocoșul", "pui": "puiul", "rata": "rața", "gasca": "gâsca", "curcan": "curcanul", "iepure": "iepurele" } },
-  "casa_animale": { "titlu": "Animale de casă", "desene": { "pisica": "pisica", "caine": "câinele", "hamster": "hamsterul", "porcusor": "porcușorul de Guineea", "perus": "perușul", "peste": "peștișorul" } },
-  "padure": { "titlu": "Animale din pădure", "desene": { "urs": "ursul", "vulpe": "vulpea", "arici": "ariciul", "veverita": "veverița", "cerb": "cerbul", "iepure_camp": "iepurele de câmp", "bufnita": "bufnița" } },
-  "exotice": { "titlu": "Animale din țările calde și reci", "desene": { "leu": "leul", "elefant": "elefantul", "girafa": "girafa", "maimuta": "maimuța", "zebra": "zebra", "crocodil": "crocodilul", "pinguin": "pinguinul" } },
-  "pasari_insecte": { "titlu": "Păsări și insecte", "desene": { "randunica": "rândunica", "barza": "barza", "vrabie": "vrabia", "buburuza": "buburuza", "fluture": "fluturele", "albina": "albina", "furnica": "furnica", "melc": "melcul", "rama": "râma", "libelula": "libelula" } },
-  "fructe_legume": { "titlu": "Fructe și legume", "desene": { "mar": "mărul", "para": "para", "struguri": "strugurii", "capsuna": "căpșuna", "cirese": "cireșele", "morcov": "morcovul", "rosie": "roșia", "castravete": "castravetele", "ardei": "ardeiul", "ceapa": "ceapa" } },
-  "scoala": { "titlu": "La grădiniță și la școală", "desene": { "ghiozdan": "ghiozdanul", "creion": "creionul", "carte": "cartea", "foarfeca": "foarfeca", "lipici": "lipiciul", "rigla": "rigla", "creioane": "creioanele colorate", "minge": "mingea", "cuburi": "cuburile", "ursulet": "ursulețul" } },
-  "transport": { "titlu": "Mijloace de transport", "desene": { "autobuz": "autobuzul", "tren": "trenul", "avion": "avionul", "bicicleta": "bicicleta", "motocicleta": "motocicleta", "tractor": "tractorul", "barca": "barca", "submarin": "submarinul", "balon": "balonul", "racheta": "racheta" } },
-  "casa": { "titlu": "Casa mea", "desene": { "casa": "casa", "pat": "patul", "masa": "masa", "dulap": "dulapul", "veioza": "veioza", "farfurie": "farfuria", "cana": "cana", "oala": "oala" } },
-  "igiena": { "titlu": "Curat și sănătos", "desene": { "periuta": "periuța și pasta de dinți", "sapun": "săpunul", "prosop": "prosopul", "pieptene": "pieptenele" } },
-  "haine": { "titlu": "Hainele", "desene": { "tricou": "tricoul", "pantaloni": "pantalonii", "rochie": "rochia", "geaca": "geaca", "cizme": "cizmele", "sandale": "sandalele", "palarie": "pălăria" } },
-  "vreme": { "titlu": "Vremea", "desene": { "soare": "soarele", "nor_ploaie": "norul cu ploaie", "umbrela": "umbrela", "curcubeu": "curcubeul", "fulger": "fulgerul" } }
+  "ferma": {
+    "titlu": "Animale de la fermă",
+    "desene": {
+      "vaca": "vaca",
+      "vitel": "vițelul",
+      "oaie": "oaia",
+      "capra": "capra",
+      "cal": "calul",
+      "magar": "măgarul",
+      "gaina": "găina",
+      "cocos": "cocoșul",
+      "pui": "puiul",
+      "rata": "rața",
+      "gasca": "gâsca",
+      "curcan": "curcanul",
+      "iepure": "iepurele"
+    }
+  },
+  "casa_animale": {
+    "titlu": "Animale de casă",
+    "desene": {
+      "pisica": "pisica",
+      "caine": "câinele",
+      "hamster": "hamsterul",
+      "porcusor": "porcușorul de Guineea",
+      "perus": "perușul",
+      "peste": "peștișorul"
+    }
+  },
+  "padure": {
+    "titlu": "Animale din pădure",
+    "desene": {
+      "urs": "ursul",
+      "vulpe": "vulpea",
+      "arici": "ariciul",
+      "veverita": "veverița",
+      "cerb": "cerbul",
+      "iepure_camp": "iepurele de câmp",
+      "bufnita": "bufnița",
+      "lup": "lupul"
+    }
+  },
+  "exotice": {
+    "titlu": "Animale din țările calde și reci",
+    "desene": {
+      "leu": "leul",
+      "elefant": "elefantul",
+      "girafa": "girafa",
+      "maimuta": "maimuța",
+      "zebra": "zebra",
+      "crocodil": "crocodilul",
+      "pinguin": "pinguinul"
+    }
+  },
+  "pasari_insecte": {
+    "titlu": "Păsări și insecte",
+    "desene": {
+      "randunica": "rândunica",
+      "barza": "barza",
+      "vrabie": "vrabia",
+      "buburuza": "buburuza",
+      "fluture": "fluturele",
+      "albina": "albina",
+      "furnica": "furnica",
+      "melc": "melcul",
+      "rama": "râma",
+      "libelula": "libelula"
+    }
+  },
+  "fructe_legume": {
+    "titlu": "Fructe și legume",
+    "desene": {
+      "mar": "mărul",
+      "para": "para",
+      "struguri": "strugurii",
+      "capsuna": "căpșuna",
+      "cirese": "cireșele",
+      "morcov": "morcovul",
+      "rosie": "roșia",
+      "castravete": "castravetele",
+      "ardei": "ardeiul",
+      "ceapa": "ceapa"
+    }
+  },
+  "scoala": {
+    "titlu": "La grădiniță și la școală",
+    "desene": {
+      "ghiozdan": "ghiozdanul",
+      "creion": "creionul",
+      "carte": "cartea",
+      "foarfeca": "foarfeca",
+      "lipici": "lipiciul",
+      "rigla": "rigla",
+      "creioane": "creioanele colorate",
+      "minge": "mingea",
+      "cuburi": "cuburile",
+      "ursulet": "ursulețul"
+    }
+  },
+  "transport": {
+    "titlu": "Mijloace de transport",
+    "desene": {
+      "autobuz": "autobuzul",
+      "tren": "trenul",
+      "avion": "avionul",
+      "bicicleta": "bicicleta",
+      "motocicleta": "motocicleta",
+      "tractor": "tractorul",
+      "barca": "barca",
+      "submarin": "submarinul",
+      "balon": "balonul",
+      "racheta": "racheta"
+    }
+  },
+  "casa": {
+    "titlu": "Casa mea",
+    "desene": {
+      "casa": "casa",
+      "pat": "patul",
+      "masa": "masa",
+      "dulap": "dulapul",
+      "veioza": "veioza",
+      "farfurie": "farfuria",
+      "cana": "cana",
+      "oala": "oala",
+      "pahar": "paharul"
+    }
+  },
+  "igiena": {
+    "titlu": "Curat și sănătos",
+    "desene": {
+      "periuta": "periuța și pasta de dinți",
+      "sapun": "săpunul",
+      "prosop": "prosopul",
+      "pieptene": "pieptenele",
+      "spalat_maini": "spălatul pe mâini",
+      "cada": "cada",
+      "sampon": "șamponul",
+      "perie": "peria de păr",
+      "servetele": "șervețelele"
+    }
+  },
+  "haine": {
+    "titlu": "Hainele",
+    "desene": {
+      "tricou": "tricoul",
+      "pantaloni": "pantalonii",
+      "rochie": "rochia",
+      "geaca": "geaca",
+      "cizme": "cizmele",
+      "sandale": "sandalele",
+      "palarie": "pălăria"
+    }
+  },
+  "vreme": {
+    "titlu": "Vremea",
+    "desene": {
+      "soare": "soarele",
+      "nor_ploaie": "norul cu ploaie",
+      "umbrela": "umbrela",
+      "curcubeu": "curcubeul",
+      "fulger": "fulgerul"
+    }
+  },
+  "meserii": {
+    "titlu": "Meserii",
+    "desene": {
+      "pompier": "pompierul",
+      "medic": "medicul",
+      "politist": "polițistul",
+      "invatatoare": "învățătoarea",
+      "constructor": "constructorul",
+      "fermier": "fermierul",
+      "brutar": "brutarul",
+      "postas": "poștașul",
+      "pilot": "pilotul",
+      "coafeza": "coafeza"
+    }
+  },
+  "circulatie": {
+    "titlu": "Pe stradă",
+    "desene": {
+      "semafor": "semaforul",
+      "semafor_pietoni": "semaforul pentru pietoni",
+      "trecere": "trecerea de pietoni",
+      "semn_rotund": "indicatorul rotund",
+      "semn_triunghi": "indicatorul triunghiular",
+      "autobuz": "autobuzul",
+      "bicicleta": "bicicleta"
+    }
+  },
+  "plante": {
+    "titlu": "Flori și plante",
+    "desene": {
+      "lalea": "laleaua",
+      "floarea_soarelui": "floarea-soarelui",
+      "trandafir": "trandafirul",
+      "samanta": "sămânța care încolțește",
+      "ghiveci": "floarea din ghiveci"
+    }
+  },
+  "muzica_joaca": {
+    "titlu": "Muzică și joacă",
+    "desene": {
+      "toba": "toba",
+      "chitara": "chitara",
+      "xilofon": "xilofonul",
+      "zmeu": "zmeul",
+      "minge": "mingea",
+      "ursulet": "ursulețul",
+      "cuburi": "cuburile"
+    }
+  }
 }
