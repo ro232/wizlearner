@@ -157,6 +157,18 @@ se desenează cu forme (■ ▲ ●; fontul nu le are). Testul stă în `config.
 deschidere; spre generator merge prin `localStorage` (prea lung pentru adresă: `&repro=1`), restul ca până acum
 (Descarcă / Word / „Editează pe fișă” / „Variante pentru clasă”). Profesorul poate alege „Din temele noastre”.
 
+**Un item pentru fiecare cerință.** `source` are exact cerințele vizibile (cel mult 30 de cuvinte fiecare), iar fiecare item
+are `sourceIndex`: se păstrează primul item bun al fiecărei cerințe, în ordinea și secțiunea ei; ceilalți sunt „în plus”
+(fără tipuri dublate). Un item fără `sourceIndex` (când ceilalți au) e scos. **Reparare:** pentru fiecare cerință rămasă
+fără item, încă UN apel scurt, doar text, fără poză (`REPAIR_PROMPT`, în paralel, 900 tokeni, 25 s), cu cerința (ca date,
+doar pentru tip) și motivul respingerii; itemul nou trece prin aceleași verificări; dacă pică iar, rămâne scos. Logul are
+`missing`, `repaired`, `requirements`. **Calculul scrie pașii cu numerele întrebării** („vecinul mai mare al lui 23” →
+`x+x=23+1`); un număr al întrebării e în calcul și când apar ambii lui vecini („suma vecinilor lui 14” → `13+15`).
+`neighbors` e doar pentru „Vecinii lui N sunt…”; dacă modelul îl folosește la o sumă/diferență de vecini cu câte un număr pe
+variantă, codul calculează suma (2N) sau diferența (2) în loc să respingă. **Punctajul:** totalul e mereu suma reală; dacă
+lipsesc itemi, sub PUNCTAJ apare „(9 din 10 itemi ai probei)”, iar pe pagina de răspunsuri câți au fost refăcuți și câți
+lipsesc.
+
 **Rezervă:** eroare, timeout, JSON invalid sau < 5 itemi valizi → testul din temele noastre și rândul „Nu am reușit să
 refacem testul din poză, așa că l-am făcut din temele noastre.” Logul (`"ev":"din-poza-repro"`): tokenii, durata, câți itemi
 scriși / păstrați / scoși pe motive, câți verificați de model; niciodată textul.

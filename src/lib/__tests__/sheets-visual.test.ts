@@ -13,8 +13,10 @@ import { THEMES } from '@/lib/themes';
 import { SHEET_PRESETS, presetConfig } from '@/lib/curriculum/presets';
 import type { PageOps } from '@/lib/glyphs/types';
 import { PRINTABLE_SAMPLES } from './printables-samples';
-import { cleanReproTest } from '@/lib/worksheet/repro-test';
+import { cleanReproTest, numberLimit } from '@/lib/worksheet/repro-test';
 import { COMPER_ANSWER } from './din-poza-repro-fixture';
+import { LIVE_ANSWER, LIVE_REPAIRS } from './din-poza-repro-live-fixture';
+import { acceptItem, parseRepro } from '@/lib/din-poza/repro';
 
 /**
  * Reference fingerprints of every kind of sheet. A change that alters how any sheet looks
@@ -258,6 +260,14 @@ grila('poveste-din-poza', {
 const COMPER_TEST = cleanReproTest({ ...COMPER_ANSWER, seed: 20261214 });
 grila('reprodus-comper-clasa-1', { curriculumLevel: 'I', mixTopics: [{ t: 'vecini', range: 100 }], reproTest: COMPER_TEST! });
 grila('reprodus-comper-varianta-2', { curriculumLevel: 'I', mixTopics: [{ t: 'vecini', range: 100 }], reproTest: COMPER_TEST!, variantSeed: 2 });
+// the live ComPer page (items 9–18) after the repair: 9 of its 10 requirements, 50 points, said under the PUNCTAJ
+const LIVE = (() => {
+  const p = parseRepro(JSON.stringify(LIVE_ANSWER), 'I', 20261215);
+  const t = p.test!;
+  const fixed = [4, 6].map((i) => acceptItem({ ...(LIVE_REPAIRS[i] as object), section: 0, points: 5 }, t, p.source, numberLimit(t))).flatMap((c, k) => ('item' in c ? [{ ...c.item, sourceIndex: [4, 6][k] }] : []));
+  return { ...t, repaired: fixed.length, items: [...t.items, ...fixed].sort((a, b) => a.sourceIndex! - b.sourceIndex!) };
+})();
+grila('reprodus-comper-live-reparat', { curriculumLevel: 'I', mixTopics: [{ t: 'vecini', range: 31 }], reproTest: LIVE });
 // „Imaginile: Contur de colorat” (hints/picture-style.ts): every picture as an outline to colour in, the credit at the foot of
 // the pages; the road signs, the colours in English and the coloured beads stay in colour; the help of the sudoku, of
 // „Șiruri cu imagini” and the daisy of the differences say what fits an uncoloured picture
