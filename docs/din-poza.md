@@ -11,6 +11,7 @@ noastre. Pagina: `/din-poza` (neindexată, nu e în meniu). Pe `/generator`, la 
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Preview (și Production, când pornești funcția acolo) | Cheia API Anthropic. Doar pe server: nu ajunge în browser și nu apare în loguri. Fără ea, ruta răspunde 503 și pagina spune „nu e configurată încă”. |
 | `ANTHROPIC_MODEL` | opțional | Modelul. Implicit `claude-haiku-5-5` (mic, ieftin, citește imagini). Alternative: `claude-haiku-4-5`, `claude-sonnet-5-5` (mai scump, mai atent). |
+| `ANTHROPIC_TEST_MODEL` | opțional | Modelul care scrie testul nou când poza e un test („Test reprodus”). Implicit `claude-sonnet-5-5`. |
 | `NEXT_PUBLIC_DIN_POZA` | **doar Preview**, cât testezi | `1` pornește pagina și linkul din generator. Altfel pagina arată „În curând” și ruta răspunde 404. Fiind `NEXT_PUBLIC_`, se citește la build: după ce o schimbi, fă redeploy. |
 | `DIN_POZA_DAILY_CAP` | opțional | Câte poze pe zi primește o instanță de server, în total (implicit 300). |
 
@@ -114,6 +115,53 @@ Dacă profesorul schimbă intervalul și povestea nu mai încape în el (sau în
 Profesorul poate schimba cuvintele poveștii (o casetă de text; numerele trebuie să rămână) sau alege „din biblioteca
 noastră” / „fără poveste”. Logul celui de-al doilea apel (`"ev":"din-poza-text"`): tokenii, durata, lungimea răspunsului
 și dacă povestea a fost primită — niciodată textul sau tema. Cost: ~300 de tokeni intrare + ~200 ieșire, sub 0,0002 $.
+
+## Test reprodus (când poza e un test grilă)
+
+Fluxul de mai sus doar ALEGE teme din catalog, așa că ratează nivelul și tipurile unui test de concurs. Când primul apel
+spune `"format": "test"`, ruta face în paralel cu povestea un al doilea apel (`src/lib/din-poza/repro.ts`) către
+`ANTHROPIC_TEST_MODEL` (implicit `claude-sonnet-5-5`, fără „thinking”, `max_tokens` 8000, 75 s, instrucțiunile în cache).
+Modelul vede poza (o singură dată în acest apel) și întoarce DOAR JSON:
+
+```
+{ subject, level, sections: [{ title: "Standard" | "Excelență" | null, points }], optionsCount: 3 | 4,
+  letterStyle: "upper" | "lower", total, oficiu, story: {title, text} | null,
+  items: [{ section, type, question, options, correct, points, math? }], source: ["primele cuvinte ale fiecărei cerințe"] }
+```
+
+`math` (verificat în cod, `src/lib/din-poza/expr.ts`, fără `eval`: doar cifre, + − × :, paranteze, o necunoscută):
+`{expr}`, `{expr, solve: "x"}`, `{kind: "compare", left, right}`, `{kind: "days", day, known, ask, plus}`,
+`{kind: "count", from, to, filter, inclusive}`, `{kind: "neighbors", n}`, `{kind: "parity", want}`,
+`{kind: "symbols", equations: ["■+■=12", "■+▲=10"], ask: "▲"}`.
+
+**Ce verifică codul** (`src/lib/worksheet/repro-test.ts`): materia dintr-o listă închisă, clasa, secțiunile și punctele,
+3 sau 4 variante (comparația are cele trei semne), variante diferite, text simplu (fără marcaje), fără personaje de marcă;
+pentru fiecare item cu `math`: răspunsul marcat = rezultatul calculat, exact o variantă corectă, numerele întrebării sunt
+în calcul, toate numerele în domeniul clasei (CP 31, I 100, II 1000, III 10 000, IV 1 000 000). Item picat → scos.
+**Anti-copiere:** `source` (nu se afișează, nu se păstrează, nu se loghează) — un item cu Jaccard pe 3-grame de cuvinte
+> 0,5 față de o cerință e scos; o poveste care conține o cerință copiată anulează testul. **Itemii fără calcul** (română,
+mediu) trec printr-un al treilea apel scurt, doar text („care variante sunt corecte?”); dacă nu se potrivește cu răspunsul
+marcat, itemul e scos; dacă apelul eșuează, rămâne, marcat. Pe pagina de răspunsuri itemii neverificați în cod au „*” și
+nota „Verificați răspunsurile înainte de notare.”
+
+**Ordinea variantelor** e a noastră: seed nou la fiecare poză; literele corecte cât mai egal distribuite, niciodată trei la
+rând aceeași. „Altă variantă” / „Variante pentru clasă” amestecă itemii în fiecare secțiune și variantele.
+**Afișare** (`test-pages.ts`, același renderer): „Test — <materia din poză>, clasa X”, titlurile secțiunilor, punctele
+pe item, PUNCTAJ „/ total” (oficiul doar dacă e în poză), 3 sau 4 variante, litere mari sau mici. Egalitățile cu desene
+se desenează cu forme (■ ▲ ●; fontul nu le are). Testul stă în `config.reproTest` și se verifică din nou la fiecare
+deschidere; spre generator merge prin `localStorage` (prea lung pentru adresă: `&repro=1`), restul ca până acum
+(Descarcă / Word / „Editează pe fișă” / „Variante pentru clasă”). Profesorul poate alege „Din temele noastre”.
+
+**Rezervă:** eroare, timeout, JSON invalid sau < 5 itemi valizi → testul din temele noastre și rândul „Nu am reușit să
+refacem testul din poză, așa că l-am făcut din temele noastre.” Logul (`"ev":"din-poza-repro"`): tokenii, durata, câți itemi
+scriși / păstrați / scoși pe motive, câți verificați de model; niciodată textul.
+
+**Cost (tokeni):** apelul de test ≈ 1 600 tokeni de imagine + ~2 000 instrucțiuni (în cache după primul) + ~100 intrare;
+ieșire ≈ 2 500–4 000 (15 itemi + `source`). Verificarea: ~400–700 intrare, ~30 ieșire. Ruta are acum `maxDuration` 130 s.
+
+**Testul din temele noastre** (rezerva) are acum literele corecte echilibrate, nu repetă un tip cât timp mai are alt tip
+din aceeași materie, distractori plauzibili (la „ce lipsește” niciodată mai mari decât suma), alt seed la fiecare poză
+(`&v=`) și titlul după materiile efectiv prezente („Test — Matematică, clasa I”).
 
 **Poza nu se salvează și nu se loghează.** Logul are, pe cerere, doar: modelul, tokenii (intrare, ieșire, cache
 scris/citit), durata și numărul de fișe găsite. **Prompt injection:** instrucțiunile spun că textul din poză e date,

@@ -7,8 +7,9 @@ import { createPhotoLimiter } from '@/lib/din-poza/rate-limit';
 /** „Fișă din poză” (src/lib/din-poza/handler.ts). The photo is read in memory and forgotten with the request. */
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-// the model has 30 s; the catalogue is built on the first call of an instance (~3–4 s)
-export const maxDuration = 45;
+// the model has 30 s; a test is then written again by a second model (up to 75 s, its check up to 20 s); the catalogue
+// is built on the first call of an instance (~3–4 s)
+export const maxDuration = 130;
 
 const cap = Number(process.env.DIN_POZA_DAILY_CAP) || DEFAULT_DAILY_CAP;
 const limiter = createPhotoLimiter(LIMIT_HOUR, LIMIT_DAY, cap);

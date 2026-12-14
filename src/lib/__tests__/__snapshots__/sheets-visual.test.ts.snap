@@ -3,14 +3,14 @@
 exports[`how every kind of sheet looks > alfabetul-clasa-1 1`] = `
 [
   "8033ea12dfbedd7e",
-  "b11abe1402a8b60f",
+  "246e8e707ae00541",
 ]
 `;
 
 exports[`how every kind of sheet looks > alfabetul-clasa-2 1`] = `
 [
   "e175d6e37643ea46",
-  "ae72a6851aa0e9cc",
+  "f0b81e05aa30f682",
 ]
 `;
 
@@ -23,7 +23,7 @@ exports[`how every kind of sheet looks > arte-vizuale 1`] = `
   "ec4057361195e88a",
   "660309e7920935cf",
   "d27ef9c2d8708454",
-  "175a2ada6b06d6c8",
+  "e2651786bb2538f9",
 ]
 `;
 
@@ -37,49 +37,49 @@ exports[`how every kind of sheet looks > asculta-si-raspunde 1`] = `
   "60d076e0a3b643c2",
   "e07235caba0a974f",
   "82cc580ca7dd2d5e",
-  "61d981fbd41262b5",
+  "215e10011ce01087",
 ]
 `;
 
 exports[`how every kind of sheet looks > bani-5 1`] = `
 [
   "d5ea68af0ecbf79b",
-  "9eadd74d5b65ae1d",
+  "c2bac2057f886ba5",
 ]
 `;
 
 exports[`how every kind of sheet looks > bani-10 1`] = `
 [
   "9789c1aa291b73c1",
-  "d503290ddfc53ae6",
+  "87f69774f68aebc8",
 ]
 `;
 
 exports[`how every kind of sheet looks > bani-20 1`] = `
 [
   "030249f611381fdb",
-  "74fd64e1c9a73049",
+  "571ed083977a5f7f",
 ]
 `;
 
 exports[`how every kind of sheet looks > bani-31 1`] = `
 [
   "e2b097ec3f3450c8",
-  "885e32b6cebdc4cf",
+  "8ca8bf800990b35f",
 ]
 `;
 
 exports[`how every kind of sheet looks > bani-100 1`] = `
 [
   "db43a5ac9e6be6e4",
-  "36fcce07baad9ff8",
+  "bc730adfc6db7fe5",
 ]
 `;
 
 exports[`how every kind of sheet looks > bani-1000 1`] = `
 [
   "93488e66341a04b4",
-  "7c07d2dba6189c28",
+  "056508230a99bfe5",
 ]
 `;
 
@@ -125,8 +125,8 @@ exports[`how every kind of sheet looks > careul-de-litere 1`] = `
   "32b18a3e58edc10c",
   "70037c03298bec08",
   "5bc0f824241c0afc",
-  "0e6dc163984b2165",
-  "31c7a8da2ed2373a",
+  "3c53666a082b2936",
+  "da68d5e76c18af31",
 ]
 `;
 
@@ -208,7 +208,7 @@ exports[`how every kind of sheet looks > casa-numerelor-clasa-1 1`] = `
 [
   "654ad7a48c3274bf",
   "c2d796bd3e0e9c3f",
-  "8151df1f4cdd8169",
+  "a8ca152298311f07",
 ]
 `;
 
@@ -216,7 +216,7 @@ exports[`how every kind of sheet looks > casa-numerelor-pregatitoare 1`] = `
 [
   "a1c47625cdcc6a94",
   "72d745751f879754",
-  "3cd134bd034e046a",
+  "f3b8abc12bb58d72",
 ]
 `;
 
@@ -225,7 +225,7 @@ exports[`how every kind of sheet looks > chenar-animale-citire 1`] = `
   "43bb21100ffa1e14",
   "d6952094d1b6f736",
   "13d14ad94617e321",
-  "06a7fdb394af450a",
+  "2f5dd68e31415398",
 ]
 `;
 
@@ -240,7 +240,7 @@ exports[`how every kind of sheet looks > chenar-iarna-citire 1`] = `
   "33f5e5529d2cda82",
   "a19da731d24225fe",
   "3c09f237a891c678",
-  "06a7fdb394af450a",
+  "2f5dd68e31415398",
 ]
 `;
 
@@ -250,7 +250,7 @@ exports[`how every kind of sheet looks > chenar-iarna-matematica 1`] = `
   "b94a01970076d486",
   "b3a5b3e2180f1c37",
   "841e2349cd7122cd",
-  "5354d0e397373fa6",
+  "713b6767336a677a",
 ]
 `;
 
@@ -259,7 +259,7 @@ exports[`how every kind of sheet looks > chenar-primavara-citire 1`] = `
   "a5d725d43eee83bc",
   "19e2bde048d24e05",
   "e3cbec8285e50fbb",
-  "06a7fdb394af450a",
+  "2f5dd68e31415398",
 ]
 `;
 
@@ -269,7 +269,7 @@ exports[`how every kind of sheet looks > chenar-primavara-contur 1`] = `
   "7421e4ec6ca5e810",
   "be8a1ad3594dbdd5",
   "000c1c8f716d8a60",
-  "205a2d197907a16e",
+  "7a042488fe2f96e9",
 ]
 `;
 
@@ -278,7 +278,7 @@ exports[`how every kind of sheet looks > chenar-scoala-citire 1`] = `
   "f25b7973da273989",
   "fb4c43528ccc8474",
   "7a51d0bee9890d1d",
-  "06a7fdb394af450a",
+  "2f5dd68e31415398",
 ]
 `;
 
@@ -293,7 +293,7 @@ exports[`how every kind of sheet looks > chenar-toamna-citire 1`] = `
   "53921961d1eaab01",
   "232e6433f536c7b4",
   "29c8bfac9a774937",
-  "06a7fdb394af450a",
+  "2f5dd68e31415398",
 ]
 `;
 
@@ -301,7 +301,7 @@ exports[`how every kind of sheet looks > chenar-toamna-evaluare 1`] = `
 [
   "6ec91ad70a8293e2",
   "7a3236212e0b660d",
-  "72e6a5e72360b687",
+  "2087c13956cee2bd",
 ]
 `;
 
@@ -310,7 +310,7 @@ exports[`how every kind of sheet looks > chenar-vara-citire 1`] = `
   "7be1768bf8178a43",
   "14853fbe3a114260",
   "1c754c8c424903a1",
-  "06a7fdb394af450a",
+  "2f5dd68e31415398",
 ]
 `;
 
@@ -353,7 +353,7 @@ exports[`how every kind of sheet looks > citire-1 1`] = `
   "a6f4b4c21190c054",
   "c644301b47b23b1c",
   "7944b0576da07fe8",
-  "996a1ed8c187eab8",
+  "ddb9f938c20d8531",
 ]
 `;
 
@@ -364,7 +364,7 @@ exports[`how every kind of sheet looks > citire-2 1`] = `
   "f785f05ecf0d4d64",
   "42bccfc652c2d79b",
   "0fc5564d89d2c554",
-  "ef947e1cfe38b506",
+  "912ab616ca85697b",
 ]
 `;
 
@@ -392,7 +392,7 @@ exports[`how every kind of sheet looks > citire-noi-1 1`] = `
   "4d72cbb797b84e70",
   "1e90d882e70b2609",
   "ee4f49ba0f576b2b",
-  "02a9dff4ba4fbbb0",
+  "cd60ddd27dee56b6",
 ]
 `;
 
@@ -403,7 +403,7 @@ exports[`how every kind of sheet looks > citire-noi-2 1`] = `
   "24b5259808922b32",
   "220ed0031152bf2a",
   "eeab611cf9cf0634",
-  "ed42ad0334a7e9e7",
+  "d63df43987827a29",
 ]
 `;
 
@@ -413,7 +413,7 @@ exports[`how every kind of sheet looks > citire-noi-cp 1`] = `
   "ce2f252f4d2db1ad",
   "afe10c548fac6077",
   "d5dab6bac5635ce4",
-  "d21b0daf79f93629",
+  "b0ddb5f32c978bcf",
 ]
 `;
 
@@ -472,7 +472,7 @@ exports[`how every kind of sheet looks > compara-o-suma 1`] = `
   "fc7f604cdfec686d",
   "01260287fc6132de",
   "5aea7668fa20da91",
-  "dc8271df27dfbe40",
+  "b997e38edb32e72e",
 ]
 `;
 
@@ -483,21 +483,21 @@ exports[`how every kind of sheet looks > completeaza-textul 1`] = `
   "9ac6155fc2ee3e56",
   "7a71fb89d84898f9",
   "84dbe0e03472da76",
-  "bd1f4162eab9dad2",
+  "6dfdf4f5c29132b0",
 ]
 `;
 
 exports[`how every kind of sheet looks > compusa-adunari-jumatate-compara 1`] = `
 [
   "b3f2e86361d878ab",
-  "1141ecfbc5da7447",
+  "ba89463695d13782",
 ]
 `;
 
 exports[`how every kind of sheet looks > compusa-adunari-scaderi-2-coloane 1`] = `
 [
   "2d5a2cd9295709b4",
-  "7427a49ef4e7cc75",
+  "9a573b79ab62cc9f",
 ]
 `;
 
@@ -514,7 +514,7 @@ exports[`how every kind of sheet looks > comunicare-2 1`] = `
   "568c618ec2dc8f50",
   "2f399f0c9edf41d9",
   "b9d900351704e61e",
-  "ba1efdfcc7e0d0c6",
+  "83cd8bc2275224a7",
 ]
 `;
 
@@ -525,7 +525,7 @@ exports[`how every kind of sheet looks > comunicare-cp 1`] = `
   "acb7c6c0528ce413",
   "649f26f52eb59867",
   "6c5a324e249fb98b",
-  "08e908a7a479194d",
+  "5a6e1f86002bd009",
 ]
 `;
 
@@ -540,7 +540,7 @@ exports[`how every kind of sheet looks > comunicare-noi 1`] = `
   "f2a877134c1c3bdf",
   "f1591d78785fb740",
   "dd54fe863e737e3b",
-  "e4bca29716db9326",
+  "2a8fa3f152e0d4be",
 ]
 `;
 
@@ -548,7 +548,7 @@ exports[`how every kind of sheet looks > comunicare-presc 1`] = `
 [
   "8fcfa65312e5156e",
   "ff726bc8b974e2a9",
-  "d2f9f3febeff5da6",
+  "89b10b7623928447",
 ]
 `;
 
@@ -557,7 +557,7 @@ exports[`how every kind of sheet looks > contur-cartonase-silabe 1`] = `
   "7a42bec046b093a8",
   "87a5b2edc8417463",
   "8956d97d7f0651ed",
-  "8f8666479b4c0df7",
+  "95e63c94cda666d9",
 ]
 `;
 
@@ -567,7 +567,7 @@ exports[`how every kind of sheet looks > contur-citire-cp 1`] = `
   "73bb28345620c9b8",
   "ff5b240b3b33d5d2",
   "6b8b6ca92ba8afc6",
-  "75b48c87df6c5a14",
+  "793984a411f8307d",
 ]
 `;
 
@@ -576,7 +576,7 @@ exports[`how every kind of sheet looks > contur-culori-semne-regularitati 1`] = 
   "f80c01b143ed289e",
   "e4293994131be030",
   "e3286f034b19186a",
-  "1938469079e1946b",
+  "c88fcf2a87132d3b",
 ]
 `;
 
@@ -584,7 +584,7 @@ exports[`how every kind of sheet looks > contur-evaluare 1`] = `
 [
   "c72e355ff05b155b",
   "615a15f12188bb7e",
-  "72e6a5e72360b687",
+  "2087c13956cee2bd",
 ]
 `;
 
@@ -595,7 +595,7 @@ exports[`how every kind of sheet looks > contur-explorare-arte 1`] = `
   "bf8cdb3b4b3f30eb",
   "de16532f25a5dc51",
   "4386d1ca4820723c",
-  "7bf5ab5cd6be4b59",
+  "3a6f9b1b0be4142f",
 ]
 `;
 
@@ -609,8 +609,8 @@ exports[`how every kind of sheet looks > contur-jocuri-gradinita 1`] = `
   "8c95946764ad3b44",
   "f0abde47016f17f7",
   "83ea7405a912c234",
-  "15a1c26136cd93c3",
-  "bce1892e86cd4504",
+  "c9fba741f7477c02",
+  "3799cc7ef49839f9",
 ]
 `;
 
@@ -626,7 +626,7 @@ exports[`how every kind of sheet looks > contur-matematica-10 1`] = `
   "b34136ae4c81ece4",
   "53dc7dbee768eb79",
   "8388bd3577cb9444",
-  "7befbaf5604db925",
+  "16e313b62fc15879",
 ]
 `;
 
@@ -636,8 +636,8 @@ exports[`how every kind of sheet looks > contur-siruri-cu-imagini 1`] = `
   "44edcadfea80aae3",
   "1a243007de3b03de",
   "be3dbb541df24fe4",
-  "ec18d452edc16523",
-  "924f99d3707b9ddc",
+  "3ce0a2f8765f09b6",
+  "c0940b50e981ee39",
 ]
 `;
 
@@ -646,7 +646,7 @@ exports[`how every kind of sheet looks > contur-socotim-cu-imagini 1`] = `
   "0e03073eae51c67b",
   "8d9cefc398b34f41",
   "052bba1f958ca888",
-  "8c76583a3d3d11b8",
+  "b95463d7de05ecaf",
 ]
 `;
 
@@ -654,7 +654,7 @@ exports[`how every kind of sheet looks > contur-sudoku-3x3 1`] = `
 [
   "9d60f70943fc50ed",
   "84893f3697f4a6c4",
-  "7d9bf756f65f4f87",
+  "5262b268b4b9ffc5",
 ]
 `;
 
@@ -664,7 +664,7 @@ exports[`how every kind of sheet looks > contur-sunete-silabe 1`] = `
   "2c2df9af076aaeee",
   "7504824737f6c70f",
   "c84739f5463f9ba9",
-  "b23306e3b9e441be",
+  "cb733342cd98ce3a",
 ]
 `;
 
@@ -677,14 +677,14 @@ exports[`how every kind of sheet looks > coperta-kdp-mana 1`] = `
 exports[`how every kind of sheet looks > corpuri-in-jurul-nostru-clasa-1 1`] = `
 [
   "5437284e96fea4d4",
-  "a6f1962e905a754b",
+  "c77c8eb92ee7d907",
 ]
 `;
 
 exports[`how every kind of sheet looks > corpuri-in-jurul-nostru-pregatitoare 1`] = `
 [
   "abcfecf16b932cc6",
-  "5aa16a93a3a99a4a",
+  "aa19710882076b72",
 ]
 `;
 
@@ -694,7 +694,7 @@ exports[`how every kind of sheet looks > cu-ce-sunet-incepe 1`] = `
   "dae04af0c471b3ac",
   "dd51ccef8f2076fc",
   "90b70cf33dad3667",
-  "e7979421e2bf6320",
+  "775cd5d8f1eaf249",
 ]
 `;
 
@@ -704,7 +704,7 @@ exports[`how every kind of sheet looks > cuvinte-alcatuieste-propozitia 1`] = `
   "3cad149be6463cb9",
   "d6b36d33d990e71e",
   "dd0e77e58ef2547a",
-  "50bc5adf859b1716",
+  "9f527ebfe6e82082",
 ]
 `;
 
@@ -713,7 +713,7 @@ exports[`how every kind of sheet looks > cuvinte-cp-litere-mici 1`] = `
   "677696e0ae1064c3",
   "70c95d343b5a6f68",
   "5069116fe830944c",
-  "5637256046225b5a",
+  "65d17d9ca986c5cc",
 ]
 `;
 
@@ -723,7 +723,7 @@ exports[`how every kind of sheet looks > cuvinte-litere-lipsa-1-2 1`] = `
   "2316f8c4378162b1",
   "7e40c8964b57bd7d",
   "bfa82415583a1d1d",
-  "89c68357d3ce173b",
+  "4690fa5425712bac",
 ]
 `;
 
@@ -731,7 +731,7 @@ exports[`how every kind of sheet looks > cuvinte-litere-lipsa-cp 1`] = `
 [
   "7a648e33294ddec5",
   "7a0219e3233d1458",
-  "8d597af8788d4d51",
+  "fbbbd1cf5380453d",
 ]
 `;
 
@@ -741,7 +741,7 @@ exports[`how every kind of sheet looks > cuvinte-ordoneaza-literele 1`] = `
   "c37418acdda4ca7c",
   "539694b4715225e3",
   "6ea8883cec4a00d6",
-  "a7df2d6528f2cc44",
+  "750695da3b3477dd",
 ]
 `;
 
@@ -773,28 +773,28 @@ exports[`how every kind of sheet looks > cuvinte-varianta-5 1`] = `
   "28febf67bcd272e4",
   "1ccbb01d8b2deff1",
   "9d2f209255ed65eb",
-  "06ce0ed9eeda477b",
+  "852ff642f521c533",
 ]
 `;
 
 exports[`how every kind of sheet looks > date-diagrame-cu-bare-clasa-2 1`] = `
 [
   "6ba91643cb35cb63",
-  "fee90f609ffbbd09",
+  "c93a9305a2dc9037",
 ]
 `;
 
 exports[`how every kind of sheet looks > date-tabele-clasa-1 1`] = `
 [
   "63d8e95d76348415",
-  "aea348d0955490ee",
+  "d82faee272c9e1ba",
 ]
 `;
 
 exports[`how every kind of sheet looks > descompunere-pana-la-100-clasa-1 1`] = `
 [
   "da919483b00f15a9",
-  "fe4666b08fe0c56e",
+  "735d9c211e33b14c",
 ]
 `;
 
@@ -803,7 +803,7 @@ exports[`how every kind of sheet looks > descompunere-pana-la-100-clasa-2 1`] = 
   "d95f5756d991cd9d",
   "9d6838563277eddb",
   "24d8119f20acf5f1",
-  "72d9e9d23877a27d",
+  "2312aa0e32e4fb2b",
 ]
 `;
 
@@ -811,7 +811,7 @@ exports[`how every kind of sheet looks > descompunerea-numerelor-clasa-1 1`] = `
 [
   "c29a9ba6dba1d316",
   "b2d0cff8c1be0932",
-  "1bc700a0a1778bf7",
+  "93a9f6d42febda9d",
 ]
 `;
 
@@ -819,14 +819,14 @@ exports[`how every kind of sheet looks > descompunerea-numerelor-pregatitoare 1`
 [
   "2f51daa37dd5d67d",
   "32ffe87cce1cb732",
-  "6540d653037cf2f2",
+  "15288baa228f33ce",
 ]
 `;
 
 exports[`how every kind of sheet looks > despartirea-la-capat-de-rand 1`] = `
 [
   "c2c87c7fada057a7",
-  "06eaf9c022480cdd",
+  "b9092e9663f1d872",
 ]
 `;
 
@@ -840,8 +840,8 @@ exports[`how every kind of sheet looks > dezvoltare-personala 1`] = `
   "3b1a2c1a5917fc93",
   "c48f97e7ed72b028",
   "8e44cdb9bc8e6c9e",
-  "17ab8ed7c6930ea0",
-  "c1d8e4e2cfee390e",
+  "b29a4400150bc4e3",
+  "535038b1c447a71e",
 ]
 `;
 
@@ -910,7 +910,7 @@ exports[`how every kind of sheet looks > evaluare-citire-I 1`] = `
 [
   "914dee5cc68d6059",
   "d9d39a24b253ac4f",
-  "66882ee73220a96f",
+  "1cff7e1670e4e13d",
 ]
 `;
 
@@ -918,42 +918,42 @@ exports[`how every kind of sheet looks > evaluare-citire-II 1`] = `
 [
   "bd0ee9c2cb2f7271",
   "2373d9084373134a",
-  "0e4ded8f68ff151e",
+  "fb8865d65d0304da",
 ]
 `;
 
 exports[`how every kind of sheet looks > evaluare-clr-CP 1`] = `
 [
   "2c09711180bc9ba6",
-  "3a1e91eb06a163c8",
+  "1f3fbc9473fc8e57",
 ]
 `;
 
 exports[`how every kind of sheet looks > evaluare-clr-I 1`] = `
 [
   "564d54d2c57f446d",
-  "bcdf9484781efbab",
+  "bf81ecde3d0182c1",
 ]
 `;
 
 exports[`how every kind of sheet looks > evaluare-gradinita-presc 1`] = `
 [
   "2da2aff064d90808",
-  "f6a68eaebbdd8b08",
+  "426e6c73b277dc96",
 ]
 `;
 
 exports[`how every kind of sheet looks > evaluare-mate-34-III 1`] = `
 [
   "04f6a8749effc20d",
-  "90cabbe8390133db",
+  "6f0e5f4ace4f8238",
 ]
 `;
 
 exports[`how every kind of sheet looks > evaluare-mate-34-IV 1`] = `
 [
   "223757e08562992b",
-  "a37ff5dd81d1fcad",
+  "b2ddd5e0918ffb98",
 ]
 `;
 
@@ -961,7 +961,7 @@ exports[`how every kind of sheet looks > evaluare-mate-CP 1`] = `
 [
   "cec3faff1af40338",
   "9619db09886d7c44",
-  "1427aeabf5796075",
+  "0a780c523fdc3a0c",
 ]
 `;
 
@@ -969,7 +969,7 @@ exports[`how every kind of sheet looks > evaluare-mate-I 1`] = `
 [
   "6be98f50ce14b030",
   "84f958dced7b6087",
-  "42911f6e82646d78",
+  "f6ef3a0d446e563c",
 ]
 `;
 
@@ -977,7 +977,7 @@ exports[`how every kind of sheet looks > evaluare-mate-II 1`] = `
 [
   "3d3d2d7ec4d453c2",
   "5c5e08fa3e4b6c7e",
-  "537e6a04ee127a8e",
+  "2e4ae99d807b14e5",
 ]
 `;
 
@@ -985,7 +985,7 @@ exports[`how every kind of sheet looks > evaluare-romana-34-III 1`] = `
 [
   "48007d555bda8617",
   "8913d340ceeaf697",
-  "4d6392e57e836f48",
+  "2b4600683b8c268a",
 ]
 `;
 
@@ -993,7 +993,7 @@ exports[`how every kind of sheet looks > evaluare-romana-34-IV 1`] = `
 [
   "90745173e767fcf0",
   "079d36938d8d1085",
-  "4ad956e469b99ddd",
+  "ed29c32e3856c89c",
 ]
 `;
 
@@ -1013,8 +1013,8 @@ exports[`how every kind of sheet looks > explorare-noi-presc 1`] = `
   "62b242c205f926d0",
   "362f0985de9d2c7f",
   "392c31cb65a7694b",
-  "81db585d46c501fa",
-  "3c4e39710702a88f",
+  "4aab518274a918c3",
+  "743fdd0ed9eada15",
 ]
 `;
 
@@ -1035,9 +1035,9 @@ exports[`how every kind of sheet looks > explorare-noi-scoala 1`] = `
   "86282718580228dd",
   "4552f590daccaa10",
   "8cafefde1dd219ba",
-  "e7f2e3251c2699ef",
-  "4c8d85114a008ba9",
-  "fc290be4cbbdb610",
+  "1dbbd57d8a26c999",
+  "f731d1d10a5b5217",
+  "d8630955a9df044d",
 ]
 `;
 
@@ -1052,7 +1052,7 @@ exports[`how every kind of sheet looks > explorare-presc 1`] = `
   "dbc0e884af45644c",
   "0d73f37cd2a55c0d",
   "41a57b59d5dddd4a",
-  "18116e8680375061",
+  "bae8054100fd5893",
 ]
 `;
 
@@ -1062,7 +1062,7 @@ exports[`how every kind of sheet looks > explorare-scoala 1`] = `
   "539268599a3f8b9a",
   "38c6cc947823f089",
   "165f65c84b2fd2f7",
-  "4fd8d68f85ac7854",
+  "11cf7b91ec1c3977",
 ]
 `;
 
@@ -1093,7 +1093,7 @@ exports[`how every kind of sheet looks > fun-coloreaza 1`] = `
   "14653e9b4a0988b5",
   "bd43b68ab2ab6d41",
   "fda713c57068f066",
-  "39bb6f0cfa104cb6",
+  "a6f676188a7c14b1",
 ]
 `;
 
@@ -1103,7 +1103,7 @@ exports[`how every kind of sheet looks > fun-labirint-diferente 1`] = `
   "49473f9d785f84a8",
   "bedd75fae5eec200",
   "dbc24d240622c1ff",
-  "0c33e8ecf2faa3fd",
+  "ab0af49ec3f2a11c",
 ]
 `;
 
@@ -1122,7 +1122,7 @@ exports[`how every kind of sheet looks > gaseste-greseala 1`] = `
   "03191b05927b3c0e",
   "3b4ff2e4821f10ba",
   "7f614ce95f9867bb",
-  "797e0f8151577127",
+  "6257970d0c693f75",
 ]
 `;
 
@@ -1151,28 +1151,28 @@ exports[`how every kind of sheet looks > grupuri-de-litere 1`] = `
 exports[`how every kind of sheet looks > grupuri-de-litere-clasa-1 1`] = `
 [
   "a6593736c2bf6826",
-  "7edf5f59a9fd3993",
+  "8cd2a015af160864",
 ]
 `;
 
 exports[`how every kind of sheet looks > grupuri-de-litere-clasa-2 1`] = `
 [
   "bc0fe4a67cbd3f73",
-  "61abf398f394e49c",
+  "d1ecdbe68ca8c6a6",
 ]
 `;
 
 exports[`how every kind of sheet looks > grupuri-de-vocale-clasa-1 1`] = `
 [
   "9bf31908f956ae79",
-  "5c1fbcb0d14d53c0",
+  "deb9a9a6be43a5f9",
 ]
 `;
 
 exports[`how every kind of sheet looks > grupuri-de-vocale-clasa-2 1`] = `
 [
   "79cc7addf632095b",
-  "34121942f43f5053",
+  "777db1cc4d00e8f2",
 ]
 `;
 
@@ -1222,8 +1222,8 @@ exports[`how every kind of sheet looks > jocuri-raspunsuri 1`] = `
   "caacc6a7ad59607b",
   "dbc65c42195d06ba",
   "1d4674ab99b8b765",
-  "cb2b9f6298a56a06",
-  "c14cb4ceeaedc6ea",
+  "b8b63fadd627e462",
+  "6544ce92ccf4cc62",
 ]
 `;
 
@@ -1260,7 +1260,7 @@ exports[`how every kind of sheet looks > limba-engleza 1`] = `
   "3b1ea1920e22d3f1",
   "6fc8d6fc408fdf34",
   "0d5ed1341a0f4eaf",
-  "a1fe31b7da59414d",
+  "618f5dd53a44f5ca",
 ]
 `;
 
@@ -1271,7 +1271,7 @@ exports[`how every kind of sheet looks > lipeste-silabele 1`] = `
   "d83f042e4ddfadd2",
   "34ecc6d1c3dd60fe",
   "e6f68e1a1d0716e3",
-  "c99d67a28dc7ddde",
+  "e0a07177a2d94e7e",
 ]
 `;
 
@@ -1315,7 +1315,7 @@ exports[`how every kind of sheet looks > litrul-clasa-1 1`] = `
 [
   "6b034596acedb123",
   "63424d4857105964",
-  "4b50b438a410574e",
+  "b44adeed13428250",
 ]
 `;
 
@@ -1323,7 +1323,7 @@ exports[`how every kind of sheet looks > litrul-clasa-1-varianta-2 1`] = `
 [
   "c28e49570729197d",
   "07ad73479460b0b6",
-  "e7b2a807f30c04f4",
+  "a39b0eb0ea8cf328",
 ]
 `;
 
@@ -1331,7 +1331,7 @@ exports[`how every kind of sheet looks > litrul-clasa-1-varianta-5 1`] = `
 [
   "b93cd3e9cdf37493",
   "5ae68ada8d67112f",
-  "1d70fb09ebe53048",
+  "9aca7424c1663c02",
 ]
 `;
 
@@ -1345,8 +1345,8 @@ exports[`how every kind of sheet looks > mate-3-fractii-geometrie 1`] = `
   "6c0ec319d7472716",
   "9b817c66ef41986d",
   "af55ef28bffc7ed9",
-  "44a6972aff81183b",
-  "8bdd2645cb59a16d",
+  "4093c2e6eb277071",
+  "5ea6ab0195af6b78",
 ]
 `;
 
@@ -1358,8 +1358,8 @@ exports[`how every kind of sheet looks > mate-3-numere 1`] = `
   "47b7eaeec2a20d78",
   "f5a8cc41b66e79b6",
   "c145fefaf3256c0d",
-  "ee638153d16c5aac",
-  "fcf4c579389b24c6",
+  "02652e8a41362aa7",
+  "7c8ea09520001ac4",
 ]
 `;
 
@@ -1371,7 +1371,7 @@ exports[`how every kind of sheet looks > mate-3-operatii 1`] = `
   "ed97cd3c4bb40adf",
   "254567003a5115f8",
   "f2862e3e33304492",
-  "decc1888e6237989",
+  "d74d35ee808fb446",
 ]
 `;
 
@@ -1385,8 +1385,8 @@ exports[`how every kind of sheet looks > mate-4-fractii-geometrie 1`] = `
   "446fde1cfc3e9d4e",
   "525fb9a69079c66e",
   "384242be84b19c09",
-  "14e37ff5ae5c8790",
-  "f14873927b10b4e4",
+  "ebcdf9710301b8ef",
+  "4068a5aa0970065b",
 ]
 `;
 
@@ -1398,8 +1398,8 @@ exports[`how every kind of sheet looks > mate-4-numere 1`] = `
   "c0122f4a924dc34b",
   "31b493032dee68d1",
   "fefa484a198ccf3a",
-  "8404aa7f711adeaa",
-  "af1d21165bc6cf51",
+  "a56a553d68efd1e8",
+  "ee80db5e19eb8a49",
 ]
 `;
 
@@ -1411,8 +1411,8 @@ exports[`how every kind of sheet looks > mate-4-operatii 1`] = `
   "0081625e7b583dc7",
   "e6639119cdad604a",
   "db230d4fe1862a28",
-  "95679daf80cf7d41",
-  "e7e56444a744fc8d",
+  "6a91a1c53acbc6b7",
+  "0a039336e7ce742b",
 ]
 `;
 
@@ -1422,7 +1422,7 @@ exports[`how every kind of sheet looks > mate-experimente 1`] = `
   "c833f46292d54714",
   "e36363d70577501c",
   "9ffbbb0700c6d018",
-  "60104ea429264170",
+  "5012f8ad8fe7c0fd",
 ]
 `;
 
@@ -1432,7 +1432,7 @@ exports[`how every kind of sheet looks > mate-numere-figuri-2 1`] = `
   "389eaf502c1c6aea",
   "44c6c8941d5545ef",
   "da2f73820217ba9d",
-  "0779963e7bf50281",
+  "479f60ec08edf834",
 ]
 `;
 
@@ -1442,7 +1442,7 @@ exports[`how every kind of sheet looks > mate-presc 1`] = `
   "1241d48c42399c8b",
   "1a08207577aa42ae",
   "eef21578235251eb",
-  "f568d61d4c639e4d",
+  "196c5d6ccff3822e",
 ]
 `;
 
@@ -1453,7 +1453,7 @@ exports[`how every kind of sheet looks > mate-regularitati-sortare 1`] = `
   "9b3b331b5337a709",
   "86aeea82fe9cab81",
   "b0a696449321a756",
-  "31d321d69a70dd65",
+  "e8d59dc479c1fbc0",
 ]
 `;
 
@@ -1462,8 +1462,8 @@ exports[`how every kind of sheet looks > mate-termeni 1`] = `
   "5f6574b85239d28e",
   "08cae6b421002bf3",
   "e89961fcd0228cec",
-  "663058a7d88ec39b",
-  "74e49bfad2ea7a4c",
+  "3ba66092a767a581",
+  "bbdce3796dba37a4",
 ]
 `;
 
@@ -1477,7 +1477,7 @@ exports[`how every kind of sheet looks > matematica-10 1`] = `
   "3fed3c711ac53197",
   "92cf651b4ca4195f",
   "94453fdf439583f3",
-  "1c38577cb91152b1",
+  "8b66276e1f67a5dd",
 ]
 `;
 
@@ -1487,7 +1487,7 @@ exports[`how every kind of sheet looks > matematica-20-cu-trecere 1`] = `
   "5e77fa00b9b9f3cd",
   "0ddd43805880ea5f",
   "c5523b7d09f04ca7",
-  "7f3047952e610056",
+  "f239681268e1b46b",
 ]
 `;
 
@@ -1502,8 +1502,8 @@ exports[`how every kind of sheet looks > matematica-31 1`] = `
   "9d52a00660e9167f",
   "9279c37b965587ff",
   "a31a501beeaaf950",
-  "799b21202e29f3eb",
-  "6e2b0ba5db9da125",
+  "b20ce3a788a7c55d",
+  "a167a7a563ade1fe",
 ]
 `;
 
@@ -1534,7 +1534,7 @@ exports[`how every kind of sheet looks > matematica-100-cu-trecere 1`] = `
   "c109c3df3deb1bd8",
   "d1b2fd2a262e5bee",
   "0dc446f33f0d670d",
-  "0b4811e8f2535dfb",
+  "db0d45dc5000cae8",
 ]
 `;
 
@@ -1546,7 +1546,7 @@ exports[`how every kind of sheet looks > matematica-1000 1`] = `
   "26fe5d67f3c41bf4",
   "2f5ad0ad11b2263a",
   "699e537aac91828e",
-  "8f97f9431b322a64",
+  "c3a86560c4976825",
 ]
 `;
 
@@ -1556,7 +1556,7 @@ exports[`how every kind of sheet looks > matematica-1000-cu-trecere 1`] = `
   "fda4f3a2996b2a44",
   "b71056c32348a4b8",
   "e313ffcef21e383e",
-  "0f5a2363ee6d5a54",
+  "4386b851c24ab773",
 ]
 `;
 
@@ -1568,7 +1568,7 @@ exports[`how every kind of sheet looks > matematica-10000 1`] = `
   "69da13ee582533e6",
   "ad88105b7e06b36a",
   "f4011da04a604be1",
-  "c272d86fd1a3c22a",
+  "b3900204fa978af9",
 ]
 `;
 
@@ -1579,7 +1579,7 @@ exports[`how every kind of sheet looks > matematica-1000000 1`] = `
   "ec0736f6e841c3e2",
   "82e90845366d9cb4",
   "7f97ea692f629cf9",
-  "42fc0749bc15f41f",
+  "965709bc06eebcb7",
 ]
 `;
 
@@ -1588,7 +1588,7 @@ exports[`how every kind of sheet looks > matematica-calendar 1`] = `
   "23cc4ed616a94770",
   "8b8b75aa1f7e18c9",
   "8f1ed1517bf3eeeb",
-  "98015db3106705bb",
+  "3a3348cfae9f89df",
 ]
 `;
 
@@ -1596,7 +1596,7 @@ exports[`how every kind of sheet looks > matematica-ceas-clasa-1 1`] = `
 [
   "306fb236254b5831",
   "4df98186e88a6d5f",
-  "559b3538521bfdcc",
+  "4743a5718b6090cb",
 ]
 `;
 
@@ -1604,7 +1604,7 @@ exports[`how every kind of sheet looks > matematica-ceas-minute 1`] = `
 [
   "d31a302990421442",
   "cb552298984dc7a7",
-  "f1bfaa77d835dab7",
+  "1df283522945b8eb",
 ]
 `;
 
@@ -1612,14 +1612,14 @@ exports[`how every kind of sheet looks > matematica-fractii-figuri 1`] = `
 [
   "3eb945592966dd78",
   "7de80c3b01867508",
-  "2d5fd4097b418aca",
+  "386db1ff1923ca72",
 ]
 `;
 
 exports[`how every kind of sheet looks > matematica-grupe-10 1`] = `
 [
   "da2968ebc4a6e21d",
-  "405308be1f7aef13",
+  "871cfb9d8c37006c",
 ]
 `;
 
@@ -1629,7 +1629,7 @@ exports[`how every kind of sheet looks > matematica-inmultire 1`] = `
   "eef5bf8034b0142c",
   "c75c4a05c40a588d",
   "c405bb4c9fda7aa4",
-  "2c0013acdfc12155",
+  "980e8f3e41349f1c",
 ]
 `;
 
@@ -1638,7 +1638,7 @@ exports[`how every kind of sheet looks > matematica-inmultire-cruce 1`] = `
   "a06725f7d287f30f",
   "f8b3b678978ee886",
   "de34cbf67029dbbd",
-  "029e641dc5438de8",
+  "fb14c5dbbd1d5cad",
 ]
 `;
 
@@ -1648,7 +1648,7 @@ exports[`how every kind of sheet looks > matematica-masurari 1`] = `
   "0d81ea744829711e",
   "9a8d0c203bbf7e25",
   "6652f4bd591fc78a",
-  "06ca13e564a4dc11",
+  "63f1183067651105",
 ]
 `;
 
@@ -1664,8 +1664,8 @@ exports[`how every kind of sheet looks > matematica-raspunsuri-clasa 1`] = `
   "b716041b608042f1",
   "9eacd6efe8e260b1",
   "687f5085389d44e2",
-  "3433566c8eeabef8",
-  "efb97bc4d89b40fa",
+  "ce94dbb0b5b30de3",
+  "0c017a13fb8ecae3",
 ]
 `;
 
@@ -1707,7 +1707,7 @@ exports[`how every kind of sheet looks > ortografie-clasa-1 1`] = `
 [
   "b2d958240707b126",
   "bc764b828e0650ae",
-  "787934055bc238ba",
+  "2c79db6a20a04b60",
 ]
 `;
 
@@ -1720,8 +1720,8 @@ exports[`how every kind of sheet looks > ortografie-clasa-2 1`] = `
   "f3f25c9a8f688dc1",
   "cfb5f8ff519652ba",
   "19145471ae09076f",
-  "b1c9d5213e57b9e3",
-  "69993de428b93cb4",
+  "88cbaf4a686a1ec2",
+  "42a37093ee6ad406",
 ]
 `;
 
@@ -1732,7 +1732,7 @@ exports[`how every kind of sheet looks > pare-si-impare 1`] = `
   "1aced204110e175e",
   "ed0e6fadfdfe2663",
   "a98db48a5801d57b",
-  "9df71392944e8155",
+  "2228401969b83471",
 ]
 `;
 
@@ -1789,14 +1789,14 @@ exports[`how every kind of sheet looks > plansa-tabla-inmultirii-patrat 1`] = `
 exports[`how every kind of sheet looks > proba-operatiilor-clasa-1 1`] = `
 [
   "05ffa60eb69cb71d",
-  "e75a376bfd5918df",
+  "b2a7b4caa0369141",
 ]
 `;
 
 exports[`how every kind of sheet looks > proba-operatiilor-clasa-2 1`] = `
 [
   "c7ea812096ad46e8",
-  "7ffbfc05e044008d",
+  "c6e02b2bafa0d9c9",
 ]
 `;
 
@@ -1809,7 +1809,7 @@ exports[`how every kind of sheet looks > probleme-5 1`] = `
 exports[`how every kind of sheet looks > probleme-10 1`] = `
 [
   "96a3e5b992a4389b",
-  "a6d27085bd4129d9",
+  "5537977a22fa12db",
 ]
 `;
 
@@ -1828,7 +1828,7 @@ exports[`how every kind of sheet looks > probleme-31 1`] = `
 exports[`how every kind of sheet looks > probleme-100 1`] = `
 [
   "9ea97be3b7459751",
-  "40a01cc48add9519",
+  "5f687c8e4add9143",
 ]
 `;
 
@@ -1844,7 +1844,7 @@ exports[`how every kind of sheet looks > probleme-cu-numele-copiilor 1`] = `
   "8df7ac32a2b627da",
   "84244bfa7753ed1c",
   "11a2452f46420df6",
-  "ca99c570e216e1db",
+  "32e206eaeeb24082",
 ]
 `;
 
@@ -1866,14 +1866,14 @@ exports[`how every kind of sheet looks > recapitulare-comunicare-mediu 1`] = `
 [
   "5511405d21d0deca",
   "60ff48a703ecb91c",
-  "67670f7fdd68a39e",
+  "0f44e77c8bb894d4",
 ]
 `;
 
 exports[`how every kind of sheet looks > recapitulare-din-poza-10 1`] = `
 [
   "d56b10ee8d9b9058",
-  "6fac50da708d37bf",
+  "124d030f3eb86732",
 ]
 `;
 
@@ -1881,7 +1881,7 @@ exports[`how every kind of sheet looks > recapitulare-mediu-varianta-3 1`] = `
 [
   "daf03c278aa44f44",
   "a694576768c80ef4",
-  "e9fc2f3546f36608",
+  "6889eea42b0093d9",
 ]
 `;
 
@@ -1889,7 +1889,7 @@ exports[`how every kind of sheet looks > recapitulare-pana-la-100 1`] = `
 [
   "9b5fe502fbd58efb",
   "f672f2babc984aad",
-  "af3744d738129fef",
+  "3418265a36c82262",
 ]
 `;
 
@@ -1897,7 +1897,7 @@ exports[`how every kind of sheet looks > recapitulare-pana-la-1000 1`] = `
 [
   "d348522292c3e117",
   "57064e6a24d98665",
-  "9b5f3a4cfa323ae8",
+  "aa36a73fffb7df0a",
 ]
 `;
 
@@ -1911,8 +1911,8 @@ exports[`how every kind of sheet looks > romana-3-lectura 1`] = `
   "25cc6f4378f60872",
   "06754cc06220272d",
   "324749c3cd46c99a",
-  "5977b25010fa7a0c",
-  "84c5579423ac3fe5",
+  "ac87ad678e66d29a",
+  "e0bd7abd8000d971",
 ]
 `;
 
@@ -1925,9 +1925,9 @@ exports[`how every kind of sheet looks > romana-3-limba 1`] = `
   "f716641a7d9f7820",
   "375979b0a8d36a2f",
   "bfc59d39214baeee",
-  "ade0c8a951d42a3b",
-  "e47a9ae710c9add5",
-  "fb1cdf7925cd0740",
+  "807bd42ebc4fcd2e",
+  "35245d166700d686",
+  "ebb4c1f28f73dac9",
 ]
 `;
 
@@ -1951,8 +1951,8 @@ exports[`how every kind of sheet looks > romana-4-lectura 1`] = `
   "de150446eb360b11",
   "eee937e3997ea8d3",
   "76ee3648b4afba70",
-  "811ce7a233ecc4b2",
-  "8d25239f41b799bf",
+  "183e79160694dd73",
+  "d08d96f7d8a56ca6",
 ]
 `;
 
@@ -1965,9 +1965,9 @@ exports[`how every kind of sheet looks > romana-4-limba 1`] = `
   "b91681358ce27c9d",
   "ef59fce3f8977278",
   "52e29d75726228b3",
-  "3ebb07792e992af4",
-  "0e66724c5667c702",
-  "a7826525e1a69b2b",
+  "fc08d4f92fb609af",
+  "af40750392e15780",
+  "19b1588b11437e21",
 ]
 `;
 
@@ -1986,8 +1986,8 @@ exports[`how every kind of sheet looks > siruri-cu-imagini-gradinita 1`] = `
   "e7264b44e817c1d9",
   "ca22581287ec2878",
   "54553391bf3c3d90",
-  "559aaa8f0ee5ef22",
-  "e5561dd025c5739e",
+  "28b275bfb09b5fa5",
+  "a455a8896a741f64",
 ]
 `;
 
@@ -1996,8 +1996,8 @@ exports[`how every kind of sheet looks > siruri-cu-imagini-pregatitoare 1`] = `
   "6977cc97f6034bb6",
   "1f388acd6980759e",
   "3b73e3b975fabfb1",
-  "2e74e94b28c797d9",
-  "6f5af9340de2c76f",
+  "d531fb6fc5cb3b8a",
+  "631bcfa395985847",
 ]
 `;
 
@@ -2006,7 +2006,7 @@ exports[`how every kind of sheet looks > socotim-cu-imagini 1`] = `
   "833276f32b64c2c7",
   "1a9bdd75dfe8a41e",
   "67eb19c02e227cad",
-  "8c76583a3d3d11b8",
+  "b95463d7de05ecaf",
 ]
 `;
 
@@ -2031,8 +2031,8 @@ exports[`how every kind of sheet looks > stiinte-clasa-1 1`] = `
   "c127a64f70853118",
   "accbf6bfbf86b4ac",
   "e256ee2943294e4f",
-  "dee9eca08c2107ac",
-  "dd2b233c6ee8e64b",
+  "066a8ec87ae7b220",
+  "d0a93951624a4712",
 ]
 `;
 
@@ -2044,8 +2044,8 @@ exports[`how every kind of sheet looks > stiinte-clasa-1-varianta-2 1`] = `
   "1b25fe33ac00b6be",
   "02f6032fdb4e758e",
   "3e45defaa9c34e14",
-  "044fae7e9458cab8",
-  "2c2561c4d3e6bf31",
+  "0cd43207ccd70cee",
+  "dd905106b600a726",
 ]
 `;
 
@@ -2057,8 +2057,8 @@ exports[`how every kind of sheet looks > stiinte-clasa-1-varianta-5 1`] = `
   "c5081f69a1878141",
   "f2baa5c5261373d4",
   "13bd64e18edd5168",
-  "abc1bcc912780672",
-  "671d74f0786e8a50",
+  "a9c8cd2da4585e88",
+  "011c4653e5f02a8e",
 ]
 `;
 
@@ -2073,8 +2073,8 @@ exports[`how every kind of sheet looks > stiinte-clasa-2 1`] = `
   "b74fbaf1eb5f07fa",
   "da90e97ab3e93e58",
   "e95f5caa5ccd4e31",
-  "f70a8246bee7a6a4",
-  "dedba0500cc12df9",
+  "782122b5484e1862",
+  "67cd31306557281d",
 ]
 `;
 
@@ -2089,8 +2089,8 @@ exports[`how every kind of sheet looks > stiinte-clasa-2-varianta-2 1`] = `
   "cb8d2a11ecded269",
   "25d6ad82847fc325",
   "3dd6300d5aabe8c4",
-  "ae70463a278a8129",
-  "2bd645db24dca4fc",
+  "b5860b03ce7123d1",
+  "eeba4ba22ffd945b",
 ]
 `;
 
@@ -2105,8 +2105,8 @@ exports[`how every kind of sheet looks > stiinte-clasa-2-varianta-5 1`] = `
   "bddba7b8ed07b8cf",
   "846c7d257d0a05ab",
   "92e8f582aeb71d46",
-  "919355c8fd66ee02",
-  "c90a70e4bcca68dc",
+  "ed91e096ce77f48e",
+  "e89e0a9ec17493a0",
 ]
 `;
 
@@ -2117,7 +2117,7 @@ exports[`how every kind of sheet looks > stiinte-pregatitoare 1`] = `
   "feae69eb6e5bc6e3",
   "eb239c6d47fc926b",
   "63a5792034814911",
-  "c64ea5aadbf72ab9",
+  "d6689bf5ae330df2",
 ]
 `;
 
@@ -2128,7 +2128,7 @@ exports[`how every kind of sheet looks > stiinte-pregatitoare-varianta-2 1`] = `
   "ea97a6164ba2dac5",
   "4651be6f599c9b7d",
   "c43e72013a221d99",
-  "5672df8d1924628d",
+  "309161621125f641",
 ]
 `;
 
@@ -2139,21 +2139,21 @@ exports[`how every kind of sheet looks > stiinte-pregatitoare-varianta-5 1`] = `
   "b5af88d6dd9ccade",
   "ec792f84fa426e34",
   "2da77510ec0f905a",
-  "baa5c89201857a3e",
+  "5dc1c1241155de34",
 ]
 `;
 
 exports[`how every kind of sheet looks > sudoku-3x3-gradinita 1`] = `
 [
   "4ef2189cfe072c86",
-  "452d356cd0b5774f",
+  "ef77868b4ac45d9e",
 ]
 `;
 
 exports[`how every kind of sheet looks > sudoku-3x3-pregatitoare 1`] = `
 [
   "884f03bb6c4ac7eb",
-  "fc2bb7e29b33660d",
+  "f763fedfaf1e3b2f",
 ]
 `;
 
@@ -2162,7 +2162,7 @@ exports[`how every kind of sheet looks > sudoku-pentru-copii 1`] = `
   "4735fcc97c87c0f7",
   "08ce283600e5cccd",
   "8e5aa54b53d1af6e",
-  "4fa437c95321960a",
+  "c2d51329fd799472",
 ]
 `;
 
@@ -2196,14 +2196,14 @@ exports[`how every kind of sheet looks > tabla-inmultirii-3-completa-cruce 1`] =
 exports[`how every kind of sheet looks > tabla-inmultirii-4-6-partiala 1`] = `
 [
   "2789b738bae2de35",
-  "6ab15615dce22935",
+  "f03e26f9b3ede2d2",
 ]
 `;
 
 exports[`how every kind of sheet looks > test-A-mana-raspunsuri 1`] = `
 [
   "21d47d961697b428",
-  "422ecf3b019b5abe",
+  "73654a4892565ea0",
 ]
 `;
 
@@ -2221,44 +2221,60 @@ exports[`how every kind of sheet looks > test-che-mici 1`] = `
 
 exports[`how every kind of sheet looks > test-grila-clasa-1-100 1`] = `
 [
-  "30b8c1b1e01ce192",
-  "d630edc8934c6ee2",
+  "69054b9e28ed16e3",
+  "f8dbda3e8e9bd254",
 ]
 `;
 
 exports[`how every kind of sheet looks > test-grila-clasa-1-varianta-4 1`] = `
 [
-  "b60eb1b794c8dcdd",
-  "99659db680a8be03",
+  "0f6e3291582c5b93",
+  "d72116af604a2074",
 ]
 `;
 
 exports[`how every kind of sheet looks > test-grila-comunicare-mediu 1`] = `
 [
-  "3d3984cebac1ea66",
-  "eb38996d67797375",
+  "1a752d4c7b022252",
+  "d9355d428bebdc9b",
 ]
 `;
 
 exports[`how every kind of sheet looks > test-grila-opt-teme-din-doua-poze 1`] = `
 [
-  "dcf112791abc2a15",
-  "0fd82fc57de76d6a",
-  "9db0b8aabf7c5f83",
+  "b2ea34cf6c9e27a3",
+  "d1efcd33bf6af7ea",
+  "4a70e0dac987c0fb",
 ]
 `;
 
 exports[`how every kind of sheet looks > test-grila-pana-la-1000 1`] = `
 [
-  "067364399b4597f3",
-  "40a36077029eb228",
+  "dcce5558943664dc",
+  "8b3448106b4aa49d",
 ]
 `;
 
 exports[`how every kind of sheet looks > test-grila-poveste-din-poza 1`] = `
 [
-  "994086e90eca4f55",
-  "7d8bc639d5f151c9",
+  "5de4876cdaebe761",
+  "759d4e8de6604f93",
+]
+`;
+
+exports[`how every kind of sheet looks > test-grila-reprodus-comper-clasa-1 1`] = `
+[
+  "73971819da02472a",
+  "75d025c4ea690e6c",
+  "c61aaed7fbb90396",
+]
+`;
+
+exports[`how every kind of sheet looks > test-grila-reprodus-comper-varianta-2 1`] = `
+[
+  "67d74654137526b7",
+  "826bcaebcab1b2f9",
+  "deacc2089d90a203",
 ]
 `;
 
@@ -2267,7 +2283,7 @@ exports[`how every kind of sheet looks > trecerea-peste-10-clasa-1 1`] = `
   "731661fdbf3f95b7",
   "1e3839aa04874e87",
   "cc1a0a3a06b6abbc",
-  "a47e9be3b8e0e7ba",
+  "105199f3671e488f",
 ]
 `;
 
@@ -2275,7 +2291,7 @@ exports[`how every kind of sheet looks > trecerea-peste-10-pregatitoare 1`] = `
 [
   "b3d685ff0bb657b2",
   "f428dbd6efcb9c59",
-  "1d4c76892e3b4986",
+  "a58708b3daa7c3a4",
 ]
 `;
 
@@ -2283,7 +2299,7 @@ exports[`how every kind of sheet looks > varianta-3-evaluare 1`] = `
 [
   "06a20d77cee53a58",
   "053e72a1ef83cbc7",
-  "86a9cf271c839457",
+  "64d811c548860c98",
 ]
 `;
 
@@ -2305,8 +2321,8 @@ exports[`how every kind of sheet looks > varianta-7-gradinita 1`] = `
   "4a5b6aace0d6b4d4",
   "f46e2ea5dda384aa",
   "cbd2d49b103331b6",
-  "00622ab16eb4fba7",
-  "10b9e091d0894450",
+  "6ec6fe46eec11f39",
+  "b22a4ea45a5dd493",
 ]
 `;
 
@@ -2325,9 +2341,9 @@ exports[`how every kind of sheet looks > varianta-12-scoala 1`] = `
   "fd9e3f997c485f33",
   "5cbffc9f50d904fc",
   "d7794ca638810796",
-  "7ab7d113d3028f05",
-  "8b1bcbef545f0f8c",
-  "87b0008cafe24235",
+  "143dac8915a8e10e",
+  "0dd4acd9310d7fee",
+  "5beb1c757427dcf3",
 ]
 `;
 
@@ -2335,7 +2351,7 @@ exports[`how every kind of sheet looks > vocabular-clasa-1 1`] = `
 [
   "8e718900611694e0",
   "8e28b8618330c591",
-  "896cd8ab90fb8e3e",
+  "7376af5709e89a04",
 ]
 `;
 
@@ -2344,14 +2360,14 @@ exports[`how every kind of sheet looks > vocabular-clasa-2 1`] = `
   "e7769d9d97b178ce",
   "df7d22c0e4fac3c1",
   "a91f49aa0ed22a15",
-  "5d40905852ecef9b",
+  "db805919817e71d5",
 ]
 `;
 
 exports[`how every kind of sheet looks > vocabular-pregatitoare 1`] = `
 [
   "724ec0a0b0c825a4",
-  "48e6756fe00cdd81",
+  "04ffd5682d8b78f2",
 ]
 `;
 
@@ -2365,7 +2381,7 @@ exports[`how every kind of sheet looks > vocalele 1`] = `
   "38e8ed1a3c6fdbc2",
   "905c8619c2f3c5e6",
   "b5b74738043723ba",
-  "8d24a7c54b0d2313",
+  "e6152ae97375e1f7",
 ]
 `;
 
@@ -2373,7 +2389,7 @@ exports[`how every kind of sheet looks > zeci-si-unitati-clasa-1 1`] = `
 [
   "cef7d991af0893b4",
   "d20925c2d36139d2",
-  "0af83d941350caa0",
+  "b9529cbd09427516",
 ]
 `;
 

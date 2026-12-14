@@ -37,4 +37,6 @@ export const LIMIT_DAY = 30;
 export const DEFAULT_DAILY_CAP = 300;
 
 /** What the page says above the button. */
+/** The line by the photo buttons. */
+export const NAME_NOTICE = 'Acoperiți numele copilului înainte de fotografiere. Pozele nu sunt păstrate.';
 export const PHOTO_NOTICE = 'Nu păstrăm poza: o folosim doar ca să alegem fișa și o ștergem imediat. Nu fotografia fețele copiilor.';

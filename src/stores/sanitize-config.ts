@@ -22,6 +22,7 @@ import { isRebusItem } from '@/lib/worksheet/rebus-sets';
 import { isDesenItem } from '@/lib/worksheet/desen-sets';
 import { isP6Item } from '@/lib/worksheet/p6-sets';
 import { MIX_TEST_MAX, isMixItem, sanitizeMixTopics } from '@/lib/worksheet/mix-sets';
+import { cleanReproTest } from '@/lib/worksheet/repro-test';
 import { cleanTestText } from '@/lib/worksheet/test-text';
 import { isLitItem } from '@/lib/worksheet/lit-sets';
 import { sanitizeLiteracy } from '@/lib/worksheet/lit-cloze';
@@ -294,14 +295,17 @@ export function sanitizeConfig(raw: unknown): WorksheetConfig {
   // „Fișă recapitulativă” (mix-sets.ts): known topics only, and only with its item; the item goes when no topic is left
   if (config.selectedItems.some(isMixItem)) {
     const mixTopics = sanitizeMixTopics(r.mixTopics, config.curriculumLevel, r.mixFormat === 'test' ? MIX_TEST_MAX : undefined);
+    // „Test reprodus” (repro-test.ts): checked again, every calculation solved anew; it is a test of its own
+    const reproTest = r.mixFormat === 'test' ? cleanReproTest(r.reproTest, config.curriculumLevel) : null;
     if (mixTopics.length) config.mixTopics = mixTopics;
-    else config.selectedItems = config.selectedItems.filter((i) => !isMixItem(i));
+    else if (!reproTest) config.selectedItems = config.selectedItems.filter((i) => !isMixItem(i));
     // „Test asemănător” (test-pages.ts): the format, no story, the story written for the photo (checked again)
-    if (mixTopics.length && r.mixFormat === 'test') {
+    if ((mixTopics.length || reproTest) && r.mixFormat === 'test') {
       config.mixFormat = 'test';
       if (r.mixStory === false) config.mixStory = false;
       const testText = cleanTestText(r.testText);
       if (testText) config.testText = testText;
+      if (reproTest) config.reproTest = reproTest;
     }
   }
   // „Lecția literei”: Romanian letters only, one letter or group (the first chosen); the rows are counted by the lesson

@@ -16,6 +16,8 @@ import type { TestText } from '@/lib/worksheet/test-text';
 import { themeNumbers, writeStory } from './story';
 import type { PhotoLimiter } from './rate-limit';
 import { clientKey } from './rate-limit';
+import { DEFAULT_TEST_MODEL, reproduceTest } from './repro';
+import type { ReproTest } from '@/lib/worksheet/repro-test';
 
 export type PhotoErrorCode = 'off' | 'origin' | 'unconfigured' | 'rate' | 'too-big' | 'type' | 'bad-request' | 'timeout' | 'upstream' | 'unreadable';
 
@@ -34,6 +36,15 @@ export interface PhotoResult {
   story: boolean;
   /** A new story on the theme of the photo's text, with our numbers (story.ts); absent: one of ours. */
   testText?: TestText;
+  /**
+   * „Test reprodus” (repro.ts): the photographed test written new by the model and checked by our code; absent when the
+   * photo is not a test or the reproduction failed.
+   */
+  repro?: ReproTest;
+  /** The photo is a test, but its reproduction failed: the page uses the test from our topics and says so. */
+  reproFallback?: boolean;
+  /** A new seed for the sheets of this photo („Altă variantă” of the test from our topics): another test every time. */
+  variant: number;
 }
 export interface PhotoError {
   ok: false;
@@ -50,6 +61,9 @@ export interface PhotoDeps {
   now?: () => number;
   timeoutMs?: number;
   storyTimeoutMs?: number;
+  reproTimeoutMs?: number;
+  /** The source of the seeds (Math.random; the tests pass their own). */
+  random?: () => number;
 }
 
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
@@ -260,20 +274,33 @@ export async function handleDinPoza(request: Request, deps: PhotoDeps): Promise<
   const params = new URLSearchParams({ q: answer.query });
   if (answer.level) params.set('clasa', answer.level);
   // „Test asemănător”: a test with a story → a second small call writes a new one on its theme, with our numbers
-  let testText: TestText | null = null;
   const isTest = answer.format.kind === 'test';
-  if (isTest && answer.format.story && answer.theme && answer.topics.some((m) => isMathMix(m.t))) {
+  const random = deps.random ?? Math.random;
+  // the story for the test from our topics (the fallback) and the reproduced test: both at once, so the wait is one call
+  const storyCall = async (): Promise<TestText | null> => {
+    if (!(isTest && answer.format.story && answer.theme && answer.topics.some((m) => isMathMix(m.t)))) return null;
     const R = commonRange(rowsOf(answer.topics), answer.level);
     const nums = themeNumbers(answer.theme, R, answer.level, now() >>> 0);
     const t0 = now();
-    testText = await writeStory(
+    return writeStory(
       { url: ANTHROPIC_URL, key, model, fetch: deps.fetch, timeoutMs: deps.storyTimeoutMs, log: (f) => deps.log(JSON.stringify({ ev: 'din-poza-text', model, ms: now() - t0, ...f })) },
       answer.theme, nums, answer.level,
     );
-  }
+  };
+  const testModel = deps.env.ANTHROPIC_TEST_MODEL?.trim() || DEFAULT_TEST_MODEL;
+  const reproCall = async (): Promise<ReproTest | null> => {
+    if (!isTest) return null;
+    return reproduceTest(
+      { url: ANTHROPIC_URL, key, model: testModel, fetch: deps.fetch, timeoutMs: deps.reproTimeoutMs, random, log: (f) => deps.log(JSON.stringify({ ev: 'din-poza-repro', model: testModel, ...f })) },
+      images, answer.level,
+    );
+  };
+  const [testText, repro] = await Promise.all([storyCall(), reproCall()]);
   const body: PhotoResult = {
     ok: true, detected: answer.detected, ...(answer.level ? { level: answer.level } : {}), matches, topics: answer.topics, searchHref: `/cauta?${params}`,
     format: answer.format.kind, story: isTest && answer.format.story, ...(testText ? { testText } : {}),
+    ...(repro ? { repro } : isTest ? { reproFallback: true } : {}),
+    variant: 2 + Math.floor(random() * 999_000),
   };
   return Response.json(body, { headers: { 'cache-control': 'no-store' } });
 }

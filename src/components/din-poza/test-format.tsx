@@ -11,7 +11,7 @@ export type StoryMode = 'photo' | 'pool' | 'none';
  * library, or none. Used on /din-poza and in the generator (mix-fields.tsx). Controlled.
  */
 export function TestFormatFields({
-  format, onFormat, story, onStory, photoText, onPhotoText, compact = false,
+  format, onFormat, story, onStory, photoText, onPhotoText, compact = false, hideStory = false,
 }: {
   format: 'test' | 'fisa';
   onFormat: (f: 'test' | 'fisa') => void;
@@ -21,6 +21,8 @@ export function TestFormatFields({
   photoText?: TestText | null;
   onPhotoText?: (t: TestText) => void;
   compact?: boolean;
+  /** A reproduced test has its own text (or none): no choice of story. */
+  hideStory?: boolean;
 }) {
   const [draft, setDraft] = useState(photoText?.text ?? '');
   const [problem, setProblem] = useState<string | null>(null);
@@ -43,7 +45,7 @@ export function TestFormatFields({
           Fișă de exerciții
         </label>
       </fieldset>
-      {format === 'test' && (
+      {format === 'test' && !hideStory && (
         <div className="space-y-2">
           <label className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-ink">
             Povestea de la început

@@ -52,8 +52,10 @@ describe('two or three photos, one call, one sheet', () => {
     const { d, logs, fetchMock } = deps();
     const res = await handleDinPoza(request([jpeg(10, 1), jpeg(12, 2), jpeg(14, 3)]), d);
     expect(res.status).toBe(200);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const sent = JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    // the classification is ONE call with every photo; a test is then written again („Test reprodus”, repro.ts): one more
+    const bodies = fetchMock.mock.calls.map((c) => JSON.parse(String((c as unknown as [string, RequestInit])[1].body)));
+    expect(bodies.filter((b) => !JSON.stringify(b.system).includes('Scrie un test NOU'))).toHaveLength(1);
+    const sent = bodies[0];
     const content = sent.messages[0].content;
     expect(content.filter((c: { type: string }) => c.type === 'image')).toHaveLength(3);
     expect(content[1].source.data).toBe(Buffer.from(jpeg(12, 2)).toString('base64'));

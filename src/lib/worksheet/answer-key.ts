@@ -41,12 +41,11 @@ const M = 12;
 const SIZE = 3.4;
 const STEP = 5.5;
 
-/** The header of the answers page: the same as on the math sheets. */
-function frame(ops: DrawOp[], config: WorksheetConfig, title: string, instruction: string): number {
+/** The header of the answers page: the title, the brand, the line, the instruction (no Nume / Data: it is the adult's page). */
+function frame(ops: DrawOp[], title: string, instruction: string): number {
   const room = W - 2 * M - 26;
   const size = Math.max(4, Math.min(6.5, (6.5 * room) / Math.max(1, textWidthMm(title, 6.5) * 1.08)));
   ops.push({ t: 'text', x: M, y: M + 6.5, text: title, size, fill: INK, weight: 'bold' });
-  ops.push({ t: 'text', x: M, y: M + 14.5, text: `Nume: ${config.childName?.trim() || '______________'}     Data: ____________`, size: 3.6, fill: '#334155' });
   ops.push({ t: 'text', x: W - M, y: M + 6, text: BRAND_NAME, size: 3.2, fill: MUTED, weight: 'bold', align: 'right' });
   ops.push({ t: 'line', x1: M, y1: M + 18.5, x2: W - M, y2: M + 18.5, stroke: ACCENT, strokeWidth: 0.6 });
   ops.push({ t: 'text', x: M, y: M + 28, text: instruction, size: 4.6, fill: INK, weight: 'bold' });
@@ -60,19 +59,32 @@ function entryLines(text: string, perLine: number): string[] {
   return wrapText(text, colW, SIZE);
 }
 
-export const ANSWERS_INSTRUCTION = 'Pentru părinte sau educatoare: rezultatele fișelor de mai sus.';
+/** Who teaches the class: the educatoare at the kindergarten, the învățătoare from the preparatory class to the fourth. */
+export function teacherWord(level: string | undefined): string {
+  if (level === 'presc') return 'educatoare';
+  if (level === 'CP' || level === 'I' || level === 'II' || level === 'III' || level === 'IV') return 'învățătoare';
+  return 'cadrul didactic';
+}
+
+/** „Pentru părinte sau învățătoare: rezultatele fișei de mai sus.” — the class's teacher, one sheet or more. */
+export function answersInstruction(level: string | undefined, many: boolean): string {
+  return `Pentru părinte sau ${teacherWord(level)}: rezultatele ${many ? 'fișelor' : 'fișei'} de mai sus.`;
+}
+
+/** The sheet without a class (kept for the callers that name it). */
+export const ANSWERS_INSTRUCTION = answersInstruction(undefined, true);
 
 /**
  * The answers pages: each section with its title and its answers in columns; a section that does
  * not fit under the previous one starts a new page. `extras` follow the answers.
  */
-export function answerKeyPages(config: WorksheetConfig, sections: KeySection[], extras: KeyExtra[] = [], instruction = ANSWERS_INSTRUCTION): DrawOp[][] {
+export function answerKeyPages(config: WorksheetConfig, sections: KeySection[], extras: KeyExtra[] = [], instruction = answersInstruction(config.curriculumLevel, sections.length > 1)): DrawOp[][] {
   const pages: DrawOp[][] = [];
   let ops: DrawOp[] = [];
   const start = () => {
     ops = [];
     pages.push(ops);
-    return frame(ops, config, 'Răspunsuri', instruction);
+    return frame(ops, 'Răspunsuri', instruction);
   };
   let y = start();
   const bottom = H - M - 8;

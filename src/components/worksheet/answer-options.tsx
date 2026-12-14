@@ -4,6 +4,7 @@ import { useWorksheetStore } from '@/stores/worksheet-store';
 import { SCHOOL_LEVELS } from '@/lib/curriculum/sheet';
 import { activityLabel, isActivityItem } from '@/lib/worksheet/activities';
 import { evaluationTitle, isEvaluationItem } from '@/lib/worksheet/evaluation';
+import { teacherWord } from '@/lib/worksheet/answer-key';
 
 /**
  * Math and games: „Pagină cu răspunsuri la final” and „Evaluare” (the chosen items as a short test;
@@ -29,8 +30,8 @@ export function AnswerOptions() {
             {evaluation
               ? 'Pentru tine: răspunsurile și calificativele orientative. Debifează când tipărești setul pentru toată clasa: PDF-ul rămâne fără pagina de răspunsuri.'
               : games
-                ? 'Pentru părinte sau educatoare. Unește punctele și desenele nu au răspunsuri.'
-                : 'Pentru părinte sau educatoare: rezultatele tuturor exercițiilor.'}
+                ? `Pentru părinte sau ${teacherWord(config.curriculumLevel)}. Unește punctele și desenele nu au răspunsuri.`
+                : `Pentru părinte sau ${teacherWord(config.curriculumLevel)}: rezultatele tuturor exercițiilor.`}
           </span>
         </span>
       </label>
