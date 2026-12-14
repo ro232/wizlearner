@@ -2264,17 +2264,17 @@ exports[`how every kind of sheet looks > test-grila-poveste-din-poza 1`] = `
 
 exports[`how every kind of sheet looks > test-grila-reprodus-comper-clasa-1 1`] = `
 [
-  "73971819da02472a",
-  "75d025c4ea690e6c",
-  "c61aaed7fbb90396",
+  "bc9f39b36644ea92",
+  "b5b10b6f720d862c",
+  "b31fbada27b9671c",
 ]
 `;
 
 exports[`how every kind of sheet looks > test-grila-reprodus-comper-varianta-2 1`] = `
 [
-  "67d74654137526b7",
-  "826bcaebcab1b2f9",
-  "deacc2089d90a203",
+  "bd9e896c947c53e4",
+  "a965a3aa85300dcc",
+  "dd377165f51be416",
 ]
 `;
 

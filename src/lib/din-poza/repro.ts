@@ -13,7 +13,7 @@
  * The log has the model, the tokens, the time and the counts (items written, kept, dropped by reason); never a text.
  */
 import { extractJson } from './answer';
-import { REPRO_MIN, REPRO_MAX_ITEMS, REPRO_SUBJECTS, cleanFrame, cleanItem, foldText, hasBrand, newSeed, verifyMath, LEVEL_LIMIT, type ReproItem, type ReproTest } from '@/lib/worksheet/repro-test';
+import { REPRO_MIN, REPRO_MAX_ITEMS, REPRO_SUBJECTS, cleanFrame, cleanItem, foldText, hasBrand, newSeed, numberLimit, settleSubject, verifyMath, type ReproItem, type ReproTest } from '@/lib/worksheet/repro-test';
 import type { PhotoImage } from './handler';
 
 export const DEFAULT_TEST_MODEL = 'claude-sonnet-5-5';
@@ -34,6 +34,9 @@ Reguli:
 - Nu folosi nume de persoane reale și nici numele scrise de mână pe foaie. Fără personaje de marcă (Elsa, Rapunzel, Spiderman etc.): folosește nume obișnuite (Ana, Mihai, Ioana, Radu).
 - Fără teme de iarnă sau de Crăciun dacă poți alege altceva. Fără violență, lucruri triste sau înfricoșătoare.
 - Română corectă, cu diacritice (ș și ț cu virgulă). Numerele scrise cu cifre. Fără emoji.
+- Materia: EXACT materia din poză. Nu adăuga itemi din altă materie (de ex. nicio întrebare de mediu într-un test de matematică). „Matematică și explorarea mediului” doar dacă poza chiar are itemi de mediu; altfel „Matematică”.
+- Domeniul numerelor: păstrează-l pe cel din poză. „maxNumber” = cel mai mare număr scris în poză; în testul nou nu folosi numere (nici în variante, nici rezultate) mai mari decât cu puțin peste el (cel mult ×1,2 sau +5).
+- Intervale: nu scrie „între” la numărare; spune capetele explicit: „de la 21 la 30” (capetele se numără, "inclusive": true) sau „mai mari decât 21 și mai mici decât 30” ("inclusive": false).
 - Păstrează: materia REALĂ din antetul testului (dacă nu scrie, materia întrebărilor), clasa, secțiunile (de ex. „Standard”, „Excelență”) cu punctajul lor, numărul de variante (3 sau 4), litere mari sau mici, punctele din oficiu (0 dacă nu sunt). Câte itemi are fiecare secțiune în poză, atâția scrii.
 - Fiecare item are exact o variantă corectă; celelalte sunt greșeli plauzibile (aproape de răspuns, în domeniul clasei), toate diferite. O variantă este doar răspunsul (un număr, o zi, un cuvânt), fără „A)”.
 - Pentru FIECARE întrebare de matematică scrii calculul în „math”, ca să-l putem verifica:
@@ -50,7 +53,7 @@ Reguli:
 - „story”: doar dacă testul din poză are un text de citit; atunci scrii un text NOU, scurt (cel mult 900 de caractere), altfel null.
 
 Răspunzi DOAR cu un obiect JSON compact, fără alt text; primul caracter este „{”, ultimul „}”:
-{"subject": ${REPRO_SUBJECTS.map((s) => `"${s}"`).join(' | ')}, "level": "CP" | "I" | "II" | "III" | "IV", "sections": [{"title": "Standard" | "Excelență" | null, "points": 5}], "optionsCount": 3 | 4, "letterStyle": "upper" | "lower", "total": 100, "oficiu": 0, "story": {"title": "…", "text": "…"} | null, "items": [{"section": 0, "type": "tip scurt", "question": "…", "options": ["…", "…", "…", "…"], "correct": 0, "points": 5, "math": {…}}], "source": ["…"]}`;
+{"subject": ${REPRO_SUBJECTS.map((s) => `"${s}"`).join(' | ')}, "level": "CP" | "I" | "II" | "III" | "IV", "sections": [{"title": "Standard" | "Excelență" | null, "points": 5}], "optionsCount": 3 | 4, "letterStyle": "upper" | "lower", "total": 100, "oficiu": 0, "maxNumber": 31, "story": {"title": "…", "text": "…"} | null, "items": [{"section": 0, "type": "tip scurt", "question": "…", "options": ["…", "…", "…", "…"], "correct": 0, "points": 5, "math": {…}}], "source": ["…"]}`;
 
 export function reproRequestBody(model: string, images: PhotoImage[], level?: string) {
   return {
@@ -124,7 +127,7 @@ export function parseRepro(raw: string, fallbackLevel: string | undefined, seed:
   if (frame.story && source.some((s) => contained(s, frame.story!.text) > COPY_LIMIT)) {
     return { test: null, unchecked: [], written: list.length, dropped: { story: 1 } };
   }
-  const limit = LEVEL_LIMIT[frame.level];
+  const limit = numberLimit(frame);
   const items: ReproItem[] = [];
   for (const x of list) {
     const c = cleanItem(x, frame);
@@ -145,8 +148,11 @@ export function parseRepro(raw: string, fallbackLevel: string | undefined, seed:
     }
     items.push(c.item);
   }
-  const unchecked = items.map((it, i) => (it.math ? -1 : i)).filter((i) => i >= 0);
-  return { test: items.length ? { v: 1, seed, ...frame, items } : null, unchecked, written: list.length, dropped };
+  // only the photo's subject: no environment item on a test of mathematics (nor its name in the title)
+  const settled = settleSubject(frame, items, source);
+  if (settled.items.length < items.length) dropped['altă materie'] = items.length - settled.items.length;
+  const unchecked = settled.items.map((it, i) => (it.math ? -1 : i)).filter((i) => i >= 0);
+  return { test: settled.items.length ? { v: 1, seed, ...settled.frame, items: settled.items } : null, unchecked, written: list.length, dropped };
 }
 
 // ───────────────────────── the check of the items without a calculation ─────────────────────────

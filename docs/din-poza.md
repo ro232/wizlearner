@@ -138,7 +138,12 @@ Modelul vede poza (o singură dată în acest apel) și întoarce DOAR JSON:
 3 sau 4 variante (comparația are cele trei semne), variante diferite, text simplu (fără marcaje), fără personaje de marcă;
 pentru fiecare item cu `math`: răspunsul marcat = rezultatul calculat, exact o variantă corectă, numerele întrebării sunt
 în calcul, toate numerele în domeniul clasei (CP 31, I 100, II 1000, III 10 000, IV 1 000 000). Item picat → scos.
-**Anti-copiere:** `source` (nu se afișează, nu se păstrează, nu se loghează) — un item cu Jaccard pe 3-grame de cuvinte
+**Materia exact ca în poză:** la „Matematică” se scot itemii fără calcul; „Matematică și explorarea mediului” rămâne doar
+dacă cerințele din poză (`source`) au itemi de mediu și a rămas măcar unul, altfel devine „Matematică”.
+**Domeniul pozei:** modelul întoarce `maxNumber` (cel mai mare număr din poză); un item cu numere peste
+max(maxNumber × 1,2; maxNumber + 5) e scos (niciodată peste limita clasei). **Intervale:** la `count` întrebarea trebuie să
+spună capetele ca în calcul („de la 21 la 30” = inclusiv, „mai mari decât 21 și mai mici decât 30” = exclusiv); orice
+„Câte … între …” fără capete e scos. **Anti-copiere:** `source` (nu se afișează, nu se păstrează, nu se loghează) — un item cu Jaccard pe 3-grame de cuvinte
 > 0,5 față de o cerință e scos; o poveste care conține o cerință copiată anulează testul. **Itemii fără calcul** (română,
 mediu) trec printr-un al treilea apel scurt, doar text („care variante sunt corecte?”); dacă nu se potrivește cu răspunsul
 marcat, itemul e scos; dacă apelul eșuează, rămâne, marcat. Pe pagina de răspunsuri itemii neverificați în cod au „*” și

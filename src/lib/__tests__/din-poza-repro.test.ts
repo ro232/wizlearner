@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_CONFIG, type WorksheetConfig } from '@/types';
 import { ExprError, compare, evaluate, numbersIn, solve, solveSymbols, tokenize } from '@/lib/din-poza/expr';
 import {
-  DAYS, arrangeRepro, balancedLetters, cleanFrame, cleanItem, cleanReproTest, hasBrand, reproTotal, verifyMath, type ReproTest,
+  DAYS, arrangeRepro, balancedLetters, cleanFrame, cleanItem, cleanReproTest, hasBrand, numberLimit, reproTotal, settleSubject, verifyMath, type ReproTest,
 } from '@/lib/worksheet/repro-test';
 import { CHECK_PROMPT, REPRO_PROMPT, contained, isCopy, parseRepro, readCheck, reproRequestBody, similarity } from '@/lib/din-poza/repro';
 import { handleDinPoza, type PhotoDeps, type PhotoResult } from '@/lib/din-poza/handler';
@@ -15,7 +15,7 @@ import { buildVariantSheet } from '@/lib/clasa/class-variants';
 import { answersInstruction } from '@/lib/worksheet/answer-key';
 import { sanitizeConfig } from '@/stores/sanitize-config';
 import type { PageOps } from '@/lib/glyphs/types';
-import { COMPER_ANSWER, COMPER_ITEMS, COMPER_SOURCE } from './din-poza-repro-fixture';
+import { COMPER_ANSWER, COMPER_ITEMS, COMPER_SOURCE, ENV_ITEM } from './din-poza-repro-fixture';
 
 const texts = (p: PageOps) => p.ops.filter((o) => o.t === 'text').map((o) => (o.t === 'text' ? o.text : ''));
 const throwsExpr = (f: () => unknown) => expect(f).toThrow(ExprError);
@@ -83,7 +83,7 @@ const FRAME = { sections: [{ title: 'Standard', points: 5 }], optionsCount: 4 as
 describe('the shape of the answer, strictly', () => {
   it('the frame: a known subject, a class, sections with points, 3 or 4 answers', () => {
     const ok = cleanFrame(COMPER_ANSWER)!;
-    expect(ok).toMatchObject({ subject: 'Matematică și explorarea mediului', level: 'I', optionsCount: 4, letterStyle: 'upper', oficiu: 0 });
+    expect(ok).toMatchObject({ subject: 'Matematică', level: 'I', optionsCount: 4, letterStyle: 'upper', oficiu: 0, maxNumber: 31 });
     expect(ok.sections).toEqual([{ title: 'Standard', points: 5 }, { title: 'Excelență', points: 10 }]);
     expect(cleanFrame({ ...COMPER_ANSWER, subject: 'Astrologie' })).toBeNull();
     expect(cleanFrame({ ...COMPER_ANSWER, optionsCount: 5 })).toBeNull();
@@ -137,8 +137,8 @@ describe('every calculation solved by our code: a wrong item is dropped', () => 
     expect(v({ correct: 1 }, 6)).toMatchObject({ ok: false });
   });
   it('exactly one right answer', () => {
-    expect(v({ options: ['72', '72 de bile', '71', '74'] })).toMatchObject({ ok: false, reason: 'mai multe variante corecte' });
-    expect(v({ options: ['70', '73', '71', '74'] })).toMatchObject({ ok: false, reason: 'nicio variantă corectă' });
+    expect(v({ options: ['28', '28 de bile', '27', '30'] })).toMatchObject({ ok: false, reason: 'mai multe variante corecte' });
+    expect(v({ options: ['26', '29', '27', '30'] })).toMatchObject({ ok: false, reason: 'nicio variantă corectă' });
     expect(v({ options: ['24', '37', '57', '90'] }, 7)).toMatchObject({ ok: false });
     expect(v({ options: ['joi', 'duminică', 'Duminica', 'luni'] }, 2)).toMatchObject({ ok: false });
   });
@@ -166,13 +166,89 @@ describe('every calculation solved by our code: a wrong item is dropped', () => 
   it('a model test with wrong and copied items: those are dropped, the rest kept', () => {
     const items = [
       ...COMPER_ITEMS,
-      { ...COMPER_ITEMS[0], question: 'Suma vecinilor numărului 40 este:', math: { expr: '(40-1)+(40+1)' }, options: ['80', '81', '79', '82'], correct: 1 },
+      { ...COMPER_ITEMS[0], question: 'Suma vecinilor numărului 16 este:', math: { expr: '(16-1)+(16+1)' }, options: ['30', '32', '31', '34'], correct: 0 },
       { ...COMPER_ITEMS[5], question: 'Care este suma vecinilor numărului 28?', math: { expr: '(28-1)+(28+1)' }, options: ['56', '55', '57', '58'], correct: 0 },
     ];
     const parsed = parseRepro(JSON.stringify({ ...COMPER_ANSWER, items }), 'I', 7);
     expect(parsed.test!.items).toHaveLength(COMPER_ITEMS.length);
     expect(parsed.dropped).toEqual({ 'răspunsul marcat e greșit': 1, copiat: 1 });
-    expect(parsed.unchecked).toEqual([9]);
+    expect(parsed.unchecked).toEqual([]);
+  });
+});
+
+// ───────────────────────── the coordinator's review of the first ComPer render ─────────────────────────
+
+describe('the subject of the photo, exactly: no item of another subject', () => {
+  const withEnv = (patch: Record<string, unknown> = {}) => ({ ...COMPER_ANSWER, items: [...COMPER_ITEMS.slice(0, 9), ENV_ITEM, ...COMPER_ITEMS.slice(10)], ...patch });
+  it('„Matematică și explorarea mediului” on a photo of mathematics only → „Matematică”, the environment item out', () => {
+    const p = parseRepro(JSON.stringify(withEnv({ subject: 'Matematică și explorarea mediului' })), 'I', 3);
+    expect(p.test!.subject).toBe('Matematică');
+    expect(p.test!.items.every((it) => it.math)).toBe(true);
+    expect(p.test!.items).toHaveLength(14);
+    expect(p.dropped).toEqual({ 'altă materie': 1 });
+    expect(p.unchecked).toEqual([]);
+  });
+  it('„Matematică”: every item without a calculation is dropped', () => {
+    const p = parseRepro(JSON.stringify(withEnv()), 'I', 3);
+    expect(p.test!.subject).toBe('Matematică');
+    expect(p.test!.items.some((it) => !it.math)).toBe(false);
+  });
+  it('kept only when the photo really has environment items (its requirements say so)', () => {
+    const p = parseRepro(JSON.stringify(withEnv({ subject: 'Matematică și explorarea mediului', source: [...COMPER_SOURCE, 'Încercuiește animalele domestice'] })), 'I', 3);
+    expect(p.test!.subject).toBe('Matematică și explorarea mediului');
+    expect(p.unchecked).toEqual([9]);
+    // a saved configuration: no environment item left → „Matematică”
+    expect(settleSubject({ subject: 'Matematică și explorarea mediului' as const }, p.test!.items.filter((it) => it.math)).frame.subject).toBe('Matematică');
+    expect(cleanReproTest({ ...p.test, items: p.test!.items.filter((it) => it.math) })!.subject).toBe('Matematică');
+  });
+});
+
+describe('the range of the numbers of the photo', () => {
+  it('max(maxNumber × 1,2; maxNumber + 5), never beyond the class', () => {
+    expect(numberLimit({ level: 'I', maxNumber: 31 })).toBe(38);
+    expect(numberLimit({ level: 'I', maxNumber: 10 })).toBe(15);
+    expect(numberLimit({ level: 'I', maxNumber: 95 })).toBe(100);
+    expect(numberLimit({ level: 'I' })).toBe(100);
+    expect(numberLimit({ level: 'II', maxNumber: 500 })).toBe(600);
+  });
+  it('items with numbers beyond it are dropped (the first render had 47, 60, 85–99 for a photo up to 31)', () => {
+    const big = [
+      { ...COMPER_ITEMS[0], question: 'Suma vecinilor numărului 36 este:', math: { expr: '(36-1)+(36+1)' }, options: ['70', '72', '71', '74'], correct: 1 },
+      { ...COMPER_ITEMS[8], question: 'Vecinii numărului 60 sunt:', math: { kind: 'neighbors', n: 60 }, options: ['59 și 61', '58 și 62', '60 și 61', '59 și 60'], correct: 0 },
+      { ...COMPER_ITEMS[14], question: 'Câte numere sunt de la 85 la 99, inclusiv acestea?', math: { kind: 'count', from: 85, to: 99, filter: 'all', inclusive: true } },
+    ];
+    const p = parseRepro(JSON.stringify({ ...COMPER_ANSWER, items: [...COMPER_ITEMS, ...big] }), 'I', 3);
+    expect(p.test!.items).toHaveLength(15);
+    expect(p.dropped).toEqual({ 'număr peste domeniul clasei': 3 });
+    // without maxNumber: the class's range
+    expect(parseRepro(JSON.stringify({ ...COMPER_ANSWER, maxNumber: undefined, items: [...COMPER_ITEMS, ...big] }), 'I', 3).test!.items).toHaveLength(18);
+    // every number of the ComPer test is in the photo's range
+    const t = parseRepro(JSON.stringify(COMPER_ANSWER), 'I', 3).test!;
+    expect(Math.max(...t.items.flatMap((it) => [...numbersIn(it.question), ...it.options.flatMap(numbersIn)]))).toBeLessThanOrEqual(38);
+  });
+  it('the prompt asks for maxNumber and the photo’s range', () => {
+    expect(REPRO_PROMPT).toContain('"maxNumber"');
+    expect(REPRO_PROMPT).toContain('Domeniul numerelor');
+  });
+});
+
+describe('„între” without its ends is refused', () => {
+  const count = (question: string, inclusive: boolean) =>
+    verifyMath({ question, options: ['4', '5', '3', '6'], correct: inclusive ? 1 : 0, math: { kind: 'count', from: 21, to: 30, filter: 'odd', inclusive } }, 100);
+  it('the ends said: from … to (counted) or greater than … and smaller than … (not counted)', () => {
+    expect(count('Câte numere impare sunt între 21 și 30?', false)).toMatchObject({ ok: false, reason: '„între” fără capete' });
+    expect(count('Câte numere impare sunt între 21 și 30?', true)).toMatchObject({ ok: false });
+    expect(count('Câte numere impare sunt de la 21 la 30?', true)).toEqual({ ok: true });
+    expect(count('Câte numere impare sunt de la 21 până la 30?', true)).toEqual({ ok: true });
+    expect(count('Câte numere impare sunt mai mari decât 21 și mai mici decât 30?', false)).toEqual({ ok: true });
+    // the words must match how it is counted
+    expect(count('Câte numere impare sunt de la 21 la 30?', false)).toMatchObject({ ok: false, reason: 'capetele intervalului nu sunt spuse' });
+    expect(count('Câte numere impare sunt mai mari decât 21 și mai mici decât 30?', true)).toMatchObject({ ok: false });
+  });
+  it('any question of counting with „între” and no ends; „Ce semn pui între…” is fine', () => {
+    expect(verifyMath({ question: 'Câte numere sunt între 3 și 9?', options: ['5', '6', '7', '4'], correct: 0, math: { expr: '9-3-1' } }, 100)).toMatchObject({ ok: false, reason: '„între” fără capete' });
+    expect(verifyMath(COMPER_ITEMS[6] as never, 100)).toEqual({ ok: true });
+    expect(REPRO_PROMPT).toContain('nu scrie „între”');
   });
 });
 
@@ -357,21 +433,20 @@ describe('„Test reprodus” through the route, the model mocked after the ComP
     expect(t.items).toHaveLength(15);
     expect(reproTotal(t)).toBe(100);
     expect(t.oficiu).toBe(0);
-    expect(t.items.filter((it) => it.check === 'code')).toHaveLength(14);
-    expect(t.items.filter((it) => it.check === 'model')).toHaveLength(1);
+    expect(t.subject).toBe('Matematică');
+    expect(t.maxNumber).toBe(31);
+    expect(t.items.every((it) => it.check === 'code' && it.math)).toBe(true);
     // the calls: classification (cheap model), the test (better model, the photo once, cached instructions), the check (text)
     const repro = calls.find((c) => JSON.stringify(c.system).includes('Scrie un test NOU'))!;
     expect(repro.model).toBe('claude-sonnet-5-5');
     expect(repro.thinking).toEqual({ type: 'disabled' });
     expect((repro.system as { cache_control?: unknown }[])[0].cache_control).toEqual({ type: 'ephemeral' });
     expect(JSON.stringify(repro.messages).match(/"type":"image"/g)).toHaveLength(1);
-    const check = calls.find((c) => JSON.stringify(c.system).includes('Verifici itemi'))!;
-    expect(JSON.stringify(check)).not.toContain('base64');
-    expect(JSON.stringify(check)).toContain('domestic');
-    expect(JSON.stringify(check)).not.toContain('"correct"');
+    // every item has a calculation: no check call
+    expect(calls.some((c) => JSON.stringify(c.system).includes('Verifici itemi'))).toBe(false);
     // the log: counts, never a question, the source or the key
     const line = logs.map((l) => JSON.parse(l)).find((l) => l.ev === 'din-poza-repro');
-    expect(line).toMatchObject({ repro: 'ok', model: 'claude-sonnet-5-5', written: 15, kept: 15, checked: 1, refused: 0 });
+    expect(line).toMatchObject({ repro: 'ok', model: 'claude-sonnet-5-5', written: 15, kept: 15, checked: 0, refused: 0 });
     expect(logs.join('\n')).not.toMatch(/timbre|vecinilor|Mihai|SECRET|bomboane/);
 
     // drawn: the title of the real subject, sections, points, total, four letters; every key answer computed again
@@ -379,7 +454,8 @@ describe('„Test reprodus” through the route, the model mocked after the ComP
     expect(config.reproTest).toEqual(t);
     for (const v of [1, 2, 3, 9]) {
       const plan = testPlan(config, v);
-      expect(plan.title).toBe('Test — Matematică și explorarea mediului, clasa I');
+      expect(plan.title).toBe('Test — Matematică, clasa I');
+      expect(plan.items.some((it) => it.unchecked)).toBe(false);
       expect(plan.items).toHaveLength(15);
       expect(plan.total).toBe(100);
       expect(plan.letters).toEqual(['A', 'B', 'C', 'D']);
@@ -389,7 +465,7 @@ describe('„Test reprodus” through the route, the model mocked after the ComP
       const arranged = arrangeRepro(cleanReproTest(t)!, v);
       arranged.forEach((it, i) => {
         expect(plan.items[i].options[plan.items[i].answer]).toBe(it.options[it.correct]);
-        if (it.math) expect(verifyMath(it, 100), it.question).toEqual({ ok: true });
+        expect(verifyMath(it, 38), it.question).toEqual({ ok: true });
       });
       const at = plan.items.map((it) => it.answer);
       for (let i = 2; i < at.length; i++) expect(at[i] === at[i - 1] && at[i] === at[i - 2]).toBe(false);
@@ -404,10 +480,21 @@ describe('„Test reprodus” through the route, the model mocked after the ComP
     // the drawings are shapes (the font has no ■ ▲): never as text
     expect(all).not.toMatch(/[■▲●]/);
     expect(pages.flatMap((p) => p.ops).some((o) => o.t === 'polygon')).toBe(true);
+    expect(all).toContain('Test — Matematică, clasa I');
+    expect(all).not.toContain('explorarea mediului');
+    // a letter only where there is an answer: the comparison has three (A, B, C), the others four
+    for (const p of pages) {
+      const letters = p.ops.filter((o) => o.t === 'text' && /^[A-D]$/.test(o.text)).map((o) => (o.t === 'text' ? o.text : ''));
+      const pills = p.ops.filter((o) => o.t === 'rect' && o.h === 10).length;
+      expect(letters).toHaveLength(pills);
+    }
+    const plan1 = testPlan(config, 1);
+    const cmp = plan1.items.find((it) => it.options.includes('<'))!;
+    expect(cmp.options).toHaveLength(3);
     const key = testKeySection(config, MIX_ITEM)!;
-    expect(key.entries.at(-1)).toBe(`* ${CHECK_NOTE}`);
-    expect(key.entries).toContain('Total: 100p');
-    expect(key.entries.filter((e) => e.endsWith(' *'))).toHaveLength(1);
+    expect(key.entries.some((e) => e.includes(CHECK_NOTE))).toBe(false);
+    expect(key.entries.at(-1)).toBe('Total: 100p');
+    expect(key.entries.filter((e) => e.endsWith(' *'))).toHaveLength(0);
     // the generator: the test and its answers page; „Variante pentru clasă” another order
     const sheet = buildWorksheetSheet(config, 'free');
     expect(texts(sheet.pages.at(-1)!)).toContain('Total: 100p');
@@ -423,10 +510,23 @@ describe('„Test reprodus” through the route, the model mocked after the ComP
   });
 
   it('the check disagrees: the item without a calculation is dropped; the check fails: kept and marked', async () => {
-    const no = ((await (await handleDinPoza(photoRequest(), deps(CLASSIFIED, { check: () => reply('{"r":[[0,1]]}') }).d)).json()) as PhotoResult).repro!;
+    // a test of mathematics and the environment whose photo has environment items
+    const MEM = JSON.stringify({ ...COMPER_ANSWER, subject: 'Matematică și explorarea mediului', items: [...COMPER_ITEMS.slice(0, 9), ENV_ITEM, ...COMPER_ITEMS.slice(10)], source: [...COMPER_SOURCE, 'Care animale sunt domestice'] });
+    const agree = deps(CLASSIFIED, { repro: () => reply(MEM) });
+    const ok = ((await (await handleDinPoza(photoRequest(), agree.d)).json()) as PhotoResult).repro!;
+    expect(ok.subject).toBe('Matematică și explorarea mediului');
+    expect(ok.items.filter((it) => it.check === 'model')).toHaveLength(1);
+    const check = agree.calls.find((c) => JSON.stringify(c.system).includes('Verifici itemi'))!;
+    expect(JSON.stringify(check)).not.toContain('base64');
+    expect(JSON.stringify(check)).toContain('domestic');
+    expect(JSON.stringify(check)).not.toContain('"correct"');
+    const key = testKeySection(old([], { reproTest: ok }), MIX_ITEM)!;
+    expect(key.entries.at(-1)).toBe(`* ${CHECK_NOTE}`);
+    expect(key.entries.filter((e) => e.endsWith(' *'))).toHaveLength(1);
+    const no = ((await (await handleDinPoza(photoRequest(), deps(CLASSIFIED, { repro: () => reply(MEM), check: () => reply('{"r":[[0,1]]}') }).d)).json()) as PhotoResult).repro!;
     expect(no.items).toHaveLength(14);
     expect(no.items.every((it) => it.check === 'code')).toBe(true);
-    const down = ((await (await handleDinPoza(photoRequest(), deps(CLASSIFIED, { check: () => reply('', 500) }).d)).json()) as PhotoResult).repro!;
+    const down = ((await (await handleDinPoza(photoRequest(), deps(CLASSIFIED, { repro: () => reply(MEM), check: () => reply('', 500) }).d)).json()) as PhotoResult).repro!;
     expect(down.items).toHaveLength(15);
     expect(down.items.filter((it) => it.check === 'none')).toHaveLength(1);
     expect(readCheck('{"r":[[1]]}', [{ correct: 1 }])).toEqual([true]);

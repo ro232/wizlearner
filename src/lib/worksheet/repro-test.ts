@@ -79,6 +79,8 @@ export interface ReproTest {
   letterStyle: 'upper' | 'lower';
   /** The points „din oficiu” (0 when the photo has none). */
   oficiu: number;
+  /** The largest number on the photo: the test keeps to its range (numberLimit). */
+  maxNumber?: number;
   story?: { title: string; text: string };
   items: ReproItem[];
 }
@@ -185,6 +187,9 @@ const oneNumber = (s: string): number | null => {
   return ns.length === 1 ? ns[0] : null;
 };
 
+/** The ends of an interval said in words: „de la 21 la 30”, „mai mari decât 21 și mai mici decât 30”. */
+const ENDS = /\bde la \d+ (pana )?la \d+\b|\bmai mar[ei] decat \d+,? si mai mic[i]? decat \d+\b/;
+
 export type Verdict = { ok: true } | { ok: false; reason: string };
 
 /**
@@ -201,6 +206,9 @@ export function verifyMath(item: Pick<ReproItem, 'question' | 'options' | 'corre
     if (!('kind' in m && m.kind === 'parity') && numbersIn(item.question).some((n) => !used.has(n))) return no('numerele întrebării nu sunt în calcul');
     const all = [...numbersIn(item.question), ...item.options.flatMap(numbersIn)];
     if (all.some((n) => n > limit)) return no('număr peste domeniul clasei');
+    // „Câte numere sunt între 21 și 30?”: are 21 and 30 counted? Two answers can be right: the ends must be said
+    const fq = foldText(item.question);
+    if (/\bcate\b.*\bintre\b/.test(fq) && !ENDS.test(fq)) return no('„între” fără capete');
     const numeric = (answer: number): Verdict => {
       if (!Number.isInteger(answer) || answer < 0 || answer > limit) return no('rezultat în afara domeniului');
       const values = item.options.map(oneNumber);
@@ -227,6 +235,11 @@ export function verifyMath(item: Pick<ReproItem, 'question' | 'options' | 'corre
         return right[0] === item.correct ? { ok: true } : no('răspunsul marcat e greșit');
       }
       case 'count': {
+        // the ends said in words, as the calculation counts them
+        const said = m.inclusive
+          ? new RegExp(`\\bde la ${m.from} (pana )?la ${m.to}\\b`).test(fq)
+          : new RegExp(`\\bmai mar[ei] decat ${m.from},? si mai mic[i]? decat ${m.to}\\b`).test(fq);
+        if (!said) return no('capetele intervalului nu sunt spuse');
         const lo = m.inclusive ? m.from : m.from + 1;
         const hi = m.inclusive ? m.to : m.to - 1;
         let n = 0;
@@ -320,7 +333,36 @@ export function cleanFrame(raw: unknown, fallbackLevel?: string): Omit<ReproTest
     if (!title || !text || text.length < 40 || hasBrand(`${title} ${text}`)) return null;
     story = { title, text };
   }
-  return { subject, level, sections, optionsCount, letterStyle, oficiu, ...(story ? { story } : {}) };
+  const maxNumber = int(r.maxNumber, 1, LEVEL_LIMIT[level]);
+  return { subject, level, sections, optionsCount, letterStyle, oficiu, ...(maxNumber ? { maxNumber } : {}), ...(story ? { story } : {}) };
+}
+
+/**
+ * The largest number the test may use: the photo's range with a little room (×1,2 or +5, whichever is more), never
+ * beyond the class. A contest of December in clasa I goes to ~31: the new test is not harder than the photo.
+ */
+export function numberLimit(t: Pick<ReproTest, 'level' | 'maxNumber'>): number {
+  const cls = LEVEL_LIMIT[t.level];
+  if (!t.maxNumber) return cls;
+  return Math.min(cls, Math.max(Math.ceil(t.maxNumber * 1.2), t.maxNumber + 5));
+}
+
+/** Words of the environment („Explorarea mediului”) in the photo's requirements. */
+const ENV_WORDS = /\b(anima\w*|plant\w*|anotimp\w*|vietuito\w*|domestic\w*|salbatic\w*|insect\w*|pasar\w*|pasari|frunz\w*|radacin\w*|tulpin\w*|flo(are|ri)|fruct\w*|seminț\w*|semint\w*|corpul\w*|simtur\w*|mediu\w*|natur\w*|vreme\w*|ploai\w*|zapad\w*|apa|aerul|soarele|luna|pamant\w*|magnet\w*|lumin\w*|hran\w*|puii|habitat\w*|ciclul)\b/;
+
+/**
+ * The subject as on the photo, and only its items: „Matematică” keeps only items with a calculation; „Matematică și
+ * explorarea mediului” stays only when the photo had environment items (its requirements say so, when we have them)
+ * and some are left, else it is „Matematică” with the calculations only. The model must not add another subject.
+ */
+export function settleSubject<T extends Pick<ReproTest, 'subject'>>(frame: T, items: ReproItem[], source?: string[]): { frame: T; items: ReproItem[] } {
+  if (frame.subject === 'Matematică și explorarea mediului') {
+    const photoHasEnv = source === undefined || source.some((x) => ENV_WORDS.test(foldText(x)));
+    const env = items.filter((it) => !it.math);
+    if (!photoHasEnv || !env.length) return { frame: { ...frame, subject: 'Matematică' }, items: items.filter((it) => it.math) };
+  }
+  if (frame.subject === 'Matematică') return { frame, items: items.filter((it) => it.math) };
+  return { frame, items };
 }
 
 /**
@@ -332,17 +374,18 @@ export function cleanReproTest(raw: unknown, fallbackLevel?: string): ReproTest 
   const r = raw as Record<string, unknown>;
   const frame = cleanFrame(r, fallbackLevel);
   if (!frame || !Array.isArray(r.items)) return null;
-  const limit = LEVEL_LIMIT[frame.level];
-  const items: ReproItem[] = [];
+  const limit = numberLimit(frame);
+  const kept: ReproItem[] = [];
   for (const x of r.items.slice(0, REPRO_MAX_ITEMS)) {
     const c = cleanItem(x, frame);
     if (!('item' in c)) continue;
     if (c.item.math && !verifyMath(c.item, limit).ok) continue;
-    items.push(c.item);
+    kept.push(c.item);
   }
-  if (items.length < REPRO_MIN) return null;
+  const settled = settleSubject(frame, kept);
+  if (settled.items.length < REPRO_MIN) return null;
   const seed = int(r.seed, 1, 2 ** 31 - 1) ?? 1;
-  return { v: 1, seed, ...frame, items };
+  return { v: 1, seed, ...settled.frame, items: settled.items };
 }
 
 /** The total of the test: the items' points and the points „din oficiu”. */
